@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.11.27-2200">
+<meta name="app-build" content="2026.11.30-1700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26809,6 +26809,141 @@ function bp3Erp(){const P=bp3(),S=P.erp,ed=bpxCanEdit();const pick=ed?`<button c
      <div class="hint" style="margin-top:4px;line-height:1.7">※ 포스코 중량은 엑셀 사업계획과 ERP의 단중 기준이 달라 차이가 날 수 있습니다.</div></div>
     <div><div class="bx-h">월별 금액 (백만원)</div><table class="bx"><thead><tr><th>월</th><th>ERP 동국제강</th><th>${esc(sc.n)} 동국제강</th><th>차이</th><th>ERP 합계</th><th>${esc(sc.n)} 합계</th><th>차이</th></tr></thead><tbody>${mRows}</tbody></table></div></div>
    <div class="bx-h">ERP 금액 큰 품목 (상위 40 · 참고)</div><div class="bx-tw" style="max-height:360px"><table class="bx"><thead><tr><th>거래처</th><th>품명</th><th>규격</th><th>연 중량(톤)</th><th>연 금액(백만)</th></tr></thead><tbody>${(S.top||[]).map(x=>`<tr><td>${esc(x.c)}</td><td>${esc(x.n)}</td><td>${esc(x.s)}</td><td class="n">${bpxN1(x.w/1000)}</td><td class="n">${bpxN1(x.a/1e6)}</td></tr>`).join('')}</tbody></table></div>`;}
+/* 2026-11-27: 사업계획 자료가 없을 때 — 엑셀 2개(V2 −4.96 · V4 −4.0)를 한 번에 불러와 바로 3안으로 */
+function bp3Fix(){try{if(!BPX)return;if(BPX.vers&&(!BPX.order||!BPX.order.filter(n=>BPX.vers[n]).length)&&Object.keys(BPX.vers).length){BPX.order=Object.keys(BPX.vers);}}catch(e){}}
+async function bp3Import2(files){files=[...(files||[])].filter(f=>/\.xlsx$/i.test(f.name));if(!files.length)return;
+  const cutOf=f=>{const m=/단가\s*-?\s*(\d+(?:\.\d+)?)/.exec(f.name);return m?+m[1]:null;};
+  files.sort((a,b)=>{const x=cutOf(a),y=cutOf(b);const ka=x!=null&&Math.abs(x-4)<0.01?1:0,kb=y!=null&&Math.abs(y-4)<0.01?1:0;return ka-kb;});   // −4.96(V2 엑셀) 먼저, −4.0(V4) 나중
+  const P0=window.prompt,C0=window.confirm,A0=window.alert,msgs=[];
+  window.prompt=(m,d)=>d==null?'':String(d);window.confirm=()=>true;window.alert=m=>msgs.push(String(m));
+  try{await bpxImport(files[0],false);for(const f of files.slice(1))await bpxImport(f,true);}catch(e){msgs.push('오류: '+e.message);}
+  finally{window.prompt=P0;window.confirm=C0;window.alert=A0;}
+  try{if(BPX&&BPX.vers&&Object.keys(BPX.vers).length){delete BPX.p3;Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);bp3Init();bpxPersist();}}catch(e){}
+  BPXT='s3';window.__bp3First=1;try{bpxRender();}catch(e){}
+  const P=bp3();A0.call(window,(P?'✅ 사업계획 3안(V-1 · V2 · V3)을 만들었습니다 — 수량 기준 '+P.base+'\n\n':'')+msgs.filter(m=>/오류|읽지 못|저장/.test(m)).join('\n')+'\n불러온 파일: '+files.map(f=>f.name).join(', '));}
+function bp3Pick2(){if(!bpxCanEdit()){bpxWhyAct();return;}const i=document.createElement('input');i.type='file';i.accept='.xlsx';i.multiple=true;i.onchange=()=>bp3Import2(i.files);i.click();}
+try{const _bp3E=bpxRender;bpxRender=function(){if(!BPX)BPX=bpxLoad();bp3Fix();const w=document.getElementById('bpxWrap');
+  if(w&&!(BPX.order||[]).filter(n=>BPX.vers[n]).length){const ed=bpxCanEdit(),why=bpxWhy();__bpxEd=ed;
+    w.innerHTML=`<div class="bx-bar"><b style="color:#17375E">📒 2027 사업계획 (3안 · V-1 / V2 / V3)</b></div>
+    <div style="padding:28px;text-align:center;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;line-height:1.9">
+     <div style="font-size:15px;font-weight:800;color:#17375E">이 PC에 사업계획 자료가 아직 없습니다</div>
+     <div class="hint">엑셀 사업계획 2개를 한 번에 고르면 3안을 바로 만듭니다 — <b>「…V2 단가-4.96.xlsx」 + 「…V4 단가-4.0.xlsx」</b> (영업판매계획 폴더)<br>
+       수량 기준 = V4 파일 · V-1 = 품목마스터 현재 단가 · V2 = −4.96% · V3 = −4% · 파일은 이 PC에서만 읽고 결과는 팀 저장소에 저장(마스터 PC 전용)</div>
+     <button class="btn primary" style="margin-top:12px${ed?'':';opacity:.75'}" onclick="bp3Pick2()">📥 엑셀 2개 불러와 3안 만들기</button> <button class="btn" style="margin-top:12px" onclick="bpxPick()">파일 1개만 (예전 방식)</button>
+     ${ed?'':`<div class="hint" style="margin-top:8px;color:#b45309">⚠ ${esc((why||{t:'마스터 PC(서승수 로그인)에서 불러와 주세요.'}).t)}<br>마스터 PC에서 불러오면 팀 저장소를 거쳐 이 PC에도 자동으로 나타납니다.</div>`}</div>`;return;}
+  return _bp3E.apply(this,arguments);};}catch(e){}
+/* ============ 2026-11-27 사업계획 제강 품목 ↔ 품목마스터 연결 ============
+   · 품목마다 품목마스터 품목을 짝지어 저장(r.pid) — ① 차월 예상실적에서 이미 연결한 사업계획 품목 ② 품명·규격·단중·단가 점수(확실·유력) ③ 후보(검토 필요)
+   · 짝지은 뒤 단중·기존 단가를 「마스터 따름」으로 정한 품목은 품목마스터를 고치면 사업계획이 바로 바뀜(r.mu / r.mb = 'm')
+   · 엑셀 값을 지키려면 「엑셀 유지」('x') · 정하지 않은 품목은 지금 값 그대로 */
+let BPMX={f:'diff',q:''};
+function bpmMasterPx(p){if(!p)return 0;let v=0;try{v=+priceAt(p.id,currentQuarterKey())||0;}catch(e){}if(!v)try{v=+prodLivePrice(p)||0;}catch(e){}return v;}
+function bpmBasis(p){return p&&p.unit==='ea'?'qty':'wt';}
+function bpmKey(eq,n,s){return eq+'|'+ncNz(String(n||'').replace(/\(.*?\)/g,''))+'|'+ncNz(s);}
+/* 자동 연결 */
+function bpmAuto(v,silent){if(!v)return {n:0};const seed={};try{BIZPLAN_ITEMS_SEED.forEach((it,i)=>{if(it.del)return;const pid=(NFA._pl||{})[i];if(pid&&prodById(pid))seed[bpmKey(it.eq,it.name,it.spec)]=pid;});}catch(e){}
+  const pool=lkPool(false);let a=0,b=0,c=0;
+  (v.dk||[]).forEach(r=>{if(r.pid&&prodById(r.pid))return;
+    const chk=()=>{const p=prodById(r.pid);if(p&&bpmSus(r,p).length)r.pa=1;};
+    const sp=seed[bpmKey(r.eq,r.name,r.spec)];if(sp){r.pid=sp;delete r.pa;chk();a++;return;}
+    let R=null;try{R=lkRank({name:r.name,spec:String(r.spec||''),uw:+r.uw||0,price:+r.base||+r.price||0,cat:lkCatB(r.eq)},pool,3);}catch(e){}
+    const t=R&&R.top[0];if(!t)return;if(R.grade==='sure'){r.pid=t.b.id;delete r.pa;chk();b++;}else if(R.grade==='likely'||(R.grade==='cand'&&t.s>=40)){r.pid=t.b.id;r.pa=1;c++;}});
+  if(!silent)toast('🔗 품목마스터 자동 연결 '+(a+b+c)+'건 (차월 예상실적 연결 '+a+' · 확실 '+b+' · 검토 필요 '+c+')');return {n:a+b+c,a,b,c};}
+/* 마스터 따름 적용(화면을 그릴 때마다 — 품목마스터를 고치면 바로 반영) */
+function bpmSync(v){if(!v||!v.dk)return 0;let n=0;
+  v.dk.forEach(r=>{const p=r.pid?prodById(r.pid):null;if(!p)return;
+    if(r.mu==='m'){const u=+p.uw||0;if(u>0&&Math.abs((+r.uw||0)-u)>1e-9){if(r.uwX==null)r.uwX=+r.uw||0;r.uw=u;n++;}if(r.uwm){r.uwmX=r.uwm;delete r.uwm;n++;}}
+    if(r.mb==='m'){const px=bpmMasterPx(p);if(px>0&&Math.abs((+r.base||0)-px)>=0.005){if(r.baseX==null)r.baseX=+r.base||0;r.base=px;delete r.est;n++;}
+}});
+  return n;}
+function bpmSet(i,k,val){if(!bpxCanEdit()){bpxWhyAct();return;}const P=bp3();if(!P)return;bp3Snap();const v=BPX.vers[P.base],r=v.dk[i];if(!r)return;
+  if(k==='pid'){r.pid=val||undefined;if(!val){delete r.pid;delete r.mu;delete r.mb;}delete r.pa;bpmUndo(r);}
+  else if(k==='mu'||k==='mb'){if(val==='m')r[k]='m';else{r[k]='x';bpmUndo(r,k);}}
+  else if(k==='ok')delete r.pa;
+  bpmSync(v);bpxPersist();bpxBodySoft();}
+function bpmUndo(r,k){if(!k||k==='mu'){if(r.uwX!=null){r.uw=r.uwX;delete r.uwX;}if(r.uwmX){r.uwm=r.uwmX;delete r.uwmX;}}
+  if(!k||k==='mb'){if(r.baseX!=null){r.base=r.baseX;delete r.baseX;}if(r.basisX!=null){r.basis=r.basisX;delete r.basisX;}}}
+function bpmAll(k,val,only){if(!bpxCanEdit()){bpxWhyAct();return;}const P=bp3();if(!P)return;const v=BPX.vers[P.base];
+  const A=bpmRows(v).filter(x=>x.p&&(!only||x[only])),L=val==='m'?A.filter(x=>!x.r.pa&&!x.sus.length):A,sk=A.length-L.length;if(!L.length){toast('해당 품목이 없습니다'+(sk?' (확인 필요 '+sk+'개 제외)':''));return;}
+  if(!confirm((k==='mu'?'단중':'기존 단가')+'을(를) '+L.length+'개 품목 「'+(val==='m'?'마스터 따름':'엑셀 유지')+'」으로 바꿀까요?'+(sk?'\n\n검토 필요·연결 의심(규격 다름, 1.5배 이상 차이) '+sk+'개는 빼고 적용합니다 — 표에서 하나씩 확인해 주세요.':'')+'\n(되돌리기 가능)'))return;
+  bp3Snap();L.forEach(x=>{const r=v.dk[x.i];if(val==='m')r[k]='m';else{r[k]='x';bpmUndo(r,k);}});bpmSync(v);bpxPersist();bpxBodySoft();}
+function bpmAutoBtn(){if(!bpxCanEdit()){bpxWhyAct();return;}const P=bp3();if(!P)return;bp3Snap();const r=bpmAuto(BPX.vers[P.base]);bpxPersist();bpxBodySoft();return r;}
+/* 행 정보: 엑셀(원래) 값 vs 마스터 값 */
+function bpmRows(v){return (v.dk||[]).map((r,i)=>{const p=r.pid?prodById(r.pid):null;const xu=r.uwX!=null?r.uwX:(+r.uw||0),xb=r.baseX!=null?r.baseX:(+r.base||0),xs=r.basisX!=null?r.basisX:r.basis;
+  const mu=p?+p.uw||0:0,mp=bpmMasterPx(p),ms=p?(p.unit?bpmBasis(p):xs):'';const t=bpxRowT(r);
+  return {r,i,p,xu,xb,xs,mu,mp,ms,dU:!!p&&mu>0&&Math.abs(xu-mu)>1e-6,dB:!!p&&mp>0&&Math.abs(xb-mp)>=0.5,dS:!!p&&xs!==ms,q:t.q,uwm:!!(r.uwm||r.uwmX),sus:p?bpmSus(r,p):[]};});}
+/* 연결이 의심스러운 경우(일괄 적용에서 제외): 규격 다름 · 단중·단가 1.5배 이상 차이 · 금액 기준(kg당/개당) 다름 */
+function bpmSpecOK(a,b){const A=ncNz(a),B=ncNz(b);if(!A||!B||A===B)return true;const s=x=>x.replace(/^[A-Z]+/,'');if(s(A)&&s(A)===s(B))return true;return A.length>=4&&B.indexOf(A)>=0||B.length>=4&&A.indexOf(B)>=0;}
+function bpmSus(r,p){const o=[];const xu=r.uwX!=null?r.uwX:(+r.uw||0),xb=r.baseX!=null?r.baseX:(+r.base||0),mu=+p.uw||0,mp=bpmMasterPx(p),R=(a,b)=>a>0&&b>0&&(a/b>1.5||b/a>1.5);
+  const near=(a,b)=>a>0&&b>0&&Math.abs(a/b-1)<=0.02;if(!bpmSpecOK(r.spec,p.spec)&&!(near(xu,mu)&&near(xb,mp)))o.push('규격 다름');if(R(xu,mu))o.push('단중 1.5배↑');if(R(xb,mp))o.push('단가 1.5배↑');if(p.unit&&(r.basisX||r.basis)!==bpmBasis(p)&&R(xb,mp))o.push('kg당/개당 다름');return o;}
+/* 영향: 엑셀 값 → 마스터 값으로 바꿀 때 V-1(기존 단가) 금액·중량 차이 */
+function bpmImpact(x){let w0=0,w1=0,a0=0,a1=0;const r=x.r;for(let k=0;k<12;k++){const q=+r.q[k]||0;if(!q)continue;const u0=(x.r.uwmX||x.r.uwm)?(+((x.r.uwmX||x.r.uwm)[k])||x.xu):x.xu,u1=x.mu>0?x.mu:x.xu;
+    w0+=q*u0;w1+=q*u1;a0+=(x.xs==='qty'?q:q*u0)*x.xb;a1+=(x.xs==='qty'?q:q*u1)*(x.mp||x.xb);}return {dw:w1-w0,da:a1-a0};}
+function bpmTab(){const P=bp3();if(!P)return '<div class="hint">3안 화면에서 사용합니다.</div>';const v=BPX.vers[P.base],ed=bpxCanEdit();bpmSync(v);
+  const R=bpmRows(v),f=BPMX.f,q=(BPMX.q||'').trim().toUpperCase();
+  const linked=R.filter(x=>x.p).length,rev=R.filter(x=>x.p&&x.r.pa).length,none=R.filter(x=>!x.p).length,dU=R.filter(x=>x.dU).length,dB=R.filter(x=>x.dB).length,dS=R.filter(x=>x.dS).length;
+  const fu=R.filter(x=>x.r.mu==='m').length,fb=R.filter(x=>x.r.mb==='m').length;
+  let IW=0,IA=0;const nS=R.filter(x=>x.p&&(x.r.pa||x.sus.length)).length;R.filter(x=>x.p&&!x.r.pa&&!x.sus.length).forEach(x=>{const m=bpmImpact(x);IW+=m.dw;IA+=m.da;});
+  const view=R.filter(x=>(f==='all'||(f==='diff'&&(x.dU||x.dB||x.dS))||(f==='none'&&!x.p)||(f==='rev'&&x.p&&(x.r.pa||x.sus.length))||(f==='same'&&x.p&&!x.dU&&!x.dB&&!x.dS))&&(!q||(x.r.name+' '+x.r.spec).toUpperCase().indexOf(q)>=0));
+  const chip=(k,l,n)=>`<button class="btn sm${f===k?' primary':''}" onclick="BPMX.f='${k}';bpxBodySoft()">${l} ${n}</button>`;
+  const opts=x=>{const cat=lkCatB(x.r.eq);return prodData.filter(p=>p.use!==0&&(!cat||p.cat===cat||p.id===x.r.pid)).sort((a,b)=>(a.name+a.spec).localeCompare(b.name+b.spec)).map(p=>`<option value="${p.id}"${p.id===x.r.pid?' selected':''}>${esc(p.name)} · ${esc(p.spec||'')} (${bpxN2(p.uw)}kg · ${Math.round(bpmMasterPx(p)).toLocaleString()})</option>`).join('');};
+  const sel=(x,k)=>{const cur=x.r[k]||'';return `<select class="selbox" style="font-size:11px;padding:1px 2px"${ed&&x.p?'':' disabled'} onchange="bpmSet(${x.i},'${k}',this.value)"><option value=""${cur===''?' selected':''}>미정</option><option value="m"${cur==='m'?' selected':''}>마스터 따름</option><option value="x"${cur==='x'?' selected':''}>엑셀 유지</option></select>`;};
+  const rows=view.map(x=>{const r=x.r,m=x.p?bpmImpact(x):{dw:0,da:0};const red='background:#fef2f2;color:#b91c1c;font-weight:700';
+    return `<tr><td>${esc(r.eq)}</td><td title="${esc(r.name)}" style="max-width:170px;overflow:hidden;text-overflow:ellipsis"><b>${esc(r.name)}</b></td><td>${esc(r.spec||'')}</td>
+      <td><select class="selbox" style="max-width:260px;font-size:11.5px"${ed?'':' disabled'} onchange="bpmSet(${x.i},'pid',this.value)"><option value="">— 연결 안 함 —</option>${opts(x)}</select>${x.p&&r.pa?` <span title="프로그램이 고른 후보입니다. 맞으면 ✔, 아니면 다시 고르세요" onclick="bpmSet(${x.i},'ok')" style="cursor:pointer;font-size:10.5px;background:#fef3c7;color:#b45309;border-radius:4px;padding:1px 5px;white-space:nowrap">검토 ✔</span>`:''}${x.sus.length?`<div style="font-size:10.5px;color:#b91c1c">⚠ ${x.sus.join(' · ')}</div>`:''}${ed&&(!x.p||x.sus.length||r.pa)?`<button class="btn sm" style="font-size:10.5px;padding:1px 6px;margin-top:2px" onclick="bpmAddMaster(${x.i})" title="품목마스터에 이 규격이 없을 때 — 사업계획 품명·규격·단중·단가로 새 품목을 만들고 연결">＋ 사업계획 기준으로 마스터 추가</button>`:''}</td>
+      ${''}<td class="n">${bpxN2(x.xu)}${x.uwm?'<span style="color:#b45309" title="엑셀 월별 단중">*</span>':''}</td><td class="n" style="${x.dU?red:''}">${x.p?bpxN2(x.mu):''}</td><td>${sel(x,'mu')}</td>
+      <td class="n">${bpxN0(x.xb)}${r.est||(r.baseX==null&&r.est)?'<span style="color:#b45309" title="마스터 단가가 없어 엑셀 단가로 추정한 값">ᵉ</span>':''}</td><td class="n" style="${x.dB?red:''}">${x.p?bpxN0(x.mp):''}</td><td>${sel(x,'mb')}</td>
+      <td style="font-size:11px;${x.dS?red:''}">${x.xs==='qty'?'개당':'kg당'}${x.p&&x.dS?' → '+(x.ms==='qty'?'개당':'kg당'):''}</td>
+      <td class="n">${bpxN2(x.q)}</td><td class="n ${m.dw>0?'up':m.dw<0?'dn':''}">${Math.abs(m.dw)>=1?(m.dw>0?'+':'')+bpxN1(m.dw/1000):''}</td><td class="n ${m.da>0?'up':m.da<0?'dn':''}">${Math.abs(m.da)>=5e4?(m.da>0?'+':'')+bpxN1(m.da/1e6):''}</td></tr>`;}).join('');
+  return `<div class="bx-cards">
+     <div class="bx-card"><div class="l">연결</div><div class="v">${linked}<span style="font-size:12px"> / ${R.length}품목</span></div><div class="d">미연결 ${none} · 확인 필요 ${nS}</div></div>
+     <div class="bx-card"><div class="l">엑셀 ↔ 마스터 차이</div><div class="v">${dU+dB}<span style="font-size:12px">건</span></div><div class="d">단중 ${dU} · 기존 단가 ${dB} · 금액 기준 ${dS}</div></div>
+     <div class="bx-card"><div class="l">마스터 값으로 바꾸면 (V-1 · 확인 필요 ${nS}개 제외)</div><div class="v ${IA<0?'dn':IA>0?'up':''}">${IA>0?'+':''}${bpxN1(IA/1e6)}<span style="font-size:12px">백만</span></div><div class="d">중량 ${IW>0?'+':''}${bpxN1(IW/1000)}톤</div></div>
+     <div class="bx-card"><div class="l">마스터 따름</div><div class="v">${fu}<span style="font-size:12px"> 단중</span> · ${fb}<span style="font-size:12px"> 단가</span></div><div class="d">품목마스터를 고치면 바로 반영</div></div></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">${chip('diff','차이 있음',R.filter(x=>x.dU||x.dB||x.dS).length)}${chip('rev','확인 필요',R.filter(x=>x.p&&(x.r.pa||x.sus.length)).length)}${chip('none','미연결',none)}${chip('same','같음',R.filter(x=>x.p&&!x.dU&&!x.dB&&!x.dS).length)}${chip('all','전체',R.length)}
+     <input class="bi t" style="width:160px" placeholder="품명·규격 검색" value="${esc(BPMX.q)}" oninput="BPMX.q=this.value;clearTimeout(window.__bpmQ);window.__bpmQ=setTimeout(bpxBodySoft,250)"><span style="flex:1"></span>
+     ${ed?`<button class="btn sm primary" onclick="bpmAutoBtn()">🔗 자동 연결</button><span class="ddw"><button class="btn sm" onclick="ddT(this,event)">일괄 ▾</button><div class="ddm">
+       <button class="ddi" onclick="bpmAll('mu','m')">단중 모두 「마스터 따름」<small>연결된 품목 전부 — 품목마스터 단중으로 계산</small></button><button class="ddi" onclick="bpmAll('mb','m')">기존 단가 모두 「마스터 따름」<small>V-1 단가 = 품목마스터 현재 분기 단가 · V2·V3는 그 값 × (1 − 인하율)</small></button>
+       <button class="ddi" onclick="bpmAll('mu','x','dU')">단중 차이 품목 「엑셀 유지」</button><button class="ddi" onclick="bpmAll('mb','x','dB')">단가 차이 품목 「엑셀 유지」</button></div></span>`:''}</div>
+   <div class="hint" style="margin-bottom:6px;line-height:1.7">빨간 칸 = 엑셀과 마스터 값이 다름 · <b>＋ 사업계획 기준으로 마스터 추가</b> = 마스터에 그 규격이 없을 때 새 품목으로 추가·연결 · ⚠ = 연결 확인 필요(일괄 적용 제외) · 금액 기준(kg당/개당)은 엑셀 그대로 · <b>마스터 따름</b> = 품목마스터 값으로 계산(마스터를 고치면 바로 반영) · <b>엑셀 유지</b> = 엑셀 값 그대로 · 미정 = 지금 값 그대로<br>
+     영향 = 마스터 값으로 바꿀 때의 연 중량(톤)·V-1 금액(백만원) 변화 · 단중 * = 엑셀 월별 단중(마스터 따름이면 단일 단중으로 바뀜) · ᵉ = 마스터 단가가 없어 엑셀로 추정한 기존 단가</div>
+   <div class="bx-tw"><table class="bx"><thead><tr><th>설비</th><th>품명</th><th>규격</th><th>품목마스터 연결</th><th>단중 엑셀</th><th>단중 마스터</th><th>단중</th><th>기존단가 엑셀</th><th>마스터 단가</th><th>단가</th><th>금액 기준</th><th>연 수량</th><th>영향 중량(톤)</th><th>영향 금액(백만)</th></tr></thead>
+   <tbody>${rows||'<tr><td colspan="14" class="hint">해당 품목이 없습니다.</td></tr>'}</tbody></table></div>`;}
+/* 3안 화면에 탭 추가 · 화면을 그릴 때 마스터 따름 반영 · 처음 1회 자동 연결 */
+try{const ix=BP3_TABS.findIndex(x=>x[0]==='dk');BP3_TABS.splice(ix+1,0,['pm','🔗 품목마스터 연결']);}catch(e){}
+try{const _bpmB=bpxBody;bpxBody=function(){const P=bp3();if(P&&BPXT==='pm'){const b=document.getElementById('bpxBody');if(!b)return;try{b.innerHTML=bpmTab();}catch(e){b.innerHTML='<div class="hint">표시 오류: '+esc(e.message)+'</div>';console.error(e);}return;}return _bpmB.apply(this,arguments);};}catch(e){}
+try{const _bpmR=bpxRender;bpxRender=function(){try{if(!BPX)BPX=bpxLoad();bp3Init();const P=bp3();if(P){const v=BPX.vers[P.base];if(!P.pm1&&bpxCanEdit()){P.pm1=1;bpmAuto(v,true);bpxPersist();}if(bpmSync(v)&&bpxCanEdit())bpxPersist();}}catch(e){console.warn(e);}return _bpmR.apply(this,arguments);};}catch(e){}
+/* 2026-11-27: 사업계획 기준으로 품목마스터에 추가 — 마스터에 그 규격·품목이 없을 때(품명·규격·단중·기존 단가·kg당/개당을 사업계획 값으로) → 바로 연결·마스터 따름 */
+function bpmAddMaster(i){if(!bpxCanEdit()){bpxWhyAct();return;}if(typeof msgBlocked==='function'&&msgBlocked()){try{msgAlert();}catch(e){}return;}
+  const P=bp3();if(!P)return;const v=BPX.vers[P.base],r=v.dk[i];if(!r)return;const cat=lkCatB(r.eq)||'공통',nm=String(r.name||'').trim(),sp=String(r.spec||'').trim();
+  const uw=r.uwX!=null?+r.uwX:(+r.uw||0),px=Math.round(r.baseX!=null?+r.baseX:(+r.base||0)),unit=(r.basisX||r.basis)==='qty'?'ea':'kg';
+  const dup=prodData.find(p=>p.use!==0&&p.cat===cat&&ncNz(p.name)===ncNz(nm)&&ncNz(p.spec)===ncNz(sp));
+  if(dup){if(!confirm('품목마스터에 같은 품목이 이미 있습니다.\n\n  '+dup.name+' · '+(dup.spec||'')+' ('+(+dup.uw||0)+'kg · '+Math.round(bpmMasterPx(dup)).toLocaleString()+'원)\n\n이 품목에 연결할까요?'))return;bp3Snap();r.pid=dup.id;delete r.pa;bpmSync(v);bpxPersist();bpxBodySoft();return;}
+  const cur=r.pid?prodById(r.pid):null;
+  if(!confirm('품목마스터에 사업계획 기준으로 새 품목을 추가하고 연결합니다.\n\n  설비: '+cat+'\n  품명: '+nm+'\n  규격: '+(sp||'(없음)')+'\n  단중: '+uw+' kg\n  단가: '+px.toLocaleString()+'원 ('+(unit==='ea'?'개당':'kg당')+')'+(r.est?' ※ 엑셀 단가로 추정한 값 — 확인 필요':'')
+    +(cur?'\n\n※ 지금 연결된 「'+cur.name+' · '+(cur.spec||'')+'」은 그대로 두고 새 품목으로 바꿔 연결합니다.':'')+'\n\n고객사 자재코드·원단위 연동은 품목마스터·연동 센터에서 이어서 하면 됩니다. 계속할까요?'))return;
+  bp3Snap();const id='p'+Date.now()+'_'+Math.floor(Math.random()*1e4);
+  prodData.unshift({id,cat,gubun:'제품',name:nm,mix:'',spec:sp,uw,price:px,kind:'',use:1,unit,since:currentQuarterKey(),_new:1,src:'사업계획'});
+  try{saveProd();}catch(e){}try{renderProdMaster();}catch(e){}
+  r.pid=id;delete r.pa;r.mu='m';r.mb='m';bpmSync(v);bpxPersist();bpxBodySoft();toast('품목마스터에 「'+nm+' '+sp+'」을(를) 추가하고 연결했습니다');}
+/* ============ 2026-11-30 화면 깜빡임 완화 — 팀 자료를 받을 때마다 화면 전체를 다시 그리던 것을 묶어서(최소 4초 간격) · 입력 중에는 미룸 ============
+   팀 자료가 짧은 간격으로 계속 들어오면(다른 기기와 저장이 오가는 경우 등) 판매실적분석처럼 큰 화면이 계속 다시 그려져 깜빡였다.
+   1분에 8번 이상이면 팀 공유 기록에 남겨 원인을 찾을 수 있게 함 */
+(function(){try{const _r=fbRerender;let last=0,tm=0,cnt=[],pend=false;
+  const run=()=>{pend=false;const a=document.activeElement;
+    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest('.content')&&!a.readOnly){pend=true;clearTimeout(tm);tm=setTimeout(run,1500);return;}
+    last=Date.now();try{_r();}catch(e){console.warn(e);}try{if(typeof xlPaintAll==='function')xlPaintAll();}catch(e){}};
+  fbRerender=function(){const now=Date.now();cnt.push(now);cnt=cnt.filter(t=>now-t<60000);window.__fbrN=cnt.length;
+    if(cnt.length===8){try{syncLog('⚠ 팀 자료 수신으로 화면 다시 그리기가 1분에 '+cnt.length+'회 — 화면 깜빡임(다른 기기와 같은 자료를 번갈아 저장하는지 확인)');}catch(e){}}
+    const gap=now-last;if(pend)return;
+    if(gap<4000){pend=true;clearTimeout(tm);tm=setTimeout(run,4000-gap);return;}
+    run();};
+}catch(e){console.warn('fbr',e);}})();
+/* 2026-11-30: 깜빡임의 실제 모양 — 표를 다시 그린 직후 0.06초 뒤에야 엑셀식 색(계획 파랑·실적 초록·달성율)을 칠해서, 다시 그릴 때마다 색 없는 표가 한 번 보였다.
+   → 다시 그린 바로 그 자리에서 색을 칠해 색 없는 순간이 보이지 않게 함 */
+/* 판매실적분석·차월 예상실적 함수는 뒤쪽 스크립트에 있으므로 페이지를 다 읽은 뒤 감싼다 */
+window.addEventListener('DOMContentLoaded',function(){try{['spRender','nfRender','spRenderAll'].forEach(fn=>{const f=window[fn];if(typeof f!=='function')return;
+  window[fn]=function(){const r=f.apply(this,arguments);try{if(typeof xlPaintAll==='function')xlPaintAll();}catch(e){}return r;};});}catch(e){console.warn('fbr paint',e);}});
 /* ============ 2026-11-25 근태 달력 — 날짜별 휴가·반차·조퇴·출장 현황 (포항·인천, PC·모바일) ============
    팀 일정 달력과 같은 모양으로, 휴가원(결재 완료 + 결재 중)을 날짜 칸에 이름·종류로 표시한다.
    · 위치: 근태 관리 → 결재함 바로 아래 「📅 근태 달력」 / 인천사업소 근태·결재 → 결재함 아래 / 모바일 홈 → 결재함 아래
@@ -38758,7 +38893,7 @@ async function spAutoCm(blk,p0){
   if(!A){toast('사업계획·입고 실적 데이터가 없어 자동 작성할 수 없습니다');return;}
   const cm=spCmGet(p)[blk]||{};
   if((cm.prod||cm.inc||cm.dec)&&!confirm('「'+A.lab+(blk==='cum'?'':' 실적')+'」 COMMENT에 이미 입력된 내용이 있습니다.\n사업계획 대비 품목별 자동 작성 내용으로 바꾸시겠습니까?'))return;
-  await spMut(spAnchorId(p),rr=>{rr.cm=rr.cm||{};rr.cm[blk]={prod:A.prod,inc:A.inc,dec:A.dec};});
+  if(await spMut(spAnchorId(p),rr=>{rr.cm=rr.cm||{};rr.cm[blk]={prod:A.prod,inc:A.inc,dec:A.dec};})===false)return;
   toast(A.lab+' COMMENT를 사업계획 대비 품목 증감으로 자동 작성했습니다');spRenderAll();try{if(typeof curView!=='undefined'&&curView==='dtkrpt')dtkRender();}catch(e){}
 }
 async function spAutoCmBoth(p){   // 월말 보고자료 화면: 당월(기간) 실적 + 누적 실적 COMMENT 동시 작성
@@ -45467,8 +45602,8 @@ function spRecGet(id){return planActualData.find(x=>x.id===id)||null;}
 async function spMut(id,fn,opt){
   // 2026-11-03: 최종자료 확정된 기간은 수정 잠금(해제 후 수정). 확정 기간의 '다음 기간 예상 입력(fc)'도 함께 잠근다.
   {const r0=planActualData.find(x=>x.id===id);let lk=!!(r0&&r0.fin)&&opt!=='fin';
-   if(!lk&&opt!=='fin'&&/^\d{4}-\d{2}$/.test(id)&&/\.fc\b/.test(String(fn))){const y0=+id.slice(0,4),m0=+id.slice(5,7),pr=planActualData.find(x=>x.id===(m0>1?spYm(y0,m0-1):spYm(y0-1,12)));lk=!!(pr&&pr.fin);}
-   if(lk){toast('🔒 최종 확정된 자료입니다 — [확정 해제] 후 수정할 수 있습니다');try{spRenderAll();}catch(e){}return;}}
+   if(!lk&&opt!=='fin'&&/^\d{4}-\d{2}$/.test(id)&&/\.fc\b/.test(String(fn).replace(/cm\.fc\b/g,''))){const y0=+id.slice(0,4),m0=+id.slice(5,7),pr=planActualData.find(x=>x.id===(m0>1?spYm(y0,m0-1):spYm(y0-1,12)));lk=!!(pr&&pr.fin);}
+   if(lk){toast('🔒 최종 확정된 자료입니다 — [확정 해제] 후 수정할 수 있습니다');try{spRenderAll();}catch(e){}return false;}}
   try{nfClear();}catch(e){}
   let r=planActualData.find(x=>x.id===id);
   if(!r){r=/^\d{4}-\d{2}$/.test(id)?planActualRow(id):{id:id};planActualData.push(r);}
@@ -46679,7 +46814,7 @@ async function nfWriteComments(q){
   const A=nfAnalysis(q);if(!A){toast('자동 분석을 만들 수 없습니다(사업계획·생산량 확인)');return;}
   const p=nfPrev(q),r=spRecGet(spAnchorId(p)),cm=(r&&r.cm&&r.cm.fc)||{};
   if((cm.prod||cm.inc||cm.dec)&&!confirm(spLabel(p)+' 실적 보고의 "'+spLabel(q,true)+' 예상 실적" 코멘트에 이미 입력된 내용이 있습니다.\n자동 작성 내용으로 바꾸시겠습니까?'))return;
-  await spMut(spAnchorId(p),rr=>{rr.cm=rr.cm||{};rr.cm.fc={prod:A.prod,inc:A.inc,dec:A.dec};});
+  if(await spMut(spAnchorId(p),rr=>{rr.cm=rr.cm||{};rr.cm.fc={prod:A.prod,inc:A.inc,dec:A.dec};})===false)return;
   toast(spLabel(q)+' 예상 코멘트를 자동으로 작성했습니다');spRenderAll();
 }
 function nfAutoHtml(q){
