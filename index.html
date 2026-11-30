@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.11.30-1700">
+<meta name="app-build" content="2026.11.30-1900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26944,6 +26944,20 @@ function bpmAddMaster(i){if(!bpxCanEdit()){bpxWhyAct();return;}if(typeof msgBloc
 /* 판매실적분석·차월 예상실적 함수는 뒤쪽 스크립트에 있으므로 페이지를 다 읽은 뒤 감싼다 */
 window.addEventListener('DOMContentLoaded',function(){try{['spRender','nfRender','spRenderAll'].forEach(fn=>{const f=window[fn];if(typeof f!=='function')return;
   window[fn]=function(){const r=f.apply(this,arguments);try{if(typeof xlPaintAll==='function')xlPaintAll();}catch(e){}return r;};});}catch(e){console.warn('fbr paint',e);}});
+/* ============ 2026-11-30 동국제강 기타(공사물량) — 보수계획표에 없는 공사 물량을 차월 예상에 따로 입력 ============
+   저장: 그 달 기록 fc.dgx = {a:금액(백만원), w:중량(톤), memo} · 동국제강 예상(spFc 'dg')에 더해 판매실적분석·합계에 반영 */
+function spDgx(y,m){try{const r=spRecGet(spYm(y,m)),x=r&&r.fc&&r.fc.dgx;if(!x)return null;const a=+x.a||0,w=+x.w||0;if(!a&&!w)return null;return {a,w,memo:String(x.memo||'')};}catch(e){return null;}}
+async function spSetDgx(y,m,f,val){
+  await spMut(spYm(y,m),r=>{r.fc=r.fc||{};const d=r.fc.dgx=r.fc.dgx||{};if(f==='memo')d.memo=String(val||'').trim();else d[f]=(String(val).trim()===''?null:+String(val).replace(/[,\s]/g,''));
+    if(!(+d.a)&&!(+d.w)&&!d.memo)delete r.fc.dgx;});
+  try{nfClear();}catch(e){}spRenderAll();}
+function nfDgxRow(y,m,x,tot,v1,nvF,nr1){const r=spRecGet(spYm(y,m))||{},d=(r.fc&&r.fc.dgx)||{},a=+d.a||0,w=+d.w||0;tot.dgx.fa+=a;tot.dgx.fw+=w;
+  const has=v=>v!=null&&v!=='';
+  const inp=(f,v,wd)=>`<input type="number" step="any" class="iinp" style="width:${wd||96}px;${has(v)&&+v?'background:#fef08a;font-weight:700':''}" value="${has(v)&&+v?v:''}" placeholder="0" onchange="spSetDgx(${y},${m},'${f}',this.value)">`;
+  const memo=x?esc(d.memo||''):`<input class="iinp" style="width:150px;text-align:left" value="${esc(d.memo||'')}" placeholder="공사명·내용 (예: 형강 TD 대수리)" onchange="spSetDgx(${y},${m},'memo',this.value)">`;
+  return `<tr><td style="padding-left:18px">└ 동국제강 기타(공사물량)</td>${v1(0)}${x?v1(a):`<td class="n">${inp('a',d.a)}</td>`}<td class="n" style="${spCls(a)}">${x?nr1(a):nvF(a)}</td>${v1(0)}${x?v1(w):`<td class="n">${inp('w',d.w)}</td>`}<td class="n" style="${spCls(w)}">${x?nr1(w):nvF(w)}</td><td style="font-size:11px">${memo}</td></tr>`;}
+function nfDgxLine(q){let a=0,w=0;const M=[];try{spMonths(q).forEach(m=>{const d=spDgx(q.y,m);if(d){a+=d.a;w+=d.w;if(d.memo)M.push(d.memo);}});}catch(e){}
+  if(!(a||w))return '';return `- 동국제강 기타(공사물량) ${a>0?'+':''}${Math.round(a)}백만원${w?'·'+Math.round(w)+'톤':''}${M.length?' ('+M.join(' · ')+')':''}`;}
 /* ============ 2026-11-25 근태 달력 — 날짜별 휴가·반차·조퇴·출장 현황 (포항·인천, PC·모바일) ============
    팀 일정 달력과 같은 모양으로, 휴가원(결재 완료 + 결재 중)을 날짜 칸에 이름·종류로 표시한다.
    · 위치: 근태 관리 → 결재함 바로 아래 「📅 근태 달력」 / 인천사업소 근태·결재 → 결재함 아래 / 모바일 홈 → 결재함 아래
@@ -45779,7 +45793,8 @@ function nfPriceFx(y,m,k,base){   // 예상 금액(백만원, 사업계획 단�
   const r=R[k]&&R[k].r;if(!r)return null;
   return {a:base*r,rates:{x:r},ms:R.ms};
 }
-function spFc(y,m,k){
+function spFc(y,m,k){const f=spFcB(y,m,k);if(k!=='dg'||!f)return f;const x=spDgx(y,m);if(!x)return f;return Object.assign({},f,{a:(+f.a||0)+x.a,w:(+f.w||0)+x.w,src:f.src+'+기타',dgx:x});}
+function spFcB(y,m,k){
   const f=spFc0(y,m,k);
   try{
     if(!NF_PRICE_ON||!f||!(f.a>0)||!(k==='dg'||k==='po1'||k==='rt'))return f;
@@ -46772,9 +46787,15 @@ function nfAnalysis(q){
       prod.push(open.length?`- ※ ${open.join('·')}월 대보수 예정 — 보수 이벤트 미입력(활동량 계획에서 입력 필요)`:`- 대보수 ${mj.join('·')}월 예정`);}}catch(e){}
   const RC=nfRecon(q),items=[];
   if(D.ok){
-    items.push({k:'LD',a:RC.C.LD,t:`사업계획 대비 래들 신축·보수 내화물 사용량`});
+    const NN=RC.N||{},WW=RC.W||{},cn=(v,u)=>Math.abs(v)>=0.5?nfSg(Math.round(v),0)+u:'',wt=k=>N1w(WW[k]),N1w=v=>(v!=null&&Math.abs(v)>=0.5)?' '+nfSg(Math.round(v),0)+'톤 ·':'';
+    if(NN.act){const ld=[cn(NN.ldNew,'대')?'신축 '+cn(NN.ldNew,'대'):'',cn(NN.ldCone,'건')?'콘보수 '+cn(NN.ldCone,'건'):'',cn(NN.ldSL,'건')?'S/L보수 '+cn(NN.ldSL,'건'):'',cn(NN.ldEtc,'건')?'기타 보수 '+cn(NN.ldEtc,'건'):''].filter(Boolean);
+      items.push({k:'LD',a:RC.C.LD,t:(ld.length?`사업계획 대비 래들 ${ld.join(' · ')}${/대$/.test(ld[ld.length-1])?'로':'으로'} `:'사업계획 대비 ')+`래들 신축·보수 내화물 사용량${wt('LD')}`});
+      items.push({k:'EAF',a:RC.C.EAFo,t:`제강 생산량 ${Math.abs(dd)<1?'계획 수준':nfSg(dd,0)+'톤(조업 CH '+nfSg(D.CHf-D.CHp,0)+'CH) '+(dd>0?'증가':'감소')}에 따른 전기로 내화물 사용량${wt('EAFo')}`});
+      const td=[cn(NN.td150,'대')?'150각 '+cn(NN.td150,'대'):'',cn(NN.tdBL,'대')?'B/L·BB '+cn(NN.tdBL,'대'):'',cn(NN.tdEtc,'대')?'기타 '+cn(NN.tdEtc,'대'):''].filter(Boolean);
+      items.push({k:'TD',a:RC.C.TD,t:(td.length?`턴디쉬 보수 ${td.join(' · ')}${/대$/.test(td[td.length-1])?'로':'으로'} `:'')+`턴디쉬 내화물 사용량${wt('TD')}`});}
+    else{items.push({k:'LD',a:RC.C.LD,t:`사업계획 대비 래들 신축·보수 내화물 사용량`});
     items.push({k:'EAF',a:RC.C.EAFo,t:`제강 생산량 ${Math.abs(dd)<1?'계획 수준에 따른':nfSg(dd,0)+'톤(조업 CH '+nfSg(D.CHf-D.CHp,0)+'CH) '+(dd>0?'증가':'감소')+'에 따른'} 전기로 내화물 사용량`});
-    items.push({k:'TD',a:RC.C.TD,t:`턴디쉬 내화물`});
+    items.push({k:'TD',a:RC.C.TD,t:`턴디쉬 내화물`});}
     const man=k=>ms.some(m=>{const r=NFA[nfYm(q.y,m)];return r&&nfaHas(r[k]);}),sim=D.months.some(o=>o.eaf&&o.eaf.ok);
     [['roj','ROJ','로저전극'],['bal','BAL','발코니 보수']].forEach(([k,K,lab])=>{
       if(!(D[k].p>0||D[k].f>0||Math.abs(RC.C[K])>=thr))return;
@@ -46789,12 +46810,13 @@ function nfAnalysis(q){
   if(D.ok||Math.abs(RC.C.PLD)+Math.abs(RC.C.PTD)+Math.abs(RC.C.PEAF)>0){   // 2026-11-04: 단가 인상(인하) 효과 — 최근 실적 평균단가 변동률 반영분
     let PR=null;try{PR=nfPriceRates(q.y,ms[0]);}catch(e){}
     [['PLD','래들 신축·보수 내화물','LD'],['PTD','턴디쉬 내화물','TD'],['PEAF','전기로 내화물','EAF']].forEach(([K,lab,g])=>{
-      const v=RC.C[K];if(!v)return;const r=PR&&PR[g]?PR[g].r:0;
+      const v=RC.C[K];if(!v)return;const r=(RC.PB&&RC.PB[g])?v/RC.PB[g]:(PR&&PR[g]?PR[g].r:0);
       items.push({k:K,a:v,px:1,sfx:Math.abs(r)>=0.0005?` (평균단가 ${nfSg(r*100,1)}%)`:'',t:`단가 ${v>0?'인상':'인하'}으로 ${lab}`});});
   }
+  {let DX=0;const DM=[];try{ms.forEach(m=>{const d=spDgx(q.y,m);if(d){DX+=d.a;if(d.memo)DM.push(d.memo);}});}catch(e){}if(Math.abs(DX)>=0.05){items.push({k:'DGX',a:DX,t:'동국제강 기타(공사물량'+(DM.length?' · '+DM.join(' · '):'')+')'});RC.res-=DX;}}
   if(Math.abs(RC.res)>=thr){
     const sr=[...RC.srcs];
-    items.push({k:'RES',a:RC.res,t:sr.length?`직접 입력한 제강 예상값(${sr.join('/')})과 사업계획의 차이`:`개별 항목에 반영되지 않은 잔여 조정(반올림·기타)`});
+    items.push({k:'RES',a:RC.res,t:RC.adj?`직접 입력한 제강 예상값 보정(활동량 계산 대비)`:sr.length?`직접 입력한 제강 예상값(${sr.join('/')})과 사업계획의 차이`:`개별 항목에 반영되지 않은 잔여 조정(반올림·기타)`});
   }
   let VF={inc:[],dec:[],flat:[],items:[],tot:{p:0,f:0}};try{VF=vcFcLines(q);}catch(e){}
   // ── 합계 맞춤: 제강 구성요소 + 포스코·시중 = 전체 예상 − 사업계획 ──
@@ -46933,18 +46955,18 @@ function nfaLinkNames(kind,y,ms){   // 연결 품목 중 계획 금액이 큰 �
   return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,2).join('·');
 }
 function nfRecon(q){   // 동국제강(제강) 예상 − 사업계획 차이를 설비·교체 이벤트별 구성요소로 분해 (구성요소 합 + 잔여 = 총 차이)
-  const ms=spMonths(q),y=q.y,C={LD:0,TD:0,EAFo:0,ROJ:0,BAL:0,DIV:0,PLD:0,PTD:0,PEAF:0},R={P:0,F:0,res:0,srcs:new Set()};
+  const ms=spMonths(q),y=q.y,C={LD:0,TD:0,EAFo:0,ROJ:0,BAL:0,DIV:0,PLD:0,PTD:0,PEAF:0,PX:0},R={P:0,F:0,res:0,srcs:new Set(),PB:{}},W={LD:0,TD:0,EAFo:0,ROJ:0,BAL:0},N={ldNew:0,ldCone:0,ldSL:0,ldEtc:0,td150:0,tdBL:0,tdEtc:0,act:0};
   ms.forEach(m=>{
     const pl=spPlan(y,m,'dg'),fc=spFc(y,m,'dg'),pxv=fc.px||0,d=fc.a-pl.a-pxv;R.P+=pl.a;R.F+=fc.a;
     if(pxv&&fc.pxd&&fc.pxd.parts){C.PLD+=fc.pxd.parts.LD;C.PTD+=fc.pxd.parts.TD;C.PEAF+=fc.pxd.parts.EAF;}
     let part=null;
-    if(/활동량/.test(fc.src)){try{const o=nfaCalcMonth(y,m);if(o){const sA=o.T.pa>0?o.planA/o.T.pa:1;part={LD:0,TD:0,EAFo:0,ROJ:0,BAL:0,DIV:0};
-      o.rows.forEach(r=>{const k=r.eq==='LD'?'LD':r.eq==='TD'?'TD':(r.lk==='roj'?'ROJ':r.lk==='bal'?'BAL':'EAFo');part[k]+=(r.fa+(r.dv||0)-r.pa)*sA;part.DIV-=(r.dv||0)*sA;});}}catch(e){}}
+    if(/활동량/.test(fc.src)||(/^수정/.test(fc.src)&&(R.adj=true))){try{const o=nfaCalcMonth(y,m);if(o){const sA=o.T.pa>0?o.planA/o.T.pa:1;part={LD:0,TD:0,EAFo:0,ROJ:0,BAL:0,DIV:0};
+      o.rows.forEach(r=>{const k=r.eq==='LD'?'LD':r.eq==='TD'?'TD':(r.lk==='roj'?'ROJ':r.lk==='bal'?'BAL':'EAFo');const pe=R.adj?(+r.pe||0):0;part[k]+=(r.fa+(r.dv||0)-r.pa-pe)*sA;if(pe){const g=r.eq==='LD'?'LD':r.eq==='TD'?'TD':'EAF';C['P'+g]+=pe*sA;part.PX=(part.PX||0)+pe*sA;R.PB[g]=(R.PB[g]||0)+(r.fa-pe)*sA;}part.DIV-=(r.dv||0)*sA;W[k]+=(r.fw+(r.dvw||0)-r.pw)*(o.T.pw>0?o.planW/o.T.pw:1);});N.act++;Object.keys(o.info||{}).forEach(c=>{const i=o.info[c],d=(+o.cnt[c]||0)-(+o.pbase[c]||0);if(!d)return;const nm=String(i.name||'');if(i.eq==='ladle'){if(c==='NEW')N.ldNew+=d;else if(/콘/.test(nm))N.ldCone+=d;else if(/SL|S\/L/i.test(nm))N.ldSL+=d;else N.ldEtc+=d;}else if(i.eq==='tundish'){if(c==='TD150_GEN')N.td150+=d;else if(c==='TDBLBB_GEN')N.tdBL+=d;else N.tdEtc+=d;}});}}catch(e){}}
     else if(/^자동/.test(fc.src)){try{const o=nfMonth(y,m);if(o&&o.ok)part={LD:o.dA.LD,TD:o.dA.TD,EAFo:o.dA.EAFch,ROJ:o.dA.ROJ,BAL:o.dA.BAL,DIV:o.dA.DIV||0};}catch(e){}}
     if(part){let s=0;Object.keys(part).forEach(k=>{C[k]+=part[k];s+=part[k];});R.res+=d-s;}
     else{R.res+=d;R.srcs.add(String(fc.src).replace(/\+단가$/,''));}
   });
-  R.C=C;R.d=R.F-R.P;return R;
+  R.C=C;R.W=W;R.N=N;R.d=R.F-R.P;return R;
 }
 function nfaLinkDlg(){
   const LK=nfaLinks(),rows=[];
@@ -47445,27 +47467,28 @@ function nfTbl(p,x){
   const v1=v=>x?`<td style="mso-number-format:'${nfaRound()?'#,##0':'#,##0.0'}';text-align:center">${nr1(v)}</td>`:`<td class="n">${nvF(v)}</td>`;
   let t=x?`<table border="1"><tr><td colspan="9" style="font-size:14pt;font-weight:bold;border:none">■ 포항사업소 ${esc(spLabel(p))} 예상 실적 (단위: 백만원 · 톤)</td></tr>`:`<table class="bomtbl nfa-t" style="min-width:auto">`;
   t+=`<tr>${th('월')}${th('구분')}${th('계획금액')}${th('예상금액')}${th('증감')}${th('계획중량')}${th('예상중량')}${th('증감')}${th('출처')}</tr>`;
-  const tot={};SP_CATS.forEach(c=>tot[c.k]={pa:0,fa:0,pw:0,fw:0});let pp=0,pf=0;
+  const tot={};SP_CATS.forEach(c=>tot[c.k]={pa:0,fa:0,pw:0,fw:0});tot.dgx={pa:0,fa:0,pw:0,fw:0};let pp=0,pf=0;
   ms.forEach(m=>{
     const r=spRecGet(spYm(p.y,m))||{};
     const pr=spProdPlan(p.y,m),pfv=spProdFc(p.y,m);pp+=pr;pf+=pfv.v;
     const prodCell=x?`<td style="mso-number-format:'#,##0';text-align:center">${Math.round(pfv.v)}</td>`:`<td class="n"><input type="number" step="any" class="iinp" style="width:96px;${pfv.src==='수정'?'background:#fef08a;font-weight:700':''}" value="${pfv.src==='수정'?pfv.v:''}" placeholder="${Math.round(pr)}" onchange="spSetFc(${p.y},${m},'prod','',this.value)"></td>`;
-    t+=`<tr style="${x?'':'background:#f8fafc'}"><td rowspan="${SP_CATS.length+1}" style="font-weight:800;text-align:center">${m}월</td><td>제강생산량(톤)</td>${x?`<td style="mso-number-format:'#,##0';text-align:center">${Math.round(pr)}</td>`:`<td class="n">${spN(pr)}</td>`}${prodCell}<td class="n" style="${spCls(pfv.v-pr)}">${x?Math.round(pfv.v-pr):spN(pfv.v-pr)}</td><td></td><td></td><td></td><td style="font-size:11px;color:var(--muted)">${esc(pfv.src)}</td></tr>`;
+    t+=`<tr style="${x?'':'background:#f8fafc'}"><td rowspan="${SP_CATS.length+2}" style="font-weight:800;text-align:center">${m}월</td><td>제강생산량(톤)</td>${x?`<td style="mso-number-format:'#,##0';text-align:center">${Math.round(pr)}</td>`:`<td class="n">${spN(pr)}</td>`}${prodCell}<td class="n" style="${spCls(pfv.v-pr)}">${x?Math.round(pfv.v-pr):spN(pfv.v-pr)}</td><td></td><td></td><td></td><td style="font-size:11px;color:var(--muted)">${esc(pfv.src)}</td></tr>`;
     SP_CATS.forEach(c=>{
-      const f=spFc(p.y,m,c.k);tot[c.k].pa+=f.pa;tot[c.k].fa+=f.a;tot[c.k].pw+=f.pw;tot[c.k].fw+=f.w;
+      const f0=spFc(p.y,m,c.k),xx0=c.k==='dg'?spDgx(p.y,m):null,f=xx0?Object.assign({},f0,{a:f0.a-xx0.a,w:f0.w-xx0.w,src:String(f0.src).replace(/\+기타$/,'')}):f0;tot[c.k].pa+=f.pa;tot[c.k].fa+=f.a;tot[c.k].pw+=f.pw;tot[c.k].fw+=f.w;
       const sa=(r.fc&&r.fc[c.k]&&r.fc[c.k].a!=null&&r.fc[c.k].a!==''),sw=(r.fc&&r.fc[c.k]&&r.fc[c.k].w!=null&&r.fc[c.k].w!=='');
       const edA=!x?`<input type="number" step="any" class="iinp" style="width:96px;${(sa||f.src==='수정(전월 입력)'||f.src==='수정(업체별)')?'background:#fef08a;font-weight:700':''}" value="${sa?r.fc[c.k].a:''}" placeholder="${nr1(((sa||f.src==='수정(전월 입력)'||f.src==='수정(업체별)')?f.pa:f.a))}" onchange="spSetFc(${p.y},${m},'${c.k}','a',this.value)">`:'';
       const edW=!x?`<input type="number" step="any" class="iinp" style="width:96px;${(sw||f.src==='수정(전월 입력)'||f.src==='수정(업체별)')?'background:#fef08a;font-weight:700':''}" value="${sw?r.fc[c.k].w:''}" placeholder="${nr1(((sw||f.src==='수정(전월 입력)'||f.src==='수정(업체별)')?f.pw:f.w))}" onchange="spSetFc(${p.y},${m},'${c.k}','w',this.value)">`:'';
       t+=`<tr><td>${c.l}</td>${v1(f.pa)}${x?v1(f.a):`<td class="n">${edA}</td>`}<td class="n" style="${spCls(f.a-f.pa)}">${x?nr1((f.a-f.pa)):nvF(f.a-f.pa)}</td>`
         +(c.k==='rf'?'<td></td><td></td><td></td>':`${v1(f.pw)}${x?v1(f.w):`<td class="n">${edW}</td>`}<td class="n" style="${spCls(f.w-f.pw)}">${x?nr1((f.w-f.pw)):nvF(f.w-f.pw)}</td>`)
         +`<td style="font-size:11px;color:var(--muted)">${x?esc(f.src):esc(f.src)}</td></tr>`;
+      if(c.k==='dg')t+=nfDgxRow(p.y,m,x,tot,v1,nvF,nr1);
     });
   });
   // 기간 합계
   t+=`<tr><td colspan="9" style="${x?'':'background:#e5e7eb;'}font-weight:800;padding:6px 10px">▶ ${esc(spLabel(p))} 합계</td></tr>`;
   let ta={pa:0,fa:0,pw:0,fw:0};
   SP_CATS.forEach(c=>{const o=tot[c.k];if(c.k!=='rf'){ta.pa+=o.pa;ta.fa+=o.fa;ta.pw+=o.pw;ta.fw+=o.fw;}
-    t+=`<tr><td colspan="2" style="font-weight:700">${c.l}</td>${v1(o.pa)}${v1(o.fa)}<td class="n" style="${spCls(o.fa-o.pa)}">${x?nr1((o.fa-o.pa)):nvF(o.fa-o.pa)}</td>${c.k==='rf'?'<td></td><td></td><td></td>':`${v1(o.pw)}${v1(o.fw)}<td class="n" style="${spCls(o.fw-o.pw)}">${x?nr1((o.fw-o.pw)):nvF(o.fw-o.pw)}</td>`}<td></td></tr>`;});
+    t+=`<tr><td colspan="2" style="font-weight:700">${c.l}</td>${v1(o.pa)}${v1(o.fa)}<td class="n" style="${spCls(o.fa-o.pa)}">${x?nr1((o.fa-o.pa)):nvF(o.fa-o.pa)}</td>${c.k==='rf'?'<td></td><td></td><td></td>':`${v1(o.pw)}${v1(o.fw)}<td class="n" style="${spCls(o.fw-o.pw)}">${x?nr1((o.fw-o.pw)):nvF(o.fw-o.pw)}</td>`}<td></td></tr>`;if(c.k==='dg'){const o2=tot.dgx;ta.fa+=o2.fa;ta.fw+=o2.fw;t+=`<tr><td colspan="2" style="font-weight:700;padding-left:18px">└ 동국제강 기타(공사물량)</td>${v1(0)}${v1(o2.fa)}<td class="n" style="${spCls(o2.fa)}">${x?nr1(o2.fa):nvF(o2.fa)}</td>${v1(0)}${v1(o2.fw)}<td class="n" style="${spCls(o2.fw)}">${x?nr1(o2.fw):nvF(o2.fw)}</td><td></td></tr>`;}});
   t+=`<tr style="${x?'':'background:#eef2f6;'}font-weight:800"><td colspan="2">합계(축로제외)</td>${v1(ta.pa)}${v1(ta.fa)}<td class="n" style="${spCls(ta.fa-ta.pa)}">${x?nr1((ta.fa-ta.pa)):nvF(ta.fa-ta.pa)}</td>${v1(ta.pw)}${v1(ta.fw)}<td class="n" style="${spCls(ta.fw-ta.pw)}">${x?nr1((ta.fw-ta.pw)):nvF(ta.fw-ta.pw)}</td><td></td></tr>`;
   t+=`<tr><td colspan="2" style="font-weight:700">제강생산량(톤)</td>${x?`<td style="mso-number-format:'#,##0';text-align:center">${Math.round(pp)}</td><td style="mso-number-format:'#,##0';text-align:center">${Math.round(pf)}</td>`:`<td class="n">${spN(pp)}</td><td class="n">${spN(pf)}</td>`}<td class="n" style="${spCls(pf-pp)}">${spN(pf-pp)}</td><td colspan="4"></td></tr>`;
   return t+'</table>';
