@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.11.30-2000">
+<meta name="app-build" content="2026.12.01-1200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24835,14 +24835,14 @@ async function obsAllRun(forceZip,forcePick){
         if(p.card&&p.already){st.fr[key]=p.card.id;chSt=true;return;}
         if(p.card){const c=p.card;c.fr=c.fr||[];if(c.fr.indexOf(r.d)<0)c.fr.push(r.d);
           sysLog(c,'외근보고 자동 연결 · '+md(r.d)+' '+co+(r.pu?' — '+r.pu:''),1);
-          if(r.sm)sysLog(c,'['+md(r.d)+' 외근] '+String(r.sm).slice(0,200),0);
+          if(r.sm)sysLog(c,'['+md(r.d)+' 외근] '+(typeof tbBrief==='function'?tbBrief(r.sm,90):String(r.sm).slice(0,200)),0);
           if(saveEdit(c)){st.fr[key]=c.id;chSt=true;R.link++;R.titles.push(c.t);}
           return;}
         const id='fr'+r.d.replace(/-/g,'')+'_'+hash(ck(co));
         if(localStorage.getItem(TB_PRE+id)!=null){st.fr[key]=id;chSt=true;return;}
         const c={id:id,t:repTitle(r),ln:'',st:'wait',pr:0,cu:co,cc:'',eq:'',ow:ownerOf(r.tv),co:String(r.sm||''),s:r.d,due:'',rp:[],rs:{},hold:0,hr:'',fr:[r.d],fi:[],wl:[],lg:[],cr:new Date().toISOString(),dn:''};
         c.ln=tbMigLane({ln:'',t:c.t+' '+(r.t||''),cu:co,eq:'',ow:''});
-        sysLog(c,'외근보고서에서 자동 등록 · '+md(r.d)+' '+co,1);if(r.sm)sysLog(c,'['+md(r.d)+' 외근] '+String(r.sm).slice(0,200),0);
+        sysLog(c,'외근보고서에서 자동 등록 · '+md(r.d)+' '+co,1);if(r.sm)sysLog(c,'['+md(r.d)+' 외근] '+(typeof tbBrief==='function'?tbBrief(r.sm,90):String(r.sm).slice(0,200)),0);
         if(saveNew(c)){st.fr[key]=id;chSt=true;R.newRep++;R.titles.push(c.t);}
       });
       /* ② 업무진행현황 진행 중 항목 */
@@ -26480,7 +26480,7 @@ async function bpxImport(f,asVer){
   let fr=null;try{for(const vv of [v0,v1,v2])fr=await bpfAttach(vv,f,V);}catch(e){console.warn('산식 연결',e);}
   BPX=bpxLoad();BPX.vers['기존']=v0;BPX.vers['V1']=v1;BPX.vers['V2']=v2;['기존','V1','V2'].forEach(n=>{if(BPX.order.indexOf(n)<0)BPX.order.push(n);});
   BPX.order=['기존','V1','V2'].concat(BPX.order.filter(n=>['기존','V1','V2'].indexOf(n)<0));BPX.cur='V1';BPX.cmp={a:'V1',b:'V2'};BPXT='sum';
-  try{const t=JSON.stringify(BPX);localStorage.setItem(BPX_KEY,t);__bpxRaw=t;}catch(e){alert('저장 오류: '+e.message);}
+  try{bpxWrite(JSON.stringify(BPX));}catch(e){alert('저장 오류: '+e.message);}
   bpxRender();
   const t0=bpxTot(v0),t2=bpxTot(v2);
   alert('기존 · V1 · V2를 만들었습니다.\n\n제강 금액(백만원): 기존 '+fm(t0.dkA/1e6)+' · V1 '+fm(bpxTot(v1).dkA/1e6)+' (엑셀 '+fm(x.dkA||0)+') · V2 '+fm(t2.dkA/1e6)+'\n포스코·외부(백만원): '+fm(t1.exA/1e6)+' (엑셀 '+fm(x.exA||0)+')'+(fr?'\n\n🔗 수량 산식 연결: '+fr.rows+'개 품목'+(fr.ev?'(로저전극 일정 연결 '+fr.ev+'개 포함)':'')+' · '+fr.cells+'칸'+(fr.ov?' (계산값과 달라 고정한 칸 '+fr.ov+'개)':''):'\n\n⚠ 수량 산식을 읽지 못했습니다(숫자만 불러옴)'));
@@ -26514,7 +26514,7 @@ async function bpxImportAs(f,V,dk,posco,mk,mkV){
   if(nFix)Object.keys(BPX.vers).forEach(n=>{const v=BPX.vers[n];(v.dk||[]).forEach(r=>{if(fixRid[r.rid]==null)return;const p=fixRid[r.rid];
     const wasRule=(+v.cut||0)>0&&n!==refN&&Math.abs((+r.price||0)-Math.round(+r.base*(1-(+v.cut||0)/100)))<1;r.base=p;r.est=false;r.cut=false;if(n==='기존'||wasRule)r.price=p;});});
   BPX.vers[name]=nv;if(BPX.order.indexOf(name)<0)BPX.order.push(name);BPX.cur=name;BPX.cmp={a:refN,b:name};BPX.chgBase=refN;
-  try{const s2=JSON.stringify(BPX);localStorage.setItem(BPX_KEY,s2);__bpxRaw=s2;}catch(e){alert('저장 오류: '+e.message);}
+  try{bpxWrite(JSON.stringify(BPX));}catch(e){alert('저장 오류: '+e.message);}
   BPXT='cmp';bpxRender();
   alert('「'+name+'」 버전을 만들었습니다. 버전 비교('+refN+' → '+name+')를 열었습니다.\n제강 '+fm(bpxTot(nv).dkA/1e6)+'백만원 (엑셀 '+fm(x.dkA||0)+')'+(fr?'\n\n🔗 수량 산식 연결: '+fr.rows+'개 품목'+(fr.ev?'(로저전극 일정 연결 '+fr.ev+'개 포함)':'')+' · '+fr.cells+'칸'+(fr.ov?' (계산값과 달라 고정한 칸 '+fr.ov+'개)':''):'\n\n⚠ 수량 산식을 읽지 못했습니다(숫자만 불러옴)'));}
 /* ============ 2026-11-27 사업계획 산식 연결 — 원인 칸 하나만 고쳐도 관련 품목이 자동으로 바뀜 ============
@@ -26622,7 +26622,7 @@ async function bpfAttachPick(){if(!bpxCanEdit()){bpxWhyAct();return;}const v=bpx
     if(!confirm('「'+BPX.cur+'」 버전에 엑셀 산식을 연결합니다: '+f.name+'\n\n· 품목 수량 산식(가동일수·생산량·CH·래들 축조·턴디쉬 대수)을 읽어 연결\n· 지금 수량은 바뀌지 않습니다(계산값과 다른 달은 직접 입력값으로 고정)\n\n계속할까요?'))return;
     try{await undoSnap('사업계획 산식 연결 '+BPX.cur,'bulk');}catch(e){}
     let rep;try{rep=await bpfAttach(v,f);}catch(e){alert('산식을 읽지 못했습니다: '+e.message);return;}
-    const after=bpxTot(v);try{const t=JSON.stringify(BPX);localStorage.setItem(BPX_KEY,t);__bpxRaw=t;}catch(e){alert('저장 오류: '+e.message);}
+    const after=bpxTot(v);try{bpxWrite(JSON.stringify(BPX));}catch(e){alert('저장 오류: '+e.message);}
     bpxRender();alert('산식을 연결했습니다 — '+rep.rows+'개 품목 · '+rep.cells+'칸\n제강 금액 '+bpxN1(before.dkA/1e6)+' → '+bpxN1(after.dkA/1e6)+'백만원'+(rep.ov?'\n계산값과 달라 직접 입력값으로 고정한 칸 '+rep.ov+'개(주황 테두리)':'')+(rep.ev?'\n(이 중 로저전극·발코니 일정에 맞춰 연결 '+rep.ev+'개 품목)':'')+(rep.miss?'\n짝을 못 찾은 엑셀 행 '+rep.miss+'개':''));};
   inp.click();}
 /* ---- 산식 보기·수정 창 ---- */
@@ -26818,9 +26818,9 @@ async function bp3Import2(files){files=[...(files||[])].filter(f=>/\.xlsx$/i.tes
   window.prompt=(m,d)=>d==null?'':String(d);window.confirm=()=>true;window.alert=m=>msgs.push(String(m));
   try{await bpxImport(files[0],false);for(const f of files.slice(1))await bpxImport(f,true);}catch(e){msgs.push('오류: '+e.message);}
   finally{window.prompt=P0;window.confirm=C0;window.alert=A0;}
-  try{if(BPX&&BPX.vers&&Object.keys(BPX.vers).length){delete BPX.p3;Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);bp3Init();bpxPersist();}}catch(e){}
+  try{if(BPX&&BPX.vers&&Object.keys(BPX.vers).length){delete BPX.p3;Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);bp3Init();clearTimeout(__bpxSave);window.__bp3Saved=bpxWrite(JSON.stringify(BPX),0);}}catch(e){}
   BPXT='s3';window.__bp3First=1;try{bpxRender();}catch(e){}
-  const P=bp3();A0.call(window,(P?'✅ 사업계획 3안(V-1 · V2 · V3)을 만들었습니다 — 수량 기준 '+P.base+'\n\n':'')+msgs.filter(m=>/오류|읽지 못|저장/.test(m)).join('\n')+'\n불러온 파일: '+files.map(f=>f.name).join(', '));}
+  const P=bp3();A0.call(window,(P?'✅ 사업계획 3안(V-1 · V2 · V3)을 만들었습니다 — 수량 기준 '+P.base+'\n'+(window.__bp3Saved?'💾 이 PC 저장 확인 완료':'⚠ 저장 실패 — '+__bpxErr+'\n(지금 화면은 보이지만 새로고침하면 사라집니다)')+'\n\n':'')+msgs.filter(m=>/오류|읽지 못|저장/.test(m)).join('\n')+'\n불러온 파일: '+files.map(f=>f.name).join(', '));}
 function bp3Pick2(){if(!bpxCanEdit()){bpxWhyAct();return;}const i=document.createElement('input');i.type='file';i.accept='.xlsx';i.multiple=true;i.onchange=()=>bp3Import2(i.files);i.click();}
 try{const _bp3E=bpxRender;bpxRender=function(){if(!BPX)BPX=bpxLoad();bp3Fix();const w=document.getElementById('bpxWrap');
   if(w&&!(BPX.order||[]).filter(n=>BPX.vers[n]).length){const ed=bpxCanEdit(),why=bpxWhy();__bpxEd=ed;
@@ -26926,6 +26926,31 @@ function bpmAddMaster(i){if(!bpxCanEdit()){bpxWhyAct();return;}if(typeof msgBloc
   prodData.unshift({id,cat,gubun:'제품',name:nm,mix:'',spec:sp,uw,price:px,kind:'',use:1,unit,since:currentQuarterKey(),_new:1,src:'사업계획'});
   try{saveProd();}catch(e){}try{renderProdMaster();}catch(e){}
   r.pid=id;delete r.pa;r.mu='m';r.mb='m';bpmSync(v);bpxPersist();bpxBodySoft();toast('품목마스터에 「'+nm+' '+sp+'」을(를) 추가하고 연결했습니다');}
+/* ============ 2026-12-01 사업계획 저장 보강 — 「불러와도 다시 빈 화면」 방지 ============
+   원인 후보: ① 이 PC 설정 저장(localStorage) 공간 부족으로 저장 실패 → 새로고침하면 빈 화면
+             ② 저장이 막힌 상태에서 4초마다 저장값을 다시 읽어 화면 자료가 지워짐
+   대책: 압축 저장(약 1/5 크기) · 저장 직후 다시 읽어 확인 · 실패하면 원인을 창으로 알림(화면 자료는 유지) */
+let __bpxErr='';
+function bpxDecode(raw){raw=String(raw||'');if(raw.slice(0,4)==='LZ1:'){try{return LZString.decompressFromUTF16(raw.slice(4))||'';}catch(e){return '';}}return raw;}
+function bpxLsMB(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length;}}catch(e){}return n*2/1048576;}
+function bpxWrite(t,loud){
+  let z='';try{z='LZ1:'+LZString.compressToUTF16(t);}catch(e){z=t;}
+  let err='';
+  try{localStorage.setItem(BPX_KEY,z);}catch(e){err=(/quota/i.test(e.name+e.message)?'이 PC 설정 저장 공간이 부족합니다(사용 '+bpxLsMB().toFixed(1)+'MB / 약 10MB).':'저장 오류: '+e.message);}
+  const back=localStorage.getItem(BPX_KEY)||'';
+  if(!err&&back!==z)err=(typeof msActive==='function'&&msActive()&&typeof msIsMaster==='function'&&!msIsMaster())?'이 PC는 마스터 PC가 아니라 사업계획이 저장되지 않습니다.':'저장한 값을 다시 읽지 못했습니다.';
+  if(err){__bpxErr=err;__bpxRaw=back;   // 저장소 값과 맞춰 두어 4초 점검이 화면 자료를 지우지 않게 함
+    if(loud!==0)alert('⚠ 사업계획을 이 PC에 저장하지 못했습니다\n\n'+err+'\n\n지금 화면의 자료는 그대로 보이지만, 새로고침하면 사라집니다.\n· 공간 부족: 「팀 공유」 화면의 저장 공간 정리 후 다시 불러오기\n· 마스터 PC 아님: 마스터 PC(서승수 로그인)에서 불러오기');
+    return false;}
+  __bpxErr='';__bpxRaw=z;return true;}
+bpxLoad=function(){try{const raw=localStorage.getItem(BPX_KEY)||'';__bpxRaw=raw;const o=JSON.parse(bpxDecode(raw)||'null');if(o&&o.vers)return o;}catch(e){}return {vers:{},order:[],cur:'',cmp:{a:'',b:''}};};
+bpxPersist=function(){clearTimeout(__bpxSave);__bpxSave=setTimeout(()=>{if(!bpxCanEdit())return;try{bpxWrite(JSON.stringify(BPX));}catch(e){toast('저장 오류: '+e.message);}},400);};
+/* 빈 화면에 저장 상태 한 줄 표시(원인 확인용) */
+try{const _bpsR=bpxRender;bpxRender=function(){const r=_bpsR.apply(this,arguments);try{const w=document.getElementById('bpxWrap');
+  if(w&&/이 PC에 사업계획 자료가 아직 없습니다/.test(w.textContent)&&!w.querySelector('.bps-st')){const raw=localStorage.getItem(BPX_KEY);
+    const d=document.createElement('div');d.className='hint bps-st';d.style.cssText='margin-top:10px;font-size:11px;color:#64748b';
+    d.textContent='저장 상태 — 사업계획 저장값: '+(raw?Math.round(raw.length/1024)+'K자(읽기 실패)':'없음')+' · 이 PC 설정 저장 사용 '+bpxLsMB().toFixed(1)+'MB / 약 10MB · 마스터 PC: '+((typeof msActive==='function'&&msActive())?(msIsMaster()?'이 PC':'다른 PC'):'미지정')+(__bpxErr?' · 마지막 저장 오류: '+__bpxErr:'');
+    (w.querySelector('div[style*="dashed"]')||w).appendChild(d);}}catch(e){}return r;};}catch(e){}
 /* ============ 2026-11-30 화면 깜빡임 완화 — 팀 자료를 받을 때마다 화면 전체를 다시 그리던 것을 묶어서(최소 4초 간격) · 입력 중에는 미룸 ============
    팀 자료가 짧은 간격으로 계속 들어오면(다른 기기와 저장이 오가는 경우 등) 판매실적분석처럼 큰 화면이 계속 다시 그려져 깜빡였다.
    1분에 8번 이상이면 팀 공유 기록에 남겨 원인을 찾을 수 있게 함 */
@@ -26958,6 +26983,181 @@ function nfDgxRow(y,m,x,tot,v1,nvF,nr1){const r=spRecGet(spYm(y,m))||{},d=(r.fc&
   return `<tr><td style="padding-left:18px">└ 동국제강 기타(공사물량)</td>${v1(0)}${x?v1(a):`<td class="n">${inp('a',d.a)}</td>`}<td class="n" style="${spCls(a)}">${x?nr1(a):nvF(a)}</td>${v1(0)}${x?v1(w):`<td class="n">${inp('w',d.w)}</td>`}<td class="n" style="${spCls(w)}">${x?nr1(w):nvF(w)}</td><td style="font-size:11px">${memo}</td></tr>`;}
 function nfDgxLine(q){let a=0,w=0;const M=[];try{spMonths(q).forEach(m=>{const d=spDgx(q.y,m);if(d){a+=d.a;w+=d.w;if(d.memo)M.push(d.memo);}});}catch(e){}
   if(!(a||w))return '';return `- 동국제강 기타(공사물량) ${a>0?'+':''}${Math.round(a)}백만원${w?'·'+Math.round(w)+'톤':''}${M.length?' ('+M.join(' · ')+')':''}`;}
+/* ============ 2026-11-30 외근보고 → 팀 업무 보드 간략 요약 · 주요 ISSUE 간략 작성 ============
+   외근보고 요약(r.sm, 「;」로 나뉜 긴 문장)을 「핵심 1줄 · 향후 예정 1줄」로 줄여 팀 업무 보드 진행 기록에 남긴다(원문은 외근업무 화면에 그대로).
+   월말 보고 주요 ISSUE = 「- 업무 제목 : 날짜 핵심 내용」 형식, 항목 = 설비·구분 이름만 */
+function tbBrief(t,max){max=max||70;let s=String(t||'').replace(/\r/g,'').trim();if(!s)return '';
+  const P=s.split(/\s*[;\n]\s*/).map(x=>x.replace(/^(?:[\s\-·•▶□■◆○●→>\.,:]+|\d{1,2}[\.\)]\s+)+/,'').replace(/\s+/g,' ').trim()).filter(x=>x&&x.length>1&&!/^(향후|업무계획|협의 내용|특이사항)$/.test(x));
+  if(!P.length)return '';
+  let a=P[0];const one=()=>{const z=a.split(/\s+—\s+/);return z.length>1&&a.length>max?z[0]+' : '+z.slice(1).join(' '):a;};const fut=P.slice(1).reverse().find(x=>/예정|계획|요청|필요|검토|진행|완료|확정/.test(x));
+  const cut=(x,n)=>{if(x.length>n)x=x.replace(/\s*\([^()]{4,}\)/g,'').replace(/\s*\(\d{1,2}\/\d{1,2}\)/g,'').trim();return x.length>n?x.slice(0,n-1).replace(/[\s,·(]+$/,'')+'…':x;};
+  if(fut&&fut!==a){const n1=Math.max(26,Math.floor(max*0.5));if(a.length>n1&&/\s+—\s+/.test(a))a=a.split(/\s+—\s+/)[0];return cut(a,n1)+' · '+cut(fut,max-Math.min(a.length,n1)-3);}
+  return cut(one(),max);}
+function tbIssueTitle(c){let t=String(c.t||'').replace(/^\[외근\]\s*/,'').replace(/\s+—\s+/,' ').replace(/\s+/g,' ').trim();return t.length>40?t.slice(0,39)+'…':t;}
+spBoardIssues=function(p){
+  try{tbLoad();}catch(e){return [];}
+  const ms=spMonths(p),mn=Math.min.apply(null,ms),mx=Math.max.apply(null,ms),pad=m=>String(m).padStart(2,'0');
+  const from=p.y+'-'+pad(mn)+'-01',to=p.y+'-'+pad(mx)+'-31',ord={doing:0,wait:1,done:2};
+  const gOf=l=>l.k==='posco'?'포스코':l.k==='mkt'?'시중':(l.g==='동국제강'?'제강':'기타');
+  const md=d=>{const x=String(d||'').slice(5,10);return x?(+x.slice(0,2))+'/'+(+x.slice(3,5)):'';};
+  const rows=[];
+  tbLanes().forEach(l=>{
+    if(l.k==='inter'||l.k==='safe'||l.k==='field')return;
+    const cs=tbCards.filter(c=>!c.del&&c.ln===l.k&&(c.st!=='done'||((c.dn||'').slice(0,10)>=from&&(c.dn||'').slice(0,10)<=to)));
+    if(!cs.length)return;
+    cs.sort((a,b)=>(ord[a.st]-ord[b.st])||((b.pr||0)-(a.pr||0))||(String(b.up||'').localeCompare(String(a.up||''))));
+    const x=cs.slice(0,4).map(c=>{
+      const last=(c.lg||[]).filter(g=>!g.s&&String(g.x||'').trim()).slice(-1)[0];
+      let d='';
+      if(last){const m0=String(last.x).match(/^\[(\d{1,2})\/(\d{1,2})\s*외근\]\s*/),tx=m0?String(last.x).slice(m0[0].length):String(last.x),dd=m0?(+m0[1])+'/'+(+m0[2]):md(last.d);const b=tbBrief(tx,55);d=(dd&&!/^\(?\d{1,2}\/\d{1,2}/.test(b)?dd+' ':'')+b;}
+      else if(c.st==='done'&&c.dn)d=md(c.dn)+' 완료';
+      else if(c.co)d=tbBrief(c.co,55);
+      if(c.st==='done'&&c.dn&&last&&!/완료/.test(d))d+=' (완료)';
+      else if(c.st!=='done'&&c.due&&!d)d=md(c.due)+'까지';
+      return '- '+tbIssueTitle(c)+(d?' : '+d:'');
+    }).join('\n')+(cs.length>4?'\n- 외 '+(cs.length-4)+'건 (팀 업무 보드 참조)':'');
+    rows.push({g:gOf(l),t:l.n,x});
+  });
+  return rows;
+};
+/* ============ 2026-12-01 차월 예상실적 상세 — 판매실적분석 화면·엑셀 3쪽 ============
+   ① 설비별 보수 계획 대비 예상(건수·증감액) ② 품목별 예상 근거 ③ 포스코·시중·축로 예상 근거(최근 3개월 실적 평균 비교)
+   ④ 예상 정확도(지난달까지 예상 vs 실적, 최종 확정 시점 예상값 저장) */
+const NFD_EQ={ladle:'래들',tundish:'턴디쉬',eaf:'전기로'},NFD_EQK={ladle:'LD',tundish:'TD',eaf:'EAF'};
+function nfdN(v,d){if(v==null||isNaN(v))return '';const r=d?Math.round(v*10)/10:Math.round(v);return Math.abs(r)<(d?0.05:0.5)?'-':r.toLocaleString(undefined,{minimumFractionDigits:d?1:0,maximumFractionDigits:d?1:0});}
+function nfdS(v,d){if(v==null||isNaN(v))return '';const t=nfdN(v,d);return t==='-'?'-':(v>0?'+':'')+t;}
+function nfdTd(v,d,sg){return `<td class="n" style="${sg?spCls(v):''}">${sg?nfdS(v,d):nfdN(v,d)}</td>`;}
+function nfdMonths(np){try{return spMonths(np);}catch(e){return [np.n];}}
+/* 한 기간(차월) 활동량 계산 합산 */
+function nfdCalc(np){
+  const ms=nfdMonths(np),A={ok:false,ms:ms,pat:{},grp:{},rows:{},pe:{LD:0,TD:0,EAF:0},prod:0,prodP:0,CH:0,CHp:0,wk:0,wkP:0,roj:0,rojP:0,bal:0,balP:0,nfaA:0,planA:0,fcA:0,dgx:0,sA:1};
+  ms.forEach(m=>{let o=null;try{o=nfaCalcMonth(np.y,m);}catch(e){}
+    const pl=spPlan(np.y,m,'dg'),fc=spFc(np.y,m,'dg');A.planA+=pl.a;A.fcA+=fc.a;try{const d=spDgx(np.y,m);if(d)A.dgx+=d.a;}catch(e){}
+    if(!o){A.nfaA+=pl.a;return;}A.ok=true;
+    A.prod+=o.prod;A.prodP+=o.prodP;A.CH+=o.CH;A.CHp+=o.CHp;A.wk+=o.wk;A.wkP+=o.wkP;A.roj+=o.roj;A.rojP+=o.rojP;A.bal+=o.bal;A.balP+=o.balP;A.nfaA+=o.a;
+    const sA=o.T.pa>0?o.planA/o.T.pa:1;
+    const unit={};o.rows.forEach(r=>{unit[r.i]=(r.basis==='qty'?r.price:r.uw*r.price)/1e6*sA;
+      const k=r.i,R=A.rows[k]=A.rows[k]||{eq:r.eq,name:r.name,spec:r.spec,mth:r.mth,pq:0,fq:0,pw:0,fw:0,pa:0,fa:0,pe:0};
+      R.pq+=r.pq;R.fq+=r.fq;R.pw+=r.pw;R.fw+=r.fw;R.pa+=r.pa*sA;R.fa+=r.fa*sA;R.pe+=r.pe*sA;if(A.pe[r.eq]!=null)A.pe[r.eq]+=r.pe*sA;});
+    Object.keys(o.cnt).forEach(code=>{const inf=o.info[code]||{},P=A.pat[code]=A.pat[code]||{code:code,name:inf.name||code,eq:inf.eq||'',pm:0,f:0,pb:0,amt:0,L:inf.L,kind:inf.kind,ov:false};
+      P.pm+=o.pcnt[code]||0;P.f+=o.cnt[code]||0;P.pb+=o.pbase[code]||0;P.ov=P.ov||!!inf.ov;
+      const d=(o.cnt[code]||0)-(o.pbase[code]||0);if(Math.abs(d)>1e-9){const q={};q[code]=d;const B=nfaBom(q);Object.keys(B).forEach(i=>{if(unit[i])P.amt+=B[i]*unit[i];});}});
+    ['LD','TD','EAF'].forEach(g=>{const s=o.S[g],G=A.grp[g]=A.grp[g]||{pa:0,fa:0};G.pa+=s.pa*sA;G.fa+=s.fa*sA;});
+    // 로저전극·발코니 연동 품목 금액
+    o.rows.forEach(r=>{if(r.lk){const k=r.lk==='roj'?'rojAmt':'balAmt';A[k]=(A[k]||0)+(r.fa-r.pa)*sA;}});
+  });
+  return A;}
+/* ① 설비별 보수 계획 대비 예상 */
+function nfdMtTbl(np){
+  const A=nfdCalc(np),lab=spLabel(np);
+  if(!A.ok)return `<div class="empty">${esc(lab)} 활동량 계산 자료(사업계획 보수계획·생산량)가 없어 보수 예상표를 만들 수 없습니다.</div>`;
+  let t=`<table class="bomtbl nfd-t" style="min-width:auto"><tr><th>설비</th><th>보수구분</th><th class="n">계획(건)</th><th class="n">예상(건)</th><th class="n">증감(건)</th><th class="n">증감액(백만원)</th><th>산출 근거</th></tr>`;
+  const r1=v=>Math.round(v*10)/10;
+  t+=`<tr style="background:#f8fafc"><td style="font-weight:800;text-align:center">제강</td><td>생산량(톤) · 조업 CH</td><td class="n">${nfdN(A.prodP)} <span class="hint">(${nfdN(A.CHp)}CH)</span></td><td class="n">${nfdN(A.prod)} <span class="hint">(${nfdN(A.CH)}CH)</span></td><td class="n" style="${spCls(A.prod-A.prodP)}">${nfdS(A.prod-A.prodP)}</td><td></td><td style="font-size:11px">${A.prodP>0?'사업계획 대비 '+nfdS((A.prod/A.prodP-1)*100)+'%':''}</td></tr>`;
+  ['ladle','tundish','eaf'].forEach(eq=>{
+    const g=NFD_EQK[eq],ps=Object.values(A.pat).filter(p=>p.eq===eq&&(Math.abs(p.pm)>0.004||Math.abs(p.f)>0.004));
+    const extra=[];
+    if(eq==='eaf'){
+      extra.push({name:'주간보수',pm:A.wkP,f:A.wk,amt:null,why:'주간보수 횟수(사업계획 일정 / 직접 입력)'});
+      extra.push({name:'로저전극 교체',pm:A.rojP,f:A.roj,amt:A.rojAmt||0,why:'현재 교체 후 CH 패턴 · 연동 품목 금액'});
+      extra.push({name:'발코니 보수',pm:A.balP,f:A.bal,amt:A.balAmt||0,why:'현재 교체 후 CH 패턴 · 연동 품목 금액'});}
+    const list=ps.map(p=>({name:p.name,pm:p.pm,f:p.f,amt:p.amt,why:(p.ov?'직접 입력':p.kind==='auto'?'조업 CH ÷ 수명'+(p.L?' '+nfdN(p.L)+'CH':''):p.kind==='scale'?'계획 × 생산량 비':'사업계획 일정(이벤트)')+(Math.abs(p.amt)>=0.05?' · 물량표 기준':'')})).concat(extra);
+    const G=A.grp[g]||{pa:0,fa:0},n=list.length+2;
+    list.forEach((o,ix)=>{
+      t+=`<tr>${ix===0?`<td rowspan="${n}" style="font-weight:800;background:#f6f8fa;text-align:center">${NFD_EQ[eq]}</td>`:''}<td>${esc(o.name)}</td><td class="n">${nfdN(o.pm,1)}</td><td class="n">${nfdN(o.f,1)}</td>${nfdTd(o.f-o.pm,1,1)}<td class="n" style="${o.amt==null?'':spCls(o.amt)}">${o.amt==null?'':nfdS(o.amt,1)}</td><td style="font-size:11px">${esc(o.why)}</td></tr>`;});
+    if(!list.length)t+=`<tr><td rowspan="${n}" style="font-weight:800;background:#f6f8fa;text-align:center">${NFD_EQ[eq]}</td><td colspan="6" class="hint">보수 계획 없음</td></tr>`;
+    const pe=A.pe[g]||0;
+    t+=`<tr><td>단가 변동 효과</td><td></td><td></td><td></td><td class="n" style="${spCls(pe)}">${nfdS(pe,1)}</td><td style="font-size:11px">예상 수량 × (적용 단가 − 계획 단가)</td></tr>`;
+    t+=`<tr style="background:#eef2f6;font-weight:800"><td>${NFD_EQ[eq]} 합계(품목 전체)</td><td class="n" colspan="3" style="font-weight:400;font-size:11px">계획 ${nfdN(G.pa,1)} → 예상 ${nfdN(G.fa,1)}백만원</td><td class="n" style="${spCls(G.fa-G.pa)}">${nfdS(G.fa-G.pa,1)}</td><td style="font-size:11px;font-weight:400">보수 이벤트 + 생산량 비례 품목 + 단가</td></tr>`;
+  });
+  const calc=A.nfaA-A.planA,adj=A.fcA-A.nfaA-A.dgx;
+  t+=`<tr><td rowspan="4" style="font-weight:800;background:#f6f8fa;text-align:center">동국제강</td><td>활동량 계산 증감</td><td colspan="3" class="n" style="font-size:11px">계획 ${nfdN(A.planA,1)} → 계산 ${nfdN(A.nfaA,1)}</td><td class="n" style="${spCls(calc)}">${nfdS(calc,1)}</td><td style="font-size:11px">래들·턴디쉬·전기로 합계(다원화 반영)</td></tr>`;
+  t+=`<tr><td>동국제강 기타(공사물량)</td><td colspan="3"></td><td class="n" style="${spCls(A.dgx)}">${nfdS(A.dgx,1)}</td><td style="font-size:11px">차월 예상실적에서 직접 입력</td></tr>`;
+  t+=`<tr><td>직접 입력·자동 예상 보정</td><td colspan="3"></td><td class="n" style="${spCls(adj)}">${nfdS(adj,1)}</td><td style="font-size:11px">${Math.abs(adj)>=0.5?'판매 예상에 반영된 값(직접 입력·자동 예상 등)과 활동량 계산의 차이 — 보수 대수 입력 또는 기타로 원인 정리 권장':'차이 없음'}</td></tr>`;
+  t+=`<tr style="background:#fff6ef;font-weight:800"><td>판매 예상 반영(계획 대비)</td><td colspan="3" class="n" style="font-weight:400;font-size:11px">계획 ${nfdN(A.planA,1)} → 예상 ${nfdN(A.fcA,1)}</td><td class="n" style="${spCls(A.fcA-A.planA)}">${nfdS(A.fcA-A.planA,1)}</td><td style="font-size:11px;font-weight:400">= 요약표 동국제강(제강) 예상 − 계획</td></tr>`;
+  return t+'</table><div class="hint" style="margin:4px 2px 10px">※ 보수구분별 증감액 = 대수 차이 × 물량표(BOM) 품목 × 적용 단가(다원화 반영 비율 적용) · 물량표에 없는 품목·생산량 비례 품목은 설비 합계에만 포함</div>';
+}
+/* ② 품목별 예상 근거 */
+function nfdItemTbl(np,lim){
+  const A=nfdCalc(np);if(!A.ok)return '';
+  const rs=Object.values(A.rows).filter(r=>Math.abs(r.fa-r.pa)>=0.05||Math.abs(r.pe)>=0.05).sort((a,b)=>Math.abs(b.fa-b.pa)-Math.abs(a.fa-a.pa));
+  const top=rs.slice(0,lim||25),eqN={LD:'래들',TD:'턴디쉬',EAF:'전기로'};
+  let t=`<table class="bomtbl nfd-i" style="min-width:auto"><tr><th>설비</th><th>품목</th><th class="n">계획 중량(톤)</th><th class="n">예상 중량(톤)</th><th class="n">증감(톤)</th><th class="n">계획 금액</th><th class="n">예상 금액</th><th class="n">증감</th><th class="n">단가 효과</th><th>산출 방식</th></tr>`;
+  top.forEach(r=>{t+=`<tr><td style="text-align:center">${eqN[r.eq]||r.eq}</td><td>${esc(r.name)}${r.spec?' <span class="hint">'+esc(r.spec)+'</span>':''}</td><td class="n">${nfdN(r.pw,1)}</td><td class="n">${nfdN(r.fw,1)}</td>${nfdTd(r.fw-r.pw,1,1)}<td class="n">${nfdN(r.pa,1)}</td><td class="n">${nfdN(r.fa,1)}</td>${nfdTd(r.fa-r.pa,1,1)}${nfdTd(r.pe,1,1)}<td style="font-size:11px">${esc(r.mth||'')}</td></tr>`;});
+  const T={pw:0,fw:0,pa:0,fa:0,pe:0};Object.values(A.rows).forEach(r=>{T.pw+=r.pw;T.fw+=r.fw;T.pa+=r.pa;T.fa+=r.fa;T.pe+=r.pe;});
+  t+=`<tr style="background:#eef2f6;font-weight:800"><td colspan="2">동국제강 품목 전체 (${Object.keys(A.rows).length}품목${rs.length>top.length?' · 표시 '+top.length:''})</td><td class="n">${nfdN(T.pw,1)}</td><td class="n">${nfdN(T.fw,1)}</td>${nfdTd(T.fw-T.pw,1,1)}<td class="n">${nfdN(T.pa,1)}</td><td class="n">${nfdN(T.fa,1)}</td>${nfdTd(T.fa-T.pa,1,1)}${nfdTd(T.pe,1,1)}<td></td></tr>`;
+  return t+'</table><div class="hint" style="margin:4px 2px 10px">※ 금액 백만원 · 증감 큰 품목 순 · 금액은 다원화 반영 비율 적용(요약표 동국제강 계획과 같은 기준) · 산출 방식: 물량표×보수 대수 / 계획×래들·턴디쉬 대수 비 / 계획×조업 CH 비 등</div>';
+}
+/* ③ 포스코·시중·축로 예상 근거 */
+function nfdAvg3(y,m0,k){let a=0,w=0,n=0;for(let j=1;j<=3;j++){let yy=y,mm=m0-j;if(mm<1){mm+=12;yy--;}let o=null;
+    try{if(k==='rf'){const v=spAct(yy,mm,'rf');o=v&&v.a>0?{a:v.a,w:0,n:1}:null;}else{o=piMonthSum(spYm(yy,mm),k);}}catch(e){}
+    if(o&&(o.n>0||o.a>0)){a+=o.a;w+=o.w||0;n++;}}return n?{a:a/n,w:w/n,n:n}:null;}
+function nfdOthTbl(np,x){
+  const ms=nfdMonths(np),m0=Math.min.apply(null,ms),G=[{k:'po1',l:'포스코(기존)'},{k:'po2',l:'포스코(신규)'},{k:'rt',l:'시중'},{k:'rf',l:'축로'}];
+  let t=`<table class="bomtbl nfd-o" style="min-width:auto"><tr><th>구분</th><th class="n">계획 금액</th><th class="n">예상 금액</th><th class="n">증감</th><th class="n">계획 중량</th><th class="n">예상 중량</th><th>예상 근거</th><th class="n">최근 3개월 실적 월평균</th><th class="n">예상 − 평균</th><th>점검</th></tr>`;
+  G.forEach(g=>{let pa=0,fa=0,pw=0,fw=0;const src=new Set();ms.forEach(m=>{const f=spFc(np.y,m,g.k);pa+=f.pa||0;fa+=f.a||0;pw+=f.pw||0;fw+=f.w||0;src.add(String(f.src||''));});
+    const av=nfdAvg3(np.y,m0,g.k),avA=av?av.a*ms.length:null,dv=avA!=null?fa-avA:null,s=[...src].join('·');
+    const srcT=/업체별/.test(s)?'업체별 직접 입력':/^수정/.test(s)?'직접 입력':/사업계획/.test(s)?'사업계획 값 그대로'+(/단가/.test(s)?' + 단가 효과':''):s;
+    const warn=(avA!=null&&avA>0.5&&/사업계획/.test(s)&&Math.abs(fa/avA-1)>=0.15)?`⚠ 계획 그대로 — 최근 평균과 ${nfdS((fa/avA-1)*100)}% 차이`:(avA==null?'최근 실적 없음':'');
+    const btn=(!x&&av&&ms.length===1&&!/^수정/.test(s))?` <button class="btn sm" onclick="nfdUseAvg(${np.y},${ms[0]},'${g.k}',${Math.round(av.a*10)/10},${Math.round(av.w*10)/10})" title="최근 3개월 실적 월평균을 예상으로 입력">평균 적용</button>`:'';
+    t+=`<tr><td style="font-weight:700">${g.l}</td><td class="n">${nfdN(pa,1)}</td><td class="n">${nfdN(fa,1)}</td>${nfdTd(fa-pa,1,1)}<td class="n">${g.k==='rf'?'':nfdN(pw,1)}</td><td class="n">${g.k==='rf'?'':nfdN(fw,1)}</td><td style="font-size:11px">${esc(srcT)}</td><td class="n">${av?nfdN(av.a,1)+(g.k==='rf'?'':' · '+nfdN(av.w,1)+'톤')+' <span class="hint">('+av.n+'개월)</span>':'-'}</td>${dv==null?'<td></td>':nfdTd(dv,1,1)}<td style="font-size:11px;color:${warn&&warn[0]==='⚠'?'#b45309':'#64748b'}">${esc(warn)}${btn}</td></tr>`;});
+  return t+'</table><div class="hint" style="margin:4px 2px 10px">※ 금액 백만원 · 중량 톤 · 최근 3개월 = 차월 직전 3개월 입고(포스코·시중) / 축로 실적 · 「평균 적용」은 차월 예상실적에 평균값을 직접 입력(노란색)합니다</div>';
+}
+async function nfdUseAvg(y,m,k,a,w){if(!confirm(y+'년 '+m+'월 '+({po1:'포스코(기존)',po2:'포스코(신규)',rt:'시중',rf:'축로'}[k])+' 예상을 최근 3개월 실적 월평균('+a+'백만원'+(k==='rf'?'':' · '+w+'톤')+')으로 입력합니다.'))return;
+  await spMut(spYm(y,m),r=>{r.fc=r.fc||{};r.fc[k]={a:a,w:k==='rf'?null:w};if(r.fc.vend&&r.fc.vend[k]){delete r.fc.vend[k];if(!Object.keys(r.fc.vend).length)delete r.fc.vend;}});spRenderAll();toast('예상값을 입력했습니다 — 차월 예상실적에서 노란색으로 표시됩니다');}
+/* ④ 예상 정확도 — 최종 확정 시점에 저장한 차월 예상(fcSnap) 우선, 없으면 지금 계산한 예상 */
+const NFD_FIN={};let __nfdFinBusy=0;
+function nfdPrevYm(y,m){return m>1?spYm(y,m-1):spYm(y-1,12);}
+/* 확정본 엑셀(전월 기록 r.fin.xlsx)에서 그때 보고한 차월 예상값 읽기 — 1쪽 요약표 I열(예상 금액) */
+async function nfdFinLoad(ym,f){
+  try{const bin=atob(f.xlsx),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const wb=await xlsxOpenWorkbook(new Blob([u]));const sh=wb.sheets.find(s=>/월말실적분석/.test(s.name))||wb.sheets[0];const g=await xlsxParseSheetGrid(wb,sh.path);
+    const L={'제강생산량(톤)':'prod','동국제강(제강)':'dg','포스코(기존)':'po1','포스코(신규)':'po2','시중':'rt'},o={k:{}};let hit=0;
+    Object.keys(g).forEach(r=>{const row=g[r]||{},lab=String(row[1]||'').trim();const k=L[lab];if(!k)return;const v=+row[9]||0;hit++;if(k==='prod')o.prod=v;else o.k[k]={a:v};});
+    NFD_FIN[ym]=hit?o:null;}catch(e){console.warn('확정본 읽기',e);NFD_FIN[ym]=null;}}
+function nfdSnapOf(y,m){const pym=nfdPrevYm(y,m);let r=null;try{r=spRecGet(pym);}catch(e){}const f=r&&r.fin;if(!f)return null;
+  if(f.fcSnap&&f.fcSnap.m===m&&f.fcSnap.y===y)return Object.assign({src:'확정 시점 저장값'},f.fcSnap);
+  if(f.xlsx){if(pym in NFD_FIN)return NFD_FIN[pym]?Object.assign({src:'확정본 엑셀'},NFD_FIN[pym]):null;
+    if(!__nfdFinBusy){__nfdFinBusy=1;nfdFinLoad(pym,f).then(()=>{__nfdFinBusy=0;try{if(curView==='salesperf')spRender();}catch(e){}});}return {loading:1};}
+  return null;}
+function nfdAccTbl(p){
+  const y=p.y,last=Math.max.apply(null,spMonths(p)),ks=['dg','po1','po2','rt'];
+  let t=`<table class="bomtbl nfd-a" style="min-width:auto"><tr><th>월</th><th class="n">생산량 예상</th><th class="n">생산량 실적</th><th class="n">오차율</th><th class="n">동국제강 예상</th><th class="n">동국제강 실적</th><th class="n">오차</th><th class="n">오차율</th><th class="n">합계 예상(축로제외)</th><th class="n">합계 실적</th><th class="n">오차율</th><th>예상 기준</th></tr>`;
+  let n=0,se=0,skip=[],ld=0;
+  for(let m=1;m<=last;m++){
+    const act={};ks.forEach(k=>act[k]=spAct(y,m,k).a||0);const aT=ks.reduce((s,k)=>s+act[k],0);if(!(aT>0))continue;
+    const snap=nfdSnapOf(y,m);if(snap&&snap.loading){ld++;continue;}
+    let fc={},prod,src;
+    if(snap){ks.forEach(k=>fc[k]=(snap.k[k]||{}).a||0);prod=snap.prod;src=snap.src;}
+    else{const r=spRecGet(spYm(y,m))||{},f=r.fc||{},has=v=>v!=null&&v!=='';
+      if(!(f.dg&&has(f.dg.a))){skip.push(m);continue;}
+      ks.forEach(k=>{fc[k]=spFc(y,m,k).a||0;});prod=spProdFc(y,m).v;src='직접 입력한 예상(현재 값)';}
+    const fT=ks.reduce((s,k)=>s+fc[k],0);let prodA=0;try{prodA=+spProdAct(y,m)||0;}catch(e){}
+    const er=(f,a)=>a>0&&f>0?(f/a-1)*100:null,eD=er(fc.dg,act.dg),eT=er(fT,aT),eP=er(prod,prodA);
+    if(eT!=null){n++;se+=Math.abs(eT);}
+    const rc=v=>{if(v==null)return '<td></td>';const r=Math.round(v);return `<td class="n" style="${Math.abs(v)<=5?'color:#166534':Math.abs(v)<=15?'color:#92400e':'color:#b91c1c'};font-weight:700">${r===0?'0%':(r>0?'+':'')+r+'%'}</td>`;};
+    t+=`<tr><td style="text-align:center">${m}월</td><td class="n">${nfdN(prod)}</td><td class="n">${prodA>0?nfdN(prodA):'-'}</td>${rc(eP)}<td class="n">${nfdN(fc.dg,1)}</td><td class="n">${nfdN(act.dg,1)}</td>${nfdTd(fc.dg-act.dg,1,1)}${rc(eD)}<td class="n">${nfdN(fT,1)}</td><td class="n">${nfdN(aT,1)}</td>${rc(eT)}<td style="font-size:11px;color:${/확정/.test(src)?'#166534':'#64748b'}">${src}</td></tr>`;
+  }
+  if(!n&&!ld)t+=`<tr><td colspan="12" class="hint" style="text-align:center;padding:8px">비교할 예상 기록이 아직 없습니다 — 「최종자료 확정」을 하면 그때 보고한 차월 예상이 저장되어 다음 달부터 비교됩니다</td></tr>`;
+  t+=`<tr style="background:#eef2f6;font-weight:800"><td colspan="10">평균 오차(절대값, ${n}개월)${ld?' · 확정본 읽는 중 '+ld+'개월':''}${skip.length?' · 예상 기록 없는 달 제외: '+skip.join('·')+'월':''}</td><td class="n">${n?nfdN(se/n,1)+'%':'-'}</td><td></td></tr>`;
+  return t+'</table><div class="hint" style="margin:4px 2px 10px">※ 오차율 = 예상 ÷ 실적 − 1 · 초록 ±5% 이내 · 주황 ±15% 이내 · 빨강 초과 · 예상 기준: ① 최종 확정 시 저장한 차월 예상 ② 전월 확정본 엑셀의 차월 예상 ③ 그 달에 직접 입력한 예상(현재 값) — 기록이 없는 달은 제외</div>';
+}
+function nfdHtml(p,open){const np=spNext(p),lab=spLabel(np);
+  return `<details class="nf-det nfd-box" ${open?'open':''} style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;color:#c55a11">📐 ${esc(lab)} 예상 실적 상세 — 보수 예상 · 품목 근거 · 포스코/시중/축로 근거 · 예상 정확도</summary>`
+   +`<div class="subhead">① 설비별 보수 계획 대비 예상 · ${esc(lab)}</div><div class="tablewrap">${nfdMtTbl(np)}</div>`
+   +`<div class="subhead">② 품목별 예상 근거 (증감 큰 순) · ${esc(lab)}</div><div class="tablewrap">${nfdItemTbl(np)}</div>`
+   +`<div class="subhead">③ 포스코 · 시중 · 축로 예상 근거 · ${esc(lab)}</div><div class="tablewrap">${nfdOthTbl(np)}</div>`
+   +`<div class="subhead">④ 예상 정확도 · ${p.y}년 (예상 vs 실적)</div><div class="tablewrap">${nfdAccTbl(p)}</div></details>`;}
+/* 판매실적분석 화면·확정 함수는 두 번째 스크립트에 있어 DOMContentLoaded 뒤에 감쌈 */
+window.addEventListener('DOMContentLoaded',()=>{
+/* 판매실적분석 화면: 요약(접힘)·보수(펼침) 탭 아래에 붙임 */
+  try{const _nfdSum=spRenderSum;spRenderSum=function(){const r=_nfdSum.apply(this,arguments);try{const b=document.getElementById('spBox-sum');if(b){const o=b.querySelector('.nfd-box');const wasOpen=o&&o.open;if(o)o.remove();b.insertAdjacentHTML('beforeend',nfdHtml(spCur(),wasOpen));}}catch(e){console.warn('nfd',e);}return r;};}catch(e){}
+try{const _nfdMt=spRenderMt;spRenderMt=function(){const r=_nfdMt.apply(this,arguments);try{const b=document.getElementById('spBox-mt');if(b){const o=b.querySelector('.nfd-box');if(o)o.remove();b.insertAdjacentHTML('beforeend',nfdHtml(spCur(),true));}}catch(e){console.warn('nfd',e);}return r;};}catch(e){}
+/* 최종 확정 시 차월 예상값 저장(정확도 비교용) */
+try{const _nfdFin=spFinConfirm;spFinConfirm=async function(){const p=spCur(),np=spNext(p),r=await _nfdFin.apply(this,arguments);
+  try{const f=spFinGet(p);if(f&&!f.fcSnap&&np.t==='m'){const s={y:np.y,m:np.n,at:Date.now(),prod:spProdFc(np.y,np.n).v,k:{}};SP_CATS.forEach(c=>{const v=spFc(np.y,np.n,c.k);s.k[c.k]={a:v.a||0,w:v.w||0};});
+    await spMut(spAnchorId(p),rr=>{if(rr.fin)rr.fin.fcSnap=s;},'fin');}}catch(e){console.warn('fcSnap',e);}return r;};}catch(e){}
+});
 /* ============ 2026-11-25 근태 달력 — 날짜별 휴가·반차·조퇴·출장 현황 (포항·인천, PC·모바일) ============
    팀 일정 달력과 같은 모양으로, 휴가원(결재 완료 + 결재 중)을 날짜 칸에 이름·종류로 표시한다.
    · 위치: 근태 관리 → 결재함 바로 아래 「📅 근태 달력」 / 인천사업소 근태·결재 → 결재함 아래 / 모바일 홈 → 결재함 아래
@@ -38957,7 +39157,7 @@ async function spIssueFromBoard(p0){
   const cur=spIssues(p);
   if(cur.some(o=>(o.t||o.x))&&!confirm('이미 입력된 주요 ISSUE가 있습니다.\n팀 업무 보드 현황(설비별)으로 바꾸시겠습니까?'))return;
   await spMut(spAnchorId(p),rr=>{rr.issues=rows;});
-  toast('팀 업무 보드 현황을 설비별 ISSUE '+rows.length+'건으로 정리했습니다');spRenderAll();try{if(typeof curView!=='undefined'&&curView==='dtkrpt')dtkRender();}catch(e){}
+  toast('팀 업무 보드 현황을 설비별 ISSUE '+rows.length+'건으로 간략 정리했습니다');spRenderAll();try{if(typeof curView!=='undefined'&&curView==='dtkrpt')dtkRender();}catch(e){}
 }
 function spAutoCmBasis(p){
   const ms=spMonths(p),R=spItemCmpRows(p.y,ms);
@@ -45898,7 +46098,7 @@ const spN=v=>(v==null||isNaN(v)||Math.abs(v)<0.5)?'-':Math.round(v).toLocaleStri
 const spN1=v=>(v==null||isNaN(v)||Math.abs(v)<0.05)?'-':(Math.round(v*10)/10).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
 const spC=v=>{v=Math.round((v||0)*10)/10;return v?String(v):'-';};
 const spD=v=>{v=Math.round((v||0)*10)/10;return v>0?'+'+v:(v||'-');};
-const spR=(a,p)=>p>0?Math.round(a/p*100)+'%':'';
+const spR=(a,p)=>p>=0.05?Math.round(a/p*100)+'%':'';
 const spCls=v=>v>0?'color:#c81e1e;font-weight:700':v<0?'color:#1d4ed8;font-weight:700':'color:#94a3b8';
 function spCur(){return {y:SP_ST.y,t:SP_ST.t,n:SP_ST.n};}
 function spPeriodOpts(t,sel){
@@ -46492,7 +46692,7 @@ async function spExportSumX(opt){
   const host=document.createElement('div');host.style.cssText='position:absolute;left:-12000px;top:0;width:1800px;background:#fff';document.body.appendChild(host);
   try{
     document.documentElement.setAttribute('data-theme','light');document.body.classList.add('xl-on');
-    host.innerHTML=`<div id="qd1">${spSumTblC(p)}</div><div id="qd2">${spMtTbl(p,false)}</div><div id="qd3">${spMoTbl(p.y,'a',false)}</div><div id="qd4">${spMoTbl(p.y,'w',false)}</div>`;
+    host.innerHTML=`<div id="qd1">${spSumTblC(p)}</div><div id="qd2">${spMtTbl(p,false)}</div><div id="qd3">${spMoTbl(p.y,'a',false)}</div><div id="qd4">${spMoTbl(p.y,'w',false)}</div>`+(()=>{try{return `<div id="qd5">${nfdMtTbl(np)}</div><div id="qd6">${nfdItemTbl(np,30)}</div><div id="qd7">${nfdOthTbl(np,1)}</div><div id="qd8">${nfdAccTbl(p)}</div>`;}catch(e){console.warn(e);return '';}})();
     xlPaint(host);
     const bk=qxBook();
     // ── 1쪽 ──
@@ -46539,6 +46739,10 @@ async function spExportSumX(opt){
     r2=qxFromDom(S2,host.querySelector('#qd3 table'),r2,null);
     r2+=1;S2.put(r2,1,`● ${p.y}년 월별 계획·실적 (중량, 톤)`,{b:1,sz:11,h:'left'});r2++;
     qxFromDom(S2,host.querySelector('#qd4 table'),r2,null);
+    try{if(host.querySelector('#qd5 table')){const W3=[11,30].concat(Array(10).fill(11.5)),S3=bk.sheet('차월 예상 상세',{cols:W3,land:true,fitH:0});
+      let r3=1;const sec=t=>{S3.put(r3,1,t,{b:1,sz:11,h:'left'});S3.merge(r3,1,r3,12,{b:1,sz:11,h:'left'});r3++;};
+      S3.put(r3,1,`■ ${spLabel(np)} 예상 실적 상세`,{b:1,sz:14,h:'left'});S3.merge(r3,1,r3,12,{b:1,sz:14,h:'left'});S3.height(r3,24);r3+=2;
+      [['qd5','① 설비별 보수 계획 대비 예상 (금액 백만원)'],['qd6','② 품목별 예상 근거 — 증감 큰 순 (금액 백만원 · 중량 톤)'],['qd7','③ 포스코 · 시중 · 축로 예상 근거'],['qd8','④ 예상 정확도 — '+p.y+'년 예상 vs 실적']].forEach(z=>{const tb=host.querySelector('#'+z[0]+' table');if(!tb)return;sec(z[1]);r3=qxFromDom(S3,tb,r3,null)+1;});}}catch(e){console.warn('차월 예상 상세 시트',e);}
     return await qxSave(bk,'포항사업소_판매실적분석_'+spLabel(p).replace(/\s/g,'')+(opt.stamp?'_최종확정':''),!!opt.ret);
   }finally{
     document.documentElement.removeAttribute('data-theme');if(th0)document.documentElement.setAttribute('data-theme',th0);
