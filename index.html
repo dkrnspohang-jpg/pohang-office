@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.11.30-1900">
+<meta name="app-build" content="2026.11.30-2000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -46826,8 +46826,9 @@ function nfAnalysis(q){
   const sI=rr.filter(x=>x>0).reduce((s,x)=>s+x,0),sD=rr.filter(x=>x<0).reduce((s,x)=>s+x,0);
   const dgR=items.reduce((s,i)=>s+i.r,0),vR=k=>VF.items.filter(v=>v.k===k).reduce((s,v)=>s+v.r,0);
   const vt=v=>'- '+v.txt.replace(/^- /,'').replace('\u0001',nfSg(v.r,DD));
-  const inc=items.filter(i=>i.a>thr||(i.px&&i.r>0)).sort((x,y)=>y.a-x.a).map(i=>`- ${i.t} ${nfSg(i.r,DD)}백만원 증가${i.sfx||''}`).concat(VF.items.filter(v=>v.up).map(vt));
-  const dec=items.filter(i=>i.a<-thr||(i.px&&i.r<0)).sort((x,y)=>x.a-y.a).map(i=>`- ${i.t} ${nfSg(i.r,DD)}백만원 감소${i.sfx||''}`).concat(VF.items.filter(v=>!v.up).map(vt));
+  const PXN={PLD:'래들',PTD:'턴디쉬',PEAF:'전기로'},pxL=up=>{const L=items.filter(i=>i.px&&(up?i.r>0:i.r<0));if(!L.length)return [];const tot=L.reduce((s2,i)=>s2+i.r,0);const br=L.map(i=>(PXN[i.k]||i.k)+' '+nfSg(i.r,DD));return [{a:tot,s:`- 단가 ${up?'인상':'인하'} 효과 ${nfSg(tot,DD)}백만원${L.length>1?' ('+br.join(' · ')+')':' ('+(PXN[L[0].k]||'')+')'}`}];};
+  const inc=items.filter(i=>!i.px&&i.a>thr).map(i=>({a:i.a,s:`- ${i.t} ${nfSg(i.r,DD)}백만원 증가${i.sfx||''}`})).concat(pxL(true)).sort((x,y)=>y.a-x.a).map(o=>o.s).concat(VF.items.filter(v=>v.up).map(vt));
+  const dec=items.filter(i=>!i.px&&i.a<-thr).map(i=>({a:i.a,s:`- ${i.t} ${nfSg(i.r,DD)}백만원 감소${i.sfx||''}`})).concat(pxL(false)).sort((x,y)=>x.a-y.a).map(o=>o.s).concat(VF.items.filter(v=>!v.up).map(vt));
   const flat=items.filter(i=>Math.abs(i.a)<=thr&&i.k!=='RES'&&!i.px).map(i=>`- ${i.t} 변동 없음`).concat(VF.flat.map(l=>l.replace(/^- /,'- [변동 없음] ')));
   return {D:D,RC:RC,prod:prod.join('\n'),inc:(inc.length?inc:['- 해당 사항 없음']).join('\n'),dec:(dec.concat(flat).length?dec.concat(flat):['- 해당 사항 없음']).join('\n')};
 }
