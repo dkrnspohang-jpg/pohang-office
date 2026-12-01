@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.01-2200">
+<meta name="app-build" content="2026.12.02-0900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27230,6 +27230,35 @@ try{const _ermR=renderProdMaster;renderProdMaster=function(){const r=_ermR.apply
 try{const _ermS=bpyErpSec;bpyErpSec=function(){const h=_ermS.apply(this,arguments);if(!/🧾 전산\(ERP\) 기준 품명/.test(h))return h;return h.replace('<span style="flex:1"></span>','<span style="flex:1"></span><button class="btn sm" onclick="ermOpen()" title="품목마스터 품명·규격·단중도 전산 기준으로">🧾 품목마스터도 전산 기준으로 →</button>');};}catch(e){}
 /* 사업계획(팀 저장소 마스터 자료)은 포항 관리직 기기에서만 보관 — 현장 직원 기기에는 받지 않음 */
 try{const _ermMA=msApplyDoc;msApplyDoc=async function(d){const r=await _ermMA.apply(this,arguments);try{const role=appRole();if(['office','admin'].indexOf(role)<0&&localStorage.getItem(BPX_KEY)!=null){localStorage.removeItem(BPX_KEY);}}catch(e){}return r;};}catch(e){}
+/* ============ 2026-12-02 단중 통일 2단계 — 2027 사업계획 ← 품목마스터(전산 기준으로 맞춘 마스터) ============
+   사업계획 품목 ↔ 전산 품목(bpyLink) ↔ 품목마스터(ermLink) 짝을 따라 품명·규격을 마스터 값으로, 단중은 「마스터 따름」으로 연결.
+   수량·단가 그대로 · 통일 전 값 보관(nameE·specE·uwE → 「되돌림」) · ↶ 되돌리기 가능 */
+function bp2Plan(){const P=bp3();if(!P)return null;const v=BPX.vers[P.base];let BL,EL;try{BL=bpyLink(v);EL=ermLink();}catch(e){return null;}
+  const out=[],skip=[];(v.dk||[]).forEach((r,i)=>{const m=BL.map[i],t=bpxRowT(r);if(!m){if(t.q>0||t.w>0)skip.push({i,r,why:'전산 연결 없음'});return;}
+    const em=EL.map[ermKey(m.e)],p=em&&em.p;if(!p){skip.push({i,r,why:'품목마스터 연결 없음'});return;}
+    const d=[];if(String(r.name||'').trim()!==String(p.name||'').trim())d.push('품명');if(String(r.spec||'').trim()!==String(p.spec||'').trim())d.push('규격');
+    let uOK=+p.uw>0&&m.e.uw>0,keep=false;if(uOK&&Math.abs((+r.uw||0)-(+p.uw))>1e-6){const q=bpxS(r.q),w1=q*(+p.uw),w0=t.w,ew=+m.e.w||0;if(ew>0&&Math.abs(w1-ew)>Math.abs(w0-ew)+Math.max(1,ew*0.01)){uOK=false;keep=true;}}if(uOK&&(Math.abs((+r.uw||0)-(+p.uw))>1e-6||r.uwm))d.push('단중');if(r.pid!==p.id)d.push('연결');if(uOK&&r.mu!=='m')d.push('따름');
+    out.push({i,r,p,e:m.e,d,t,keep});});
+  return {v,out,skip,need:out.filter(x=>x.d.length)};}
+function bp2Run(){if(!bpxCanEdit()){bpxWhyAct();return;}const R=bp2Plan();if(!R)return;const N=R.need;if(!N.length){toast('사업계획이 이미 품목마스터와 같습니다');return;}
+  const c=k=>N.filter(x=>x.d.indexOf(k)>=0).length;
+  if(!confirm('2027 사업계획 제강 품목 '+N.length+'개를 품목마스터(전산 기준) 값으로 맞춥니다.\n\n  품명 '+c('품명')+' · 규격 '+c('규격')+' · 단중 '+c('단중')+' · 마스터 연결 '+c('연결')+'\n\n· 단중은 「마스터 따름」으로 연결 → 앞으로 품목마스터를 고치면 사업계획도 같이 바뀜(전산 단중이 없는 벌크·kg 품목은 엑셀 중량 유지)\n· 수량·단가는 그대로 (kg당 품목은 단중이 바뀌면 중량·금액이 다시 계산됨)\n· 품목별 「되돌림」·↶ 되돌리기 가능\n\n진행할까요?'))return;
+  const SC=bp3().sc,b0=SC.map(s=>{const t=bp3Tot(s.n);return {n:s.n,a:t.dkA,w:t.dkW};});
+  bp3Snap();N.forEach(x=>{const r=x.r,p=x.p;if(r.nameE==null){r.nameE=r.name;r.specE=r.spec;r.uwE=r.uw;if(r.uwm)r.uwmE=r.uwm;}
+    r.name=p.name;r.spec=p.spec;r.pid=p.id;delete r.pa;r.ek=bpyKey(x.e);if(+p.uw>0&&x.e.uw>0&&!x.keep)r.mu='m';else if(x.keep){r.mu='x';r.uwKeep=1;}});
+  bpmSync(R.v);try{Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);}catch(e){}bpxPersist();
+  const b1=SC.map(s=>{const t=bp3Tot(s.n);return {n:s.n,a:t.dkA,w:t.dkW};});
+  bpxBodySoft();const sg=v=>(v>0?'+':'')+bpxN1(v);
+  alert('✅ 2단계 완료 — 사업계획 '+N.length+'개 품목을 품목마스터에 맞췄습니다\n\n제강 중량 '+bpxN1(b0[0].w/1000)+' → '+bpxN1(b1[0].w/1000)+'톤 ('+sg((b1[0].w-b0[0].w)/1000)+'톤)\n'+b0.map((o,j)=>o.n+' 제강 '+bpxN1(o.a/1e6)+' → '+bpxN1(b1[j].a/1e6)+'백만 ('+sg((b1[j].a-o.a)/1e6)+')').join('\n')+(R.skip.length?'\n\n※ 직접 확인 필요 '+R.skip.length+'품목(전산·마스터 연결 없음) — 표 아래 목록 참고':''));}
+function bp2Box(){const R=bp2Plan();if(!R||!R.out.length&&!R.skip.length)return '';const N=R.need,ed=bpxCanEdit(),c=k=>N.filter(x=>x.d.indexOf(k)>=0).length;
+  const done=R.out.filter(x=>!x.d.length).length;
+  const kp=R.out.filter(x=>x.keep);const kpT=kp.length?`<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px">단중 유지 ${kp.length}품목 (마스터 단중으로 바꾸면 전산 중량과 더 멀어짐 — 포장 단위 차이 등)</summary><table class="bx" style="margin-top:4px"><thead><tr><th>품명 · 규격</th><th>사업계획 단중</th><th>마스터 단중</th><th>사업계획 연 중량(톤)</th><th>전산 연 중량(톤)</th></tr></thead><tbody>${kp.map(x=>`<tr><td>${esc(x.p.name+' '+(x.p.spec||''))}</td><td class="n">${bpxN2(x.r.uw)}</td><td class="n">${bpxN2(x.p.uw)}</td><td class="n">${bpxN1(x.t.w/1000)}</td><td class="n">${bpxN1((+x.e.w||0)/1000)}</td></tr>`).join('')}</tbody></table><div class="hint">수량 단위(포대·톤백 등)가 전산과 다를 수 있습니다 — 사업계획 수량을 전산 단위로 바꾸거나 품목마스터 단중을 확인하세요.</div></details>`:'';
+  const sk=R.skip.length?`<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12px">직접 확인 필요 ${R.skip.length}품목 (물량 있는데 전산·마스터 짝 없음)</summary><table class="bx" style="margin-top:4px"><thead><tr><th>설비</th><th>품명</th><th>규격</th><th>단중</th><th>연 중량(톤)</th><th>사유</th></tr></thead><tbody>${R.skip.map(x=>`<tr><td>${esc(x.r.eq||'')}</td><td>${esc(x.r.name)}</td><td>${esc(x.r.spec||'')}</td><td class="n">${bpxN2(x.r.uw)}</td><td class="n">${bpxN1(bpxRowT(x.r).w/1000)}</td><td class="hint">${x.why}</td></tr>`).join('')}</tbody></table><div class="hint">아래 「전산 연결」에서 짝을 고르거나, 전산에 없는 품목이면 그대로 두세요.</div></details>`:'';
+  return `<div style="border:2px solid #16a34a;background:#f0fdf4;border-radius:10px;padding:10px 12px;margin-bottom:12px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="color:#15803d">✅ 단중 통일 2단계 — 사업계획 ← 품목마스터</b>
+    <span class="hint">전산 기준으로 맞춘 품목마스터 값으로 사업계획 품명·규격·단중을 맞춤 · 맞춤 완료 ${done} · 남음 ${N.length} (품명 ${c('품명')} · 규격 ${c('규격')} · 단중 ${c('단중')} · 연결 ${c('연결')} · 마스터 따름 ${c('따름')})</span><span style="flex:1"></span>
+    ${ed&&N.length?`<button class="btn primary" onclick="bp2Run()">사업계획 ${N.length}품목 품목마스터에 맞추기</button>`:N.length?'':'<b style="color:#15803d">✔ 모두 맞춤</b>'}</div>${sk}${kpT}</div>`;}
+try{const _bp2S=bpyErpSec;bpyErpSec=function(){let a='';try{a=bp2Box();}catch(e){console.warn('bp2',e);}return a+_bp2S.apply(this,arguments);};}catch(e){}
 /* ============ 2026-11-30 화면 깜빡임 완화 — 팀 자료를 받을 때마다 화면 전체를 다시 그리던 것을 묶어서(최소 4초 간격) · 입력 중에는 미룸 ============
    팀 자료가 짧은 간격으로 계속 들어오면(다른 기기와 저장이 오가는 경우 등) 판매실적분석처럼 큰 화면이 계속 다시 그려져 깜빡였다.
    1분에 8번 이상이면 팀 공유 기록에 남겨 원인을 찾을 수 있게 함 */
