@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.01-2000">
+<meta name="app-build" content="2026.12.01-2100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27007,6 +27007,7 @@ try{const _bpyErp=bp3Erp;bp3Erp=function(){const h=_bpyErp.apply(this,arguments)
   return `<div style="background:#ecfeff;border:1px solid #67e8f9;border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:12px">${S.it?`🧾 전산 품목 ${S.it.length}개 보관(동국제강 ${n}) — <a href="javascript:void(0)" onclick="bpxTab('pm')">🔗 품목마스터 연결</a> 탭 위쪽에서 사업계획 품명·규격·단중을 전산 기준으로 통일할 수 있습니다`:'⚠ 이 파일은 예전 방식(합계만)으로 저장되어 있습니다 — 품명·단중 통일을 하려면 파일을 한 번 더 불러와 주세요'}</div>`+h;};}catch(e){}
 /* ---- 사업계획 ↔ 전산 짝짓기 ---- */
 const BPY={f:'diff',q:''};
+const BPY_ALIAS=[['SPRAY재','MAGGUN-85S']];   // 2026-12-01 사용자 확인: SPRAY재 B2000 = 전산 MAGGUN-85S B2000
 function bpyNm(s){return ncNz(String(s||'').replace(/\(.*?\)/g,''));}
 function bpyTok(name,spec){const N=String(name||''),S=String(spec||'');const par=(N.match(/\((.*?)\)/g)||[]).map(x=>x.slice(1,-1));const base=N.replace(/\(.*?\)/g,'');
   return [...new Set([base,...par,S,...base.split(/[,\/]/)].map(ncNz).filter(t=>t.length>=3&&!/^B\d+(-?\d)?$/.test(t)&&!/^[\d.]+$/.test(t)))];}
@@ -27022,6 +27023,8 @@ function bpyErpDk(){const P=bp3();return ((P&&P.erp&&P.erp.it)||[]).filter(x=>x.
 function bpyKey(e){return e.k+'|'+e.s;}
 function bpyLink(v){const E=bpyErpDk();if(!E.length)return {E,map:{}};const byK={};E.forEach(e=>byK[bpyKey(e)]=e);const used=new Set(),map={};
   (v.dk||[]).forEach((r,i)=>{if(r.ek&&byK[r.ek]){map[i]={e:byK[r.ek],sc:100,man:1};used.add(r.ek);}});
+  /* 사용자가 같은 품목으로 확인한 이름 짝 (사업계획 품명 → 전산 품명) */
+  (v.dk||[]).forEach((r,i)=>{if(map[i]||r.ek==='-')return;const al=BPY_ALIAS.find(a=>bpyNm(r.name)===bpyNm(a[0]));if(!al)return;const e=E.find(e=>!used.has(bpyKey(e))&&bpyNm(e.n)===bpyNm(al[1])&&ncNz(e.s)===ncNz(r.spec));if(e){map[i]={e,sc:100,al:1};used.add(bpyKey(e));}});
   const cand=[];(v.dk||[]).forEach((r,i)=>{if(map[i]||r.ek==='-')return;E.forEach(e=>{const ev=bpyNmOK(r,e);if(!ev)return;const sc=bpyScore(r,e);const uq=(+r.uw>0&&e.uw>0)?e.uw/r.uw:0,uOK=uq>0.98&&uq<1.02;if(sc>=60||(ev>=50&&sc>=50)||(uOK&&sc>=50))cand.push({i,e,sc});});});
   cand.sort((a,b)=>b.sc-a.sc).forEach(c=>{const k=bpyKey(c.e);if(map[c.i]||used.has(k))return;map[c.i]={e:c.e,sc:c.sc};used.add(k);});
   /* 2차: 품명이 달라도 단가와 연 수량(또는 연 중량)이 같으면 같은 품목으로 봄 — 후보가 하나일 때만 */
@@ -27120,7 +27123,7 @@ try{const _bpyErp2=bp3Erp;bp3Erp=function(){let h=_bpyErp2.apply(this,arguments)
    · 짝짓기: 배합비·품명·규격·단중 점수(규격이 다르면 자동 연결 안 함) → 나머지는 직접 선택
    · 적용 전 품목마스터 전체를 이 PC에 백업(dgrns_prod_bak_erp) → 「통일 전으로 되돌리기」 / 품목별 원래 값 보관(p.erpPrev)
    · 단가는 건드리지 않음 · 전산 단중이 0(벌크·kg 단위)인 품목은 단중 유지 · 마스터 PC 전용 */
-const ERM={it:null,file:'',f:'diff',q:'',fld:{name:1,spec:1,uw:1,mix:0},pick:{},addCat:{}};
+const ERM={it:null,file:'',f:'diff',q:'',fld:{name:1,spec:1,uw:1,mix:1},pick:{},addCat:{}};
 const ERM_BAK='dgrns_prod_bak_erp';
 function ermItems(){if(ERM.it)return ERM.it;try{const P=typeof bp3==='function'&&bp3(),S=P&&P.erp;if(S&&S.it){ERM.file=S.file;return S.it.filter(x=>x.g==='dk');}}catch(e){}return [];}
 function ermKey(e){return e.k+'|'+e.s;}
@@ -27129,7 +27132,7 @@ function ermScore(e,p){let s=0,why=[];const nz=ncNz;
   if(e.mix&&p.mix&&nz(e.mix)===nz(p.mix)){s+=50;why.push('배합비');}
   const a=nz(String(e.n).replace(/\(.*?\)/g,'')),b=nz(String(p.name||'').replace(/\(.*?\)/g,''));
   if(a&&b){if(a===b){s+=40;why.push('품명');}else if(a.length>=3&&b.length>=3&&(a.indexOf(b)>=0||b.indexOf(a)>=0)){s+=25;why.push('품명 유사');}}
-  const A=nz(e.s),B=nz(p.spec);let sp=0;if(A&&B){if(A===B)sp=40;else if(bpmSpecOK(e.s,p.spec))sp=20;else{const da=A.replace(/\D/g,''),db=B.replace(/\D/g,'');if(da&&db&&(da.indexOf(db)===0||db.indexOf(da)===0))sp=6;}}else if(!A&&!B)sp=20;
+  const A=nz(e.s),B=nz(p.spec);let sp=0;const SW=(A&&nz(p.mix)===A)||(e.mix&&B&&nz(e.mix)===B);if(SW){sp=40;why.push('규격·배합비 바뀜');}else if(A&&B){if(A===B)sp=40;else if(bpmSpecOK(e.s,p.spec)||(Math.min(A.length,B.length)>=3&&(A.indexOf(B)>=0||B.indexOf(A)>=0)))sp=20;else{const da=A.replace(/\D/g,''),db=B.replace(/\D/g,'');if(da&&db&&(da.indexOf(db)===0||db.indexOf(da)===0))sp=6;}}else if(!A&&!B)sp=20;
   s+=sp;if(sp>=20)why.push('규격');
   const u=+p.uw||0;if(e.uw>0&&u>0){const q=e.uw/u;if(q>0.99&&q<1.01){s+=20;why.push('단중');}else if(q>0.9&&q<1.1)s+=6;}
   return {s,sp,why};}
@@ -27144,8 +27147,8 @@ function ermChgTxt(e,p,F){const d=ermDiff(e,p),o=[],fmt=v=>v==null||v===''?'(빈
   if(d.name)o.push([F.name,'품명',fmt(p.name),e.n]);if(d.spec)o.push([F.spec,'규격',fmt(p.spec),e.s]);if(d.uw)o.push([F.uw,'단중',fmt(p.uw)+'kg',e.uw+'kg']);if(d.mix)o.push([F.mix,'배합비',fmt(p.mix),e.mix]);return o;}
 function ermWarn(e,p){const u=+p.uw||0;return e.uw>0&&u>0&&(e.uw/u>1.3||e.uw/u<0.77);}
 function ermBackup(){try{localStorage.setItem(ERM_BAK,JSON.stringify({at:Date.now(),d:prodData}));return true;}catch(e){alert('백업 저장 실패로 진행하지 않습니다: '+e.message);return false;}}
-function ermApplyOne(e,p,fld){const d=ermDiff(e,p),ch=[];if(!p.erpPrev)p.erpPrev={name:p.name,spec:p.spec,uw:p.uw,mix:p.mix||''};
-  if(fld.name&&d.name&&!/사용불가/.test(e.n)){p.name=e.n;ch.push('품명');}if(fld.spec&&d.spec){p.spec=e.s;ch.push('규격');}if(fld.uw&&d.uw){p.uw=e.uw;ch.push('단중');}if(fld.mix&&d.mix){p.mix=e.mix;ch.push('배합비');}
+function ermApplyOne(e,p,fld){const d=ermDiff(e,p),ch=[];if(!p.erpPrev)p.erpPrev={name:p.name,spec:p.spec,uw:p.uw,mix:p.mix||'',kind:p.kind||''};
+  if(fld.name&&d.name&&!/사용불가/.test(e.n)){p.name=e.n;ch.push('품명');}if(fld.spec&&d.spec){p.spec=e.s;ch.push('규격');}if(fld.uw&&d.uw){p.uw=e.uw;ch.push('단중');}if(fld.mix&&d.mix){if(/^(불소성|부정형|결합|소성|정형|정형품|부정형품)$/.test(String(p.mix||'').trim())&&!p.kind)p.kind=String(p.mix).trim();p.mix=e.mix;ch.push('배합비');}
   if(ch.length){p.erpAt=new Date().toISOString().slice(0,10);p.erpCode=e.k;}else if(p.erpPrev&&!p.erpAt)delete p.erpPrev;return ch;}
 function ermSave(msg){try{saveProd();}catch(e){}try{nfClear&&nfClear();}catch(e){}try{if(curView==='prodm')renderProdMaster();}catch(e){}try{if(typeof bpxBodySoft==='function'&&curView==='bizplan')bpxBodySoft();}catch(e){}ermShow();if(msg)toast(msg);}
 function ermGuard(){if(ermCanEdit())return true;alert('품목마스터는 마스터 PC(서승수 로그인)에서만 고칠 수 있습니다.');return false;}
@@ -27161,14 +27164,22 @@ function ermAll(){if(!ermGuard())return;const L=ermLink(),F=ERM.fld,fl=['name','
 function ermUndoAll(){if(!ermGuard())return;let b=null;try{b=JSON.parse(localStorage.getItem(ERM_BAK)||'null');}catch(e){}if(!b||!Array.isArray(b.d)){alert('되돌릴 백업이 없습니다');return;}
   const t=new Date(b.at);if(!confirm('품목마스터를 '+t.toLocaleString()+' 통일 전 상태로 되돌립니다.\n(그 뒤에 품목마스터에서 고친 다른 내용도 함께 되돌아갑니다)'))return;
   prodData.length=0;b.d.forEach(p=>prodData.push(p));localStorage.removeItem(ERM_BAK);ermSave('통일 전으로 되돌렸습니다');}
-function ermBack(id){if(!ermGuard())return;const p=prodById(id);if(!p||!p.erpPrev)return;Object.assign(p,{name:p.erpPrev.name,spec:p.erpPrev.spec,uw:p.erpPrev.uw,mix:p.erpPrev.mix});delete p.erpPrev;delete p.erpAt;delete p.erpCode;ermSave('「'+p.name+'」 원래 값으로 되돌렸습니다');}
+function ermBack(id){if(!ermGuard())return;const p=prodById(id);if(!p||!p.erpPrev)return;Object.assign(p,{name:p.erpPrev.name,spec:p.erpPrev.spec,uw:p.erpPrev.uw,mix:p.erpPrev.mix});if(p.erpPrev.kind!=null)p.kind=p.erpPrev.kind;delete p.erpPrev;delete p.erpAt;delete p.erpCode;ermSave('「'+p.name+'」 원래 값으로 되돌렸습니다');}
 function ermPick(ke,val){ERM.pick[decodeURIComponent(ke)]=val||'-';ermShow();}
 function ermAdd(ke){if(!ermGuard())return;const k=decodeURIComponent(ke),e=ermItems().find(x=>ermKey(x)===k);if(!e)return;
   const cat=ERM.addCat[k]||ermGuessCat(e);const unit=e.uw>0?'ea':'kg',uw=e.uw>0?e.uw:((/^B(\d+)/i.exec(e.s)||[])[1]?+(/^B(\d+)/i.exec(e.s)[1]):0);
   if(!confirm('품목마스터에 전산 품목을 추가합니다.\n\n  설비: '+cat+'\n  품명: '+e.n+'\n  규격: '+e.s+'\n  단중: '+uw+' kg ('+(unit==='ea'?'개당':'kg당')+')\n  배합비: '+(e.mix||'-')+'\n\n※ 단가는 비워 둡니다(전산 단가는 사업계획 인하 단가) — 품목마스터에서 현재 단가를 입력하세요.'))return;
   if(!localStorage.getItem(ERM_BAK)&&!ermBackup())return;
   const id='p'+Date.now()+'_'+Math.floor(Math.random()*1e4);prodData.unshift({id,cat,gubun:e.kind==='상품'?'상품':'제품',name:e.n,mix:e.mix||'',spec:e.s,uw,price:0,kind:'',use:1,unit,since:currentQuarterKey(),_new:1,src:'전산(ERP)',erpCode:e.k,erpAt:new Date().toISOString().slice(0,10)});
-  ERM.pick[k]=id;ermSave('「'+e.n+' '+e.s+'」을 품목마스터에 추가했습니다 — 단가 입력 필요');}
+  ERM.pick[k]=id;ermPlanPid(k,id);ermSave('「'+e.n+' '+e.s+'」을 품목마스터에 추가했습니다 — 단가 입력 필요');}
+function ermPlanPid(k,id){try{const P=typeof bp3==='function'&&bp3();if(!P||!bpxCanEdit())return;const v=BPX.vers[P.base];let n=0;const BL=bpyLink(v);(v.dk||[]).forEach((r,i)=>{const m=BL.map[i];if(m&&bpyKey(m.e)===k&&(!r.pid||!prodById(r.pid))){r.pid=id;delete r.pa;n++;}});if(n)bpxPersist();}catch(e){}}
+function ermAddRaw(e){const k=ermKey(e),cat=ERM.addCat[k]||ermGuessCat(e),unit=e.uw>0?'ea':'kg',uw=e.uw>0?e.uw:((/^B(\d+)/i.exec(e.s)||[])[1]?+(/^B(\d+)/i.exec(e.s)[1]):0);
+  const id='p'+Date.now()+'_'+Math.floor(Math.random()*1e6);prodData.unshift({id,cat,gubun:e.kind==='상품'?'상품':'제품',name:e.n,mix:e.mix||'',spec:e.s,uw,price:0,kind:'',use:1,unit,since:currentQuarterKey(),_new:1,src:'전산(ERP)',erpCode:e.k,erpAt:new Date().toISOString().slice(0,10)});
+  ERM.pick[k]=id;ermPlanPid(k,id);return {id,cat};}
+function ermAddAll(){if(!ermGuard())return;const L=ermLink(),tg=L.E.filter(e=>!L.map[ermKey(e)]&&ERM.pick[ermKey(e)]!=='-'&&!/사용불가/.test(e.n));if(!tg.length){toast('추가할 품목이 없습니다');return;}
+  const byC={};tg.forEach(e=>{const c=ERM.addCat[ermKey(e)]||ermGuessCat(e);byC[c]=(byC[c]||0)+1;});
+  if(!confirm('품목마스터에 없는 전산 품목 '+tg.length+'개를 추가합니다.\n\n  '+Object.keys(byC).map(c=>c+' '+byC[c]+'개').join(' · ')+'\n\n· 설비는 표의 선택값(자동 추정) 기준 — 바꾸려면 먼저 표에서 고르세요\n· 단가는 비워 둡니다(품목마스터에서 현재 단가 입력)\n· 사업계획에서 전산 연결된 품목은 새 마스터 품목에 자동 연결\n· 적용 전 마스터 전체 백업\n\n진행할까요?'))return;
+  if(!localStorage.getItem(ERM_BAK)&&!ermBackup())return;tg.forEach(e=>ermAddRaw(e));ermSave(tg.length+'개 품목을 품목마스터에 추가했습니다 — 단가 입력 필요');}
 function ermGuessCat(e){try{const P=bp3();if(P){const v=BPX.vers[P.base],r=(v.dk||[]).find(r=>r.ek===ermKey(e));if(r)return lkCatB(r.eq)||'공통';}}catch(_){}
   const t=(e.n+' '+e.s).toUpperCase();return /TD|턴디쉬|C-52|SLIDE|롱노즐|TUNGUN|MCT|댐|DAM/.test(t)?'턴디쉬':/EAF|EBT|DONG-DC|HAU-BS|전기로|SPRAY|MAG|ANKER|앙카|올리빈|ACT-20|FM7C|SMC/.test(t)?'전기로':'래들';}
 async function ermPickFile(){const i=document.createElement('input');i.type='file';i.accept='.xlsx';i.onchange=async()=>{const f=i.files[0];if(!f)return;
@@ -27206,7 +27217,7 @@ function ermShow(){const e0=document.getElementById('ermDlg');const keepTop=e0?(
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">${chip('diff','다름',nD)}${chip('nolink','마스터에 없음',nN)}${chip('same','같음',nS)}${chip('all','전체',E.length)}
         <input class="bi t" style="width:160px" placeholder="품명·규격 검색" value="${esc(ERM.q)}" oninput="ERM.q=this.value;clearTimeout(window.__ermQ);window.__ermQ=setTimeout(ermShow,300)">
         <span style="margin-left:10px;font-size:12px">통일할 항목:</span>${['name','spec','uw','mix'].map(k=>`<label style="font-size:12px"><input type="checkbox" ${F[k]?'checked':''} onchange="ERM.fld.${k}=this.checked?1:0;ermShow()">${lab[k]}</label>`).join(' ')}
-        <span style="flex:1"></span>${ed&&nD?`<button class="btn primary" onclick="ermAll()">다른 품목 일괄 통일</button>`:''}</div>
+        <span style="flex:1"></span>${ed&&nN?`<button class="btn" onclick="ermAddAll()">＋ 마스터에 없는 ${rows.filter(x=>!x.m&&!/사용불가/.test(x.e.n)).length}개 모두 추가</button>`:''}${ed&&nD?`<button class="btn primary" onclick="ermAll()">다른 품목 일괄 통일</button>`:''}</div>
       <div style="margin-top:6px;padding:6px 10px;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;font-size:12px;line-height:1.6"><b>「통일」 = 왼쪽 전산 값으로 오른쪽 품목마스터 값을 고쳐 씀</b> (전산 파일은 그대로) · 바뀐 품목마스터는 <b>축조물량표 · 2027 사업계획(마스터 따름 품목) · 견적서 새로 가져오기</b>에 바로 반영 · 2026 판매계획·차월 예상·원단위는 따로 맞춤(연동 센터) · 단가·연결은 안 바뀜</div><div class="hint" style="margin-top:4px">빨간 칸 = 품목마스터 값이 전산과 다름 · 「통일」 = 체크한 항목만 마스터를 전산 값으로 바꿈(단가는 그대로) · 전산 단중이 없는(벌크 kg) 품목은 단중 유지 · ⚠ = 단중 차이 30% 이상(일괄 제외, 같은 품목인지 확인) · 적용 전 마스터 전체를 이 PC에 백업${ed?'':' · <b style="color:#b45309">이 PC는 마스터 PC가 아니어서 보기만 가능</b>'}${nDone?' · 지금까지 전산 기준 통일 '+nDone+'품목':''}</div></div>
       <div class="erm-sc" style="overflow:auto;flex:1"><table class="bx" style="width:100%"><thead><tr><th colspan="4" style="background:#0e7490">전산 파일 (기준값 · 안 바뀜)</th><th style="background:#334155">짝</th><th colspan="4" style="background:#b45309">품목마스터 (지금 값)</th><th style="background:#15803d">「통일」 누르면 바뀌는 내용</th><th></th></tr><tr><th>전산 품명</th><th>전산 규격</th><th>전산 단중</th><th>전산 배합비</th><th>품목마스터 연결</th><th>마스터 품명</th><th>마스터 규격</th><th>마스터 단중</th><th>마스터 배합비</th><th>품목마스터가 이렇게 바뀜</th><th></th></tr></thead><tbody>${body||'<tr><td colspan="11" class="hint" style="text-align:center;padding:12px">해당 품목이 없습니다</td></tr>'}</tbody></table></div>`;}
   el.innerHTML=`<div style="background:#fff;border-radius:12px;width:min(1500px,98vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)">${inner}</div>`;
