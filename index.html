@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.01-2100">
+<meta name="app-build" content="2026.12.01-2200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27128,17 +27128,18 @@ const ERM_BAK='dgrns_prod_bak_erp';
 function ermItems(){if(ERM.it)return ERM.it;try{const P=typeof bp3==='function'&&bp3(),S=P&&P.erp;if(S&&S.it){ERM.file=S.file;return S.it.filter(x=>x.g==='dk');}}catch(e){}return [];}
 function ermKey(e){return e.k+'|'+e.s;}
 function ermCanEdit(){try{if(typeof msActive==='function'&&msActive()&&!msIsMaster())return false;}catch(e){}return true;}
+function ermLev(a,b){a=String(a);b=String(b);if(Math.abs(a.length-b.length)>1)return 9;const m=a.length,n=b.length;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu;}return pr[n];}
 function ermScore(e,p){let s=0,why=[];const nz=ncNz;
   if(e.mix&&p.mix&&nz(e.mix)===nz(p.mix)){s+=50;why.push('배합비');}
   const a=nz(String(e.n).replace(/\(.*?\)/g,'')),b=nz(String(p.name||'').replace(/\(.*?\)/g,''));
   if(a&&b){if(a===b){s+=40;why.push('품명');}else if(a.length>=3&&b.length>=3&&(a.indexOf(b)>=0||b.indexOf(a)>=0)){s+=25;why.push('품명 유사');}}
-  const A=nz(e.s),B=nz(p.spec);let sp=0;const SW=(A&&nz(p.mix)===A)||(e.mix&&B&&nz(e.mix)===B);if(SW){sp=40;why.push('규격·배합비 바뀜');}else if(A&&B){if(A===B)sp=40;else if(bpmSpecOK(e.s,p.spec)||(Math.min(A.length,B.length)>=3&&(A.indexOf(B)>=0||B.indexOf(A)>=0)))sp=20;else{const da=A.replace(/\D/g,''),db=B.replace(/\D/g,'');if(da&&db&&(da.indexOf(db)===0||db.indexOf(da)===0))sp=6;}}else if(!A&&!B)sp=20;
-  s+=sp;if(sp>=20)why.push('규격');
+  const A=nz(e.s),B=nz(p.spec);let sp=0;const SW=(A&&nz(p.mix)===A)||(e.mix&&B&&nz(e.mix)===B);const NX=A&&A.length>=5&&(nz(p.name)===A||ermLev(nz(p.name),A)<=1);if(NX&&!SW)why.push('전산 규격=마스터 품명');if(SW){sp=40;why.push('규격·배합비 바뀜');}else if(A&&B){if(A===B)sp=40;else if(bpmSpecOK(e.s,p.spec)||(Math.min(A.length,B.length)>=3&&(A.indexOf(B)>=0||B.indexOf(A)>=0)))sp=20;else if(A.length>=5&&B.length>=5&&ermLev(A,B)<=1){sp=20;why.push('규격 한 글자 다름');}else{const da=A.replace(/\D/g,''),db=B.replace(/\D/g,'');if(da&&db&&(da.indexOf(db)===0||db.indexOf(da)===0))sp=6;}}else if(!A&&!B)sp=20;
+  if(NX&&sp<20)sp=30;s+=sp;if(sp>=20&&!why.some(w=>/규격/.test(w)))why.push('규격');
   const u=+p.uw||0;if(e.uw>0&&u>0){const q=e.uw/u;if(q>0.99&&q<1.01){s+=20;why.push('단중');}else if(q>0.9&&q<1.1)s+=6;}
-  return {s,sp,why};}
+  const uwok=e.uw>0&&u>0&&Math.abs(e.uw/u-1)<0.01;return {s,sp,why,nx:!!NX,uwok};}
 function ermLink(){const E=ermItems(),M=prodData.filter(p=>prodUse(p)!==0),map={},used=new Set(),cand=[];
   E.forEach(e=>{const k=ermKey(e),pk=ERM.pick[k];if(pk==='-')return;if(pk){const p=prodById(pk);if(p){map[k]={e,p,man:1,sc:100};used.add(p.id);}return;}
-    M.forEach(p=>{const r=ermScore(e,p);if(r.s>=60&&r.sp>=20&&r.why.some(w=>/품명|배합비/.test(w)))cand.push({e,p,sc:r.s,why:r.why});});});
+    M.forEach(p=>{const r=ermScore(e,p);if((r.s>=60&&r.sp>=20&&r.why.some(w=>/품명|배합비/.test(w)))||(r.nx&&r.uwok))cand.push({e,p,sc:r.s,why:r.why});});});
   cand.sort((a,b)=>b.sc-a.sc).forEach(c=>{const k=ermKey(c.e);if(map[k]||used.has(c.p.id))return;map[k]={e:c.e,p:c.p,sc:c.sc,why:c.why};used.add(c.p.id);});
   return {E,M,map,used};}
 function ermDiff(e,p){const o={};if(String(p.name||'').trim()!==e.n&&!/사용불가/.test(e.n))o.name=1;if(ncNz(p.spec)!==ncNz(e.s)||String(p.spec||'').trim()!==e.s)o.spec=1;
@@ -27201,8 +27202,10 @@ function ermShow(){const e0=document.getElementById('ermDlg');const keepTop=e0?(
     const chip=(k,l,n)=>`<button class="btn sm${ERM.f===k?' primary':''}" onclick="ERM.f='${k}';ermShow()">${l} ${n}</button>`;
     const td=(on,t)=>`<td style="${on?'background:#fee2e2;color:#b91c1c;font-weight:700':''}">${t}</td>`;
     const cats=['전기로','래들','턴디쉬','공통'];
-    const opt=(x)=>{const M=L.M.map(p=>({p,r:ermScore(x.e,p)})).filter(o=>o.r.s>=30||(x.m&&o.p.id===x.m.p.id)).sort((a,b)=>b.r.s-a.r.s).slice(0,12);
-      return `<select class="selbox" style="max-width:250px" onchange="ermPick('${bpyEnc(x.k)}',this.value)"><option value="">(연결 안 함)</option>${M.map(o=>`<option value="${esc(o.p.id)}"${x.m&&x.m.p.id===o.p.id?' selected':''}>${esc((o.p.name||'')+' · '+(o.p.spec||'')+(o.p.uw?' ('+o.p.uw+'kg)':'')+' ['+(o.p.cat||'')+']')}</option>`).join('')}</select>`;};
+    const opt=(x)=>{const sc=L.M.map(p=>({p,r:ermScore(x.e,p)})).sort((a,b)=>b.r.s-a.r.s);const top=sc.filter(o=>o.r.s>=30||(x.m&&o.p.id===x.m.p.id)).slice(0,12),tid=new Set(top.map(o=>o.p.id));
+      const lab=o=>esc((o.p.name||'')+' · '+(o.p.spec||'')+(o.p.uw?' ('+o.p.uw+'kg)':'')+' ['+(o.p.cat||'')+']');
+      const rest=L.M.filter(p=>!tid.has(p.id)).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')||String(a.spec).localeCompare(String(b.spec),'ko'));
+      return `<select class="selbox" style="max-width:250px" onchange="ermPick('${bpyEnc(x.k)}',this.value)"><option value="">(연결 안 함)</option>${top.length?`<optgroup label="추천 후보">${top.map(o=>`<option value="${esc(o.p.id)}"${x.m&&x.m.p.id===o.p.id?' selected':''}>${lab(o)}</option>`).join('')}</optgroup>`:''}<optgroup label="전체 품목 (가나다순)">${rest.map(p=>`<option value="${esc(p.id)}"${x.m&&x.m.p.id===p.id?' selected':''}>${lab({p})}</option>`).join('')}</optgroup></select>`;};
     const body=show.map(x=>{const e=x.e,m=x.m,p=m&&m.p,d=x.d;
       const act=!ed?'':m?(x.de.length?`<button class="btn sm primary" onclick="ermOne('${bpyEnc(x.k)}')">통일</button>`:'<span style="color:#15803d">✔ 같음</span>')+(p&&p.erpPrev?` <button class="btn sm" onclick="ermBack('${esc(p.id)}')">되돌림</button>`:'')
         :(/사용불가/.test(e.n)?'<span class="hint">사용불가 품목</span>':`<select class="selbox" style="width:70px" onchange="ERM.addCat['${esc(x.k).replace(/'/g,'')}']=this.value">${cats.map(c=>`<option${c===(ERM.addCat[x.k]||ermGuessCat(e))?' selected':''}>${c}</option>`).join('')}</select> <button class="btn sm" onclick="ermAdd('${bpyEnc(x.k)}')">＋ 마스터에 추가</button>`);
