@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.03-1000">
+<meta name="app-build" content="2026.12.03-1100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18759,8 +18759,8 @@ function invTotXlHtml(ym,edit,xls){
   const bd='border:1px solid #94a3b8;',th='background:#e2e8f0;color:#1e293b;font-weight:800;text-align:center;'+bd+'padding:4px 6px;white-space:nowrap;';
   const YL='background:#fffbd0;',YB='background:#ffeb3b;';
   /* 2026-11-05: 전체원단위는 소수점 없이 반올림 정수로 표시(수량·금액 원단위·증감·소계·합계 모두). 0.5 미만이라도 실제 값이 있으면 0, 값이 없으면 – */
-  const nz=(v,f)=>{if(f===3)return Math.abs(v)<1e-9?'–':iN(v);return Math.abs(v)<0.5?'–':iN(v);};
-  const dz=(v,f)=>{if(Math.abs(v)<(f===3?1e-9:0.5))return '<span style="color:#94a3b8">–</span>';const r=Math.round(v);const t=(r>0?'+':'')+iN(v);return `<span style="color:${v<0?'#15803d':'#c81e1e'}">${r===0?'0':t}</span>`;};
+  const nz=(v,f)=>{if(f===3)return Math.abs(v)<1e-9?'–':(+v).toFixed(2);return Math.abs(v)<0.5?'–':iN(v);};
+  const dz=(v,f)=>{if(f===3){if(Math.abs(v)<5e-4)return '<span style="color:#94a3b8">–</span>';const t=(v>0?'+':'')+(+v).toFixed(2);return `<span style="color:${v<0?'#15803d':'#c81e1e'}">${t}</span>`;}if(Math.abs(v)<0.5)return '<span style="color:#94a3b8">–</span>';const r=Math.round(v);const t=(r>0?'+':'')+iN(v);return `<span style="color:${v<0?'#15803d':'#c81e1e'}">${r===0?'0':t}</span>`;};
   const hasP=!!p.prod,hasC=!!c.prod;
   let h='<table class="bomtbl xltot" style="min-width:1240px;border-collapse:collapse;font-size:12px">';
   h+='<thead>';
