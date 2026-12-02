@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.03-0900">
+<meta name="app-build" content="2026.12.03-1000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18769,8 +18769,10 @@ function invTotXlHtml(ym,edit,xls){
     <th colspan="3" style="${th}background:#dbeafe">전 월 (${esc(pv)})</th><th colspan="3" style="${th}background:#fef3c7">당 월 (${esc(ym)})</th><th colspan="3" style="${th}background:#e5e7eb">증 감 내 역</th></tr>`;
   const sh=(bg)=>['사용량','수량 원단위','금액 원단위'].map(t=>`<th style="${th}background:${bg};font-size:11px">${t}</th>`).join('');
   h+=`<tr>${sh('#dbeafe')}${sh('#fef3c7')}${sh('#e5e7eb')}</tr></thead><tbody>`;
+  let gcu=0,gpu=0,gcq=0,gpq=0;
   ['EAF','LF','CC'].forEach(g=>{
     const K=INV_TOT_XLC[g];
+    let equ=0,epu=0,eqq=0,epq=0;
     const pts=[];rowsByEq[g].forEach(x=>{if(!pts.includes(x.pt))pts.push(x.pt);});
     const nRows=rowsByEq[g].length+pts.length; // 품목행+소계행 (합계행 제외)
     let firstOfEq=true;
@@ -18805,19 +18807,21 @@ function invTotXlHtml(ym,edit,xls){
         <td class="n" style="${sb}">${nz(spu,0)}</td><td class="n" style="${sb}">${hasP?nz(spq,3):'–'}</td><td class="n" style="${sb}">${hasP?nz(spa,2):'–'}</td>
         <td class="n" style="${sb}">${nz(su,0)}</td><td class="n" style="${sb}">${hasC?nz(sq,3):'–'}</td><td class="n" style="${sb}">${hasC?nz(sa,2):'–'}</td>
         <td class="n" style="${sb}">${dz(su-spu,0)}</td><td class="n" style="${sb}">${hasC&&hasP?dz(sq-spq,3):'–'}</td><td class="n" style="${sb}">${hasC&&hasP?dz(sa-spa,2):'–'}</td></tr>`;
+      equ+=su;epu+=spu;eqq+=sq;epq+=spq;
       firstOfEq=false;
     });
     const tb=`${bd}background:${K.tot};font-weight:900;font-size:13px;border-top:2px solid #334155;border-bottom:2px solid #334155;`;
     const ec=c.eq[g].a,ep=p.eq[g].a;
+    gcu+=equ;gpu+=epu;gcq+=eqq;gpq+=epq;
     h+=`<tr><td colspan="6" style="${tb}text-align:center;color:${K.dk}">${K.lab}(${K.sub}) 합계</td>
-      <td style="${tb}"></td><td style="${tb}"></td><td class="n" style="${tb}">${hasP?nz(ep,2):'–'}</td>
-      <td style="${tb}"></td><td style="${tb}"></td><td class="n" style="${tb}">${hasC?nz(ec,2):'–'}</td>
-      <td style="${tb}"></td><td style="${tb}"></td><td class="n" style="${tb}">${hasC&&hasP?dz(ec-ep,2):'–'}</td></tr>`;
+      <td class="n" style="${tb}">${hasP?nz(epu,0):'–'}</td><td class="n" style="${tb}">${hasP?nz(epq,3):'–'}</td><td class="n" style="${tb}">${hasP?nz(ep,2):'–'}</td>
+      <td class="n" style="${tb}">${hasC?nz(equ,0):'–'}</td><td class="n" style="${tb}">${hasC?nz(eqq,3):'–'}</td><td class="n" style="${tb}">${hasC?nz(ec,2):'–'}</td>
+      <td class="n" style="${tb}">${hasC&&hasP?dz(equ-epu,0):'–'}</td><td class="n" style="${tb}">${hasC&&hasP?dz(eqq-epq,3):'–'}</td><td class="n" style="${tb}">${hasC&&hasP?dz(ec-ep,2):'–'}</td></tr>`;
   });
   const gt=`${bd}background:#334155;color:#fff;font-weight:900;font-size:14px;`;
-  h+=`<tr><td colspan="6" style="${gt}text-align:center">총 합계 (원/톤)</td><td style="${gt}"></td><td style="${gt}"></td><td class="n" style="${gt}">${hasP?nz(p.tot.a,2):'–'}</td>
-    <td style="${gt}"></td><td style="${gt}"></td><td class="n" style="${gt}">${hasC?nz(c.tot.a,2):'–'}</td>
-    <td style="${gt}"></td><td style="${gt}"></td><td class="n" style="${gt}">${hasC&&hasP?(Math.round(c.tot.a-p.tot.a)>0?'+':'')+iN(c.tot.a-p.tot.a):'–'}</td></tr>`;
+  h+=`<tr><td colspan="6" style="${gt}text-align:center">총 합계 (원/톤)</td><td class="n" style="${gt}">${hasP?nz(gpu,0):'–'}</td><td class="n" style="${gt}">${hasP?nz(gpq,3):'–'}</td><td class="n" style="${gt}">${hasP?nz(p.tot.a,2):'–'}</td>
+    <td class="n" style="${gt}">${hasC?nz(gcu,0):'–'}</td><td class="n" style="${gt}">${hasC?nz(gcq,3):'–'}</td><td class="n" style="${gt}">${hasC?nz(c.tot.a,2):'–'}</td>
+    <td class="n" style="${gt}">${hasC&&hasP?dz(gcu-gpu,0):'–'}</td><td class="n" style="${gt}">${hasC&&hasP?dz(gcq-gpq,3):'–'}</td><td class="n" style="${gt}">${hasC&&hasP?(Math.round(c.tot.a-p.tot.a)>0?'+':'')+iN(c.tot.a-p.tot.a):'–'}</td></tr>`;
   h+='</tbody></table>';
   return h;
 }
