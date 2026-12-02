@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.02-1300">
+<meta name="app-build" content="2026.12.03-0900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2258,7 +2258,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <button class="btn primary" id="pm_save" onclick="saveProdMaster()" style="display:none">💾 저장</button>
     </div>
     <div class="toolrow">
-      <span class="ddw"><button class="btn primary" title="새 품목을 등록합니다" onclick="ddT(this,event)">＋ 등록 ▾</button><div class="ddm"><button class="ddi" onclick="addProd()">＋ 제품 한 줄 추가<small>마스터에만 빈 행을 추가합니다</small></button><button class="ddi" onclick="ncOpen()">⚡ 신규 품목(원스텝)<small>품명·자재코드·규격·단중·단가를 한 번 입력 → 원단위+마스터+연동+자재코드 동시 생성</small></button></div></span><span class="ddw"><button class="btn primary" title="점검·연결·누락 조회를 모았습니다" onclick="ddT(this,event)">📋 점검·연결 ▾</button><div class="ddm"><div class="ddh">기준 점검 (자재코드 기준)</div><button class="ddi" onclick="lxOpen()">🔗 연동 센터 (마스터 기준 · 한 페이지)<small>원단위·판매계획·사업계획 연동 / 누락 / 단가 확인 + 1차 자동 매칭 + 직접 연결</small></button><button class="ddi" onclick="psOpen('sync')">🔗 사업계획 ↔ 마스터 연결 센터<small>연결된 계획 품명·규격을 마스터와 동일하게 표시 · 미연결 계획 품목/마스터 전체 연결</small></button><button class="ddi" onclick="ccAuditXls()">📋 자재코드 3자 대조 (엑셀)<small>마스터·원단위·사업계획 누락 확인 + 마스터 미입력 품명 목록</small></button><button class="ddi" onclick="ccMisOpen()">🛠 원단위 자재코드 맞추기<small>원단위 코드가 마스터와 다른 품목을 한 번에 마스터 코드로 변경</small></button><button class="ddi" onclick="scOpen('0')">📋 내화물 기준 점검<small>마스터 → 원단위 → 물량표 → 사업계획 연결·단가를 한 화면에서 점검</small></button><button class="ddi" onclick="scOpen('7')">🔗 자재코드 체인(동국제강)<small>코드별로 계획·마스터·원단위가 모두 있는지 확인·연결</small></button><button class="ddi" onclick="scOpen('6')">💲 Q코드 단가 변경<small>같은 자재코드의 모든 규격 단가를 한 번에 변경</small></button><div class="ddh">누락·빈칸 채우기</div><button class="ddi" onclick="mmOpen()">🔎 마스터 누락품목 조회<small>사업계획·물량표·원단위에는 있는데 마스터에 없는 품목 조회·추가</small></button><button class="ddi" onclick="invImportMissingToMaster()">⬇ 원단위 누락품목 일괄 가져오기<small>원단위에만 있는 품목을 단가와 함께 마스터로 한 번에 가져와 연동</small></button><button class="ddi" onclick="bulkFillQcodeFromInv()">🔄 자재코드 일괄채우기<small>제품명은 있고 자재코드가 빈 품목을 원단위 코드로 채움</small></button><div class="ddh">분류</div><button class="ddi" onclick="supOpen()">🏷 납품업체 구분<small>동국R&amp;S 납품 / 타사 납품(업체별)을 품명 단위로 지정</small></button></div></span><span class="ddw"><button class="btn" title="단가 파일·엑셀" onclick="ddT(this,event)">📤 단가·엑셀 ▾</button><div class="ddm"><button class="ddi" onclick="exportPriceCSV()">📤 단가양식 내보내기<small>단가 수정용 CSV 양식(엑셀에서 편집)</small></button><button class="ddi" onclick="document.getElementById('priceFile').click()">📥 엑셀로 단가 일괄 변경 (Q코드 자동 매칭)<small>동국제강 단가조정 세부내역 엑셀(.xlsx: 자재코드=Q코드 열 기준) 또는 단가양식 CSV를 읽어 품목마스터에 일괄 반영 · 선택한 분기 시점에 저장</small></button><button class="ddi" onclick="dkxHist()">📜 단가 변경 이력<small>엑셀·계약서로 일괄 변경한 단가의 변경 전·후 내역 · 되돌리기</small></button><button class="ddi" onclick="downloadProd()">📥 전체 엑셀<small>품목마스터 전체를 엑셀로 내려받기</small></button></div></span><span class="ddw"><button class="btn danger" id="pm_delMenu" title="삭제·정리·새로고침" onclick="ddT(this,event)">🗑 정리 ▾</button><div class="ddm"><button class="ddi dng" id="pm_bulkdel" disabled style="opacity:.5" onclick="bulkDelProd()">🗑 선택 삭제 (0)<small>체크한 제품을 한 번에 삭제(재조회 불가)</small></button><button class="ddi dng" onclick="delUnusedProd()">🗑 미사용 정리<small>미사용(사용여부 0) 제품을 한 번에 삭제</small></button><hr><button class="ddi" onclick="renderProdMaster()">🔄 새로고침<small>이름순 재정렬·다시 조회</small></button></div></span>
+      <span class="ddw"><button class="btn primary" title="새 품목을 등록합니다" onclick="ddT(this,event)">＋ 등록 ▾</button><div class="ddm"><button class="ddi" onclick="addProd()">＋ 제품 한 줄 추가<small>마스터에만 빈 행을 추가합니다</small></button><button class="ddi" onclick="ncOpen()">⚡ 신규 품목(원스텝)<small>품명·자재코드·규격·단중·단가를 한 번 입력 → 원단위+마스터+연동+자재코드 동시 생성</small></button></div></span><span class="ddw"><button class="btn primary" title="점검·연결·누락 조회를 모았습니다" onclick="ddT(this,event)">📋 점검·연결 ▾</button><div class="ddm"><div class="ddh">기준 점검 (자재코드 기준)</div><button class="ddi" onclick="lxOpen()">🔗 연동 센터 (마스터 기준 · 한 페이지)<small>원단위·판매계획·사업계획 연동 / 누락 / 단가 확인 + 1차 자동 매칭 + 직접 연결</small></button><button class="ddi" onclick="psOpen('sync')">🔗 사업계획 ↔ 마스터 연결 센터<small>연결된 계획 품명·규격을 마스터와 동일하게 표시 · 미연결 계획 품목/마스터 전체 연결</small></button><button class="ddi" onclick="ccAuditXls()">📋 자재코드 3자 대조 (엑셀)<small>마스터·원단위·사업계획 누락 확인 + 마스터 미입력 품명 목록</small></button><button class="ddi" onclick="ccMisOpen()">🛠 원단위 자재코드 맞추기<small>원단위 코드가 마스터와 다른 품목을 한 번에 마스터 코드로 변경</small></button><button class="ddi" onclick="scOpen('0')">📋 내화물 기준 점검<small>마스터 → 원단위 → 물량표 → 사업계획 연결·단가를 한 화면에서 점검</small></button><button class="ddi" onclick="scOpen('7')">🔗 자재코드 체인(동국제강)<small>코드별로 계획·마스터·원단위가 모두 있는지 확인·연결</small></button><button class="ddi" onclick="scOpen('6')">💲 Q코드 단가 변경<small>같은 자재코드의 모든 규격 단가를 한 번에 변경</small></button><div class="ddh">누락·빈칸 채우기</div><button class="ddi" onclick="mmOpen()">🔎 마스터 누락품목 조회<small>사업계획·물량표·원단위에는 있는데 마스터에 없는 품목 조회·추가</small></button><button class="ddi" onclick="invImportMissingToMaster()">⬇ 원단위 누락품목 일괄 가져오기<small>원단위에만 있는 품목을 단가와 함께 마스터로 한 번에 가져와 연동</small></button><button class="ddi" onclick="bulkFillQcodeFromInv()">🔄 자재코드 일괄채우기<small>제품명은 있고 자재코드가 빈 품목을 원단위 코드로 채움</small></button><div class="ddh">분류</div><button class="ddi" onclick="supOpen()">🏷 납품업체 구분<small>동국R&amp;S 납품 / 타사 납품(업체별)을 품명 단위로 지정</small></button></div></span><span class="ddw"><button class="btn" title="단가 파일·엑셀" onclick="ddT(this,event)">📤 단가·엑셀 ▾</button><div class="ddm"><button class="ddi" onclick="exportPriceCSV()">📤 단가양식 내보내기<small>단가 수정용 CSV 양식(엑셀에서 편집)</small></button><button class="ddi" onclick="document.getElementById('priceFile').click()">📥 엑셀로 단가 일괄 변경 (Q코드 자동 매칭)<small>동국제강 단가조정 세부내역 엑셀(.xlsx: 자재코드=Q코드 열 기준) 또는 단가양식 CSV를 읽어 품목마스터에 일괄 반영 · 선택한 분기 시점에 저장</small></button><button class="ddi" onclick="dkxHist()">📜 단가 변경 이력<small>엑셀·계약서로 일괄 변경한 단가의 변경 전·후 내역 · 되돌리기</small></button><button class="ddi" onclick="downloadProd()">📥 전체 엑셀<small>품목마스터 전체를 엑셀로 내려받기</small></button></div></span><span class="ddw"><button class="btn danger" id="pm_delMenu" title="삭제·정리·새로고침" onclick="ddT(this,event)">🗑 정리 ▾</button><div class="ddm"><button class="ddi dng" id="pm_bulkdel" disabled style="opacity:.5" onclick="bulkDelProd()">🗑 선택 삭제 (0)<small>체크한 제품을 한 번에 삭제(재조회 불가)</small></button><button class="ddi dng" onclick="delUnusedProd()">🗑 미사용 정리<small>미사용(사용여부 0) 제품을 한 번에 삭제</small></button><button class="ddi" onclick="pmMergeOpen()">🔁 중복 품목 정리<small>같은 품목이 두 번 등록된 것만 골라 물량표를 옮기고 껍데기 삭제 · ID 분리</small></button><hr><button class="ddi" onclick="renderProdMaster()">🔄 새로고침<small>이름순 재정렬·다시 조회</small></button></div></span>
       <input type="file" id="priceFile" accept=".csv,.xlsx,text/csv" style="display:none" onchange="importPriceAny(this)">
       <span class="spacer"></span>
       <span id="pm_hint" style="font-size:11.5px;color:var(--muted)"></span>
@@ -24103,7 +24103,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&String(e.key)
 AF.runChecks=function(){
   const C=[];const add=(id,label,n,sev,openFn,hint)=>C.push({id,label,n,sev,open:openFn,hint});
   try{let n=0;prodData.forEach(p=>{try{if(pmPriceIssues(p).empty)n++;}catch(e){}});add('price','단가 미입력·0원 품목',n,'err',()=>nav('prodm'),'품목마스터 화면의 ⚠ 미입력 표시 행');}catch(e){}
-  try{pmBuildDupq();let n=0;prodData.forEach(p=>{try{if(pmDupqBad(p))n++;}catch(e){}});add('dup','품목 중복·코드 충돌',n,'err',()=>nav('prodm'),'제품 중복·자재코드 충돌·ID 중복');}catch(e){}
+  try{pmBuildDupq();let n=0;prodData.forEach(p=>{try{if(pmDupqBad(p))n++;}catch(e){}});add('dup','품목 중복·코드 충돌',n,'err',()=>{nav('prodm');setTimeout(()=>{try{pmMergeOpen();}catch(e){}},300);},'제품 중복·자재코드 충돌·ID 중복');}catch(e){}
   try{const r=bomAuditRows().filter(x=>x.lv==='err').length;add('bom','축조물량표 오류 행',r,'err',()=>bomAuditOpen(),'단가 0·단위 오류·미사용 품목 참조');}catch(e){}
   try{const R=ccAuditRows(),bad=R.filter(x=>/^(마스터 미입력|원단위 코드|마스터 있으나|자재코드 미입력)/.test(x.r)).length;add('link','마스터·원단위·사업계획 연동 불일치',bad,'warn',()=>{try{ccAuditXls();}catch(e){}},'엑셀로 내려받아 확인');}catch(e){}
   try{const w=apprWaitList().wait.filter(x=>x.days>=3).length;add('appr','3일 이상 미결재 문서',w,'warn',()=>nav('approve'),'내가 결재할 문서');}catch(e){}
@@ -48138,6 +48138,134 @@ function nfExport(){
 }
 function nfReset(){if(confirm(spLabel({y:NF_ST.y,t:NF_ST.t,n:NF_ST.n})+' 예상 실적을 사업계획 기본값으로 되돌립니다. 직접 입력한 예상 값은 삭제됩니다.'))spResetFc(NF_ST.y,NF_ST.t,NF_ST.n);}
 
+</script>
+<script>
+/* ============ 2026-12-02 중복 품목 정리 (합치기 + ID 분리) ============
+   목적: 「품목 중복·코드 충돌」로 뜬 품목을 안전하게 정리.
+   - 진짜 중복(같은 품명·규격·단중, 한쪽만 원단위/사업계획 연결): 물량표를 연결된 줄로 옮긴 뒤 껍데기 삭제
+   - 내부 ID만 겹친 경우(규격이 서로 다른데 ID 공유): ID 분리만
+   - 애매한 경우: 손대지 않고 '수동 확인'으로만 표시
+   삭제 전 전체 미리보기 + 되돌리기(undo) 제공. 마스터 PC(관리자)만. */
+(function(){
+  const NZ=s=>String(s==null?'':s).replace(/\s+/g,'').toUpperCase();
+  const KEY=p=>NZ(p.name)+'|'+NZ(p.spec)+'|'+(+p.uw||0);
+  function stat(p){try{return mhStat(p);}catch(e){return {codes:[],plans:[],salesIn:false};}}
+  function linked(p){const s=stat(p);return s.codes.length>0||s.plans.length>0;}
+  function useCnt(p){try{return prodUseCount(p.id);}catch(e){return 0;}}
+  function pr(p){try{return +priceAt(p.id,pricePeriod)||0;}catch(e){return 0;}}
+  // 스캔: merge(진짜 중복) / idsplit(ID만 겹침) / manual(애매)
+  function pmMergeScan(){
+    const act=prodData.filter(p=>{try{return prodUse(p)!==0;}catch(e){return true;}});
+    // 1) 진짜 중복: 품명+규격(공백무시)+단중 동일 그룹
+    const g={};act.forEach(p=>{const k=KEY(p);(g[k]=g[k]||[]).push(p);});
+    const merge=[],manual=[];
+    Object.values(g).forEach(arr=>{
+      if(arr.length<2)return;
+      const info=arr.map(p=>({p,s:stat(p),use:useCnt(p),price:pr(p)}));
+      const score=x=>(x.s.codes.length>0?1e6:0)+(x.s.plans.length>0?1e5:0)+(x.s.salesIn?1e4:0)+((x.p.qcode||'').trim()?1e3:0)+(x.price>0?100:0)+Math.min(x.use,99);
+      info.sort((a,b)=>score(b)-score(a));
+      const keep=info[0],rest=info.slice(1);
+      const keepLinked=keep.s.codes.length>0||keep.s.plans.length>0;
+      const allShell=rest.every(x=>x.s.codes.length===0&&x.s.plans.length===0);
+      if(keepLinked&&allShell){rest.forEach(x=>merge.push({keep:keep.p,shell:x.p,move:x.use}));}
+      else manual.push(arr);
+    });
+    // 2) ID만 겹침: 같은 내부 id를 여러 줄이 공유 (merge 대상 외)
+    const byId={};act.forEach(p=>{(byId[p.id]=byId[p.id]||[]).push(p);});
+    const mergeShellSet=new Set(merge.map(m=>m.shell));
+    const idsplit=[];
+    Object.values(byId).forEach(arr=>{if(arr.length>1)idsplit.push(arr);});
+    return {merge,manual,idsplit,dupIds:idsplit.reduce((s,a)=>s+a.length,0)};
+  }
+  window.pmMergeScan=pmMergeScan;
+  // 실행: 미리보기에서 확인 후
+  function pmMergeApply(list){
+    if(typeof canDelete==='function'&&!canDelete()){alert('정리는 관리자(마스터 PC)만 가능합니다.');return;}
+    if(!list.length){toast&&toast('합칠 중복이 없습니다');return;}
+    // 되돌리기 스냅샷
+    const snapProd=JSON.parse(JSON.stringify(prodData));
+    const changed=new Set();const snapBom=[];
+    list.forEach(a=>{
+      if(a.shell.id!==a.keep.id){
+        bomData.forEach(b=>{let hit=false;(b.rows||[]).forEach(r=>{if(r.pcode===a.shell.id){r.pcode=a.keep.id;hit=true;}});if(hit){if(!changed.has(b)){snapBom.push(JSON.parse(JSON.stringify(b)));}changed.add(b);}});
+      }
+    });
+    // 껍데기 삭제(객체 참조로 — 같은 id 공유해도 keep은 보존)
+    list.forEach(a=>{const i=prodData.indexOf(a.shell);if(i>=0)prodData.splice(i,1);
+      try{if(prodDelKey(a.shell)!==prodDelKey(a.keep))prodDel.add(prodDelKey(a.shell));}catch(e){}});
+    try{saveProd();}catch(e){}try{saveProdDel();}catch(e){}
+    window.__pmMergeUndo={prod:snapProd,bom:snapBom};
+    (async()=>{for(const b of changed){try{await putRec('bomstd',b);}catch(e){}}})();
+    try{PM_DUPQ=null;pmBuildDupq();}catch(e){}
+    try{renderProdMaster();}catch(e){}try{refreshBomIfOpen();}catch(e){}
+    toast&&toast('중복 '+list.length+'건 정리 완료 — 물량표를 올바른 줄로 옮기고 껍데기를 삭제했습니다. (되돌리기 가능)');
+    try{document.getElementById('mrgDlg')&&mrgClose();}catch(e){}
+    setTimeout(()=>{try{pmMergeOpen();}catch(e){}},80);
+  }
+  window.pmMergeApply=pmMergeApply;
+  function pmMergeUndo(){
+    const u=window.__pmMergeUndo;if(!u){toast&&toast('되돌릴 내용이 없습니다');return;}
+    if(!confirm('마지막 중복 정리를 되돌릴까요? (삭제한 줄 복구 + 물량표 연결 복원)'))return;
+    prodData=u.prod;try{saveProd();}catch(e){}
+    (async()=>{for(const b of u.bom){const i=bomData.findIndex(x=>x.id===b.id);if(i>=0)bomData[i]=b;else bomData.push(b);try{await putRec('bomstd',b);}catch(e){}}
+      window.__pmMergeUndo=null;try{PM_DUPQ=null;pmBuildDupq();renderProdMaster();refreshBomIfOpen();}catch(e){}
+      toast&&toast('되돌렸습니다');try{mrgClose();pmMergeOpen();}catch(e){}})();
+  }
+  window.pmMergeUndo=pmMergeUndo;
+  function pmIdSplitAll(){
+    if(typeof pmFixDupIds==='function'){pmFixDupIds();setTimeout(()=>{try{mrgClose();pmMergeOpen();}catch(e){}},80);}
+  }
+  window.pmIdSplitAll=pmIdSplitAll;
+  // 미리보기 다이얼로그
+  function L(p){const E=(window.esc||(s=>s));return E((p.name||'')+' · '+(p.spec||''));}
+  function lk(p){const s=stat(p);const a=[];a.push(s.codes.length?'<span style="color:#15803d">원단위✓</span>':'<span style="color:#b91c1c">원단위✗</span>');a.push(s.plans.length?'<span style="color:#15803d">사업계획✓</span>':'<span style="color:#94a3b8">사업계획✗</span>');return a.join(' · ');}
+  function mrgClose(){const e=document.getElementById('mrgDlg');if(e)e.remove();}
+  window.mrgClose=mrgClose;
+  function pmMergeOpen(){
+    const E=(window.esc||(s=>s));
+    const R=pmMergeScan();mrgClose();
+    const mRows=R.merge.map((m,i)=>`<tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eef2f7">
+        <div style="color:#15803d;font-weight:700">유지 ▸ ${L(m.keep)}</div>
+        <div style="font-size:11px;color:#64748b">코드 ${E(m.keep.qcode||'-')} · ${lk(m.keep)}</div>
+        <div style="color:#b91c1c;font-weight:700;margin-top:4px">삭제 ▸ ${L(m.shell)}</div>
+        <div style="font-size:11px;color:#64748b">코드 ${E(m.shell.qcode||'-')} · ${lk(m.shell)}</div>
+      </td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eef2f7;text-align:center">${m.move?('물량표 <b>'+m.move+'</b>행<br>→ 유지 줄로 이동'):'물량표 사용 없음'}</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eef2f7;text-align:center"><button class="btn sm" onclick="pmMergeApply([pmMergeScan().merge[${i}]])">이 건만 합치기</button></td>
+    </tr>`).join('');
+    const manRows=R.manual.map(arr=>`<tr><td colspan="3" style="padding:6px 8px;border-bottom:1px solid #f1f5f9;font-size:12px">${arr.map(p=>L(p)+' <span style="color:#64748b;font-size:11px">('+(p.qcode||'코드없음')+' · '+lk(p)+')</span>').join('<br>')}</td></tr>`).join('');
+    const undo=window.__pmMergeUndo?`<button class="btn" style="border-color:#f59e0b;color:#b45309" onclick="pmMergeUndo()">↶ 방금 정리 되돌리기</button>`:'';
+    const html=`<div id="mrgDlg" style="position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:28px;overflow:auto" onclick="if(event.target===this)mrgClose()">
+      <div style="background:#fff;border-radius:12px;max-width:860px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)" onclick="event.stopPropagation()">
+        <div style="padding:14px 18px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:10px">
+          <b style="font-size:15px;color:#0f2a4a">🔁 중복 품목 정리</b>
+          <span style="font-size:11.5px;color:#64748b">같은 품목이 두 번 등록된 것만 골라, 물량표를 연결된 줄로 옮기고 껍데기를 삭제합니다</span>
+          <span style="margin-left:auto"></span>${undo}
+          <button class="btn" onclick="mrgClose()">닫기</button>
+        </div>
+        <div style="padding:16px 18px">
+          <div style="margin-bottom:8px;font-weight:700;color:#0f4c81">① 진짜 중복 — 합치기 (${R.merge.length}건)</div>
+          ${R.merge.length?`<div style="font-size:11.5px;color:#64748b;margin-bottom:6px">아래는 <b>한쪽만 원단위·사업계획에 연결</b>된 중복입니다. '유지' 줄로 물량표를 옮긴 뒤 '삭제' 줄을 없앱니다. 데이터는 그대로 유지됩니다.</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+            <thead><tr style="background:#f1f5f9"><th style="padding:6px 8px;text-align:left">유지 / 삭제</th><th style="padding:6px 8px">물량표</th><th style="padding:6px 8px">실행</th></tr></thead>
+            <tbody>${mRows}</tbody></table>
+          <div style="margin-top:10px;text-align:right"><button class="btn primary" onclick="if(confirm('표시된 ${R.merge.length}건을 모두 합칠까요? (되돌리기 가능)'))pmMergeApply(pmMergeScan().merge)">▸ ${R.merge.length}건 모두 합치기</button></div>`
+          :`<div style="color:#15803d;font-size:12.5px">합칠 진짜 중복이 없습니다.</div>`}
+
+          <div style="margin:18px 0 8px;font-weight:700;color:#0f4c81">② 내부 ID만 겹침 — 분리 (${R.dupIds}줄)</div>
+          <div style="font-size:11.5px;color:#64748b;margin-bottom:6px">규격은 서로 다른데 내부 ID를 공유해 수정·삭제가 함께 꼬일 수 있는 줄입니다. 삭제하지 않고 ID만 따로 떼어 줍니다.</div>
+          <button class="btn ${R.dupIds?'primary':''}" ${R.dupIds?'':'disabled style="opacity:.5"'} onclick="pmIdSplitAll()">🛠 중복 ID 전체 분리</button>
+
+          <div style="margin:18px 0 8px;font-weight:700;color:#b45309">③ 수동 확인 (${R.manual.length}그룹)</div>
+          <div style="font-size:11.5px;color:#64748b;margin-bottom:6px">양쪽 다 원단위/사업계획에 연결돼 있어 자동으로 합치지 않습니다. 어느 줄이 맞는지 직접 확인 후 정리하세요.</div>
+          ${R.manual.length?`<table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #f1f5f9"><tbody>${manRows}</tbody></table>`:'<div style="color:#15803d;font-size:12px">없음</div>'}
+        </div>
+      </div></div>`;
+    document.body.insertAdjacentHTML('beforeend',html);
+  }
+  window.pmMergeOpen=pmMergeOpen;
+})();
 </script>
 </body>
 </html>
