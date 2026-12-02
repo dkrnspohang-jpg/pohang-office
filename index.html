@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.02-0900">
+<meta name="app-build" content="2026.12.02-1300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27259,6 +27259,67 @@ function bp2Box(){const R=bp2Plan();if(!R||!R.out.length&&!R.skip.length)return 
     <span class="hint">전산 기준으로 맞춘 품목마스터 값으로 사업계획 품명·규격·단중을 맞춤 · 맞춤 완료 ${done} · 남음 ${N.length} (품명 ${c('품명')} · 규격 ${c('규격')} · 단중 ${c('단중')} · 연결 ${c('연결')} · 마스터 따름 ${c('따름')})</span><span style="flex:1"></span>
     ${ed&&N.length?`<button class="btn primary" onclick="bp2Run()">사업계획 ${N.length}품목 품목마스터에 맞추기</button>`:N.length?'':'<b style="color:#15803d">✔ 모두 맞춤</b>'}</div>${sk}${kpT}</div>`;}
 try{const _bp2S=bpyErpSec;bpyErpSec=function(){let a='';try{a=bp2Box();}catch(e){console.warn('bp2',e);}return a+_bp2S.apply(this,arguments);};}catch(e){}
+/* ============ 2026-12-02 💲 안별 단가 점검 — V2 = V-1 × (1−4.96%), V3 = V-1 × (1−4%) (둘 다 V-1 기준, 연속 인하 아님) ============
+   엑셀에서 가져온 안별 단가가 규칙과 다른 품목(예외)·인하 제외 품목을 한 표로 보여 주고, 규칙대로 되돌리거나 그대로 둘 수 있게 함 */
+const BPQ={f:'chk',q:'',qty:1};
+function bpqRows(){const P=bp3();if(!P)return [];const v=BPX.vers[P.base],SC=P.sc.filter(s=>+s.cut>0);
+  let BL={map:{}};try{BL=bpyLink(v);}catch(e){}const esc_=BP3UI&&BP3UI.erpSc,eSc=P.sc.find(s=>s.n===esc_)||P.sc.find(s=>+s.cut===4);
+  return (v.dk||[]).map((r,i)=>{const b=+r.base||0;if(!(b>0))return null;const q=bpxS(r.q),o={i,r,b,q,eq:r.eq,cells:[],st:'ok',amt:0};
+    let w=0;try{const t=bpxRowT(r);w=r.basis==='qty'?q:t.w;}catch(e){}o.unit=w;
+    SC.forEach(s=>{const act=bp3Price(r,s),rule=Math.round(b*(1-(+s.cut)/100)),d=act-rule,sp=!!(r.sp&&r.sp[s.n]!=null);
+      const tiny=Math.abs(d)<=Math.max(1.5,rule*0.002);let k='규칙';if(r.cut===false)k='인하 제외';else if(sp&&tiny)k='반올림';else if(sp||Math.abs(d)>0.5)k='예외';
+      o.cells.push({s,act,rule,d,k,pct:(act/b-1)*100,amt:d*w/1e6});o.amt+=d*w/1e6;});
+    const ks=o.cells.map(c=>c.k);o.st=ks.indexOf('인하 제외')>=0?'인하 제외':ks.indexOf('예외')>=0?'예외':ks.indexOf('반올림')>=0?'반올림':'규칙';if(r.spKeep&&o.st!=='규칙')o.st='확정 예외';
+    const v2=o.cells.find(c=>+c.s.cut>4.5),v3=o.cells.find(c=>+c.s.cut<=4.5);o.warn=[];
+    if(v3&&v3.act>b+0.5)o.warn.push('인하안 단가 > V-1');if(v2&&v3&&v2.act>v3.act+0.5)o.warn.push('V2 > V3');if(v2&&v3&&Math.abs(v2.act-v3.act)<0.5&&r.cut!==false&&Math.abs(+v2.s.cut-+v3.s.cut)>0.5)o.warn.push('V2 = V3');
+    const m=BL.map[i];if(m&&m.e&&m.e.p>0&&eSc){o.erp={p:m.e.p,sc:eSc.n,cur:bp3Price(r,eSc)};}
+    return o;}).filter(Boolean);}
+function bpqToRule(i,sn){if(!bpxCanEdit()){bpxWhyAct();return;}const P=bp3(),v=BPX.vers[P.base],r=v.dk[i];if(!r)return;bp3Snap();
+  if(r.cut===false)r.cut=true;if(r.sp){if(sn)delete r.sp[sn];else P.sc.forEach(s=>{if(+s.cut>0)delete r.sp[s.n];});if(!Object.keys(r.sp).length)delete r.sp;}
+  try{Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);}catch(e){}bpxPersist();bpxBodySoft();}
+function bpqErp(i){if(!bpxCanEdit()){bpxWhyAct();return;}const o=bpqRows().find(x=>x.i===i);if(!o||!o.erp)return;const P=bp3(),v=BPX.vers[P.base],r=v.dk[i];bp3Snap();
+  const sc=bp3Sc(o.erp.sc);r.sp=r.sp||{};if(r.cut===false)r.cut=true;P.sc.forEach(s=>{if(+s.cut>0&&r.sp[s.n]==null)r.sp[s.n]=bp3Price(r,s);});r.sp[sc.n]=o.erp.p;r.spKeep=1;
+  try{Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);}catch(e){}bpxPersist();bpxBodySoft();toast('「'+r.name+'」 '+sc.n+' 단가를 전산 '+bpxN0(o.erp.p)+'원으로 고정(확정 예외)');}
+function bpqKeep(i,on){if(!bpxCanEdit()){bpxWhyAct();return;}const P=bp3(),v=BPX.vers[P.base],r=v.dk[i];if(!r)return;bp3Snap();if(on){r.spKeep=1;r.sp=r.sp||{};P.sc.forEach(s=>{if(+s.cut>0&&r.sp[s.n]==null)r.sp[s.n]=bp3Price(r,s);});}else delete r.spKeep;bpxPersist();bpxBodySoft();}
+function bpqAll(kind){if(!bpxCanEdit()){bpxWhyAct();return;}const R=bpqRows().filter(o=>!o.r.spKeep&&(kind==='round'?o.st==='반올림':(o.st==='예외'||o.st==='반올림')));if(!R.length){toast('해당 품목이 없습니다');return;}
+  const P=bp3(),T0=P.sc.map(s=>bp3Tot(s.n).dkA);
+  if(!confirm((kind==='round'?'반올림 차이(1~2원)만 있는 ':'규칙과 다른 ')+R.length+'개 품목의 V2·V3 단가를 규칙(V-1 × (1−인하율))으로 맞춥니다.\n\n· 「인하 제외」 품목은 그대로\n· ↶ 되돌리기 가능\n\n진행할까요?'))return;
+  bp3Snap();const v=BPX.vers[P.base];R.forEach(o=>{const r=v.dk[o.i];if(r.sp){P.sc.forEach(s=>{if(+s.cut>0)delete r.sp[s.n];});if(!Object.keys(r.sp).length)delete r.sp;}});
+  try{Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);}catch(e){}bpxPersist();const T1=P.sc.map(s=>bp3Tot(s.n).dkA);bpxBodySoft();
+  toast(R.length+'개 품목 정리 — '+P.sc.map((s,j)=>s.n+' '+((T1[j]-T0[j])/1e6>=0?'+':'')+bpxN1((T1[j]-T0[j])/1e6)+'백만').join(' · '));}
+function bpqTab(){const P=bp3();if(!P)return '';const ed=bpxCanEdit(),R=bpqRows(),SC=P.sc.filter(s=>+s.cut>0);
+  const cnt=k=>R.filter(o=>o.st===k&&(!BPQ.qty||o.q>0)).length,nw=R.filter(o=>o.warn.length&&(!BPQ.qty||o.q>0)).length;
+  const q=BPQ.q.trim().toUpperCase();let show=R.filter(o=>(!BPQ.qty||o.q>0));
+  show=show.filter(o=>BPQ.f==='all'?true:BPQ.f==='chk'?(o.st==='예외'||o.st==='인하 제외'||(o.warn.length&&!o.r.spKeep)):BPQ.f==='warn'?o.warn.length:o.st===BPQ.f);
+  if(q)show=show.filter(o=>(o.r.name+' '+(o.r.spec||'')).toUpperCase().indexOf(q)>=0);
+  show.sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt));
+  const chip=(k,l,n)=>`<button class="btn sm${BPQ.f===k?' primary':''}" onclick="BPQ.f='${k}';bpxBodySoft()">${l} ${n}</button>`;
+  const col={'규칙':'#15803d','반올림':'#64748b','예외':'#b45309','인하 제외':'#7c3aed','확정 예외':'#0e7490'};
+  const th=SC.map(s=>`<th>${esc(s.n)} 단가<br><span style="font-weight:400">(−${s.cut}% 규칙)</span></th><th>적용 인하율</th>`).join('');
+  const body=show.slice(0,300).map(o=>`<tr><td>${esc(o.eq||'')}</td><td>${esc(o.r.name)} <span class="hint">${esc(o.r.spec||'')}</span></td><td class="n">${bpxN0(o.q)}</td><td class="n"><b>${bpxN0(o.b)}</b></td>
+    ${o.cells.map(c=>`<td class="n" style="${c.k==='예외'?'background:#fff7ed;color:#b45309;font-weight:700':c.k==='인하 제외'?'background:#f5f3ff;color:#7c3aed;font-weight:700':''}">${bpxN0(c.act)}${c.k!=='규칙'&&Math.abs(c.d)>=0.5?`<div class="hint" style="font-size:10.5px">규칙 ${bpxN0(c.rule)}</div>`:''}</td><td class="n" style="color:${col[c.k]}">${(c.pct).toFixed(2)}%<div style="font-size:10.5px">${c.k}</div></td>`).join('')}
+    <td class="n" style="font-size:11.5px">${o.cells.map(c=>Math.abs(c.amt)<0.005?'-':`<span style="color:${c.amt>0?'#b91c1c':'#1d4ed8'}">${(c.amt>0?'+':'')+c.amt.toFixed(2)}</span>`).join(' / ')}</td>
+    <td style="font-size:11px;color:#b91c1c">${esc(o.warn.join(' · '))}</td>
+    <td style="white-space:nowrap;font-size:11px">${o.erp?`<div class="hint">전산(${esc(o.erp.sc)}) ${bpxN0(o.erp.p)}${Math.abs(o.erp.cur-o.erp.p)<0.5?' ✔':''}</div>`:''}${ed&&o.erp&&Math.abs(o.erp.cur-o.erp.p)>=0.5?`<button class="btn sm" onclick="bpqErp(${o.i})" title="전산 단가로 고정(확정 예외)">전산 단가로</button> `:''}${ed&&o.st!=='규칙'&&o.st!=='확정 예외'?`<button class="btn sm" onclick="bpqToRule(${o.i})" title="${o.st==='인하 제외'?'인하 제외를 풀고 ':''}V2·V3를 규칙대로">규칙대로</button> <button class="btn sm" onclick="bpqKeep(${o.i},1)" title="지금 단가를 의도한 인하율로 확정">이대로 확정</button>`:''}${ed&&o.st==='확정 예외'?`<button class="btn sm" onclick="bpqKeep(${o.i},0)">확정 해제</button>`:''}</td></tr>`).join('');
+  return `<div style="border:1px solid #fdba74;background:#fffbeb;border-radius:10px;padding:10px 12px;margin-bottom:10px;line-height:1.7">
+    <b style="color:#9a3412">💲 안별 단가 점검</b> <span class="hint">규칙: V-1 = 품목마스터 26년 4분기 단가 · ${SC.map(s=>esc(s.n)+' = V-1 × (1 − '+s.cut+'%)').join(' · ')} — 모두 V-1 기준(연속 인하 아님)</span><br>
+    <span style="font-size:12px">예외 = 엑셀에서 가져온 안별 단가가 규칙과 다름 · 반올림 = 1~2원 차이 · 인하 제외 = 세 안 모두 V-1 단가 · 차이 금액 = (적용 단가 − 규칙 단가) × 연 수량(kg당은 연 중량), 백만원</span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">${chip('chk','확인 필요',R.filter(o=>(!BPQ.qty||o.q>0)&&(o.st==='예외'||o.st==='인하 제외'||(o.warn.length&&!o.r.spKeep))).length)}${chip('예외','예외',cnt('예외'))}${chip('인하 제외','인하 제외',cnt('인하 제외'))}${chip('반올림','반올림',cnt('반올림'))}${chip('확정 예외','확정 예외',cnt('확정 예외'))}${chip('warn','이상 경고',nw)}${chip('all','전체',R.filter(o=>!BPQ.qty||o.q>0).length)}
+    <label style="font-size:12px"><input type="checkbox" ${BPQ.qty?'checked':''} onchange="BPQ.qty=this.checked?1:0;bpxBodySoft()">연 수량 있는 품목만</label>
+    <input class="bi t" style="width:160px" placeholder="품명·규격 검색" value="${esc(BPQ.q)}" oninput="BPQ.q=this.value;clearTimeout(window.__bpqQ);window.__bpqQ=setTimeout(()=>bpxBodySoft(),250)">
+    <span style="flex:1"></span>${ed?`<button class="btn sm" onclick="bpqAll('round')">반올림 차이 ${cnt('반올림')}개 규칙으로</button> <button class="btn sm primary" onclick="bpqAll('all')">예외·반올림 모두 규칙으로</button>`:''}</div>
+   <div class="bx-tw" style="max-height:560px"><table class="bx"><thead><tr><th>설비</th><th>품명 · 규격</th><th>연 수량</th><th>V-1 단가</th>${th}<th>규칙 대비 차이(백만)<br><span style="font-weight:400">${SC.map(s=>esc(s.n)).join(' / ')}</span></th><th>경고</th><th></th></tr></thead><tbody>${body||'<tr><td colspan="12" class="hint" style="text-align:center;padding:10px">해당 품목이 없습니다</td></tr>'}</tbody></table></div>
+   <div class="hint" style="margin-top:4px">「규칙대로」 = 그 품목의 V2·V3 예외 단가를 지우고(인하 제외면 해제) V-1 × (1−인하율)로 계산 · 일부러 다른 인하율을 쓰는 품목은 그대로 두거나 「제강 품목」 탭에서 단가를 직접 입력</div>`;}
+try{const ix=BP3_TABS.findIndex(x=>x[0]==='pm');BP3_TABS.splice(ix+1,0,['pc','💲 안별 단가 점검']);}catch(e){}
+try{const _bpqB=bpxBody;bpxBody=function(){const P=bp3();if(P&&BPXT==='pc'){const b=document.getElementById('bpxBody');if(!b)return;try{b.innerHTML=bpqTab();}catch(e){b.innerHTML='<div class="hint">표시 오류: '+esc(e.message)+'</div>';console.error(e);}return;}return _bpqB.apply(this,arguments);};}catch(e){}
+
+/* 2026-12-02 사용자 지시: 앙카허스·올리빈샌드는 인하율이 달라 전산(ERP) 단가로 고정 — 마스터 PC에서 전산 자료가 있을 때 한 번 적용 */
+function bpqFixOnce(){try{const P=bp3();if(!P||P.fix1202||!bpxCanEdit()||!(P.erp&&P.erp.it))return;const R=bpqRows().filter(o=>/앙카허스|올리빈/.test(o.r.name)&&o.erp);if(!R.length)return;
+  const v=BPX.vers[P.base];R.forEach(o=>{const r=v.dk[o.i],sc=bp3Sc(o.erp.sc);r.sp=r.sp||{};if(r.cut===false)r.cut=true;P.sc.forEach(s=>{if(+s.cut>0&&r.sp[s.n]==null)r.sp[s.n]=bp3Price(r,s);});r.sp[sc.n]=o.erp.p;r.spKeep=1;});
+  P.fix1202=R.map(o=>o.r.name+' '+o.erp.sc+' '+o.erp.p).join(', ');try{Object.keys(__bp3C).forEach(k=>delete __bp3C[k]);}catch(e){}bpxPersist();try{toast('앙카허스·올리빈샌드 '+R[0].erp.sc+' 단가를 전산 단가로 고정했습니다');}catch(e){}}catch(e){console.warn('bpqFixOnce',e);}}
+try{const _bpqR=bpxRender;bpxRender=function(){const r=_bpqR.apply(this,arguments);try{const P0=BPX&&BPX.p3;if(P0&&!P0.fix1202&&P0.erp&&P0.erp.it){bpqFixOnce();if(P0.fix1202)setTimeout(()=>{try{bpxBodySoft();}catch(e){}},50);}}catch(e){}return r;};}catch(e){}
+
+try{const _bpqEP=bp3ErpPick;bp3ErpPick=async function(){const r=await _bpqEP.apply(this,arguments);return r;};}catch(e){}
 /* ============ 2026-11-30 화면 깜빡임 완화 — 팀 자료를 받을 때마다 화면 전체를 다시 그리던 것을 묶어서(최소 4초 간격) · 입력 중에는 미룸 ============
    팀 자료가 짧은 간격으로 계속 들어오면(다른 기기와 저장이 오가는 경우 등) 판매실적분석처럼 큰 화면이 계속 다시 그려져 깜빡였다.
    1분에 8번 이상이면 팀 공유 기록에 남겨 원인을 찾을 수 있게 함 */
