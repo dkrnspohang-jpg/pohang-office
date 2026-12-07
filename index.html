@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.03-1200">
+<meta name="app-build" content="2026.12.07-1445">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32924,6 +32924,7 @@ function piSheetRender(){
   ents=ents.filter(e=>!q||(e.item+' '+e.spec+' '+(e.q||'')).toLowerCase().includes(q)).filter(e=>!piSt.only||e.mq>0).filter(e=>!isP||!piSt.grp||(piSt.grp==='기존'?e.grp==='기존':e.grp!=='기존'));
   const gn={};ents.forEach(e=>{const k=gk(e);gn[k]=(gn[k]||0)+1;});
   if(isP)ents.sort((a,b)=>{const ga=a.grp==='기존'?0:1,gb=b.grp==='기존'?0:1;if(ga!==gb)return ga-gb;const ia=ORD.indexOf(a.item),ib=ORD.indexOf(b.item);return ((ia<0?9:ia)-(ib<0?9:ib))||String(a.item).localeCompare(b.item)||((a.mx!=null&&b.mx!=null)?(a.mx-b.mx):String(a.spec).localeCompare(b.spec));});   // 같은 품목은 품목마스터 순서(=계약 엑셀 순서) 그대로
+  else ents.sort((a,b)=>String(a.item||'').localeCompare(String(b.item||''),'ko')||String(a.spec||'').localeCompare(String(b.spec||''),'ko'));   // 시중: 품명 가나다·A~Z → 규격 순 정렬(포스코처럼 묶어 보기)
   piSt.ents=ents;
   const N=x=>Math.round(x).toLocaleString();
   let body='',curG=null,S={d:0,m:0,w:0,q:{}},T={d:0,m:0,w:0,n:0,dn:0,q:{}};
