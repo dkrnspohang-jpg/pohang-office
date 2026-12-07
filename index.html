@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.07-1900">
+<meta name="app-build" content="2026.12.07-2100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20546,6 +20546,9 @@ function fieldIssueBlock(list,mode){
 }
 function fieldCardHtml(r){const c=fieldTargetColor(r.t);
   const cats=fieldCats(r).map(x=>`<span class="fc-tag" style="background:${CAT_COLOR[x]}">${x}</span>`).join('');
+  /* 업체(거래처) 뱃지 — 부서(구분) 앞에 표시 (2026-12-07) */
+  const _comp=(fieldCompanyName(r.cu).split(/\s+/)[0]||'').trim();
+  const compB=(_comp&&_comp!=='기타')?`<span class="fc-tag" style="background:#0f766e" title="업체">${esc(_comp)}</span>`:'';
   const eqs=fieldCats(r).includes('노재')?fieldEquips(r).map(e=>`<span class="fc-eq" style="color:${EQUIP_COLOR[e]||'#555'};border-color:${EQUIP_COLOR[e]||'#ccc'}">${e}</span>`).join(''):'';
   const il=fieldIssuesOf(r),op=fieldIssueOpenList(il),un=fieldIssueUnlinked(il);
   const fm=((document.getElementById('f_iss')||{}).value)||'';
@@ -20554,7 +20557,7 @@ function fieldCardHtml(r){const c=fieldTargetColor(r.t);
   return `<div class="fcard${isOpen?' open':''}" style="border-left:4px solid ${c}">
       <div class="fc-h" onclick="fieldCardToggle(this,'${r.d}')">
         <span class="fc-date">${esc(r.d)}</span>
-        ${cats}${eqs}
+        ${compB}${cats}${eqs}
         <span class="fc-cust">${esc(r.mn||r.cu||'')}</span>${bd}
         <span class="fc-toggle">▾</span>
       </div>
@@ -28142,7 +28145,7 @@ try{const _fisi=fbInitialSync;fbInitialSync=async function(){const r=await _fisi
    남길 카드에 상대 로그를 합치고 중복은 del 표식(되돌리기 복원 가능). 마스터 PC에서 1회만. */
 function tbDedupeOnce(){
   try{
-    if(localStorage.getItem('tb_dedup_v1')==='1')return;
+    if(localStorage.getItem('tb_dedup_v2')==='1')return;
     if(!(typeof msActive==='function'&&msActive()&&typeof msIsMaster==='function'&&msIsMaster()))return;
     tbLoad();
     const nrm=t=>String(t||'').replace(/[\s()·\-_\[\]「」]/g,'').toUpperCase();
@@ -28175,7 +28178,7 @@ function tbDedupeOnce(){
     /* 삭제 실행 */
     try{if(removed.length)undoSnap('팀 업무 중복 정리 '+removed.length+'건','bulk');}catch(e){}
     removed.forEach(d=>{tbCommit({id:d.id,del:true,t:d.t});});
-    localStorage.setItem('tb_dedup_v1','1');
+    localStorage.setItem('tb_dedup_v2','1');
     try{console.log('[팀업무 중복정리] 통합 '+merged.length+'그룹 · 삭제 '+removed.length+'건',merged);}catch(e){}
     if(removed.length){try{toast('🧹 팀 업무 보드 중복 '+removed.length+'건 정리 완료');}catch(e){}
       try{if(typeof curView!=='undefined'&&curView==='tboard'){tbLoad();tbRender();}}catch(e){}}
@@ -34774,14 +34777,18 @@ function wpBoardItems(){
   return out;
 }
 function wpItems(){
-  const del=new Set(wpS.del||[]);const out=[];
-  /* A안: 보드카드를 먼저 모아 제목을 기준으로, 같은 제목의 레거시(SEED)·수기(wpu) 항목은 숨긴다 — 타임라인 중복 방지 (2026-12-07) */
-  let board=[];try{board=wpBoardItems().filter(b=>!del.has(b.id));}catch(e){}
+  const del=new Set(wpS.del||[]);
   const _nrm=t=>String(t||'').replace(/[\s()·\-_\[\]「」]/g,'').toUpperCase();
-  const bt=new Set(board.map(b=>_nrm(b.title)));
-  WORKPROG_SEED.forEach(s=>{if(del.has(s.id))return;const it=Object.assign(wpBase(s),wpS.rows[s.id]||{});if(bt.has(_nrm(it.title)))return;out.push(it);});
-  Object.keys(wpS.rows).forEach(id=>{if(id.startsWith('wpu-')&&!del.has(id)){const it=Object.assign({seed:false,owner:'',progress:null,mm:'000000000000'},wpS.rows[id]);if(bt.has(_nrm(it.title)))return;out.push(it);}});
-  board.forEach(b=>out.push(b));
+  const cand=[];
+  WORKPROG_SEED.forEach(s=>{if(del.has(s.id))return;cand.push(Object.assign(wpBase(s),wpS.rows[s.id]||{}));});
+  Object.keys(wpS.rows).forEach(id=>{if(id.startsWith('wpu-')&&!del.has(id))cand.push(Object.assign({seed:false,owner:'',progress:null,mm:'000000000000'},wpS.rows[id]));});
+  try{wpBoardItems().forEach(b=>{if(!del.has(b.id))cand.push(b);});}catch(e){}
+  /* 제목 기준 전역 중복 제거: 보드 > 수기(wpu) > 레거시(SEED), 같으면 진행중 우선·내용 많은 것 (2026-12-07) */
+  const rank=it=>(it.seed==='board'?300:(it.seed===false?200:100))+((['진행중','보류','예정'].indexOf(it.status)>=0)?10:0)+Math.min(9,((String(it.detail||'').length/80)|0));
+  const keep={},pos={},out=[];
+  cand.forEach(it=>{const k=_nrm(it.title);if(!k){out.push(it);return;}
+    if(!(k in keep)){keep[k]=it;pos[k]=out.length;out.push(it);}
+    else if(rank(it)>rank(keep[k])){out[pos[k]]=it;keep[k]=it;}});
   return out;
 }
 function wpGet(id){return wpItems().find(x=>x.id===id);}
@@ -34873,7 +34880,11 @@ function wpToggleMonth(id,i){
 }
 function wpRenderList(){
   const L=wpFiltered();
-  const rows=L.map(it=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);
+  /* 진행업무는 상위, 완료·중단은 하단으로 분리 (2026-12-07) */
+  const DONE=['완료','중단'];
+  const openL=L.filter(it=>!DONE.includes(it.status));
+  const doneL=L.filter(it=>DONE.includes(it.status));
+  const rowOf=it=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);
     const last=(it.detail||'').split('\n').filter(Boolean).slice(-1)[0]||'';
     return `<tr${over?' style="background:#fff7f7"':''}>
       <td style="font-size:11px;color:var(--muted)">${it.year}·${it.no}</td>
@@ -34886,7 +34897,9 @@ function wpRenderList(){
       <td><input type="number" class="iinp" style="width:54px" min="0" max="100" value="${it.progress==null?'':it.progress}" placeholder="%" onchange="wpEdit('${it.id}','progress',this.value)"></td>
       <td>${wpMiniBars(it)}</td>
       <td style="font-size:11px;max-width:260px;color:${/적색|최신/.test(it.note||'')?'#c81e1e':'inherit'}" title="${esc(it.detail||'')}">${esc(last.replace(/^\[\d{4}-\d{2}\]\s*[-:]?\s*/,'').slice(0,60))}</td>
-      <td><div class="acts"><button class="btn sm" onclick="wpOpenDetail('${it.id}')">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button></div></td></tr>`;}).join('');
+      <td><div class="acts"><button class="btn sm" onclick="wpOpenDetail('${it.id}')">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button></div></td></tr>`;};
+  let rows=openL.map(rowOf).join('');
+  if(doneL.length)rows+=`<tr><td colspan="11" style="background:#f1f5f9;color:#64748b;font-weight:800;font-size:11.5px;padding:6px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`+doneL.map(rowOf).join('');
   document.getElementById('wpBody').innerHTML=rows||'<tr><td colspan="11"><div class="empty">조건에 맞는 업무가 없습니다.</div></td></tr>';
   document.getElementById('wp_count').textContent=L.length+'건';
 }
