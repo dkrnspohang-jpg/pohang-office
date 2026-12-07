@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.07-2100">
+<meta name="app-build" content="2026.12.07-2300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34772,7 +34772,7 @@ function wpBoardItems(){
     const sm=st0?+st0.slice(5,7):0, dm=due?+due.slice(5,7):sm;
     if(sm>=1&&sm<=12){for(let m=sm;m<=((dm&&dm>=sm)?dm:sm);m++)if(m>=1&&m<=12)mm[m-1]='1';}
     lg.filter(l=>l.s===0).forEach(l=>{const mo=+(''+(l.d||'')).slice(5,7);if(mo>=1&&mo<=12)mm[mo-1]=mm[mo-1]==='1'?'3':'2';});
-    out.push({id:'wpb-'+c.id,year:yr,no:0,office:c.ow||'포항사업소',customer:c.cu||'',category:lane[c.ln]||c.ln||'',title:c.t,detail:det,start:st0,due:due,status:st,mm:mm.join(''),owner:c.ow||'',progress:(st==='완료'?100:null),note:'',confirmed:true,seed:'board',src:'보드'});
+    out.push({id:'wpb-'+c.id,year:yr,no:0,office:c.ow||'포항사업소',customer:c.cu||'',category:(c.eq&&(''+c.eq).trim())||lane[c.ln]||c.ln||'',title:c.t,detail:det,start:st0,due:due,status:st,mm:mm.join(''),owner:c.ow||'',progress:(st==='완료'?100:null),note:'',confirmed:true,seed:'board',src:'보드'});
   });
   return out;
 }
@@ -36107,6 +36107,7 @@ function tbxFields(c){
   const cl=tbxCustomers(),ct=tbxContacts(c.cu);
   return `<label>고객사</label><input id="tbx_cu" list="tbx_cu_dl" value="${esc(c.cu||'')}" placeholder="목록에서 고르거나 직접 입력" onchange="tbxOnCu(this.value.trim())"><datalist id="tbx_cu_dl">${cl.map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
     <label>고객 담당자</label><input id="tbx_cc" list="tbx_cc_dl" value="${esc(c.cc||'')}" placeholder="${ct.length?'목록에서 고르거나 직접 입력':'고객사를 고르면 담당자 목록이 나옵니다'}" onchange="tbxOnCc(this.value.trim())"><datalist id="tbx_cc_dl">${ct.map(p=>`<option value="${esc(p.name+(p.rank?' '+p.rank:''))}">${esc(p.label)}</option>`).join('')}</datalist>
+    <label>설비</label><select id="tbx_eq" onchange="tbSet('eq',this.value)"><option value="">(설비 선택)</option>${['전기로','래들','턴디쉬','연주','안전','현장','내부','기타'].map(e=>`<option${c.eq===e?' selected':''}>${esc(e)}</option>`).join('')}</select>
     <label>프로젝트 키워드</label><input id="tbx_kw" value="${esc(c.kw||'')}" placeholder="쉼표로 구분 — 예: SET, 설비별 (같은 말이 든 외근보고·진행현황·이슈를 추천)" onchange="tbxOnKw(this.value)">`;
 }
 function tbxSec(key,ic,title,cnt,body,hint){
