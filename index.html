@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.07-1600">
+<meta name="app-build" content="2026.12.07-1700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3287,6 +3287,7 @@ service cloud.firestore {
       <button class="btn primary" onclick="tbNew()">＋ 새 업무</button>
       <input class="search" id="tb_q" placeholder="업무·담당 검색" oninput="tbFilter()">
       <select class="selbox" id="tb_ow" onchange="tbFilter()"></select>
+      <select class="selbox" id="tb_donem" onchange="tbFilter()" title="완료 업무 조회 월"></select>
       <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="tb_mine" onchange="tbFilter()"> 내 업무만</label>
       <span class="spacer"></span>
       <span style="font-size:12.5px;color:var(--muted);font-weight:700">작성자 <select class="selbox" id="tb_who" onchange="tbWhoSet()"></select></span>
@@ -35778,7 +35779,7 @@ function tbVisible(){
     if(kp==='late'&&!tbIsLate(c))return false;
     if(kp==='week'&&!(c.st!=='done'&&c.due&&tbDays(c.due,t)>=0&&tbDays(c.due,t)<=7))return false;
     if(kp==='wait'&&c.st!=='wait')return false;
-    if(kp==='done'&&!(c.st==='done'&&(c.dn||'').slice(0,7)===t.slice(0,7)))return false;
+    if(kp==='done'){if(c.st!=='done')return false;const dm=tbUi.donem||'all';if(dm!=='all'&&(c.dn||'').slice(0,7)!==dm)return false;}
     return true;});
 }
 function tbSort(a,b){return (b.pr||0)-(a.pr||0)||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||((b.up||'')<(a.up||'')?-1:1);}
@@ -35792,9 +35793,10 @@ function tbInit(){
   el('tb_who').innerHTML='<option value="">(선택)</option>'+pp.map(n=>`<option>${esc(n)}</option>`).join('');
   let w=tbWho();if(w&&pp.indexOf(w)<0){el('tb_who').insertAdjacentHTML('beforeend',`<option>${esc(w)}</option>`);}el('tb_who').value=w;
   el('tb_mine').checked=!!tbUi.mine;
+  try{const dms=[...new Set(tbCards.filter(c=>c.st==='done'&&c.dn).map(c=>(''+c.dn).slice(0,7)))].sort().reverse();el('tb_donem').innerHTML='<option value="all">완료: 전체</option>'+dms.map(m=>'<option value="'+m+'">완료 '+m+'</option>').join('');el('tb_donem').value=tbUi.donem||'all';}catch(e){}
   tbRender();
 }
-function tbFilter(){const el=id=>document.getElementById(id);tbUi.q=el('tb_q').value;tbUi.ow=el('tb_ow').value;tbUi.mine=el('tb_mine').checked;tbSaveUi();tbRender();}
+function tbFilter(){const el=id=>document.getElementById(id);tbUi.q=el('tb_q').value;tbUi.ow=el('tb_ow').value;tbUi.mine=el('tb_mine').checked;tbUi.donem=(el('tb_donem')||{}).value||'all';tbSaveUi();tbRender();}
 function tbWhoSet(){tbUi.who=document.getElementById('tb_who').value;tbSaveUi();toast('작성자: '+(tbUi.who||'미선택'));}
 function tbKpiSet(k){tbUi.kpi=(tbUi.kpi===k?'':k);tbSaveUi();tbRender();}
 function tbLaneAll(){tbUi.lane='';tbSaveUi();tbRender();}
@@ -35804,7 +35806,7 @@ let tbQa=null;
 function tbRender(){
   const t=todayStr(),all=tbCards,op=all.filter(c=>c.st!=='done');
   const kp=[['open','진행 중 업무 (접수+진행)',op.length,''],['wait','📥 접수 대기',all.filter(c=>c.st==='wait').length,'warn'],['late','⏰ 기한 지연',op.filter(tbIsLate).length,'bad'],['week','📅 7일 내 마감',op.filter(c=>c.due&&tbDays(c.due,t)>=0&&tbDays(c.due,t)<=7).length,'warn'],
-    ['done','✅ 이번 달 완료',all.filter(c=>c.st==='done'&&(c.dn||'').slice(0,7)===t.slice(0,7)).length,'ok']];
+    ['done','✅ 완료 조회(월선택)',all.filter(c=>c.st==='done'&&(c.dn||'').slice(0,7)===t.slice(0,7)).length,'ok']];
   document.getElementById('tbKpis').innerHTML=kp.map(([k,n,v,cl])=>`<button class="tb-kpi ${cl} ${tbUi.kpi===k?'on':''}" onclick="tbKpiSet('${k}')"><small>${n}</small><b>${v}</b></button>`).join('');
   const lc={};all.forEach(c=>{if(c.st!=='done')lc[c.ln]=(lc[c.ln]||0)+1;});
   document.getElementById('tbLanes').innerHTML='<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">분류 보기</span><button class="tb-lchip '+(!tbUi.lane?'on':'')+'" style="'+(!tbUi.lane?'background:#1f3a5f':'')+'" title="모든 분류의 업무를 한 화면에 표시" onclick="tbLaneAll()">📋 전체 보기<i>'+all.filter(c=>c.st!=='done').length+'</i></button>'+tbLanes().map(l=>`<button class="tb-lchip ${tbUi.lane===l.k?'on':''}" style="${tbUi.lane===l.k?'background:'+l.c:''}" onclick="tbLaneSet('${l.k}')">${l.ic} ${l.g?esc(l.g)+' · ':''}${esc(l.n)}<i>${lc[l.k]||0}</i></button>`).join('')+'<button class="tb-lchip" onclick="tbLaneAdd()">＋ 분류 추가</button>';
