@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.07-1700">
+<meta name="app-build" content="2026.12.07-1900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3291,7 +3291,7 @@ service cloud.firestore {
       <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="tb_mine" onchange="tbFilter()"> 내 업무만</label>
       <span class="spacer"></span>
       <span style="font-size:12.5px;color:var(--muted);font-weight:700">작성자 <select class="selbox" id="tb_who" onchange="tbWhoSet()"></select></span>
-      <button class="btn" onclick="tbImportWp()">📥 업무진행현황 가져오기</button>
+      <!-- 📥 업무진행현황 가져오기: A안(보드=입력 원천)으로 전환되어 제거 — 중복 방지 (2026-12-07) -->
       <button class="btn" onclick="tbExport()">📥 엑셀</button>
       <button class="btn" onclick="undoOpen()">↶ 되돌리기</button>
     </div>
@@ -24849,21 +24849,8 @@ async function obsAllRun(forceZip,forcePick){
         sysLog(c,'외근보고서에서 자동 등록 · '+md(r.d)+' '+co,1);if(r.sm)sysLog(c,'['+md(r.d)+' 외근] '+(typeof tbBrief==='function'?tbBrief(r.sm,90):String(r.sm).slice(0,200)),0);
         if(saveNew(c)){st.fr[key]=id;chSt=true;R.newRep++;R.titles.push(c.t);}
       });
-      /* ② 업무진행현황 진행 중 항목 */
-      let wps=[];try{wps=wpItems();}catch(e){}
-      wps.forEach(i=>{
-        if(!i||!i.id||WP_OPEN.indexOf(i.status)<0)return;
-        /* 지난 연도 표에 '진행중'으로 남아 있는 항목은 제외 — 올해 항목이거나 기한이 이번 달 이후인 것만 */
-        if(!(String(i.year||String(i.start||'').slice(0,4))>=CY||(i.due&&String(i.due).slice(0,7)>=CYM))){R.skipOld++;return;}
-        if(localStorage.getItem(TB_PRE+'wp'+i.id)!=null)return;
-        if(tbCards.some(c=>(c.wl||[]).indexOf(i.id)>=0))return;
-        const last=(i.detail||'').split('\n').filter(Boolean).slice(-1)[0]||'';
-        const due=i.due?(i.due.length===7?i.due+'-'+String(new Date(+i.due.slice(0,4),+i.due.slice(5,7),0).getDate()).padStart(2,'0'):i.due):'';
-        const c={id:'wp'+i.id,wl:[i.id],t:i.title||'(제목 없음)',ln:tbGuessLane(i),st:i.status==='예정'?'wait':'doing',pr:0,cu:i.customer||'',cc:'',eq:'',ow:i.owner||'',co:'',
-          s:(i.start||'').length===7?i.start+'-01':(i.start||todayStr()),due:due,rp:[],rs:{},hold:i.status==='보류'?1:0,hr:i.status==='보류'?'업무진행현황 보류':'',
-          lg:[{d:tbNow(),w:'(자동)',x:'업무진행현황에서 자동 등록',s:1}].concat(last?[{d:tbNow(),w:'(업무진행현황)',x:last.replace(/^\[[^\]]*\]\s*-?\s*/,'').slice(0,120),s:0}]:[]),cr:new Date().toISOString(),dn:''};
-        if(saveNew(c)){R.newWp++;}
-      });
+      /* ② 업무진행현황 → 보드 자동생성: A안(보드가 입력 원천)으로 전환되어 비활성화 (2026-12-07).
+         보드카드가 타임라인으로 간 뒤 다시 보드카드로 복제되는 순환 중복의 원인이었음. 이제 보드→타임라인(단방향)만 동작. */
       if(chSt){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
       if(R.newRep||R.newWp){try{if(window.fbOnKv)window.fbOnKv();}catch(e){}try{flashSave();}catch(e){}}
       if(R.link||R.newRep||R.newWp){
@@ -28150,6 +28137,51 @@ try{const _lxr2=lxRender;lxRender=function(){const r=_lxr2.apply(this,arguments)
 try{const _fisi=fbInitialSync;fbInitialSync=async function(){const r=await _fisi.apply(this,arguments);
   setTimeout(()=>{try{if(localStorage.getItem('ivd_auto2')||!(typeof msActive==='function'&&msActive()&&msIsMaster()))return;
     localStorage.setItem('ivd_auto2',String(Date.now()));ivdClean(true).catch(e=>console.warn(e));}catch(e){}},14000);return r;};}catch(e){}
+/* ============ 팀 업무 보드 중복 1회 정리 (2026-12-07) ============
+   ① 업무진행현황 자동생성 복제본 제거  ② 제목이 같은 중복 통합  ③ 표현만 다른 쌍 통합.
+   남길 카드에 상대 로그를 합치고 중복은 del 표식(되돌리기 복원 가능). 마스터 PC에서 1회만. */
+function tbDedupeOnce(){
+  try{
+    if(localStorage.getItem('tb_dedup_v1')==='1')return;
+    if(!(typeof msActive==='function'&&msActive()&&typeof msIsMaster==='function'&&msIsMaster()))return;
+    tbLoad();
+    const nrm=t=>String(t||'').replace(/[\s()·\-_\[\]「」]/g,'').toUpperCase();
+    const alive=tbCards.filter(c=>c&&c.id&&!c.del);
+    const isAuto=c=>(c.lg||[]).some(l=>/업무진행현황에서 자동 등록|업무진행현황에서 가져옴/.test(l.x||''));
+    const score=c=>(isAuto(c)?0:100000)+(c.lg?c.lg.length:0)*100+(c.due?10:0)+(c.ow?5:0);
+    const removed=[],merged=[];
+    const mergeInto=(keep,drop)=>{keep.lg=keep.lg||[];
+      (drop.lg||[]).forEach(l=>{if(!l||!l.x)return;if(/업무 접수|업무진행현황에서|외근보고서에서|외근보고 자동|자동 등록|가져옴|진행 단계/.test(l.x))return;
+        if(!keep.lg.some(k=>k.d===l.d&&k.x===l.x))keep.lg.push(l);});
+      keep.lg.sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
+      if(!keep.due&&drop.due)keep.due=drop.due;if(!keep.ow&&drop.ow)keep.ow=drop.ow;if(!keep.cu&&drop.cu)keep.cu=drop.cu;
+      if(keep.lg.length>400)keep.lg=keep.lg.slice(-400);};
+    /* ① 같은 제목 그룹 통합 */
+    const grp={};alive.forEach(c=>{const k=nrm(c.t);(grp[k]=grp[k]||[]).push(c);});
+    Object.keys(grp).forEach(k=>{if(!k)return;const g=grp[k];if(g.length<2)return;g.sort((a,b)=>score(b)-score(a));const keep=g[0];
+      g.slice(1).forEach(d=>{mergeInto(keep,d);removed.push(d);});tbCommit(keep);merged.push(keep.t+' ×'+g.length);});
+    /* ② 표현만 다른 쌍 — [검색어, 1=정확일치/0=부분일치] */
+    const PAIRS=[
+      [['3STEP견적제출',1],['이비덴흑연화로3STEP',0]],
+      [['PPCONETEST',1],['현대제철100톤PP',0]],
+      [['래들필러재제안',0],['포스코래들필러재',0]],
+      [['BBIMPACTPAD확대',0],['IMPACTPADTEST',1]],
+      [['PPCONE제품소개서',0],['포스코PPCONE',1]]
+    ];
+    const find=s=>alive.filter(c=>!c.del&&removed.indexOf(c)<0&&(s[1]?nrm(c.t)===s[0]:nrm(c.t).indexOf(s[0])>=0));
+    PAIRS.forEach(p=>{const a=find(p[0]),b=find(p[1]);
+      if(a.length===1&&b.length===1&&a[0].id!==b[0].id){const pr=[a[0],b[0]].sort((x,y)=>score(y)-score(x));
+        mergeInto(pr[0],pr[1]);tbCommit(pr[0]);removed.push(pr[1]);merged.push(pr[0].t+' ↔ '+pr[1].t);}});
+    /* 삭제 실행 */
+    try{if(removed.length)undoSnap('팀 업무 중복 정리 '+removed.length+'건','bulk');}catch(e){}
+    removed.forEach(d=>{tbCommit({id:d.id,del:true,t:d.t});});
+    localStorage.setItem('tb_dedup_v1','1');
+    try{console.log('[팀업무 중복정리] 통합 '+merged.length+'그룹 · 삭제 '+removed.length+'건',merged);}catch(e){}
+    if(removed.length){try{toast('🧹 팀 업무 보드 중복 '+removed.length+'건 정리 완료');}catch(e){}
+      try{if(typeof curView!=='undefined'&&curView==='tboard'){tbLoad();tbRender();}}catch(e){}}
+  }catch(e){try{console.warn('tbDedupeOnce',e);}catch(_){}}
+}
+try{const _fis2=fbInitialSync;fbInitialSync=async function(){const r=await _fis2.apply(this,arguments);setTimeout(()=>{try{tbDedupeOnce();}catch(e){}},16000);return r;};}catch(e){}
 /* ============ 2026-11-26 시중 입고 시트 — ✏ 품목 수정 ============
    품명·규격·Q코드·단위·단중·기본 단가를 고친다. 품목의 내부 키(k)는 그대로 두고(dgrns_pi_itemov 덮어쓰기),
    이미 입력한 입고 기록은 그대로 이어지며 표시용 품명·코드·단위·단중만 새 값으로 맞춘다. 포스코 품목은 품목마스터에서 수정. */
@@ -34727,7 +34759,12 @@ function wpBoardItems(){
     const st0=(c.s||'').slice(0,7), due=(c.due||'').slice(0,7);
     const yr=+((''+(st0||due||todayStr())).slice(0,4))||2026;
     let st=c.hold?'보류':(SM[c.st]||'진행중');
-    const det=lg.filter(l=>l.s===0&&l.x).map(l=>{const ym=(''+(l.d||'')).slice(0,7);return '['+(ym||(yr+'-01'))+'] - '+(''+l.x).replace(/\n/g,' ').slice(0,200);}).join('\n');
+    let det=lg.filter(l=>l.s===0&&l.x).map(l=>{const ym=(''+(l.d||'')).slice(0,7);return '['+(ym||(yr+'-01'))+'] - '+(''+l.x).replace(/\n/g,' ').slice(0,200);}).join('\n');
+    if(!det){ /* 완료 등 사용자 로그가 없을 때: 시스템/자동 로그를 제외한 마지막 기록이나 메모로 대체 — 타임라인 '완료 내용 없음' 보완 */
+      const alt=lg.filter(l=>l.x&&!/업무 접수|업무진행현황에서|외근보고서에서|외근보고 자동|자동 등록|가져옴|진행 단계/.test(l.x)).slice(-1)[0];
+      if(alt){const ym=(''+(alt.d||'')).slice(0,7);det='['+(ym||(yr+'-01'))+'] - '+(''+alt.x).replace(/\n/g,' ').slice(0,200);}
+      else if(c.co){det='['+((st0||due)||(yr+'-01'))+'] - '+(''+c.co).replace(/\n/g,' ').slice(0,200);}
+    }
     const mm=['0','0','0','0','0','0','0','0','0','0','0','0'];
     const sm=st0?+st0.slice(5,7):0, dm=due?+due.slice(5,7):sm;
     if(sm>=1&&sm<=12){for(let m=sm;m<=((dm&&dm>=sm)?dm:sm);m++)if(m>=1&&m<=12)mm[m-1]='1';}
@@ -34738,9 +34775,13 @@ function wpBoardItems(){
 }
 function wpItems(){
   const del=new Set(wpS.del||[]);const out=[];
-  WORKPROG_SEED.forEach(s=>{if(del.has(s.id))return;out.push(Object.assign(wpBase(s),wpS.rows[s.id]||{}));});
-  Object.keys(wpS.rows).forEach(id=>{if(id.startsWith('wpu-')&&!del.has(id))out.push(Object.assign({seed:false,owner:'',progress:null,mm:'000000000000'},wpS.rows[id]));});
-  try{wpBoardItems().forEach(b=>{if(!del.has(b.id))out.push(b);});}catch(e){}
+  /* A안: 보드카드를 먼저 모아 제목을 기준으로, 같은 제목의 레거시(SEED)·수기(wpu) 항목은 숨긴다 — 타임라인 중복 방지 (2026-12-07) */
+  let board=[];try{board=wpBoardItems().filter(b=>!del.has(b.id));}catch(e){}
+  const _nrm=t=>String(t||'').replace(/[\s()·\-_\[\]「」]/g,'').toUpperCase();
+  const bt=new Set(board.map(b=>_nrm(b.title)));
+  WORKPROG_SEED.forEach(s=>{if(del.has(s.id))return;const it=Object.assign(wpBase(s),wpS.rows[s.id]||{});if(bt.has(_nrm(it.title)))return;out.push(it);});
+  Object.keys(wpS.rows).forEach(id=>{if(id.startsWith('wpu-')&&!del.has(id)){const it=Object.assign({seed:false,owner:'',progress:null,mm:'000000000000'},wpS.rows[id]);if(bt.has(_nrm(it.title)))return;out.push(it);}});
+  board.forEach(b=>out.push(b));
   return out;
 }
 function wpGet(id){return wpItems().find(x=>x.id===id);}
