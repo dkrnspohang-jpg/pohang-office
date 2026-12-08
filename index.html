@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-2100">
+<meta name="app-build" content="2026.12.08-2200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34952,7 +34952,7 @@ function wpBoardItems(){
   Object.keys(localStorage).forEach(k=>{
     if(k.indexOf('dgrns_tb_c_')!==0)return;
     let c=null; try{c=JSON.parse(localStorage.getItem(k));}catch(e){return;}
-    if(!c||!c.id||!c.t)return;
+    if(!c||!c.id||!c.t||c.del)return;   // 삭제(del) 표식된 보드 카드는 진행현황에서도 제외 (2026-12-08)
     const lg=c.lg||[];
     if(lg.some(l=>/업무진행현황에서 자동 등록/.test(l.x||'')))return; // 기존 수기 항목과 중복 방지
     const st0=(c.s||'').slice(0,7), due=(c.due||'').slice(0,7);
