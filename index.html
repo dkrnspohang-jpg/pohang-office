@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-0700">
+<meta name="app-build" content="2026.12.08-0900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22658,7 +22658,7 @@ function pidbPartList(){
 let pidbEqL=null,pidbPtL=null;
 function pidbSel(cls,opts,cur,call,empty){
   const has=!cur||opts.includes(cur);const o=(has?opts:opts.concat([cur]));
-  return `<select class="pidb-sl ${cls}" onchange="${call.replace('$V','this.value')}"><option value="">${empty}</option>${o.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(x)}</option>`).join('')}<option value="__new">＋ 직접 입력…</option></select>`;
+  return `<select class="pidb-sl ${cls}" onchange="${call.replace('$V','this.value')}"><option value="">${empty}</option><option value="__new">＋ 직접 입력…</option>${o.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
 }
 /* ============ 3단 구성: ① 품목 → ② 입찰 → ③ 스펙·도면 ============
    같은 제품·Q코드를 세 화면에서 이어서 봅니다(제품명·Q코드·규격은 공통). 입찰·스펙·도면은 ① 품목에서 파생됩니다. */
@@ -28200,7 +28200,8 @@ function seRender(){
     <button class="btn" onclick="seNav(-1)">◀</button><b style="font-size:16px;min-width:120px;text-align:center">${seM.slice(0,4)}년 ${+seM.slice(5,7)}월</b><button class="btn" onclick="seNav(1)">▶</button>
     <span style="flex:1"></span>
     <button class="btn" onclick="seReset()">↻ 교육내용 자동채우기</button>
-    <button class="btn primary" onclick="sePrint()">🖨 인쇄 / PDF 저장</button></div>
+    <button class="btn primary" onclick="sePdfDownload()">📄 PDF 다운로드</button>
+    <button class="btn" onclick="sePrint()">🖨 인쇄</button></div>
    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">※ 매월 자동으로 그달 교육주제가 채워집니다. 인원·차량번호만 확인·수정 후 인쇄하면 포스코 제출 양식이 나옵니다.</div>
    <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-width:880px">
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
@@ -28219,18 +28220,16 @@ function seRender(){
    </div>`;
   box.innerHTML=h;
 }
-function sePrint(){
-  const r=seGet(seM);seCommit(r);
+function seFormHtml(r){
   const ck=k=>r.kind===k?'■':'□';
   const N=Math.max((r.parts||[]).length,4),prows=[];
   for(let i=0;i<N;i++){const p=(r.parts||[])[i]||{};prows.push(`<tr><td class="ctr" style="height:30px">${esc(p.date||'')}</td><td class="ctr">${esc(p.car||'')}</td><td></td></tr>`);}
   const content=esc(r.content||'').replace(/\n/g,'<br>');
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>안전보건교육일지(${seM})</title><style>
-   @page{size:A4 portrait;margin:14mm}body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#000;margin:0}
-   table{border-collapse:collapse;width:100%;font-size:12px}td{border:1px solid #000;padding:4px 6px;vertical-align:middle}
-   .tt{font-size:22px;font-weight:800;letter-spacing:3px;text-decoration:underline}.lb{background:#f2f2f2;text-align:center;font-weight:700}.ctr{text-align:center}.ck{line-height:2}
-   .np{margin:10px}@media print{.np{display:none}}</style></head><body>
-   <div class="np"><button onclick="window.print()" style="padding:6px 14px;font-size:14px">🖨 인쇄 / PDF 저장</button> <span style="color:#666">인쇄 대화상자에서 '대상 → PDF로 저장' 선택</span></div>
+  return `<style>
+   .se-pdf{font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#000}
+   .se-pdf table{border-collapse:collapse;width:100%;font-size:12px}.se-pdf td{border:1px solid #000;padding:4px 6px;vertical-align:middle}
+   .se-pdf .tt{font-size:22px;font-weight:800;letter-spacing:3px;text-decoration:underline}.se-pdf .lb{background:#f2f2f2;text-align:center;font-weight:700}.se-pdf .ctr{text-align:center}.se-pdf .ck{line-height:2}
+  </style><div class="se-pdf">
    <table><tr>
      <td style="border:none;width:60%;padding:0;vertical-align:bottom"><div class="tt">안전·보건 교육일지</div><div style="font-size:12px;margin-top:8px">작성일자 : ${esc(r.date||'')}&nbsp;&nbsp;&nbsp;작성자 : ${esc(r.author||'')}</div></td>
      <td class="lb" style="width:5%">결<br>재</td><td class="ctr" style="width:11.6%;height:46px">작 성</td><td class="ctr" style="width:11.6%">검 토</td><td class="ctr" style="width:11.6%">승 인</td></tr></table>
@@ -28247,9 +28246,31 @@ function sePrint(){
      <tr><td class="ctr" style="height:50px">${esc(r.instrOrg||'')}</td><td class="ctr">${esc(r.instrName||'')}</td><td class="ctr">${esc(r.date||'')}<br>${esc(r.place||'')}</td><td></td></tr></table>
    <table style="border-top:none"><tr><td class="lb" rowspan="${N+1}" style="width:90px">교육<br>참석자<br>명단</td><td class="lb">교육일자</td><td class="lb">차량번호</td><td class="lb" style="width:120px">날인</td></tr>${prows.join('')}</table>
    <table style="border-top:none"><tr><td class="lb" style="width:90px;height:150px;vertical-align:top">특기사항</td><td style="vertical-align:top">${esc(r.note||'').replace(/\n/g,'<br>')}</td></tr></table>
-   </body></html>`;
+  </div>`;
+}
+function sePrint(){
+  const r=seGet(seM);seCommit(r);
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>안전보건교육일지('+seM+')</title><style>@page{size:A4 portrait;margin:14mm}body{margin:0}.np{margin:10px}@media print{.np{display:none}}</style></head><body><div class="np"><button onclick="window.print()" style="padding:6px 14px;font-size:14px">🖨 인쇄</button> <span style="color:#666">인쇄 대화상자에서 대상 → \'PDF로 저장\' 선택</span></div>'+seFormHtml(r)+'</body></html>';
   const w=window.open('','_seprint','width=900,height=1100');if(!w){alert('팝업이 차단되었습니다. 팝업을 허용해 주세요.');return;}
   w.document.open();w.document.write(html);w.document.close();
+}
+function seLoadH2P(cb){ if(window.html2pdf)return cb();
+  var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js';
+  s.onload=function(){cb();};s.onerror=function(){alert('PDF 모듈을 불러오지 못했습니다(인터넷 확인). [인쇄]에서 PDF로 저장을 이용하세요.');};
+  document.head.appendChild(s);
+}
+function sePdfDownload(){
+  var r=seGet(seM);seCommit(r);
+  seLoadH2P(function(){
+    var wrap=document.createElement('div');
+    wrap.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#fff;padding:36px;box-sizing:border-box';
+    wrap.innerHTML=seFormHtml(r);document.body.appendChild(wrap);
+    try{
+      window.html2pdf().set({margin:[8,8,8,8],filename:'안전보건교육일지_'+seM+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(wrap).save()
+        .then(function(){try{document.body.removeChild(wrap);}catch(_){}})
+        .catch(function(e){try{document.body.removeChild(wrap);}catch(_){}alert('PDF 생성 오류: '+e+'\n[인쇄]에서 PDF로 저장을 이용하세요.');});
+    }catch(e){try{document.body.removeChild(wrap);}catch(_){}alert('PDF 생성 오류: '+e);}
+  });
 }
 /* 마스터 PC 1회 자동 */
 try{const _fisi=fbInitialSync;fbInitialSync=async function(){const r=await _fisi.apply(this,arguments);
