@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-0900">
+<meta name="app-build" content="2026.12.08-1100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1858,7 +1858,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <div class="side-group">
     <div class="gh">안전</div>
     <div class="side-item" data-view="safetygear" onclick="nav('safetygear')"><span class="ic">🦺</span>안전보호구 발주 관리</div>
-    <div class="side-item" data-view="safeedu" onclick="nav('safeedu')"><span class="ic">📋</span>운반교육일지</div>
+    <div class="side-item" data-view="safeedu" onclick="nav('safeedu')"><span class="ic">📋</span>운반작업 교육일지</div>
     <div class="side-item" data-view="msds" onclick="nav('msds')"><span class="ic">🧪</span>MSDS</div>
     <div class="side-item" data-view="edudoc" onclick="nav('edudoc')"><span class="ic">🎓</span>안전교육 자료</div>
   </div>
@@ -11771,7 +11771,7 @@ const VIEWS={home:['포항사업소 일정','일정·스케줄 관리 (향후 �
   pidbqa:['포스코 Q코드 전체 (스펙 포함)','품명 · Q코드 · 규격 · 단중 · 스펙(제품 특성 포함) · 도면 · 제철소 · 사용설비 · 사용부위 조회 (입찰 정보는 ② 입찰) · 엑셀 전체 출력'],
   poscononsup:['신규 입찰 정보','개방(범용B 전환) 품목 · 개방 진행사항 · 설비별 SET 단가 · 미납품 품목 — 앞으로의 입찰에 쓸 정보를 한곳에 누적'],
   safetygear:['안전보호구 발주 관리','품목단가·거래처 변경(조은산업→대명공구백화점) 원가절감 · 발주물량 검토(연도별·월별) · 개인별 보호구 사이즈(예시)'],
-  safeedu:['포스코 하역계 운반교육일지','안전·보건 교육일지(화물차 운전자) — 매월 자동 작성 · 교육내용 12개월 자동 선택 · 인쇄(PDF)로 포스코 제출'],
+  safeedu:['포스코 하역계 운반작업 교육일지','안전·보건 교육일지(화물차 운전자) — 매월 자동 작성 · 교육내용 12개월 자동 선택 · 인쇄(PDF)로 포스코 제출'],
   bizplan:['사업계획','연도·버전별 동국제강 보수·구매계획 · 포스코·시중 · 월판매계획 · 25년 실적 대비 요약'],
   permadm:['관리자 · 권한 관리','모드(역할)별 메뉴 뷰/작성 권한 배정 · 열람 링크 기기 · 권한 확인 · 변경 이력 (사업소장·서승수 전용)']};
 let quoteInit=false, curView='home';
@@ -22983,9 +22983,9 @@ function pidbQaPage(mode){
     +'<th class="sc" style="min-width:60px"><small>기타성분</small></th><th class="sc" style="min-width:60px"><small>기타스펙</small></th><th class="sc" style="min-width:82px"><small>출처규격서</small></th>';
   const specCount=PIDB_PH.length+PIDB_CH.length+3;
   const emptySpec='<td class="sc"></td>'.repeat(specCount);
-  const HT=['도면','제철소','상세사용<br>(설비)','사용부위'];
-  const nCol=H.length+specCount+HT.length;
-  let h='<style>table.pidb.qa th,table.pidb.qa td{padding-left:4px!important;padding-right:4px!important}table.pidb.qa td.s{font-size:11px}table.pidb.qa td.sc{font-size:10.5px;text-align:center;white-space:nowrap}table.pidb.qa th.sc small{font-size:9.5px;font-weight:700}table.pidb.qa td.sc.ch,table.pidb.qa th.sc.ch{background:#f5f9ff}table.pidb.qa td.dwc{min-width:200px;max-width:330px;white-space:normal;word-break:break-word}table.pidb.qa td.dwc>*{max-width:none!important}table.pidb.qa td.dwc a{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}table.pidb.qa .pidb-in{max-width:100%}</style><table class="pidb qa"><thead><tr>'+H.map((t,i)=>`<th${i===0?' class="c1"':''}${i===2?' style="min-width:120px"':''}${i===3?' style="min-width:46px"':''}>${t}</th>`).join('')+specHead+HT.map(t=>`<th>${t}</th>`).join('')+'</tr></thead><tbody>';
+  const USE=['제철소','상세사용<br>(설비)','사용부위'];
+  const nCol=H.length+USE.length+specCount+1;
+  let h='<style>table.pidb.qa th,table.pidb.qa td{padding-left:4px!important;padding-right:4px!important}table.pidb.qa td.s{font-size:11px}table.pidb.qa td.sc{font-size:10.5px;text-align:center;white-space:nowrap}table.pidb.qa th.sc small{font-size:9.5px;font-weight:700}table.pidb.qa td.sc.ch,table.pidb.qa th.sc.ch{background:#f5f9ff}table.pidb.qa td.dwc{min-width:200px;max-width:330px;white-space:normal;word-break:break-word}table.pidb.qa td.dwc>*{max-width:none!important}table.pidb.qa td.dwc a{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}table.pidb.qa .pidb-in{max-width:100%}</style><table class="pidb qa"><thead><tr>'+H.map((t,i)=>`<th${i===0?' class="c1"':''}${i===2?' style="min-width:120px"':''}${i===3?' style="min-width:46px"':''}>${t}</th>`).join('')+USE.map(t=>`<th>${t}</th>`).join('')+specHead+'<th style="min-width:200px">도면</th></tr></thead><tbody>';
   const BL=window.__qaBl||150;let prev='',nb=0,nbHid=0,sepDone=false;
   rows.forEach(x=>{const {p,c,it}=x,first=prev!==p.k;prev=p.k;
     if(x.blank&&!sepDone){sepDone=true;h+=`<tr class="grp"><td colspan="${nCol}" style="background:#fffbeb;text-align:left;font-weight:700;padding:6px 10px;position:sticky;left:0">▣ 스펙은 있으나 Q코드가 없는 품목 <span class="s">(규격서 전용 · Q코드 칸을 채우면 위 목록으로 합쳐집니다)</span></td></tr>`;}
@@ -22994,16 +22994,16 @@ function pidbQaPage(mode){
     const pn=first?`<td class="pn c1"><b>${esc(p.n)}</b>${pidbCmChip(p.k,ed,false)}<div class="s" style="color:#64748b;line-height:1.35;margin-top:2px">${info?esc(info):'<span style="color:#cbd5e1">구분·형태 미정</span>'}${ed?` <a href="#" class="pidb-ed" title="제품 특성 직접 입력" onclick="pidbFeatSet('${esc(p.k)}');return false">✎</a>`:''}</div></td>`:'<td class="pn c1"></td>';
     if(x.blank){if(nb>=BL){nbHid++;return;}nb++;
       const qin=ed?`<input class="pidb-in" style="width:92px;border-color:#f59e0b;background:#fffbeb" placeholder="Q코드 입력" onchange="pidbQaAddQ('${esc(p.k)}',this.value)" title="Q코드(Q+숫자)를 입력하면 이 스펙에 Q코드가 연결됩니다">`:'<span class="pidb-none">없음</span>';
-      h+=`<tr class="qr qa-first" style="border-top:2px solid #cbd5e1">${pn}<td class="qc">${qin}</td><td class="sw"></td><td class="sw n"></td>${spCells}<td class="dwc"></td><td class="uc s" colspan="3" style="color:#94a3b8">Q코드 입력 후 제철소·상세사용·사용부위 입력</td></tr>`;
+      h+=`<tr class="qr qa-first" style="border-top:2px solid #cbd5e1">${pn}<td class="qc">${qin}</td><td class="sw"></td><td class="sw n"></td><td class="uc s" colspan="3" style="color:#94a3b8">Q코드 입력 후 제철소·상세사용·사용부위 입력</td>${spCells}<td class="dwc"></td></tr>`;
       return;}
     const ox=pidbOv.q[c]||{};
     const specTd=`<td class="sw">${ed?`<input class="pidb-in" style="width:112px" value="${esc(it[1]||'')}" onchange="pidbQSet('${c}','spec',this.value)" title="규격 직접 수정">`:esc(it[1]||'')}${ox.spec!==undefined?` <a href="#" class="pidb-ed" title="원래 규격으로 되돌리기" onclick="pidbQReset('${c}');return false">↺</a>`:''}</td>`;
     const uwTd=`<td class="sw n">${ed?`<input class="pidb-in" style="width:42px;text-align:right" value="${it[2]!=null?it[2]:''}" onchange="pidbQSet('${c}','uw',this.value)" title="단중(kg) 직접 수정">`:(it[2]!=null?it[2]:'')}</td>`;
     const xo={ed};
     h+=`<tr class="qr${first?' qa-first':''}" style="${first?'border-top:2px solid #cbd5e1':''}">${pn}`
-      +`<td class="qc"><code>${esc(c)}</code>${pidbCmQChip(c,ed)}</td>${specTd}${uwTd}${spCells}`
-      +`<td class="dwc">${pidbDwChips(c,'view')}</td>`
-      +PIDB_COLS.site.qr(xo,c)+PIDB_COLS.det.qr(xo,c)+PIDB_COLS.part.qr(xo,c)+'</tr>';});
+      +`<td class="qc"><code>${esc(c)}</code>${pidbCmQChip(c,ed)}</td>${specTd}${uwTd}`
+      +PIDB_COLS.site.qr(xo,c)+PIDB_COLS.det.qr(xo,c)+PIDB_COLS.part.qr(xo,c)
+      +spCells+`<td class="dwc">${pidbDwChips(c,'view')}</td></tr>`;});
   if(nbHid)h+=`<tr class="grp"><td colspan="${nCol}" style="text-align:left;padding:8px 12px;position:sticky;left:0;background:#fffbeb"><a href="#" class="pidb-lk" onclick="window.__qaBl=(window.__qaBl||150)+300;pidbRender();return false">▼ Q코드 없는 스펙 ${nbHid}종 더 보기 (300종씩)</a> &nbsp;·&nbsp; <a href="#" class="pidb-lk" onclick="window.__qaBl=99999;pidbRender();return false">전체 보기</a> <span class="s">(화면이 느려지지 않도록 일부만 표시 · 검색·필터로 찾으면 바로 표시됩니다)</span></td></tr>`;
   if(!rows.length)h+=`<tr><td colspan="${nCol}"><div class="empty">조건에 맞는 Q코드가 없습니다.</div></td></tr>`;
   const nq=rows.filter(r=>!r.blank).length;
@@ -28191,6 +28191,9 @@ function sePartAdd(){const r=seGet(seM);(r.parts=r.parts||[]).push({date:r.date,
 function sePartDel(i){const r=seGet(seM);r.parts.splice(i,1);seCommit(r);seRender();}
 function seReset(){if(!confirm('이번 달 교육과목·내용을 라이브러리 기본값으로 다시 채울까요?\n(직접 수정한 내용은 사라집니다)'))return;const lib=seLibOf(+seM.slice(5,7)),r=seGet(seM);r.content=seContentOf(lib);r.subj=lib.subj;seCommit(r);seRender();}
 function seNav(d){let[y,m]=seM.split('-').map(Number);m+=d;if(m<1){m=12;y--;}if(m>12){m=1;y++;}seM=y+'-'+String(m).padStart(2,'0');seRender();}
+function seGo(ym){if(/^\d{4}-\d{2}$/.test(ym)){seM=ym;seRender();}}
+function seGoY(y){seM=y+'-'+seM.slice(5,7);seRender();}
+function seGoM(m){seM=seM.slice(0,4)+'-'+m;seRender();}
 function initSafeEdu(){seReload();if(!seM)seM=seYM();seRender();}
 function seRender(){
   const box=document.getElementById('safeeduBox');if(!box)return;
@@ -28202,6 +28205,12 @@ function seRender(){
     <button class="btn" onclick="seReset()">↻ 교육내용 자동채우기</button>
     <button class="btn primary" onclick="sePdfDownload()">📄 PDF 다운로드</button>
     <button class="btn" onclick="sePrint()">🖨 인쇄</button></div>
+   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+     <span style="font-size:12px;color:var(--muted)">📅 조회</span>
+     <select class="selbox" onchange="seGoY(this.value)">${[2025,2026,2027].map(y=>`<option value="${y}"${+seM.slice(0,4)===y?' selected':''}>${y}년</option>`).join('')}</select>
+     <select class="selbox" onchange="seGoM(this.value)">${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${+seM.slice(5,7)===i+1?' selected':''}>${i+1}월</option>`).join('')}</select>
+     ${Object.keys(seS.months).length?`<span style="font-size:11px;color:var(--muted);margin-left:4px">저장됨:</span> `+Object.keys(seS.months).sort().map(m=>`<a href="#" onclick="seGo('${m}');return false" style="font-size:11px;padding:1px 7px;border:1px solid var(--line);border-radius:5px;text-decoration:none;${m===seM?'background:#dbeafe;color:#1d4ed8;font-weight:700':'color:var(--ink)'}">${m.slice(2).replace('-','.')}</a>`).join(' '):'<span style="font-size:11px;color:var(--muted)">저장된 일지 없음 (열면 자동 생성)</span>'}
+   </div>
    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">※ 매월 자동으로 그달 교육주제가 채워집니다. 인원·차량번호만 확인·수정 후 인쇄하면 포스코 제출 양식이 나옵니다.</div>
    <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-width:880px">
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
@@ -28231,8 +28240,8 @@ function seFormHtml(r){
    .se-pdf .tt{font-size:22px;font-weight:800;letter-spacing:3px;text-decoration:underline}.se-pdf .lb{background:#f2f2f2;text-align:center;font-weight:700}.se-pdf .ctr{text-align:center}.se-pdf .ck{line-height:2}
   </style><div class="se-pdf">
    <table><tr>
-     <td style="border:none;width:60%;padding:0;vertical-align:bottom"><div class="tt">안전·보건 교육일지</div><div style="font-size:12px;margin-top:8px">작성일자 : ${esc(r.date||'')}&nbsp;&nbsp;&nbsp;작성자 : ${esc(r.author||'')}</div></td>
-     <td class="lb" style="width:5%">결<br>재</td><td class="ctr" style="width:11.6%;height:46px">작 성</td><td class="ctr" style="width:11.6%">검 토</td><td class="ctr" style="width:11.6%">승 인</td></tr></table>
+     <td style="border:none;width:58%;padding:0;vertical-align:bottom"><div class="tt">안전·보건 교육일지</div><div style="font-size:12px;margin-top:8px">작성일자 : ${esc(r.date||'')}&nbsp;&nbsp;&nbsp;작성자 : ${esc(r.author||'')}</div></td>
+     <td style="border:none;padding:0 0 0 6px;width:42%;vertical-align:bottom"><table style="width:100%"><tr><td class="lb" rowspan="2" style="width:24px">결<br>재</td><td class="lb" style="width:33%">작 성</td><td class="lb" style="width:33%">검 토</td><td class="lb">승 인</td></tr><tr><td style="height:42px"></td><td></td><td></td></tr></table></td></tr></table>
    <table style="border-top:none"><tr><td class="lb" style="width:90px">교육의<br>구 분</td><td class="ck">
      ${ck('신규')} 신규 채용시 교육 (최초 8시간 이상)<br>${ck('변경')} 작업내용 변경시 교육 (변경시 2시간)<br>${ck('특별')} 특별 안전·보건 교육 (16시간)<br>${ck('일반')} 일반 안전·보건 교육 (매반기 6시간 이상)<br>${ck('기타')} 기타 ( ${esc(r.kindText||'')} ) 교육</td></tr></table>
    <table style="border-top:none">
@@ -28263,10 +28272,10 @@ function sePdfDownload(){
   var r=seGet(seM);seCommit(r);
   seLoadH2P(function(){
     var wrap=document.createElement('div');
-    wrap.style.cssText='position:fixed;left:-9999px;top:0;width:794px;background:#fff;padding:36px;box-sizing:border-box';
+    wrap.style.cssText='position:fixed;left:0;top:0;width:794px;background:#fff;padding:24px;box-sizing:border-box;z-index:2147483647';
     wrap.innerHTML=seFormHtml(r);document.body.appendChild(wrap);
     try{
-      window.html2pdf().set({margin:[8,8,8,8],filename:'안전보건교육일지_'+seM+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(wrap).save()
+      window.html2pdf().set({margin:[6,6,6,6],filename:'안전보건교육일지_'+seM+'.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:860,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(wrap).save()
         .then(function(){try{document.body.removeChild(wrap);}catch(_){}})
         .catch(function(e){try{document.body.removeChild(wrap);}catch(_){}alert('PDF 생성 오류: '+e+'\n[인쇄]에서 PDF로 저장을 이용하세요.');});
     }catch(e){try{document.body.removeChild(wrap);}catch(_){}alert('PDF 생성 오류: '+e);}
