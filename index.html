@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.07-2300">
+<meta name="app-build" content="2026.12.08-0100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3322,12 +3322,14 @@ service cloud.firestore {
     <div class="subtabs" id="wpSubtabs">
       <button class="subtab active" data-sp="xl" onclick="wpTab('xl')">📑 엑셀 양식</button>
       <button class="subtab" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
+      <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 업체·설비별</button>
       <button class="subtab" data-sp="tl" onclick="wpTab('tl')">🗓️ 월별 타임테이블</button>
       <button class="subtab" data-sp="series" onclick="wpTab('series')">🔗 연속성·변경이력</button>
     </div>
     <div class="subpanel active" id="wsp-xl"><div id="wpXlBox"></div></div>
     <div class="subpanel" id="wsp-list"><div class="tablewrap"><table class="bomtbl" style="min-width:1180px">
       <thead><tr><th>No</th><th>거래처</th><th>주요 이슈사항</th><th>담당</th><th>시작</th><th>기한</th><th>상태</th><th class="n">진척</th><th>1~12월</th><th>최근 진행내용</th><th>관리</th></tr></thead><tbody id="wpBody"></tbody></table></div></div>
+    <div class="subpanel" id="wsp-group"><div id="wpGroup"></div></div>
     <div class="subpanel" id="wsp-tl"><div class="tablewrap"><table class="bomtbl" id="wpTlTbl" style="min-width:980px"></table></div><div id="wpTt"></div></div>
     <div class="subpanel" id="wsp-series"><div style="font-weight:800;font-size:13px;margin:4px 0 6px">연속 업무 (연도별 상태)</div><div class="tablewrap" id="wpSeries"></div><div style="font-weight:800;font-size:13px;margin:14px 0 6px">변경 이력 (상태·기한·담당·진척)</div><div class="tablewrap" id="wpHist"></div></div>
   </section>
@@ -34857,7 +34859,7 @@ function wpTab(sp){
 function wpRender(){
   if(!document.getElementById('wp_year'))return;
   wpCards();
-  if(wpSub==='xl')wpRenderXl();else if(wpSub==='list')wpRenderList();else if(wpSub==='tl')wpRenderTimeline();else wpRenderSeries();
+  if(wpSub==='xl')wpRenderXl();else if(wpSub==='list')wpRenderList();else if(wpSub==='group')wpRenderGroup();else if(wpSub==='tl')wpRenderTimeline();else wpRenderSeries();
 }
 function wpCards(){
   const all=wpItems().filter(x=>(wpUi.year||'2026')==='all'||String(x.year)===String(wpUi.year||'2026'));
@@ -34902,6 +34904,42 @@ function wpRenderList(){
   if(doneL.length)rows+=`<tr><td colspan="11" style="background:#f1f5f9;color:#64748b;font-weight:800;font-size:11.5px;padding:6px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`+doneL.map(rowOf).join('');
   document.getElementById('wpBody').innerHTML=rows||'<tr><td colspan="11"><div class="empty">조건에 맞는 업무가 없습니다.</div></td></tr>';
   document.getElementById('wp_count').textContent=L.length+'건';
+}
+/* 업체·설비별 진행현황 — 색상 구분 + 진행사항 카드 (2026-12-08) */
+const WP_COC={'동국제강':'#2563eb','포스코':'#7c3aed','현대제철':'#0891b2','포스코퓨처엠':'#db2777','이비덴그라파이트코리아':'#ca8a04','시중':'#16a34a'};
+const WP_EQC={'전기로':'#d9480f','래들':'#2563eb','턴디쉬':'#0891b2','연주':'#7c3aed','안전':'#dc2626','현장':'#ea580c','내부':'#475569','기타':'#64748b'};
+function wpRenderGroup(){
+  const box=document.getElementById('wpGroup');if(!box)return;
+  const L=wpFiltered();
+  const COO=['동국제강','포스코','현대제철','포스코퓨처엠','이비덴그라파이트코리아','시중'];
+  const EQO=['전기로','래들','턴디쉬','연주','안전','현장','내부','기타'];
+  const g={};
+  L.forEach(it=>{const co=((it.customer||'').trim())||'(미지정)';const eq=((it.category||'').trim())||'(미지정)';(g[co]=g[co]||{});(g[co][eq]=g[co][eq]||[]).push(it);});
+  const ord=(keys,base)=>keys.sort((a,b)=>{let ai=base.indexOf(a),bi=base.indexOf(b);ai=ai<0?99:ai;bi=bi<0?99:bi;return ai-bi||a.localeCompare(b,'ko');});
+  let h='';
+  ord(Object.keys(g),COO).forEach(co=>{
+    const cc=WP_COC[co]||'#64748b';const items=[];Object.keys(g[co]).forEach(e=>items.push.apply(items,g[co][e]));
+    const open=items.filter(x=>WP_OPEN.includes(x.status)).length;
+    h+=`<div style="margin:0 0 14px;border:1px solid var(--line);border-left:5px solid ${cc};border-radius:10px;overflow:hidden">`
+      +`<div style="background:${cc};color:#fff;padding:7px 12px;font-weight:800;font-size:13.5px;display:flex;justify-content:space-between;align-items:center"><span>🏢 ${esc(co)}</span><span style="font-weight:600;font-size:11.5px;opacity:.95">총 ${items.length} · 진행 ${open} · 완료 ${items.length-open}</span></div>`
+      +`<div style="padding:9px 11px">`;
+    ord(Object.keys(g[co]),EQO).forEach(eq=>{
+      const ec=WP_EQC[eq]||'#64748b';
+      h+=`<div style="margin:3px 0 11px"><span style="display:inline-block;background:${ec};color:#fff;font-weight:700;font-size:11.5px;border-radius:6px;padding:2px 9px;margin-bottom:6px">${esc(eq)} · ${g[co][eq].length}건</span>`;
+      const arr=g[co][eq].slice().sort((a,b)=>(WP_OPEN.includes(b.status)?1:0)-(WP_OPEN.includes(a.status)?1:0));
+      arr.forEach(it=>{
+        const st=WP_ST[it.status]||WP_ST['예정'];
+        const dls=(it.detail||'').split('\n').filter(Boolean).slice(-4).map(l=>{const m=l.match(/^\[(\d{4}-\d{2})\]/);const ym=m?m[1].slice(2).replace('-','.'):'';const txt=l.replace(/^\[(\d{4}-\d{2})\][\s\-:]*/,'');return `<div style="font-size:11.5px;line-height:1.55;padding:1px 0"><span style="color:${st.c};font-weight:700">${ym?ym+' ':''}</span>${esc(txt)}</div>`;}).join('');
+        const per=[it.start,it.due].filter(Boolean).join(' ~ ');
+        h+=`<div onclick="wpOpenDetail('${it.id}')" style="cursor:pointer;border:1px solid var(--line);border-left:3px solid ${st.c};border-radius:8px;padding:7px 10px;margin:0 0 6px;background:var(--panel)">`
+          +`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="background:${st.bg};color:${st.c};font-weight:800;font-size:10.5px;border-radius:5px;padding:1px 7px">${esc(it.status)}</span><b style="font-size:13px">${esc(it.title)}</b>${it.seed==='board'?'<span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:4px;padding:0 5px">보드</span>':''}<span style="margin-left:auto;font-size:11px;color:var(--muted)">${esc(it.owner||'')}${per?' · '+esc(per):''}</span></div>`
+          +`<div style="margin-top:4px">${dls||'<span style="font-size:11px;color:var(--muted)">진행 기록 없음</span>'}</div></div>`;
+      });
+      h+=`</div>`;
+    });
+    h+=`</div></div>`;
+  });
+  box.innerHTML=h||'<div class="empty">조건에 맞는 업무가 없습니다.</div>';
 }
 function wpRenderTimeline(){
   const L=wpFiltered();const cur=todayStr().slice(0,7);
