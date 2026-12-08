@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-1500">
+<meta name="app-build" content="2026.12.08-1900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3322,9 +3322,9 @@ service cloud.firestore {
     <div class="costgrid" id="wpCards"></div>
     <div style="font-size:11.5px;color:var(--accent);margin:2px 2px 8px">※ 원본(26년도 포항영업소 업무진행현황 261001)의 47개 업무를 불러왔습니다. 원본에는 상태·담당·기간 열이 없어 '추정' 표시 항목은 확인 후 상태를 바꿔 저장해 주세요. [엑셀 양식] 탭은 원본 엑셀과 같은 구성이며 이슈·월별 진행내용을 칸에서 바로 수정·추가할 수 있습니다(시작·기한은 오른쪽 참고 열).</div>
     <div class="subtabs" id="wpSubtabs">
-      <button class="subtab active" data-sp="xl" onclick="wpTab('xl')">📑 엑셀 양식</button>
-      <button class="subtab" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
+      <button class="subtab active" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
       <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 업체·설비별</button>
+      <button class="subtab" data-sp="xl" onclick="wpTab('xl')">📑 엑셀 양식</button>
       <button class="subtab" data-sp="tl" onclick="wpTab('tl')">🗓️ 월별 타임테이블</button>
       <button class="subtab" data-sp="series" onclick="wpTab('series')">🔗 연속성·변경이력</button>
     </div>
@@ -28152,18 +28152,42 @@ try{const _lxr2=lxRender;lxRender=function(){const r=_lxr2.apply(this,arguments)
 /* ============ 포스코 하역계 운반 교육일지 (안전·보건 교육일지) 2026-12-08 ============
    화물차 운전자 안전교육일지 — 매월 자동 작성(교육내용 12개월 라이브러리 자동 선택) · 인쇄(PDF)로 포스코 제출 */
 const SAFEEDU_LIB=[
- {m:1,subj:'안전교육',title:'겨울철 화물차 안전운행',lines:['출발 전 엔진 예열 및 성에·결빙 제거 후 운행','빙판·눈길 감속운행(제동거리 2~3배) 및 급제동·급조향 금지','스노우체인·동계용 타이어 공기압 점검','교량·터널 출입구·그늘진 구간 결빙 주의','배터리·부동액·워셔액 등 월동장비 점검']},
- {m:2,subj:'안전교육',title:'화물 적재·결박 안전',lines:['적재중량·적재높이 기준 준수(과적 금지)','화물 고정장치(벨트·체인)로 2점 이상 결박','적재함 덮개·포장 상태 및 잠금 재확인','편하중 방지 — 무게중심 균형 적재','상·하차 시 낙하물 주의 및 신호 확인']},
- {m:3,subj:'안전교육',title:'봄철 졸음운전 예방·휴게시간 준수',lines:['2시간 연속운행 시 15분 이상 휴식','졸음 느낄 때 즉시 졸음쉼터·휴게소 이용','충분한 수면 후 운행, 과로운전 금지','환기 및 스트레칭으로 각성 유지','장거리 운행 전 컨디션 점검']},
- {m:4,subj:'안전교육',title:'차량계 운반기계 운반하역 안전수칙',lines:['차량계 운반기계 관련 법규사항 숙지','이동식 기계 운반하역 안전수칙 — 준비(작업계획·장비점검)','이동식 기계 운반하역 안전수칙 — 운전(속도·시야 확보)','이동식 기계 운반하역 안전수칙 — 지게차','유사 사고사례 공유 및 재발방지']},
- {m:5,subj:'안전교육',title:'하역·지게차 작업 안전',lines:['하역작업 구역 보행자 출입 통제','지게차 유도자(신호수) 배치 및 신호 준수','적재물 급정지·급선회 금지','화물 아래·지게차 포크 밑 통행 금지','작업 전 바닥 상태·장애물 확인']},
- {m:6,subj:'안전교육',title:'지게차 등 하역운반기계 작업 안전',lines:['화물·적재함 위 작업 시 개인보호구(안전모·안전벨트) 착용','로프·덮개 작업 시 화물 낙하 위험 확인','지게차 등 하역운반기계와 동시작업 금지','지게차·화물차 작업반경 임의 출입 금지','주변 차량 확인·관리감독자·신호수 신호에 따라 이동']},
- {m:7,subj:'안전교육',title:'화물자동차 운행 안전수칙',lines:['운행 전 일상점검(타이어 마모,공기압,계기판,등화,안전장치 확인)','적재 화물덮개·포장·고정장치 및 적재함 폐쇄여부 재확인','최고속도제한장치 무단해제 및 임의조작 금지','운전 중 휴대전화 사용 및 영상표시장치 시청/조작 금지','운전자 휴게시간 준수(2시간 연속운행 시 15분 이상 휴식)','터널 통행 시 안전수칙 준수']},
- {m:8,subj:'안전교육',title:'집중호우·침수 대비 안전운행',lines:['침수도로·지하차도 진입 금지(우회)','빗길 감속 및 안전거리 2배 확보','와이퍼·전조등 점검 및 시야 확보','하천변·저지대 주차 금지','기상특보 시 운행 자제·안전지대 대피']},
- {m:9,subj:'안전교육',title:'적재함·덮개·고정장치 점검',lines:['적재함 바닥·측판 파손 여부 점검','덮개(갑바) 찢김·고정 상태 확인','고정장치(래칫·체인) 마모·체결 점검','낙하물 방지 조치 확인','적재물 재질별 미끄럼·구름 방지']},
- {m:10,subj:'안전교육',title:'구내 운반·후진 안전',lines:['후진 시 유도자 배치 및 서행','사각지대 확인(후방카메라·거울) 후 이동','구내 제한속도 준수 및 보행자 우선','운반경로 장애물·요철 사전 확인','신호 불명확 시 정지 후 재확인']},
- {m:11,subj:'안전교육',title:'겨울 대비 차량점검·월동준비',lines:['부동액 농도·냉각계통 점검','배터리 충전상태·단자 점검','동계용 타이어·체인 준비','히터·열선·제상장치 작동 확인','워셔액(동결방지)·와이퍼 교체']},
- {m:12,subj:'안전교육',title:'연말 음주운전 금지·방어운전',lines:['음주운전 절대 금지(전일 숙취운전 포함)','연말 교통량 증가 — 안전거리·방어운전','야간 운행 시 전조등·반사판 점검','과속·신호위반 금지','피로누적 방지 및 충분한 휴식']}
+ {m:1,subj:'안전교육',v:[
+   {title:'겨울철 화물차 안전운행',lines:['출발 전 엔진 예열 및 성에·결빙 제거 후 운행','빙판·눈길 감속운행(제동거리 2~3배) 및 급제동·급조향 금지','스노우체인·동계용 타이어 공기압 점검','교량·터널 출입구·그늘진 구간 결빙 주의','배터리·부동액·워셔액 등 월동장비 점검']},
+   {title:'결빙구간 제동거리 관리',lines:['결빙·블랙아이스 구간 서행 및 차간거리 2배 확보','브레이크 미리 밟아 제동거리 확보','내리막·커브 진입 전 충분히 감속','타이어 마모·공기압 수시 점검','미끄럼 발생 시 핸들·브레이크 급조작 금지']}]},
+ {m:2,subj:'안전교육',v:[
+   {title:'화물 적재·결박 안전',lines:['적재중량·적재높이 기준 준수(과적 금지)','화물 고정장치(벨트·체인)로 2점 이상 결박','적재함 덮개·포장 상태 및 잠금 재확인','편하중 방지 — 무게중심 균형 적재','상·하차 시 낙하물 주의 및 신호 확인']},
+   {title:'제동·주요장치 점검',lines:['제동장치·주차브레이크 작동 점검','타이어 마모·균열·공기압 확인','등화장치·경음기·와이퍼 정상 작동 확인','조향·현가장치 이상 유무 점검','점검 이상 시 즉시 정비 후 운행']}]},
+ {m:3,subj:'안전교육',v:[
+   {title:'봄철 졸음운전 예방·휴게시간 준수',lines:['2시간 연속운행 시 15분 이상 휴식','졸음 느낄 때 즉시 졸음쉼터·휴게소 이용','충분한 수면 후 운행, 과로운전 금지','환기 및 스트레칭으로 각성 유지','장거리 운행 전 컨디션 점검']},
+   {title:'운전자 건강관리·음주운전 금지',lines:['음주운전 절대 금지(전일 숙취 포함)','복용 약물의 졸음 유발 여부 확인','충분한 수면·규칙적 식사로 컨디션 관리','피로·몸살 시 운행 전 보고','운행 중 이상 증상 시 즉시 정차·휴식']}]},
+ {m:4,subj:'안전교육',v:[
+   {title:'차량계 운반기계 운반하역 안전수칙',lines:['차량계 운반기계 관련 법규사항 숙지','이동식 기계 운반하역 안전수칙 — 준비(작업계획·장비점검)','이동식 기계 운반하역 안전수칙 — 운전(속도·시야 확보)','이동식 기계 운반하역 안전수칙 — 지게차','유사 사고사례 공유 및 재발방지']},
+   {title:'운반경로 위험요인·신호체계',lines:['운반경로 사전 점검(요철·장애물·경사)','구내 제한속도 준수 및 보행자 우선','유도자·신호수 신호에 따라 이동','교차·합류 구간 일단정지 후 확인','적재물 시야 가림 시 유도 받아 이동']}]},
+ {m:5,subj:'안전교육',v:[
+   {title:'하역·지게차 작업 안전',lines:['하역작업 구역 보행자 출입 통제','지게차 유도자(신호수) 배치 및 신호 준수','적재물 급정지·급선회 금지','화물 아래·지게차 포크 밑 통행 금지','작업 전 바닥 상태·장애물 확인']},
+   {title:'보행자·작업자 혼재작업 안전',lines:['차량·작업자 동선 분리','작업구역 출입통제 및 경고표지 설치','후진·선회 시 유도자 배치','개인보호구(안전모·안전화) 착용','사각지대 확인 후 이동']}]},
+ {m:6,subj:'안전교육',v:[
+   {title:'지게차 등 하역운반기계 작업 안전',lines:['화물·적재함 위 작업 시 개인보호구(안전모·안전벨트) 착용','로프·덮개 작업 시 화물 낙하 위험 확인','지게차 등 하역운반기계와 동시작업 금지','지게차·화물차 작업반경 임의 출입 금지','주변 차량 확인·관리감독자·신호수 신호에 따라 이동']},
+   {title:'여름철 타이어 파열·차량화재 예방',lines:['고온 주행 시 타이어 공기압·마모 점검','냉각수·엔진과열 점검으로 화재 예방','차내 인화물질(라이터 등) 방치 금지','장시간 주행 시 중간 휴식·점검','소화기 비치·사용법 숙지']}]},
+ {m:7,subj:'안전교육',v:[
+   {title:'화물자동차 운행 안전수칙',lines:['운행 전 일상점검(타이어 마모,공기압,계기판,등화,안전장치 확인)','적재 화물덮개·포장·고정장치 및 적재함 폐쇄여부 재확인','최고속도제한장치 무단해제 및 임의조작 금지','운전 중 휴대전화 사용 및 영상표시장치 시청/조작 금지','운전자 휴게시간 준수(2시간 연속운행 시 15분 이상 휴식)','터널 통행 시 안전수칙 준수']},
+   {title:'수막현상·빗길 안전운행',lines:['빗길 감속운행 및 안전거리 2배 확보','수막현상 대비 속도 낮추기','와이퍼·전조등 점검으로 시야 확보','침수도로·지하차도 진입 금지','급제동·급조향 금지']}]},
+ {m:8,subj:'안전교육',v:[
+   {title:'집중호우·침수 대비 안전운행',lines:['침수도로·지하차도 진입 금지(우회)','빗길 감속 및 안전거리 2배 확보','와이퍼·전조등 점검 및 시야 확보','하천변·저지대 주차 금지','기상특보 시 운행 자제·안전지대 대피']},
+   {title:'야간·악천후 운행 안전',lines:['야간 운행 시 전조등·반사판 점검','안개·강우 시 감속 및 비상등 활용','피로 누적 시 운행 중단·휴식','전방 주시·차간거리 충분히 확보','노면 상태 수시 확인']}]},
+ {m:9,subj:'안전교육',v:[
+   {title:'적재함·덮개·고정장치 점검',lines:['적재함 바닥·측판 파손 여부 점검','덮개(갑바) 찢김·고정 상태 확인','고정장치(래칫·체인) 마모·체결 점검','낙하물 방지 조치 확인','적재물 재질별 미끄럼·구름 방지']},
+   {title:'과적·편하중 방지',lines:['적재중량·축중 기준 준수(과적 금지)','무게중심 균형 적재(편하중 방지)','적재물 고정·결박 재확인','적재높이 기준 준수','과적 단속 기준 숙지']}]},
+ {m:10,subj:'안전교육',v:[
+   {title:'구내 운반·후진 안전',lines:['후진 시 유도자 배치 및 서행','사각지대 확인(후방카메라·거울) 후 이동','구내 제한속도 준수 및 보행자 우선','운반경로 장애물·요철 사전 확인','신호 불명확 시 정지 후 재확인']},
+   {title:'후방 사각지대·카메라 점검',lines:['후방카메라·경보장치 작동 점검','사이드미러·후사경 정비','후진 전 주변 확인 및 서행','유도자 없는 후진 금지','적재물로 시야 가릴 때 하차 확인']}]},
+ {m:11,subj:'안전교육',v:[
+   {title:'겨울 대비 차량점검·월동준비',lines:['부동액 농도·냉각계통 점검','배터리 충전상태·단자 점검','동계용 타이어·체인 준비','히터·열선·제상장치 작동 확인','워셔액(동결방지)·와이퍼 교체']},
+   {title:'월동장비·결빙 대비 점검',lines:['스노우체인 준비 및 장착 연습','타이어 공기압·마모 상태 점검','연료·부동액·배터리 상태 확인','제설용품·비상용품 비치','결빙 예상 구간 운행 전 확인']}]},
+ {m:12,subj:'안전교육',v:[
+   {title:'연말 음주운전 금지·방어운전',lines:['음주운전 절대 금지(전일 숙취운전 포함)','연말 교통량 증가 — 안전거리·방어운전','야간 운행 시 전조등·반사판 점검','과속·신호위반 금지','피로누적 방지 및 충분한 휴식']},
+   {title:'연말연시 교통안전·방어운전',lines:['음주운전 절대 금지 및 대리운전 이용','연말 혼잡·행사장 주변 서행','야간·악천후 방어운전','충분한 휴식 후 운행','보행자 많은 구간 감속']}]}
 ];
 let seS=(()=>{try{return JSON.parse(localStorage.getItem('dgrns_safeedu')||'null')||{v:1,months:{}};}catch(e){return {v:1,months:{}};}})();
 let seM='';
@@ -28171,10 +28195,11 @@ function seSave(){try{localStorage.setItem('dgrns_safeedu',JSON.stringify(seS));
 function seReload(){try{seS=JSON.parse(localStorage.getItem('dgrns_safeedu')||'null')||{v:1,months:{}};}catch(e){seS={v:1,months:{}};}}
 function seYM(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function seLibOf(m){return SAFEEDU_LIB.find(x=>x.m===m)||SAFEEDU_LIB[6];}
+function seLibVar(ym){const e=seLibOf(+ym.slice(5,7));if(!e.v)return e;const vi=(+ym.slice(0,4))%(e.v.length||1);const v=e.v[vi]||e.v[0];return {subj:e.subj,title:v.title,lines:v.lines};}
 function seContentOf(lib){return '1. '+lib.title+'\n'+lib.lines.map(l=>' - '+l).join('\n');}
 function seFirstFri(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7),d=new Date(y,m-1,1),off=(5-d.getDay()+7)%7;return ym.replace('-','.')+'.'+String(1+off).padStart(2,'0');}
 function seMk(ym){
-  const mo=+ym.slice(5,7),lib=seLibOf(mo),d1=seFirstFri(ym);
+  const lib=seLibVar(ym),d1=seFirstFri(ym);
   const keys=Object.keys(seS.months).sort(),prev=keys.length?seS.months[keys[keys.length-1]]:null;
   return {date:d1,author:prev?prev.author:'서승수',kind:'기타',kindText:prev?prev.kindText:'화물차 운전자',
     target:prev?prev.target:2,targetM:prev?prev.targetM:2,targetF:prev?prev.targetF:0,
@@ -28189,7 +28214,7 @@ function seSet(f,v){const r=seGet(seM);r[f]=v;seCommit(r);}
 function sePartSet(i,f,v){const r=seGet(seM);(r.parts=r.parts||[]);r.parts[i]=Object.assign(r.parts[i]||{},{[f]:v});seCommit(r);}
 function sePartAdd(){const r=seGet(seM);(r.parts=r.parts||[]).push({date:r.date,car:''});seCommit(r);seRender();}
 function sePartDel(i){const r=seGet(seM);r.parts.splice(i,1);seCommit(r);seRender();}
-function seReset(){if(!confirm('이번 달 교육과목·내용을 라이브러리 기본값으로 다시 채울까요?\n(직접 수정한 내용은 사라집니다)'))return;const lib=seLibOf(+seM.slice(5,7)),r=seGet(seM);r.content=seContentOf(lib);r.subj=lib.subj;seCommit(r);seRender();}
+function seReset(){if(!confirm('이번 달 교육과목·내용을 라이브러리 기본값으로 다시 채울까요?\n(직접 수정한 내용은 사라집니다)'))return;const lib=seLibVar(seM),r=seGet(seM);r.content=seContentOf(lib);r.subj=lib.subj;seCommit(r);seRender();}
 function seNav(d){let[y,m]=seM.split('-').map(Number);m+=d;if(m<1){m=12;y--;}if(m>12){m=1;y++;}seM=y+'-'+String(m).padStart(2,'0');seRender();}
 function seGo(ym){if(/^\d{4}-\d{2}$/.test(ym)){seM=ym;seRender();}}
 function seGoY(y){seM=y+'-'+seM.slice(5,7);seRender();}
@@ -28197,7 +28222,7 @@ function seGoM(m){seM=seM.slice(0,4)+'-'+m;seRender();}
 function initSafeEdu(){seReload();if(!seM)seM=seYM();seRender();}
 function seRender(){
   const box=document.getElementById('safeeduBox');if(!box)return;
-  const r=seGet(seM),lib=seLibOf(+seM.slice(5,7)),conf=!!r.confirmed;
+  const r=seGet(seM),lib=seLibVar(seM),conf=!!r.confirmed;
   const I=(f,v,w)=>`<input value="${esc(v==null?'':v)}" style="width:${w||'100%'};border:1px solid #cbd5e1;border-radius:4px;padding:3px 6px;box-sizing:border-box;font-size:12.5px" onchange="seSet('${f}',this.value)">`;
   const NI=(f,v)=>`<input value="${esc(v==null?'':v)}" style="width:54px;text-align:center;border:1px solid #cbd5e1;border-radius:4px;padding:3px;font-size:12.5px" onchange="seSet('${f}',this.value)">`;
   const KD=[['신규','신규 채용시 교육 (최초 8시간 이상)'],['변경','작업내용 변경시 교육 (변경시 2시간)'],['특별','특별 안전·보건 교육 (16시간)'],['일반','일반 안전·보건 교육 (매반기 6시간 이상)']];
@@ -34911,7 +34936,7 @@ function wpLoad(){try{const s=JSON.parse(localStorage.getItem('dgrns_workprog')|
 let wpS=wpLoad();
 let wpHist=(()=>{try{return JSON.parse(localStorage.getItem('dgrns_workprog_hist')||'[]');}catch(e){return [];}})();
 let wpUi=(()=>{try{return JSON.parse(localStorage.getItem('dgrns_workprog_ui')||'{}');}catch(e){return {};}})();
-let wpSub='xl';let wpXlRef=(function(){try{return localStorage.getItem('dgrns_wpxref')==='1';}catch(e){return false;}})();
+let wpSub='list';let wpXlRef=(function(){try{return localStorage.getItem('dgrns_wpxref')==='1';}catch(e){return false;}})();
 function wpXlRefToggle(){wpXlRef=!wpXlRef;try{localStorage.setItem('dgrns_wpxref',wpXlRef?'1':'0');}catch(e){}wpRenderXl();}
 function wpSave(){try{localStorage.setItem('dgrns_workprog',JSON.stringify(wpS));}catch(e){}flashSave();}
 function wpSaveHist(){if(wpHist.length>300)wpHist=wpHist.slice(-300);try{localStorage.setItem('dgrns_workprog_hist',JSON.stringify(wpHist));}catch(e){}}
@@ -34960,6 +34985,7 @@ function wpItems(){
   cand.forEach(it=>{const k=_nrm(it.title);if(!k){out.push(it);return;}
     if(!(k in keep)){keep[k]=it;pos[k]=out.length;out.push(it);}
     else if(rank(it)>rank(keep[k])){out[pos[k]]=it;keep[k]=it;}});
+  out.forEach(it=>{if(!it.owner||!String(it.owner).trim())it.owner='포항사업소';if(it.status==='완료'&&(it.progress==null))it.progress=100;});
   return out;
 }
 function wpGet(id){return wpItems().find(x=>x.id===id);}
@@ -35051,28 +35077,44 @@ function wpToggleMonth(id,i){
 }
 function wpRenderList(){
   const L=wpFiltered();
-  /* 진행업무는 상위, 완료·중단은 하단으로 분리 (2026-12-07) */
+  /* 업체 그룹(동국제강→포스코→기타) 정렬 · 진행 상위/완료 하단 분리 (2026-12-08) */
   const DONE=['완료','중단'];
-  const openL=L.filter(it=>!DONE.includes(it.status));
-  const doneL=L.filter(it=>DONE.includes(it.status));
-  const rowOf=it=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);
+  const grank=it=>{const c=(it.customer||'');if(/동국/.test(c))return 0;if(c==='포스코'||(/포스코/.test(c)&&!/퓨처/.test(c)))return 1;return 2;};
+  const GN={0:'동국제강',1:'포스코',2:'기타'};
+  const bycu=(a,b)=>grank(a)-grank(b)||(a.customer||'').localeCompare(b.customer||'','ko')||(a.category||'').localeCompare(b.category||'','ko')||(a.title||'').localeCompare(b.title||'','ko');
+  const openL=L.filter(it=>!DONE.includes(it.status)).sort(bycu);
+  const doneL=L.filter(it=>DONE.includes(it.status)).sort(bycu);
+  const rowOf=it=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);const bd=it.seed==='board';
     const last=(it.detail||'').split('\n').filter(Boolean).slice(-1)[0]||'';
+    const lastT=last.replace(/^\[\d{4}-\d{2}\]\s*[-:]?\s*/,'');
     return `<tr${over?' style="background:#fff7f7"':''}>
       <td style="font-size:11px;color:var(--muted)">${it.year}·${it.no}</td>
-      <td style="font-size:11.5px">${esc(it.customer)}${it.category?`<div style="color:var(--muted);font-size:10.5px">${esc(it.category)}</div>`:''}</td>
-      <td style="min-width:210px"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${it.seed==='board'?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${tbxProjChips('wl',it.id)}${(it.seed&&!it.confirmed)?` <span title="상태·기간은 원본 문구로 추정한 값입니다 — 상태를 한 번 저장하면 '추정' 표시가 사라집니다${it.reason?'\n근거: '+esc(it.reason):''}" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
-      <td><input class="iinp" style="width:72px;text-align:left" value="${esc(it.owner||'')}" placeholder="담당" onchange="wpEdit('${it.id}','owner',this.value)"></td>
+      <td style="font-size:11.5px">${esc(it.customer||'')}${it.category?`<div style="color:var(--muted);font-size:10.5px">${esc(it.category)}</div>`:''}</td>
+      <td style="min-width:210px"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${bd?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${tbxProjChips('wl',it.id)}${(it.seed&&!it.confirmed)?` <span title="상태·기간 추정값" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
+      <td>${bd?`<span style="font-size:11.5px">${esc(it.owner||'포항사업소')}</span>`:`<input class="iinp" style="width:80px;text-align:left" value="${esc(it.owner||'포항사업소')}" onchange="wpEdit('${it.id}','owner',this.value)">`}</td>
       <td><input type="month" class="iinp" style="width:118px" value="${esc(it.start||'')}" onchange="wpEdit('${it.id}','start',this.value)"></td>
       <td><input type="month" class="iinp" style="width:118px;${over?'border-color:#dc2626':''}" value="${esc(it.due||'')}" onchange="wpEdit('${it.id}','due',this.value)"></td>
       <td><select class="selbox" style="color:${st.c};background:${st.bg};font-weight:700;min-width:70px" onchange="wpEdit('${it.id}','status',this.value)">${Object.keys(WP_ST).map(s=>`<option${s===it.status?' selected':''}>${s}</option>`).join('')}</select></td>
-      <td><input type="number" class="iinp" style="width:54px" min="0" max="100" value="${it.progress==null?'':it.progress}" placeholder="%" onchange="wpEdit('${it.id}','progress',this.value)"></td>
+      <td>${it.status==='완료'?'<b style="color:#15803d">100</b>':(bd?(it.progress==null?'':it.progress):`<input type="number" class="iinp" style="width:54px" min="0" max="100" value="${it.progress==null?'':it.progress}" placeholder="%" onchange="wpEdit('${it.id}','progress',this.value)">`)}</td>
       <td>${wpMiniBars(it)}</td>
-      <td style="font-size:11px;max-width:260px;color:${/적색|최신/.test(it.note||'')?'#c81e1e':'inherit'}" title="${esc(it.detail||'')}">${esc(last.replace(/^\[\d{4}-\d{2}\]\s*[-:]?\s*/,'').slice(0,60))}</td>
+      <td style="min-width:240px">${bd?`<span style="font-size:11px;color:${/적색|최신/.test(it.note||'')?'#c81e1e':'inherit'}" title="${esc(it.detail||'')}">${esc(lastT.slice(0,60))}</span>`:`<input class="iinp" style="width:250px;text-align:left;font-size:11px" value="${esc(lastT)}" placeholder="＋ 최근 진행내용" title="수정하면 최근 진행내용이 갱신됩니다" onchange="wpSetLastProgress('${it.id}',this.value)">`}</td>
       <td><div class="acts"><button class="btn sm" onclick="wpOpenDetail('${it.id}')">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button></div></td></tr>`;};
-  let rows=openL.map(rowOf).join('');
-  if(doneL.length)rows+=`<tr><td colspan="11" style="background:#f1f5f9;color:#64748b;font-weight:800;font-size:11.5px;padding:6px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`+doneL.map(rowOf).join('');
+  let rows='',lastG=-1;
+  openL.forEach(it=>{const g=grank(it);if(g!==lastG){lastG=g;rows+=`<tr><td colspan="11" style="background:${g===0?'#2563eb':g===1?'#7c3aed':'#64748b'};color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">■ ${GN[g]} (진행)</td></tr>`;}rows+=rowOf(it);});
+  if(doneL.length){rows+=`<tr><td colspan="11" style="background:#15803d;color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`;let lg=-1;doneL.forEach(it=>{const g=grank(it);if(g!==lg){lg=g;rows+=`<tr><td colspan="11" style="background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;padding:3px 10px">· ${GN[g]}</td></tr>`;}rows+=rowOf(it);});}
   document.getElementById('wpBody').innerHTML=rows||'<tr><td colspan="11"><div class="empty">조건에 맞는 업무가 없습니다.</div></td></tr>';
   document.getElementById('wp_count').textContent=L.length+'건';
+}
+/* 목록에서 최근 진행내용 인라인 수정(비(非)보드 항목) — 최근 줄을 교체, 비우면 삭제 (2026-12-08) */
+function wpSetLastProgress(id,text){
+  if((''+id).indexOf('wpb-')===0){try{toast('보드 항목은 팀 업무 보드에서 수정하세요');}catch(e){}return;}
+  const it=wpGet(id);if(!it)return;text=(text||'').trim();
+  let cur=(wpS.rows[id]&&wpS.rows[id].detail!=null)?wpS.rows[id].detail:(it.detail||'');
+  let lines=cur.split('\n').filter(x=>x.trim());
+  const ym=(typeof todayStr==='function'?todayStr():new Date().toISOString().slice(0,10)).slice(0,7);
+  if(!text){lines.pop();}else{const nl='['+ym+'] - '+text;if(lines.length)lines[lines.length-1]=nl;else lines=[nl];}
+  wpS.rows[id]=Object.assign(wpS.rows[id]||{id:id},{detail:lines.join('\n')});
+  try{wpHistPush(id,'진행내용','',text,'');}catch(e){}wpSave();wpRender();
 }
 /* 업체·설비별 진행현황 — 색상 구분 + 진행사항 카드 (2026-12-08) */
 const WP_COC={'동국제강':'#2563eb','포스코':'#7c3aed','현대제철':'#0891b2','포스코퓨처엠':'#db2777','이비덴그라파이트코리아':'#ca8a04','시중':'#16a34a'};
