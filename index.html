@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-1100">
+<meta name="app-build" content="2026.12.08-1300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28197,38 +28197,55 @@ function seGoM(m){seM=seM.slice(0,4)+'-'+m;seRender();}
 function initSafeEdu(){seReload();if(!seM)seM=seYM();seRender();}
 function seRender(){
   const box=document.getElementById('safeeduBox');if(!box)return;
-  const r=seGet(seM),lib=seLibOf(+seM.slice(5,7));
-  const F=(f,v,w)=>`<input value="${esc(v==null?'':v)}" style="width:${w||'140px'};border:1px solid var(--line);border-radius:5px;padding:4px 7px" onchange="seSet('${f}',this.value)">`;
-  let h=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+  const r=seGet(seM),lib=seLibOf(+seM.slice(5,7)),conf=!!r.confirmed;
+  const I=(f,v,w)=>`<input value="${esc(v==null?'':v)}" style="width:${w||'100%'};border:1px solid #cbd5e1;border-radius:4px;padding:3px 6px;box-sizing:border-box;font-size:12.5px" onchange="seSet('${f}',this.value)">`;
+  const NI=(f,v)=>`<input value="${esc(v==null?'':v)}" style="width:54px;text-align:center;border:1px solid #cbd5e1;border-radius:4px;padding:3px;font-size:12.5px" onchange="seSet('${f}',this.value)">`;
+  const KD=[['신규','신규 채용시 교육 (최초 8시간 이상)'],['변경','작업내용 변경시 교육 (변경시 2시간)'],['특별','특별 안전·보건 교육 (16시간)'],['일반','일반 안전·보건 교육 (매반기 6시간 이상)']];
+  const mk=Object.keys(seS.months).sort();
+  let h=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
     <button class="btn" onclick="seNav(-1)">◀</button><b style="font-size:16px;min-width:120px;text-align:center">${seM.slice(0,4)}년 ${+seM.slice(5,7)}월</b><button class="btn" onclick="seNav(1)">▶</button>
+    ${conf?'<span style="background:#dcfce7;color:#15803d;font-weight:800;font-size:12px;border-radius:6px;padding:3px 10px">✅ 확정됨 (제출)</span>':''}
     <span style="flex:1"></span>
     <button class="btn" onclick="seReset()">↻ 교육내용 자동채우기</button>
     <button class="btn primary" onclick="sePdfDownload()">📄 PDF 다운로드</button>
-    <button class="btn" onclick="sePrint()">🖨 인쇄</button></div>
+    <button class="btn" onclick="sePrint()">🖨 인쇄</button>
+    ${conf?'<button class="btn" onclick="seConfirm()">확정 취소</button>':'<button class="btn" style="background:#15803d;border-color:#15803d;color:#fff" onclick="seConfirm()">✅ 확정</button>'}</div>
    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px">
      <span style="font-size:12px;color:var(--muted)">📅 조회</span>
      <select class="selbox" onchange="seGoY(this.value)">${[2025,2026,2027].map(y=>`<option value="${y}"${+seM.slice(0,4)===y?' selected':''}>${y}년</option>`).join('')}</select>
      <select class="selbox" onchange="seGoM(this.value)">${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}"${+seM.slice(5,7)===i+1?' selected':''}>${i+1}월</option>`).join('')}</select>
-     ${Object.keys(seS.months).length?`<span style="font-size:11px;color:var(--muted);margin-left:4px">저장됨:</span> `+Object.keys(seS.months).sort().map(m=>`<a href="#" onclick="seGo('${m}');return false" style="font-size:11px;padding:1px 7px;border:1px solid var(--line);border-radius:5px;text-decoration:none;${m===seM?'background:#dbeafe;color:#1d4ed8;font-weight:700':'color:var(--ink)'}">${m.slice(2).replace('-','.')}</a>`).join(' '):'<span style="font-size:11px;color:var(--muted)">저장된 일지 없음 (열면 자동 생성)</span>'}
+     ${mk.length?`<span style="font-size:11px;color:var(--muted);margin-left:4px">저장:</span> `+mk.map(m=>`<a href="#" onclick="seGo('${m}');return false" title="${seS.months[m].confirmed?'확정됨':'작성중'}" style="font-size:11px;padding:1px 7px;border:1px solid ${seS.months[m].confirmed?'#86efac':'var(--line)'};border-radius:5px;text-decoration:none;${m===seM?'background:#dbeafe;color:#1d4ed8;font-weight:700':seS.months[m].confirmed?'background:#f0fdf4;color:#15803d':'color:var(--ink)'}">${seS.months[m].confirmed?'✅':''}${m.slice(2).replace('-','.')}</a>`).join(' '):'<span style="font-size:11px;color:var(--muted)">저장된 일지 없음 (열면 자동 생성)</span>'}
    </div>
-   <div style="font-size:12px;color:var(--muted);margin-bottom:10px">※ 매월 자동으로 그달 교육주제가 채워집니다. 인원·차량번호만 확인·수정 후 인쇄하면 포스코 제출 양식이 나옵니다.</div>
-   <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-width:880px">
-    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
-      <label>작성일자 ${F('date',r.date,'120px')}</label><label>작성자 ${F('author',r.author,'80px')}</label><label>교육과목 ${F('subj',r.subj,'110px')}</label></div>
-    <div style="margin-bottom:12px">교육 구분: <b>기타</b> ( ${F('kindText',r.kindText,'140px')} ) 교육</div>
-    <div style="margin-bottom:12px"><b>교육인원</b><br>대상자 계 ${F('target',r.target,'46px')} 남 ${F('targetM',r.targetM,'46px')} 여 ${F('targetF',r.targetF,'46px')} &nbsp;|&nbsp; 실시자 계 ${F('done',r.done,'46px')} 남 ${F('doneM',r.doneM,'46px')} 여 ${F('doneF',r.doneF,'46px')} &nbsp;|&nbsp; 미실시 ${F('nodone',r.nodone,'46px')} 사유 ${F('nodoneReason',r.nodoneReason,'150px')}</div>
-    <div style="margin-bottom:12px"><b>교육내용</b> <span style="font-size:11px;color:var(--muted)">(${esc(lib.title)} — 자동)</span><br>
-      <textarea style="width:100%;min-height:160px;border:1px solid var(--line);border-radius:6px;padding:9px;font-family:inherit;font-size:13px;line-height:1.65;box-sizing:border-box" onchange="seSet('content',this.value)">${esc(r.content||'')}</textarea></div>
-    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
-      <label>실시자 소속 ${F('instrOrg',r.instrOrg,'120px')}</label><label>성명 ${F('instrName',r.instrName,'80px')}</label><label>장소 ${F('place',r.place,'110px')}</label></div>
-    <div style="margin-bottom:12px"><b>교육 참석자 명단</b> <button class="btn sm" onclick="sePartAdd()">＋ 차량 추가</button>
-      <table class="bomtbl" style="min-width:0;width:100%;max-width:520px;margin-top:6px"><thead><tr><th>교육일자</th><th>차량번호</th><th style="width:40px"></th></tr></thead><tbody>
-      ${(r.parts||[]).map((p,i)=>`<tr><td><input value="${esc(p.date||'')}" style="width:110px;border:1px solid var(--line);border-radius:5px;padding:3px 6px" onchange="sePartSet(${i},'date',this.value)"></td><td><input value="${esc(p.car||'')}" style="width:150px;border:1px solid var(--line);border-radius:5px;padding:3px 6px" onchange="sePartSet(${i},'car',this.value)"></td><td><button class="btn sm" onclick="sePartDel(${i})">✕</button></td></tr>`).join('')}
-      </tbody></table></div>
-    <div><b>특기사항</b><br><textarea style="width:100%;min-height:60px;border:1px solid var(--line);border-radius:6px;padding:9px;font-family:inherit;font-size:13px;box-sizing:border-box" onchange="seSet('note',this.value)">${esc(r.note||'')}</textarea></div>
+   <div style="font-size:12px;color:var(--muted);margin-bottom:8px">※ 아래가 실제 제출 양식입니다. 인원·차량번호·내용 확인·수정 후 [📄 PDF 다운로드] → 제출하고 [✅ 확정]을 누르세요.</div>
+   <style>.se-edit{max-width:900px}.se-edit table{border-collapse:collapse;width:100%;font-size:12.5px}.se-edit td{border:1px solid #94a3b8;padding:4px 7px;vertical-align:middle}.se-edit .tt{font-size:22px;font-weight:800;letter-spacing:3px;text-decoration:underline}.se-edit .lb{background:#f1f5f9;text-align:center;font-weight:700}.se-edit .ctr{text-align:center}.se-edit textarea{border:1px solid #cbd5e1;border-radius:4px;padding:6px;font-family:inherit;font-size:12.5px;box-sizing:border-box;width:100%}.se-edit .ckbtn{cursor:pointer;line-height:2.1;user-select:none}</style>
+   ${conf?'<div style="background:#f0fdf4;color:#15803d;font-weight:700;font-size:12px;padding:6px 10px;border-radius:6px;margin-bottom:6px;max-width:900px">✅ 확정된 일지입니다(제출 완료). 수정하려면 위 [확정 취소]를 누르세요.</div>':''}
+   <div class="se-edit" style="${conf?'opacity:.92;pointer-events:none':''}">
+    <table><tr>
+      <td style="border:none;width:58%;padding:0;vertical-align:bottom"><div class="tt">안전·보건 교육일지</div><div style="font-size:12px;margin-top:8px">작성일자 ${I('date',r.date,'120px')} &nbsp; 작성자 ${I('author',r.author,'80px')}</div></td>
+      <td style="border:none;padding:0 0 0 6px;width:42%;vertical-align:bottom"><table><tr><td class="lb" rowspan="2" style="width:24px">결<br>재</td><td class="lb">작 성</td><td class="lb">검 토</td><td class="lb">승 인</td></tr><tr><td style="height:40px"></td><td></td><td></td></tr></table></td></tr></table>
+    <table style="border-top:none"><tr><td class="lb" style="width:90px">교육의<br>구 분</td><td>
+      ${KD.map(k=>`<div class="ckbtn" onclick="seKind('${k[0]}')">${r.kind===k[0]?'■':'□'} ${k[1]}</div>`).join('')}
+      <div class="ckbtn">${r.kind==='기타'?'■':'□'} <span onclick="seKind('기타')">기타</span> ( ${I('kindText',r.kindText,'140px')} ) 교육</div></td></tr></table>
+    <table style="border-top:none">
+      <tr><td class="lb" rowspan="4" style="width:90px">교육인원</td><td class="lb">구 분</td><td class="lb" style="width:72px">계</td><td class="lb" style="width:72px">남</td><td class="lb" style="width:72px">여</td><td class="lb">교육 미실시 사유</td></tr>
+      <tr><td class="ctr">교육 대상자 수</td><td class="ctr">${NI('target',r.target)}</td><td class="ctr">${NI('targetM',r.targetM)}</td><td class="ctr">${NI('targetF',r.targetF)}</td><td rowspan="3">${I('nodoneReason',r.nodoneReason)}</td></tr>
+      <tr><td class="ctr">교육 실시자 수</td><td class="ctr">${NI('done',r.done)}</td><td class="ctr">${NI('doneM',r.doneM)}</td><td class="ctr">${NI('doneF',r.doneF)}</td></tr>
+      <tr><td class="ctr">교육 미실시자 수</td><td class="ctr">${NI('nodone',r.nodone)}</td><td class="ctr"></td><td class="ctr"></td></tr></table>
+    <table style="border-top:none"><tr><td class="lb" style="width:90px">교육과목</td><td>${I('subj',r.subj,'200px')}</td></tr></table>
+    <table style="border-top:none"><tr><td class="lb" style="width:90px;vertical-align:top;padding-top:8px">교육내용<div style="font-size:10px;color:#64748b;font-weight:400;margin-top:3px">(${esc(lib.title)})</div></td><td><textarea style="min-height:150px;line-height:1.6;resize:vertical" onchange="seSet('content',this.value)">${esc(r.content||'')}</textarea></td></tr></table>
+    <table style="border-top:none"><tr><td class="lb" rowspan="2" style="width:90px">교육실시자<br>/<br>일시 및 장소</td><td class="lb">소 속</td><td class="lb">성 명</td><td class="lb">교육 일시 및 장소</td><td class="lb" style="width:70px">비고</td></tr>
+      <tr><td class="ctr">${I('instrOrg',r.instrOrg,'110px')}</td><td class="ctr">${I('instrName',r.instrName,'80px')}</td><td class="ctr">${esc(r.date||'')} / ${I('place',r.place,'110px')}</td><td></td></tr></table>
+    <table style="border-top:none"><tr><td class="lb" rowspan="${(r.parts||[]).length+1}" style="width:90px">교육<br>참석자<br>명단<br><button class="btn sm" style="margin-top:4px" onclick="sePartAdd()">＋ 차량</button></td><td class="lb">교육일자</td><td class="lb">차량번호</td><td class="lb" style="width:56px">관리</td></tr>
+      ${(r.parts||[]).map((p,i)=>`<tr><td class="ctr"><input value="${esc(p.date||'')}" style="width:110px;text-align:center;border:1px solid #cbd5e1;border-radius:4px;padding:3px" onchange="sePartSet(${i},'date',this.value)"></td><td class="ctr"><input value="${esc(p.car||'')}" style="width:150px;text-align:center;border:1px solid #cbd5e1;border-radius:4px;padding:3px" onchange="sePartSet(${i},'car',this.value)"></td><td class="ctr"><button class="btn sm" onclick="sePartDel(${i})">✕</button></td></tr>`).join('')}</table>
+    <table style="border-top:none"><tr><td class="lb" style="width:90px;vertical-align:top;padding-top:8px">특기사항</td><td><textarea style="min-height:50px;resize:vertical" onchange="seSet('note',this.value)">${esc(r.note||'')}</textarea></td></tr></table>
    </div>`;
   box.innerHTML=h;
 }
+function seKind(k){const r=seGet(seM);r.kind=k;seCommit(r);seRender();}
+function seConfirm(){const r=seGet(seM);
+  if(r.confirmed){if(!confirm('확정을 취소할까요? (수정 가능 상태로 돌아갑니다)'))return;r.confirmed=false;r.confirmedAt='';}
+  else{if(!confirm(seM.slice(0,4)+'년 '+(+seM.slice(5,7))+'월 교육일지를 확정할까요?\n확정 = PDF 다운로드하여 포스코에 제출 완료로 표시됩니다.'))return;r.confirmed=true;r.confirmedAt=(typeof todayStr==='function'?todayStr():new Date().toISOString().slice(0,10));}
+  seCommit(r);seRender();}
 function seFormHtml(r){
   const ck=k=>r.kind===k?'■':'□';
   const N=Math.max((r.parts||[]).length,4),prows=[];
