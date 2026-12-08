@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-2000">
+<meta name="app-build" content="2026.12.08-2100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34991,8 +34991,36 @@ function wpItems(){
 function wpGet(id){return wpItems().find(x=>x.id===id);}
 function wpWho(){try{const e=empData.find(x=>x.id===myEmpId());return e?e.name:'';}catch(e){return '';}}
 function wpHistPush(id,f,a,b,r){wpHist.push({t:new Date().toISOString().slice(0,16),id,f,a:String(a==null?'':a),b:String(b==null?'':b),r:r||'',w:wpWho()});wpSaveHist();}
+/* 보드 자동 항목(wpb-) 편집 → 팀 업무 보드 카드에 직접 저장·동기화 (2026-12-08) */
+function wpEditBoard(wpbId,field,val){
+  const cid=(''+wpbId).replace(/^wpb-/,''),k='dgrns_tb_c_'+cid;let c=null;
+  try{c=JSON.parse(localStorage.getItem(k));}catch(e){}
+  if(!c){toast('보드 카드를 찾지 못했습니다');return;}
+  if(field==='title')c.t=val;
+  else if(field==='customer')c.cu=val;
+  else if(field==='category')c.eq=val;
+  else if(field==='note')c.co=val;
+  else if(field==='start')c.s=val;
+  else if(field==='due')c.due=val;
+  else if(field==='status'){const R=({'진행중':{st:'doing',hold:false},'완료':{st:'done',hold:false},'예정':{st:'todo',hold:false},'보류':{hold:true},'중단':{st:'done',hold:false}})[val]||{};if('st' in R)c.st=R.st;c.hold=!!R.hold;}
+  else if(field==='detail'){
+    const sys=(c.lg||[]).filter(l=>l.s===1);
+    const usr=String(val||'').split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{
+      const mm=line.match(/^\[(\d{4}-\d{2})\]\s*[-:]?\s*([\s\S]*)$/);
+      const ym=mm?mm[1]:((c.s||todayStr())+'').slice(0,7),x=mm?mm[2]:line;
+      return {d:ym+'-01',w:(typeof tbWho==='function'?tbWho():'')||'',x:x,s:0};});
+    c.lg=sys.concat(usr);
+  } else return;
+  c.up=new Date().toISOString();
+  try{(window.rawSetItem||localStorage.setItem.bind(localStorage))(k,JSON.stringify(c));}catch(e){toast('저장 실패');return;}
+  try{if(typeof tbLoad==='function')tbLoad();}catch(e){}
+  try{window.fbOnKv&&window.fbOnKv();}catch(e){}
+  try{flashSave();}catch(e){}
+  try{const ov=document.getElementById('wpOverlay');if(ov&&ov.classList.contains('show'))wpOpenDetail(wpbId);}catch(e){}
+  wpRender();
+}
 function wpEdit(id,field,val){
-  if((''+id).indexOf('wpb-')===0){try{toast('보드 자동 항목 — 팀 업무 보드에서 수정하세요');}catch(e){}return;}
+  if((''+id).indexOf('wpb-')===0){wpEditBoard(id,field,val);return;}
   const it=wpGet(id);if(!it)return;
   if(field==='progress')val=(val===''||val==null)?null:Math.max(0,Math.min(100,+val||0));
   const old=it[field];if(old===val)return;
