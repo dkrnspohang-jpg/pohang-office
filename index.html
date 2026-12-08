@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-0100">
+<meta name="app-build" content="2026.12.08-0300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22972,22 +22972,28 @@ function pidbQaPage(mode){
     return {html:h+'</tbody></table>',np:new Set(rows.map(r=>r.p.k)).size,nq:rows.length};
   }
   const H=['제품명','Q코드','규격','단중<br>(kg)'];
-  const HS='<th class="sc" style="min-width:320px">스펙 (제품 특성 · 물성 · 성분)<br><small>출처 규격서</small></th>';
+  const SHAB={'부피비중':'비중','압축강도':'압축','기공율':'기공','하중연화점':'연화','곡강도':'곡강','선변화율':'선변','수분첨가량':'수분','최고사용온도':'최고온','내화도':'내화'};
+  const specHead=PIDB_PH.map(x=>`<th class="sc" style="min-width:40px"><small title="${esc(x[1])} (${esc(x[2])})">${SHAB[x[0]]||esc(x[0])}</small></th>`).join('')
+    +PIDB_CH.map(k=>`<th class="sc ch" style="min-width:40px"><small>${esc(k)}</small></th>`).join('')
+    +'<th class="sc" style="min-width:60px"><small>기타성분</small></th><th class="sc" style="min-width:60px"><small>기타스펙</small></th><th class="sc" style="min-width:82px"><small>출처규격서</small></th>';
+  const specCount=PIDB_PH.length+PIDB_CH.length+3;
+  const emptySpec='<td class="sc"></td>'.repeat(specCount);
   const HT=['도면','제철소','상세사용<br>(설비)','사용부위'];
-  const nCol=H.length+1+HT.length;
-  let h='<style>table.pidb.qa th,table.pidb.qa td{padding-left:5px!important;padding-right:5px!important}table.pidb.qa td.s{font-size:11px}table.pidb.qa td.dwc{min-width:240px;max-width:280px;white-space:normal}table.pidb.qa td.dwc>*{max-width:260px}table.pidb.qa .pidb-in{max-width:100%}</style><table class="pidb qa"><thead><tr>'+H.map((t,i)=>`<th${i===0?' class="c1"':''}>${t}</th>`).join('')+HS+HT.map(t=>`<th>${t}</th>`).join('')+'</tr></thead><tbody>';
+  const nCol=H.length+specCount+HT.length;
+  let h='<style>table.pidb.qa th,table.pidb.qa td{padding-left:4px!important;padding-right:4px!important}table.pidb.qa td.s{font-size:11px}table.pidb.qa td.sc{font-size:10.5px;text-align:center;white-space:nowrap}table.pidb.qa th.sc small{font-size:9.5px;font-weight:700}table.pidb.qa td.sc.ch,table.pidb.qa th.sc.ch{background:#f5f9ff}table.pidb.qa td.dwc{min-width:170px;max-width:230px;white-space:normal}table.pidb.qa td.dwc>*{max-width:220px}table.pidb.qa .pidb-in{max-width:100%}</style><table class="pidb qa"><thead><tr>'+H.map((t,i)=>`<th${i===0?' class="c1"':''}${i===2?' style="min-width:120px"':''}${i===3?' style="min-width:46px"':''}>${t}</th>`).join('')+specHead+HT.map(t=>`<th>${t}</th>`).join('')+'</tr></thead><tbody>';
   const BL=window.__qaBl||150;let prev='',nb=0,nbHid=0,sepDone=false;
   rows.forEach(x=>{const {p,c,it}=x,first=prev!==p.k;prev=p.k;
     if(x.blank&&!sepDone){sepDone=true;h+=`<tr class="grp"><td colspan="${nCol}" style="background:#fffbeb;text-align:left;font-weight:700;padding:6px 10px;position:sticky;left:0">▣ 스펙은 있으나 Q코드가 없는 품목 <span class="s">(규격서 전용 · Q코드 칸을 채우면 위 목록으로 합쳐집니다)</span></td></tr>`;}
-    const spCells=first?pidbSpecCompact(x.sp,p,[x.ty,x.feat].filter(Boolean).join(' · '),ed?p.k:'',x.featEd):'<td class="sc"></td>';
-    const pn=`<td class="pn c1">${first?`<b>${esc(p.n)}</b>${pidbCmChip(p.k,ed,false)}`:`<span style="color:#94a3b8">${esc(p.n)}</span>`}</td>`;
+    const spCells=first?pidbSpecCells(x.sp,p,true,'view'):emptySpec;
+    const info=first?[x.gs.map(g=>PIDB_GN[g]).join('·'),x.ty,x.feat].filter(Boolean).join(' · '):'';
+    const pn=first?`<td class="pn c1"><b>${esc(p.n)}</b>${pidbCmChip(p.k,ed,false)}<div class="s" style="color:#64748b;line-height:1.35;margin-top:2px">${info?esc(info):'<span style="color:#cbd5e1">구분·형태 미정</span>'}${ed?` <a href="#" class="pidb-ed" title="제품 특성 직접 입력" onclick="pidbFeatSet('${esc(p.k)}');return false">✎</a>`:''}</div></td>`:'<td class="pn c1"></td>';
     if(x.blank){if(nb>=BL){nbHid++;return;}nb++;
       const qin=ed?`<input class="pidb-in" style="width:92px;border-color:#f59e0b;background:#fffbeb" placeholder="Q코드 입력" onchange="pidbQaAddQ('${esc(p.k)}',this.value)" title="Q코드(Q+숫자)를 입력하면 이 스펙에 Q코드가 연결됩니다">`:'<span class="pidb-none">없음</span>';
       h+=`<tr class="qr qa-first" style="border-top:2px solid #cbd5e1">${pn}<td class="qc">${qin}</td><td class="sw"></td><td class="sw n"></td>${spCells}<td class="dwc"></td><td class="uc s" colspan="3" style="color:#94a3b8">Q코드 입력 후 제철소·상세사용·사용부위 입력</td></tr>`;
       return;}
     const ox=pidbOv.q[c]||{};
-    const specTd=`<td class="sw">${ed?`<input class="pidb-in" style="width:64px" value="${esc(it[1]||'')}" onchange="pidbQSet('${c}','spec',this.value)" title="규격 직접 수정">`:esc(it[1]||'')}${ox.spec!==undefined?` <a href="#" class="pidb-ed" title="원래 규격으로 되돌리기" onclick="pidbQReset('${c}');return false">↺</a>`:''}</td>`;
-    const uwTd=`<td class="sw n">${ed?`<input class="pidb-in" style="width:50px;text-align:right" value="${it[2]!=null?it[2]:''}" onchange="pidbQSet('${c}','uw',this.value)" title="단중(kg) 직접 수정">`:(it[2]!=null?it[2]:'')}</td>`;
+    const specTd=`<td class="sw">${ed?`<input class="pidb-in" style="width:112px" value="${esc(it[1]||'')}" onchange="pidbQSet('${c}','spec',this.value)" title="규격 직접 수정">`:esc(it[1]||'')}${ox.spec!==undefined?` <a href="#" class="pidb-ed" title="원래 규격으로 되돌리기" onclick="pidbQReset('${c}');return false">↺</a>`:''}</td>`;
+    const uwTd=`<td class="sw n">${ed?`<input class="pidb-in" style="width:42px;text-align:right" value="${it[2]!=null?it[2]:''}" onchange="pidbQSet('${c}','uw',this.value)" title="단중(kg) 직접 수정">`:(it[2]!=null?it[2]:'')}</td>`;
     const xo={ed};
     h+=`<tr class="qr${first?' qa-first':''}" style="${first?'border-top:2px solid #cbd5e1':''}">${pn}`
       +`<td class="qc"><code>${esc(c)}</code>${pidbCmQChip(c,ed)}</td>${specTd}${uwTd}${spCells}`
