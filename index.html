@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.09-2900">
+<meta name="app-build" content="2026.12.09-3000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -288,6 +288,10 @@
   #empTbl thead th,#empTbl tbody td,#leaveTbl thead th,#leaveTbl tbody td,#otTbl thead th,#otTbl tbody td{vertical-align:middle;text-align:center}
   #leaveTbl tbody td:nth-child(8){text-align:left}   /* 휴가 사유 */
   #otTbl tbody td:nth-child(10){text-align:left}     /* 잔업 작업내용 */
+  /* 2026-12-09: 휴가 관리·근태 현황·월별 잔업·현장 인력 표도 센터 정렬 */
+  #vacTbl thead th,#vacTbl tbody td,#attStatTbl thead th,#attStatTbl tbody td,#otMonthTbl thead th,#otMonthTbl tbody td,#fieldStaffTbl thead th,#fieldStaffTbl tbody td{vertical-align:middle;text-align:center}
+  #attStatTbl tbody td:last-child{text-align:left}   /* 근태현황 비고 */
+  #fieldStaffTbl tbody td:nth-child(6),#fieldStaffTbl tbody td:nth-child(7){text-align:left}  /* 담당업무·메모 */
   /* 2026-09-30: 재고관리(신동내화·베수비우스) 표의 삭제(✕) 열도 같은 이유로 고정 */
   #stockTbl_sd thead th:last-child,#stockTbl_vs thead th:last-child{position:sticky;right:0;z-index:3;background:var(--head)}
   #stockTbl_sd tbody td:last-child,#stockTbl_vs tbody td:last-child{position:sticky;right:0;z-index:1;background:inherit;box-shadow:-2px 0 4px -2px rgba(0,0,0,.15)}
