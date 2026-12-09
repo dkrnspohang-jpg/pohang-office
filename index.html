@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-2200">
+<meta name="app-build" content="2026.12.08-2500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34991,6 +34991,33 @@ function wpItems(){
 function wpGet(id){return wpItems().find(x=>x.id===id);}
 function wpWho(){try{const e=empData.find(x=>x.id===myEmpId());return e?e.name:'';}catch(e){return '';}}
 function wpHistPush(id,f,a,b,r){wpHist.push({t:new Date().toISOString().slice(0,16),id,f,a:String(a==null?'':a),b:String(b==null?'':b),r:r||'',w:wpWho()});wpSaveHist();}
+/* 진행현황(원본·수기) 항목 → 팀 업무 보드에 대응 카드 생성·갱신 (2026-12-08)
+   · wpBoardItems가 '업무진행현황에서 자동 등록' 로그 카드를 건너뛰므로 진행현황에 중복 안 생김
+   · 제목·거래처·설비·기간·상태·진행내용이 보드에 반영됨 */
+function wpMirrorLane(cu,eq){cu=cu||'';eq=eq||'';if(/포스코/.test(cu))return 'posco';if(/동국/.test(cu)){if(/전기로/.test(eq))return 'eaf';if(/래들/.test(eq))return 'ladle';if(/턴디/.test(eq))return 'tund';if(/안전/.test(eq))return 'safe';return 'etc';}return 'etc';}
+function wpMirrorToBoard(id){
+  try{
+    if((''+id).indexOf('wpb-')===0)return;   // 보드 원천 항목은 wpEditBoard가 처리
+    const it=wpGet(id);if(!it)return;
+    const cid='wpm_'+String(id).replace(/[^A-Za-z0-9_]/g,''),k='dgrns_tb_c_'+cid;
+    let c=null;try{c=JSON.parse(localStorage.getItem(k));}catch(e){}
+    const R=({'진행중':{st:'doing',hold:false},'완료':{st:'done',hold:false},'예정':{st:'todo',hold:false},'보류':{st:'doing',hold:true},'중단':{st:'done',hold:false}})[it.status]||{st:'doing',hold:false};
+    const who=(typeof tbWho==='function'?tbWho():'')||'';
+    const plog=String(it.detail||'').split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{
+      const mm=line.match(/^\[(\d{4}-\d{2})\]\s*[-:]?\s*([\s\S]*)$/);
+      const ym=mm?mm[1]:((it.start||todayStr())+'').slice(0,7);
+      return {d:ym+'-01',w:who,x:(mm?mm[2]:line),s:0};});
+    c=Object.assign(c||{},{id:cid,t:it.title,cu:it.customer||'',eq:it.category||'',ow:it.owner||'포항사업소',
+      s:it.start||'',due:it.due||'',st:R.st,hold:R.hold,co:it.note||'',
+      ln:(c&&c.ln)||wpMirrorLane(it.customer||'',it.category||''),
+      cr:(c&&c.cr)||new Date().toISOString(),up:new Date().toISOString(),
+      lg:[{d:todayStr(),w:who,x:'업무진행현황에서 자동 등록',s:1}].concat(plog),wpsrc:id,del:false});
+    (window.rawSetItem||localStorage.setItem.bind(localStorage))(k,JSON.stringify(c));
+    if(typeof tbLoad==='function')tbLoad();
+    window.fbOnKv&&window.fbOnKv();
+  }catch(e){}
+}
+function wpMirrorDel(id){try{const mk='dgrns_tb_c_wpm_'+String(id).replace(/[^A-Za-z0-9_]/g,'');const mc=JSON.parse(localStorage.getItem(mk)||'null');if(mc){mc.del=true;mc.up=new Date().toISOString();(window.rawSetItem||localStorage.setItem.bind(localStorage))(mk,JSON.stringify(mc));if(typeof tbLoad==='function')tbLoad();window.fbOnKv&&window.fbOnKv();}}catch(e){}}
 /* 보드 자동 항목(wpb-) 편집 → 팀 업무 보드 카드에 직접 저장·동기화 (2026-12-08) */
 function wpEditBoard(wpbId,field,val){
   const cid=(''+wpbId).replace(/^wpb-/,''),k='dgrns_tb_c_'+cid;let c=null;
@@ -35027,7 +35054,7 @@ function wpEdit(id,field,val){
   const r=wpS.rows[id]=Object.assign(wpS.rows[id]||{id},{[field]:val});
   if(['status','due','owner','progress'].includes(field)){wpHistPush(id,field,old,val,'');if(field==='status')r.confirmed=true;}
   if(field==='status'&&val==='완료'&&(it.progress==null||it.progress<100))r.progress=100;
-  wpSave();wpRender();
+  wpSave();wpMirrorToBoard(id);wpRender();
 }
 function wpAdd(){
   const id='wpu-'+uid();const y=+(wpUi.year||2026)||2026;
@@ -35046,6 +35073,7 @@ function wpDel(id){
   if(!confirm('"'+it.title+'" 업무를 삭제할까요?\n(되돌리기에서 복원할 수 있습니다)'))return;
   try{undoSnap('업무진행 삭제 · '+it.title.slice(0,20),'bulk');}catch(e){}
   if(it.seed){wpS.del=(wpS.del||[]).concat([id]);delete wpS.rows[id];}else delete wpS.rows[id];
+  wpMirrorDel(id);
   wpHistPush(id,'삭제',it.title,'','');wpSave();wpDetailClose();wpRender();
 }
 function wpToSchedule(id){
@@ -35136,13 +35164,15 @@ function wpProjChips(kind,id,title){try{if(!tbCfg)tbLoad();
   return tbCards.filter(c=>(c[kind]||[]).indexOf(id)>=0||(kind==='wl'&&c.id==='wp'+id))
     .filter(c=>{const nc=String(c.t||'').replace(/[\s()·\-_\[\]「」]/g,'').toUpperCase();return nc&&nt&&!(nc===nt||nc.indexOf(nt)>=0||nt.indexOf(nc)>=0);})
     .map(c=>`<span class="tb-issb" title="팀 업무 보드의 프로젝트 카드 열기" onclick="event.stopPropagation();nav('tboard');setTimeout(()=>tbOpen('${c.id}'),50)">📂 ${esc(c.t.slice(0,22))}</span>`).join('');}catch(e){return '';}}
+/* 업체 정렬 공용(업무목록·엑셀양식 동일 순서): 동국제강→포스코→기타, 거래처·설비·No·제목 (2026-12-08) */
+const WP_GRANK=it=>{const c=(it.customer||'');if(/동국/.test(c))return 0;if(c==='포스코'||(/포스코/.test(c)&&!/퓨처/.test(c)))return 1;return 2;};
+const WP_GN={0:'동국제강',1:'포스코',2:'기타'};
+const WP_BYCU=(a,b)=>WP_GRANK(a)-WP_GRANK(b)||(a.customer||'').localeCompare(b.customer||'','ko')||(a.category||'').localeCompare(b.category||'','ko')||((a.no||0)-(b.no||0))||(a.title||'').localeCompare(b.title||'','ko');
 function wpRenderList(){
   const L=wpFiltered();
   /* 업체 그룹(동국제강→포스코→기타) 정렬 · 진행 상위/완료 하단 분리 (2026-12-08) */
   const DONE=['완료','중단'];
-  const grank=it=>{const c=(it.customer||'');if(/동국/.test(c))return 0;if(c==='포스코'||(/포스코/.test(c)&&!/퓨처/.test(c)))return 1;return 2;};
-  const GN={0:'동국제강',1:'포스코',2:'기타'};
-  const bycu=(a,b)=>grank(a)-grank(b)||(a.customer||'').localeCompare(b.customer||'','ko')||(a.category||'').localeCompare(b.category||'','ko')||(a.title||'').localeCompare(b.title||'','ko');
+  const grank=WP_GRANK,GN=WP_GN,bycu=WP_BYCU;
   const openL=L.filter(it=>!DONE.includes(it.status)).sort(bycu);
   const doneL=L.filter(it=>DONE.includes(it.status)).sort(bycu);
   const rowOf=it=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);const bd=it.seed==='board';
@@ -35175,7 +35205,7 @@ function wpSetLastProgress(id,text){
   const ym=(typeof todayStr==='function'?todayStr():new Date().toISOString().slice(0,10)).slice(0,7);
   if(!text){lines.pop();}else{const nl='['+ym+'] - '+text;if(lines.length)lines[lines.length-1]=nl;else lines=[nl];}
   wpS.rows[id]=Object.assign(wpS.rows[id]||{id:id},{detail:lines.join('\n')});
-  try{wpHistPush(id,'진행내용','',text,'');}catch(e){}wpSave();wpRender();
+  try{wpHistPush(id,'진행내용','',text,'');}catch(e){}wpSave();wpMirrorToBoard(id);wpRender();
 }
 /* 업체·설비별 진행현황 — 색상 구분 + 진행사항 카드 (2026-12-08) */
 const WP_COC={'동국제강':'#2563eb','포스코':'#7c3aed','현대제철':'#0891b2','포스코퓨처엠':'#db2777','이비덴그라파이트코리아':'#ca8a04','시중':'#16a34a'};
@@ -35355,7 +35385,7 @@ function wpRenderXl(){
     +`<span class="wpx-hot">기준월 <select class="selbox" onchange="wpSetBase(this.value)" title="이 달(실적)과 다음 달(차월)을 빨간색으로 표시합니다"><option value="auto"${wpBaseSel()==='auto'?' selected':''}>자동(${wpBaseYM().m}월)</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${wpBaseSel()===String(i+1)?' selected':''}>${i+1}월</option>`).join('')}</select> = 실적(빨강) · 차월(빨강)</span>`
     +Object.keys(WP_ST).map(s=>`<span style="display:inline-flex;gap:3px;align-items:center"><i style="background:${WP_ST[s].c}"></i>${s}</span>`).join('')+`<span style="flex:1"></span><button class="btn sm" onclick="wpXlRefToggle()" title="시작·기한·상태 열을 접어 진행사항 칸을 넓힙니다">${wpXlRef?'◀ 참고열 접기':'▶ 참고열(시작·기한·상태) 보기'}</button></div>`;
   years.forEach(y=>{
-    const rows=L.filter(x=>+x.year===y).sort((a,b)=>a.no-b.no),yy=String(y).slice(2);
+    const rows=L.filter(x=>+x.year===y).sort(WP_BYCU),yy=String(y).slice(2);  /* 업무목록과 동일 순서 (2026-12-08) */
     const office=(rows[0]&&rows[0].office)||'포항사업소';
     const BM=wpBaseMonth(y);
     let t=`<table class="wpxt"><thead><tr><th rowspan="2">영업소</th><th rowspan="2">거래처</th><th rowspan="2" colspan="2">주요 이슈사항</th><th colspan="12">진행사항(${yy}년)</th><th colspan="3" class="ref refc">참고 (시작·기한·상태)</th><th rowspan="2" class="ref mgt">관리</th></tr><tr>${Array.from({length:12},(_,i)=>`<th${(i+1===BM)?' class="hot" title="기준월 — 이번 달 실적"':(i+1===BM+1&&BM>0)?' class="hot" title="차월 — 다음 달 계획"':''}>${i+1}월${(i+1===BM)?'<div style="font-size:9.5px;font-weight:700">실적</div>':(i+1===BM+1&&BM>0)?'<div style="font-size:9.5px;font-weight:700">차월</div>':''}</th>`).join('')}<th class="ref refc">시작</th><th class="ref refc">기한</th><th class="ref refc">상태</th></tr></thead><tbody>`;
