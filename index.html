@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.09-2800">
+<meta name="app-build" content="2026.12.09-2900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -284,6 +284,10 @@
   #apprTbl tbody td,#apprTbl thead th{vertical-align:middle}
   #apprTbl thead th:nth-child(2),#apprTbl thead th:nth-child(3),#apprTbl thead th:nth-child(4),#apprTbl thead th:nth-child(5),#apprTbl thead th:nth-child(7),#apprTbl thead th:nth-child(9),
   #apprTbl tbody td:nth-child(2),#apprTbl tbody td:nth-child(3),#apprTbl tbody td:nth-child(4),#apprTbl tbody td:nth-child(5),#apprTbl tbody td:nth-child(7),#apprTbl tbody td:nth-child(9){text-align:center}
+  /* 2026-12-09: 직원관리·휴가·잔업 목록도 칸 치우침 정리 — 세로 중앙 + 가로 가운데(긴 글 열 제외) */
+  #empTbl thead th,#empTbl tbody td,#leaveTbl thead th,#leaveTbl tbody td,#otTbl thead th,#otTbl tbody td{vertical-align:middle;text-align:center}
+  #leaveTbl tbody td:nth-child(8){text-align:left}   /* 휴가 사유 */
+  #otTbl tbody td:nth-child(10){text-align:left}     /* 잔업 작업내용 */
   /* 2026-09-30: 재고관리(신동내화·베수비우스) 표의 삭제(✕) 열도 같은 이유로 고정 */
   #stockTbl_sd thead th:last-child,#stockTbl_vs thead th:last-child{position:sticky;right:0;z-index:3;background:var(--head)}
   #stockTbl_sd tbody td:last-child,#stockTbl_vs tbody td:last-child{position:sticky;right:0;z-index:1;background:inherit;box-shadow:-2px 0 4px -2px rgba(0,0,0,.15)}
@@ -2577,7 +2581,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         <button class="btn adm-only" onclick="openLvBulk()">📋 휴가 기록 일괄 등록</button>
         <span class="spacer"></span><span style="font-size:11.5px;color:var(--muted)">연차 차감 : 연차·오전반차·오후반차 · 연중휴가 차감 : 연중휴가 · <b>약정연차</b> : 반기 4일 · <b>비차감</b> : 경조사·조퇴·주휴·훈련·교육·출장</span>
       </div>
-      <div class="tablewrap"><table>
+      <div class="tablewrap"><table id="vacTbl">
         <thead><tr>
           <th rowspan="2">성명</th><th rowspan="2">소속</th><th rowspan="2">근무형태</th>
           <th colspan="4" style="background:#eaf2fb">법정연차</th>
@@ -2604,12 +2608,12 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         <span class="spacer"></span>
         <span style="font-size:11.5px;color:var(--muted)">연차 부여 : <b>2025-01-01 이전 입사자 16일(사내기준)</b> · 이후 입사자는 입사일 기준 자동계산(1년 미만 월 1일 · 1년 이상 15일 · 2년마다 +1일 · 최대 25일) · 직원관리에서 수동 수정 가능</span>
       </div>
-      <div class="tablewrap"><table>
+      <div class="tablewrap"><table id="attStatTbl">
         <thead><tr><th>성명</th><th>소속</th><th>근무형태</th><th>입사일</th><th class="n">근속</th><th class="n">연차 부여</th><th class="n">사용</th><th class="n">진행중</th><th class="n">잔여</th><th class="n">연중휴가</th><th class="n">잔업(시간)</th><th>비고</th></tr></thead>
         <tbody id="attStatBody"></tbody>
       </table></div>
       <div class="subhead" style="margin-top:14px">월별 잔업 시간 <span class="hint">결재완료 기준</span></div>
-      <div class="tablewrap"><table class="mini">
+      <div class="tablewrap"><table class="mini" id="otMonthTbl">
         <thead><tr id="otMonthHead"></tr></thead>
         <tbody id="otMonthBody"></tbody>
       </table></div>
@@ -3380,7 +3384,7 @@ service cloud.firestore {
       <div style="font-size:11px;color:var(--muted);margin:0 2px 8px">거래처 전체 담당자를 한 화면에서 관리합니다 (고객관리용 · 관리직 이상만 열람·수정 가능)</div>
       <datalist id="fieldCompanyNames"></datalist>
       <div id="fieldStaffFormWrap"></div>
-      <div class="tablewrap"><table class="mini">
+      <div class="tablewrap"><table class="mini" id="fieldStaffTbl">
         <thead><tr><th>업체</th><th>직급</th><th>이름</th><th>부서</th><th>업무 연락처</th><th>담당업무</th><th style="width:180px">메모</th><th style="width:96px">관리</th></tr></thead>
         <tbody id="fieldStaffBody"></tbody>
       </table></div>
