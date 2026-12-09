@@ -280,6 +280,11 @@
   /* 2026-09-30: 결재함 "결재" 컬럼(마지막 열)이 화면 폭에 따라 잘려 보이는 문제 — 가로 스크롤해도 항상 오른쪽에 고정 표시 */
   #apprTbl thead th:last-child{position:sticky;right:0;z-index:3;background:var(--head)}
   #apprTbl tbody td:last-child{position:sticky;right:0;z-index:1;background:inherit;box-shadow:-2px 0 4px -2px rgba(0,0,0,.15)}
+  /* 2026-12-09: 결재함 칸 치우침 정리 — 구분·상신일·신청자·소속·일수·진행단계 열을 가로 가운데+세로 중앙 정렬 */
+  #apprTbl tbody td,#apprTbl thead th{vertical-align:middle}
+  #apprTbl thead th:nth-child(2),#apprTbl thead th:nth-child(3),#apprTbl thead th:nth-child(4),#apprTbl thead th:nth-child(5),#apprTbl thead th:nth-child(7),#apprTbl thead th:nth-child(9),
+  #apprTbl tbody td:nth-child(2),#apprTbl tbody td:nth-child(3),#apprTbl tbody td:nth-child(4),#apprTbl tbody td:nth-child(5),#apprTbl tbody td:nth-child(7),#apprTbl tbody td:nth-child(9){text-align:center}
+  #apprTbl tbody td:nth-child(9) .stbar,#apprTbl tbody td:nth-child(9)>div{display:inline-block}
   /* 2026-09-30: 재고관리(신동내화·베수비우스) 표의 삭제(✕) 열도 같은 이유로 고정 */
   #stockTbl_sd thead th:last-child,#stockTbl_vs thead th:last-child{position:sticky;right:0;z-index:3;background:var(--head)}
   #stockTbl_sd tbody td:last-child,#stockTbl_vs tbody td:last-child{position:sticky;right:0;z-index:1;background:inherit;box-shadow:-2px 0 4px -2px rgba(0,0,0,.15)}
