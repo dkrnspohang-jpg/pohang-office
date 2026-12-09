@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.08-2500">
+<meta name="app-build" content="2026.12.09-2700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3328,8 +3328,8 @@ service cloud.firestore {
       <button class="subtab" data-sp="tl" onclick="wpTab('tl')">🗓️ 월별 타임테이블</button>
       <button class="subtab" data-sp="series" onclick="wpTab('series')">🔗 연속성·변경이력</button>
     </div>
-    <div class="subpanel active" id="wsp-xl"><div id="wpXlBox"></div></div>
-    <div class="subpanel" id="wsp-list"><div class="tablewrap"><table class="bomtbl" style="min-width:1180px">
+    <div class="subpanel" id="wsp-xl"><div id="wpXlBox"></div></div>
+    <div class="subpanel active" id="wsp-list"><div class="tablewrap"><table class="bomtbl" style="min-width:1180px">
       <thead><tr><th>No</th><th>거래처</th><th>주요 이슈사항</th><th>담당</th><th>시작</th><th>기한</th><th>상태</th><th class="n">진척</th><th>1~12월</th><th>최근 진행내용</th><th>관리</th></tr></thead><tbody id="wpBody"></tbody></table></div></div>
     <div class="subpanel" id="wsp-group"><div id="wpGroup"></div></div>
     <div class="subpanel" id="wsp-tl"><div class="tablewrap"><table class="bomtbl" id="wpTlTbl" style="min-width:980px"></table></div><div id="wpTt"></div></div>
@@ -35115,6 +35115,9 @@ function wpTab(sp){
 }
 function wpRender(){
   if(!document.getElementById('wp_year'))return;
+  /* 활성 서브탭·패널을 wpSub와 항상 일치시킴 — 로드/새로고침 시 패널 안 열리는 문제 방지 (2026-12-09) */
+  try{document.querySelectorAll('#wpSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===wpSub));
+      document.querySelectorAll('#v-workprog .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+wpSub));}catch(e){}
   wpCards();
   if(wpSub==='xl')wpRenderXl();else if(wpSub==='list')wpRenderList();else if(wpSub==='group')wpRenderGroup();else if(wpSub==='tl')wpRenderTimeline();else wpRenderSeries();
 }
@@ -39290,9 +39293,25 @@ async function fcOcrMeta(s,st,label){
         if(!kor.some(k=>cx2>=k.x0-2&&cx2<=k.x1+2&&cy2>=k.y0-2&&cy2<=k.y1+2))kor.push(q);});}}}catch(e){}
   fxMeta(s,eng,kor,{W:r.width,xa:g.xa,xb:g.xb,yH:g.y9-g.pitch*10.3,y9:g.y9,pitch:g.pitch,hdr:true});
 }
+/* 방향 빠른 판별: 저해상도로 각 방향 1회만 읽어 숫자가 가장 많은 방향을 먼저 시도 (2026-12-09 속도개선) */
+async function fcPickOrient(cv,w,st,label,order){
+  let bestDeg=order[0],bestN=-1;
+  try{await w.setParameters({tessedit_char_whitelist:'0123456789.,:-/ ',tessedit_pageseg_mode:'6'});}catch(e){}
+  for(const deg of order){
+    const r=fcRot(cv,deg),mx=Math.max(r.width,r.height),k=mx>1100?1100/mx:1;
+    const sc=document.createElement('canvas');sc.width=Math.max(1,Math.round(r.width*k));sc.height=Math.max(1,Math.round(r.height*k));
+    const g=sc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,sc.width,sc.height);g.drawImage(r,0,0,sc.width,sc.height);
+    st(label+' 방향 확인('+deg+'°)…');
+    let n=0;try{const res=await w.recognize(sc);n=payWords(res.data).filter(x=>/\d/.test(x.t)).length;}catch(e){}
+    if(n>bestN){bestN=n;bestDeg=deg;}
+    if(bestN>=20)break;   /* 숫자가 충분히 많으면 이 방향 확정 */
+  }
+  return bestDeg;
+}
 async function fcOcrCanvas(cv,st,label){
   const w=await fcWorker(st);let best=null,bestScore=-1;
-  const tries=cv.height>cv.width?[90,270,0,180]:[0,180,90,270];
+  let tries=cv.height>cv.width?[90,270,0,180]:[0,180,90,270];
+  try{const bd=await fcPickOrient(cv,w,st,label,tries);tries=[bd].concat(tries.filter(d=>d!==bd));}catch(e){}
   for(const deg of tries){
     const r=fcRot(cv,deg);st(label+' 읽는 중… (방향 '+deg+'°)');
     await w.setParameters({tessedit_char_whitelist:'0123456789.,:-/ ',tessedit_pageseg_mode:'6'});
