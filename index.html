@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.09-2700">
+<meta name="app-build" content="2026.12.09-2800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -284,7 +284,6 @@
   #apprTbl tbody td,#apprTbl thead th{vertical-align:middle}
   #apprTbl thead th:nth-child(2),#apprTbl thead th:nth-child(3),#apprTbl thead th:nth-child(4),#apprTbl thead th:nth-child(5),#apprTbl thead th:nth-child(7),#apprTbl thead th:nth-child(9),
   #apprTbl tbody td:nth-child(2),#apprTbl tbody td:nth-child(3),#apprTbl tbody td:nth-child(4),#apprTbl tbody td:nth-child(5),#apprTbl tbody td:nth-child(7),#apprTbl tbody td:nth-child(9){text-align:center}
-  #apprTbl tbody td:nth-child(9) .stbar,#apprTbl tbody td:nth-child(9)>div{display:inline-block}
   /* 2026-09-30: 재고관리(신동내화·베수비우스) 표의 삭제(✕) 열도 같은 이유로 고정 */
   #stockTbl_sd thead th:last-child,#stockTbl_vs thead th:last-child{position:sticky;right:0;z-index:3;background:var(--head)}
   #stockTbl_sd tbody td:last-child,#stockTbl_vs tbody td:last-child{position:sticky;right:0;z-index:1;background:inherit;box-shadow:-2px 0 4px -2px rgba(0,0,0,.15)}
@@ -2513,7 +2512,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         <button class="btn adm-only" onclick="openApprCfg()" title="결재 단계를 설정합니다">⚙️ 결재선 설정</button>
         <span class="spacer"></span><span style="font-size:12px;color:var(--muted)" id="lv_count"></span>
       </div>
-      <div class="tablewrap"><table>
+      <div class="tablewrap"><table id="leaveTbl">
         <thead><tr><th>상신일</th><th style="min-width:64px;white-space:nowrap">신청자</th><th>소속</th><th>종류</th><th>기간</th><th class="n">일수</th><th>대근자</th><th>사유</th><th>결재 상태</th><th style="width:230px">관리</th></tr></thead>
         <tbody id="leaveBody"></tbody>
       </table></div>
@@ -2560,7 +2559,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         <span class="spacer"></span><span style="font-size:12px;color:var(--muted)" id="ot_count"></span>
       </div>
       <div id="otPeerNote" class="hidden" style="font-size:11.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:6px 10px;margin:0 0 8px"></div>
-      <div class="tablewrap"><table>
+      <div class="tablewrap"><table id="otTbl">
         <thead><tr><th>상신일</th><th style="min-width:64px;white-space:nowrap">신청자</th><th>소속</th><th>근무일</th><th>시간대</th><th class="n">총</th><th class="n">휴게</th><th class="n">실잔업</th><th>유형</th><th>작업내용</th><th>결재 상태</th><th style="width:230px">관리</th></tr></thead>
         <tbody id="otBody"></tbody>
       </table></div>
@@ -2700,7 +2699,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <button class="btn adm-only" onclick="copyEmpSigns()" title="같은 이름 기록·내장 서명명부의 사인 이미지를 사인이 비어 있는 직원에게 복사하고, 미등록자 명단을 보여줍니다">✍️ 사인 일괄 복사</button>
       <span class="spacer"></span><button class="btn sm hidden" id="em_selClr" onclick="empSelClear()">선택 해제</button><span style="font-size:12px;color:var(--accent);font-weight:700" id="em_selInfo"></span><span style="font-size:12px;color:var(--muted)" id="em_count"></span>
     </div>
-    <div class="tablewrap"><table style="min-width:1600px">
+    <div class="tablewrap"><table id="empTbl" style="min-width:1600px">
       <thead><tr><th style="width:38px;text-align:center" class="adm-only"><input type="checkbox" id="em_selAll" onchange="empSelAll(this.checked)" title="현재 목록 전체 선택" style="width:15px;height:15px"></th><th style="width:120px">성명</th><th style="width:96px">소속</th><th style="width:78px">직급</th><th style="width:104px">파트(권한)</th><th style="width:272px">결재선</th><th style="width:128px">반/근무</th><th style="width:92px">입사일</th><th class="n" style="width:118px;white-space:nowrap">연차(잔여/부여)</th><th class="n" style="width:126px;white-space:nowrap">연중휴가(잔여/부여)</th><th style="width:96px">사인</th><th style="width:80px">비밀번호</th><th style="width:170px">관리</th></tr></thead>
       <tbody id="empBody"></tbody>
     </table></div>
