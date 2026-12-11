@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.11-3200">
+<meta name="app-build" content="2026.12.11-3300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1847,8 +1847,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   </div>
   <div class="side-group">
     <div class="gh">상품 재고관리</div>
-    <div class="side-item" data-view="stocksd" onclick="nav('stocksd')"><span class="ic">🧱</span>재고관리(신동내화)</div>
-    <div class="side-item" data-view="stockvs" onclick="nav('stockvs')"><span class="ic">🔧</span>재고관리(베수비우스)</div>
+    <div class="side-item" data-view="stockall" onclick="nav('stockall')"><span class="ic">📦</span>재고관리</div>
   </div>
   <div class="side-group">
     <div class="gh">포스코 (Q코드 기준 통합)</div>
@@ -2379,7 +2378,12 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   </section>
 
   <!-- ===== 재고관리(신동내화 · 베수비우스) ===== -->
-  <section id="v-stocksd" class="hidden">
+  <section id="v-stockall" class="hidden">
+    <div class="subtabs" id="stockSubtabs">
+      <button class="subtab active" data-sp="sd" onclick="stockTab('sd')">🧱 신동내화</button>
+      <button class="subtab" data-sp="vs" onclick="stockTab('vs')">🔧 베수비우스</button>
+    </div>
+    <div class="subpanel active" id="sp-stk-sd">
     <div class="cards" id="stockCards_sd"></div>
     <div class="toolrow">
       <input class="search" id="stk_search_sd" placeholder="품명·규격·CODE 검색" oninput="renderStock('신동내화')">
@@ -2421,10 +2425,8 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       ※ <b>적정재고</b>는 <b>예상사용량×3개월</b>로 자동 계산됩니다. <b>발주량(확정)</b>은 [📥 신동 엑셀 반영] 시 엑셀 <b>발주합계 수량</b>이 그대로 들어갑니다(직접 수정 가능). <b>3개월 충족률</b>=(현재고+기발주)÷적정재고, <b>재고확보</b>=현재고+기발주+발주량(확정). <b>가용가능일</b>은 (현재고+기발주)÷예상사용량×30으로 자동 계산되는 참고값입니다(예상사용량이 없으면 '-').<br>
       ※ 신동내화는 <b>내화물 기본정보</b>에 등록된(우리 사업소가 쓰는) 품목만 관리합니다. 다른 영업소 전용 품목은 대상에서 제외됩니다. 초기 현재고·기발주·예상사용량은 2026년 9월 신동 정기 발주 검토 엑셀을 참고해 반영했습니다.
     </div>
-  </section>
-
-
-  <section id="v-stockvs" class="hidden">
+    </div>
+    <div class="subpanel" id="sp-stk-vs">
     <div class="cards" id="stockCards_vs"></div>
     <div class="toolrow">
       <input class="search" id="stk_search_vs" placeholder="품명·규격·CODE 검색" oninput="renderStock('베수비우스')">
@@ -2440,13 +2442,14 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <label class="vs-ctl" title="발주량 검토(검토A·검토B)의 목표 재고 개월수 — 월 사용량 × 이 개월수를 목표 재고로 봅니다">목표재고 <input type="number" id="vs_months" class="selbox" style="width:58px" min="1" max="12" step="0.5" onchange="vsSetMonths(this.value)">개월</label>
       <label class="vs-ctl" title="양식 머리글(창고재고 기준일)과 엑셀에 표시되는 날짜">재고 기준일 <input type="date" id="vs_asof" class="selbox" onchange="vsSetAsOf(this.value)"></label>
       <span class="ddw"><button class="btn primary" title="검토한 권장 발주량을 발주량(확정)에 반영" onclick="ddT(this,event)">✅ 권장안 적용 ▾</button><div class="ddm"><button class="ddi" onclick="vsApplyAll('A')">검토A 일괄 적용<small>목표재고식: 월 사용량×목표개월수 − (제강內+창고+기발주), 제작단위로 올림 · 권장량이 있는 품목만</small></button><button class="ddi" onclick="vsApplyAll('B')">검토B 일괄 적용<small>정기발주식: 재고+기발주가 목표재고 미만이면 월 사용량 1개월분(제작단위 올림)</small></button></div></span>
+      <button class="btn primary" id="vsOrderBtn" onclick="vsToggleOrderView()" title="업체 발송 발주서 양식 화면 — 발주량·제작요청을 바로 입력해 확정">📋 발주서 화면</button>
       <button class="btn" onclick="vsOrderXls()" title="현재 업체 발송 양식(품명·CODE·월 사용량·제강內 재고·창고재고·기발주·재고+기발주·발주량·제작요청·합계·업체용 비고)으로 엑셀 저장">📋 발주서 엑셀(업체 양식)</button>
       <button class="btn" onclick="vsImportForm()" title="2026-10-26 발주 양식의 값(월 사용량·제강內 재고·창고재고·기발주·발주량·업체용 비고)을 CODE가 같은 품목에 불러옵니다">📥 10/26 양식 값 불러오기</button>
       <button class="btn" onclick="autoSetStockTarget('베수비우스')" title="월 사용량 × 목표재고 개월수 기준으로 적정재고를 다시 계산합니다">📐 적정재고 자동설정</button>
       <button class="btn" onclick="downloadStockCSV('베수비우스')">📤 CSV 내보내기</button>
     </div>
     <div style="font-size:11.5px;color:var(--muted);margin:0 2px 10px" id="stockHint_vs"></div>
-    <div class="tablewrap"><table class="bomtbl" id="stockTbl_vs">
+    <div class="tablewrap" id="vsMainWrap"><table class="bomtbl" id="stockTbl_vs">
       <thead><tr>
         <th style="width:150px">품명</th><th style="width:120px">규격/CODE</th><th style="width:80px">배합</th><th style="width:44px">단위</th>
         <th class="n" style="width:74px" title="월 사용량 × 목표개월수 (📐 자동설정으로 계산)">적정재고</th>
@@ -2467,10 +2470,12 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <tbody id="stockBody_vs"></tbody>
       <tfoot id="stockFoot_vs"></tfoot>
     </table></div>
+    <div id="vsOrderBox" class="hidden"></div>
     <div style="font-size:11.5px;color:var(--muted);margin-top:8px">
       ※ <b>발주량 검토</b>: <b>월 사용량</b>을 기준으로 <b>검토A(목표재고식)</b> = 월 사용량×목표개월수 − (제강內 재고+창고재고+기발주), <b>검토B(정기발주식)</b> = 재고+기발주가 목표재고 미만이면 월 사용량 1개월분 — 둘 다 <b>제작단위</b>(40·42 등) 배수로 올림해 보여 줍니다. 월 사용량이 없는 품목은 '-'. 숫자를 누르거나 [✅ 권장안 적용]을 누르면 <b>발주량(확정)</b>에 반영되고, 확정값은 직접 고칠 수 있습니다.<br>
       ※ <b>가용가능일</b>은 (제강內 재고+창고재고+기발주)÷월 사용량×30 자동 계산 참고값입니다. <b>합계</b>는 발주량+제작요청입니다. [📋 발주서 엑셀]은 현재 업체 발송 양식 그대로 저장합니다.<br>
       ※ 베수비우스(Slide Gate) 품목입니다. 내화물 기본정보와 연동되어 있습니다.
+    </div>
     </div>
   </section>
 
@@ -4862,6 +4867,7 @@ function saveViewHook(v){
     else if(v==='prodm'&&typeof prodDirty!=='undefined'&&prodDirty)saveProdMaster();
     else if(v==='stocksd')saveStockAll('신동내화');
     else if(v==='stockvs')saveStockAll('베수비우스');
+    else if(v==='stockall'){var _e=document.querySelector('#stockSubtabs .subtab.active');saveStockAll(_e&&_e.dataset.sp==='vs'?'베수비우스':'신동내화');}
     else if(v==='inv')saveInvMasterAll();
     else if(v==='bizplan')bizplanSaveNow();
     else if(v==='mypay')paySave('pcpay');
@@ -11772,6 +11778,7 @@ const VIEWS={home:['포항사업소 일정','일정·스케줄 관리 (향후 �
   nextfc:['차월 예상실적','월·분기·반기 단위 예상 실적 — 사업계획 기본값을 불러와 직접 수정 · 판매실적분석 예상 블록과 연동'],
   handover:['교대반 인수인계','SN반 교대 근무 인수인계사항 · 조업 특이사항 · 턴디쉬 사용현황'],
   report:['보고서 자동생성','일일·월간 현황을 종합해 PPT 보고자료를 자동으로 만듭니다 (관리직 이상)'],
+  stockall:['재고관리','상품 재고관리 — 신동내화 · 베수비우스 한 화면 (탭 전환)'],
   stocksd:['재고관리(신동내화)','신동내화 발주 재고관리 (적정재고 · 현재고 · 기발주 · 예상사용량 · 가용가능일 · 발주량)'],
   stockvs:['재고관리(베수비우스)','베수비우스(Slide Gate) 발주 재고관리 (적정재고 · 현재고 · 기발주 · 예상사용량 · 가용가능일 · 발주량)'],
   poscoprep:['포스코 입찰 준비','Q코드별 현재단가 · 당사 대응품목·배합 · 제조원가 · 이익률 설정 → 1~3차·4차 이후 라운드별 제출단가 전략 · 품목 클릭 시 도면 연동'],
@@ -11789,7 +11796,7 @@ const VIEWS={home:['포항사업소 일정','일정·스케줄 관리 (향후 �
 let quoteInit=false, curView='home';
 // 2026-09-29: 'poscobase'(포스코 품목단가)는 더 이상 독립된 사이드바 화면이 아니라 'prodm'(내화물 품목마스터)
 // 화면 안의 탭으로 통합됨 — ALL_VIEWS/네비게이션 대상에서 제외하고, prodmTab()이 그 표시를 담당함.
-const ALL_VIEWS=['poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','poscoin','home','board','ladle','daylog','tundish','eaf','monthly','quote','qitems','posco','inv','perf','news','fieldwork','workprog','tboard','salesfw','salesq','saleshist','poscoinfo','poscoprep','prodm','bom','sync','attend','approve','emp','shift4','mperf','planperf','handover','report','stocksd','stockvs','poscononsup','safetygear','safeedu','bizplan','salesperf','nextfc','dtkrpt','poscodoc','mypay','msds','edudoc','permadm'];
+const ALL_VIEWS=['poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','poscoin','home','board','ladle','daylog','tundish','eaf','monthly','quote','qitems','posco','inv','perf','news','fieldwork','workprog','tboard','salesfw','salesq','saleshist','poscoinfo','poscoprep','prodm','bom','sync','attend','approve','emp','shift4','mperf','planperf','handover','report','stocksd','stockvs','stockall','poscononsup','safetygear','safeedu','bizplan','salesperf','nextfc','dtkrpt','poscodoc','mypay','msds','edudoc','permadm'];
 /* ============ 상단 작업 탭(여러 화면 동시에 열어두고 전환) ============
    2026-09-28: "폴더(화면)를 바꾸면 처음부터 다시 시작해야 해서 불편하다"는 의견 반영 —
    최근/현재 열어본 화면들을 상단에 탭으로 남겨두고 클릭 한번에 다시 전환할 수 있게 하고,
@@ -11921,7 +11928,7 @@ const TOPNAV=[
  {ic:'🏠',lb:'홈',it:['home']},
  {ic:'🤝',lb:'팀 업무',it:['tboard','fieldwork','workprog']},
  {ic:'🔥',lb:'설비 수명',it:['board','daylog','ladle','tundish','eaf']},
- {ic:'🧱',lb:'내화물 기준',it:['prodm','bom','stocksd','stockvs']},
+ {ic:'🧱',lb:'내화물 기준',it:['prodm','bom','stockall']},
  {ic:'📊',lb:'동국제강 내화물 실적',it:['inv','perf','mperf']},
  {ic:'💰',lb:'포스코/시중 매출',it:['poscoin']},
  {ic:'🧾',lb:'견적서',it:['qitems','quote','salesq','saleshist']},
@@ -12118,7 +12125,7 @@ function nav(v){
   openViewTab(v);renderViewTabs();navMark();
   // 2026-09-26: 표 너비가 기본 컨텐츠 폭(1180px)보다 넓어 열이 가로 스크롤 없이는 잘려 보이는 화면들
   // (품목마스터의 등록/사용/물량 등)을 wide 컨텐츠(1560px)로 전환해 한 화면에 다 보이게 함.
-  document.querySelector('.content').classList.toggle('wide',['dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
+  document.querySelector('.content').classList.toggle('wide',['dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','stockall','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
   {const vs=x=>(typeof PIDB_VMAP!=='undefined'&&PIDB_VMAP[x])?'poscoidb':x;   // 포스코 정보목록 4개 메뉴는 같은 화면(v-poscoidb)의 탭
    ALL_VIEWS.forEach(x=>{const e=document.getElementById('v-'+vs(x));if(e)e.classList.toggle('hidden',vs(x)!==vs(v));});}
   sbQ('.side-item[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
@@ -12161,6 +12168,7 @@ function nav(v){
   if(v==='report')initReport();
   if(v==='stocksd')initStock('신동내화');
   if(v==='stockvs')initStock('베수비우스');
+  if(v==='stockall'){var _sp='sd';try{_sp=localStorage.getItem('dgrns_stockTab')||'sd';}catch(e){}stockTab(_sp);}
   if(v==='poscononsup')pnInit();
   if(PIDB_VMAP[v]){pidbTabApply(PIDB_VMAP[v]);pidbInit();}
   if(v==='poscoinfo')pinfoInit();
@@ -40249,6 +40257,14 @@ function stockProdOptions(sup,r){
 }
 function stockSfx(sup){return sup==='신동내화'?'sd':'vs';}
 function initStock(sup){renderStock(sup);}
+/* 재고관리 통합(신동내화·베수비우스 한 화면 탭) 2026-12-11 */
+function stockTab(sp){
+  try{document.querySelectorAll('#stockSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));
+  var a=document.getElementById('sp-stk-sd'),b=document.getElementById('sp-stk-vs');
+  if(a)a.classList.toggle('active',sp==='sd'); if(b)b.classList.toggle('active',sp==='vs');
+  try{localStorage.setItem('dgrns_stockTab',sp);}catch(e){}
+  initStock(sp==='vs'?'베수비우스':'신동내화');}catch(e){}
+}
 // 2026-09-23: 입력 중 전체 재렌더 금지(커서 유지) → 모델만 갱신 + 파생셀(가용가능일)만 부분 갱신 + 카드 요약만 갱신.
 // 품목 연결(prodId) 변경 시에만 행 구조가 바뀌므로 그때만 전체 재구성.
 /* 2026-10-29 (rpt165): 신동내화 적정재고 = 예상사용량(월) × 3개월 — 항상 자동 계산(직접 입력 없음).
@@ -40680,6 +40696,48 @@ function vsOrderXls(){
   });
   h+='</tbody></table>';
   downloadXls('베수비우스_발주_'+asof,h);toast('발주서 엑셀(업체 양식)로 저장했습니다');
+}
+/* 발주서 화면(업체 발송 양식) — 발주량·제작요청을 바로 확정 입력 (2026-12-11) */
+function vsToggleOrderView(){
+  const box=document.getElementById('vsOrderBox'),main=document.getElementById('vsMainWrap'),btn=document.getElementById('vsOrderBtn');
+  if(!box||!main)return;
+  const show=box.classList.contains('hidden');
+  box.classList.toggle('hidden',!show); main.classList.toggle('hidden',show);
+  if(btn)btn.textContent=show?'📄 재고관리 표로':'📋 발주서 화면';
+  if(show)vsOrderRender(); else try{renderStock('베수비우스');}catch(e){}
+}
+function vsOrderRender(){
+  const box=document.getElementById('vsOrderBox');if(!box)return;
+  const rows=vsVisibleRows();
+  const nm=r=>{const n=stockName(r),sp=stockSpec(r);return (n==='TD Slide gate'&&sp)?sp:n;};
+  const md=vsAsOf().slice(5,7).replace(/^0/,'')+'/'+vsAsOf().slice(8,10).replace(/^0/,'');
+  const bl=x=>(x&&+x)?iN(+x):'';
+  let h=`<div style="font-size:11.5px;color:var(--muted);margin:2px 2px 8px">※ 업체 발송 <b>발주서 양식</b> 화면입니다. <b style="color:#dc2626">발주량·제작요청</b> 칸을 입력하면 재고관리에 <b>즉시 확정 저장</b>됩니다. 같은 양식은 [📋 발주서 엑셀]로 저장하세요.</div>
+  <div class="tablewrap"><table class="bomtbl" style="min-width:980px"><thead><tr>
+   <th style="width:150px">품명</th><th style="width:96px">CODE</th><th class="n" style="width:72px">월 사용량</th>
+   <th class="n" style="width:84px;background:#fffbcc">제강 內 재고</th><th class="n" style="width:84px">창고재고<br><small>(${md})</small></th>
+   <th class="n" style="width:70px;background:#fdeee6">기발주</th><th class="n" style="width:84px;background:#eaf0fb">재고+기발주</th>
+   <th class="n" style="width:84px;color:#dc2626">발주량</th><th class="n" style="width:84px;color:#dc2626;background:#fffbcc">제작요청</th>
+   <th class="n" style="width:72px">합계</th><th style="min-width:150px">업체용 비고</th></tr></thead><tbody>`;
+  let sq=0,sm=0;
+  rows.forEach(r=>{const id=r.id,q=+r.orderQty||0,m=+r.mfg||0;sq+=q;sm+=m;
+   h+=`<tr>
+    <td>${esc(nm(r))}</td><td class="n">${esc(r.code||'')}</td><td class="n">${bl(r.expUse)}</td>
+    <td class="n" style="background:#fffde8">${r.mill?iN(+r.mill):''}</td>
+    <td class="n">${(r.cur===0&&!r.mill&&!r.onOrder)?'0':bl(r.cur)}</td>
+    <td class="n" style="background:#fdf1ea">${bl(r.onOrder)}</td>
+    <td class="n" style="background:#f2f6fc">${iN(vsTot(r))}</td>
+    <td class="n"><input type="number" style="width:74px;text-align:right;font-weight:700;color:#dc2626" value="${q}" oninput="vsOrdInput('${id}','orderQty',this.value)"></td>
+    <td class="n" style="background:#fffde8"><input type="number" style="width:74px;text-align:right;font-weight:700;color:#dc2626" value="${m}" oninput="vsOrdInput('${id}','mfg',this.value)"></td>
+    <td class="n" id="vsordSum_${id}">${iN(q+m)}</td>
+    <td><input style="width:100%" value="${esc(r.vNote||'')}" oninput="editStock('${id}','vNote',this.value)"></td></tr>`;});
+  h+=`<tr style="font-weight:700;background:#f8fafc"><td colspan="7" style="text-align:right">표시 ${rows.length}개 합계</td><td class="n" style="color:#dc2626">${iN(sq)}</td><td class="n" style="color:#dc2626">${iN(sm)}</td><td class="n">${iN(sq+sm)}</td><td></td></tr>`;
+  h+='</tbody></table></div>';
+  box.innerHTML=h;
+}
+function vsOrdInput(id,field,val){
+  try{editStock(id,field,val);}catch(e){}
+  try{const r=stockData.find(x=>x.id===id);if(r){const s=(+r.orderQty||0)+(+r.mfg||0);const c=document.getElementById('vsordSum_'+id);if(c)c.textContent=iN(s);}}catch(e){}
 }
 function downloadStockCSV(sup){
   if(sup==='베수비우스'){
@@ -45890,7 +45948,7 @@ function setAdminPin(){if(!requireAdmin())return;const p=prompt('새 관리자 P
    L2 화면 : 저장·삭제 등 쓰기 버튼 숨김·클릭 차단, 입력칸 읽기전용
    L3 기기 고정 : #ro=1 링크로 열면 이 기기를 열람 전용으로 고정(해제 = 관리자 PIN)
    L4 서버 쓰기 키 : Firestore 규칙으로 키 없는 기기의 쓰기를 서버에서 거부(선택) */
-const VW_CAND=['home','board','daylog','ladle','tundish','eaf','stocksd','stockvs','workprog','tboard','fieldwork','shift4','safetygear','msds','edudoc','eafrpt'];
+const VW_CAND=['home','board','daylog','ladle','tundish','eaf','stocksd','stockvs','stockall','workprog','tboard','fieldwork','shift4','safetygear','msds','edudoc','eafrpt'];
 const VW_DEF=['home','board','daylog','ladle','tundish','eaf','shift4','msds','edudoc'];
 const VW_UI_OK=/^dgrns_(role|me|skin|navmode|sidenav_hide|sidenav_open|side_collapsed|view|clientid|fbcfg|viewlock|wk|workprog_ui|priceperiod|kvtimes|sess|weburl|opentabs|ui)|(_ui|_filter|_tab|_sel|_last|_collapsed|_pref|_view|_mode)$|opentabs|^dgrns_ui/;
 function vwLocked(){try{return localStorage.getItem('dgrns_viewlock')==='1';}catch(e){return false;}}
