@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.11-3300">
+<meta name="app-build" content="2026.12.11-3700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -360,6 +360,9 @@
   .nfa-t .nfsub{display:inline-block;margin-left:5px;vertical-align:middle}
   .nfa-t.multi .nfsub{display:block;margin-left:0}
   .nfa-t td.nfnote{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:#64748b}
+  /* 계획(자동) 칩 — 크고 뚜렷하게, 내 입력(노란칸)과 구분 (2026-12-11) */
+  .nfplan{display:inline-block;font-size:11px;font-weight:700;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:4px;padding:0 6px;white-space:nowrap;line-height:1.6}
+  .nfa-t td .iinp.inp-yel{background:#ffeb3b;border-color:#f9a825}
   details.nf-det{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:10px;background:#fff}
   details.nf-det>summary{cursor:pointer;font-size:13px;font-weight:800;color:#334155}
 
@@ -1840,8 +1843,8 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   </div>
   <div class="side-group">
     <div class="gh">제강 원가 관리</div>
-    <div class="side-item" data-view="inv" onclick="nav('inv')"><span class="ic">📦</span>내화물 원단위</div>
-    <div class="side-item" data-view="perf" onclick="nav('perf')"><span class="ic">📊</span>내화물 실적현황</div>
+    <div class="side-item" data-view="inv" onclick="nav('inv')"><span class="ic">📦</span>동국제강 내화물 원단위</div>
+    <div class="side-item" data-view="perf" onclick="nav('perf')"><span class="ic">📊</span>동국제강 실적현황</div>
     <div class="side-item" data-view="mperf" onclick="nav('mperf')"><span class="ic">🗓️</span>월별 실적관리</div>
     <div class="side-item" data-view="poscoin" onclick="nav('poscoin')"><span class="ic">🚚</span>포스코/시중 입고실적</div>
   </div>
@@ -11927,16 +11930,15 @@ function closeViewTab(v){
 const TOPNAV=[
  {ic:'🏠',lb:'홈',it:['home']},
  {ic:'🤝',lb:'팀 업무',it:['tboard','fieldwork','workprog']},
- {ic:'🔥',lb:'설비 수명',it:['board','daylog','ladle','tundish','eaf']},
- {ic:'🧱',lb:'내화물 기준',it:['prodm','bom','stockall']},
- {ic:'📊',lb:'동국제강 내화물 실적',it:['inv','perf','mperf']},
- {ic:'💰',lb:'포스코/시중 매출',it:['poscoin']},
- {ic:'🧾',lb:'견적서',it:['qitems','quote','salesq','saleshist']},
- {ic:'📈',lb:'계획·보고',it:['bizplan','salesperf','nextfc','dtkrpt']},
- {ic:'🧪',lb:'포스코(Q코드 통합)',it:['poscoidb','pidbbid','pidbdw','pidbqa']},
+ {ic:'🔥',lb:'설비·현장',it:['board','daylog','ladle','tundish','eaf','mperf']},
+ {ic:'🧱',lb:'내화물 기준·재고',it:['prodm','bom','stockall']},
+ {ic:'🧾',lb:'견적·영업',it:['qitems','quote','salesq','saleshist']},
+ {ic:'💰',lb:'매출·실적',it:['salesperf','inv','perf','poscoin']},
+ {ic:'📈',lb:'계획·보고',it:['bizplan','nextfc','dtkrpt']},
+ {ic:'🧪',lb:'포스코 입찰(Q코드)',it:['poscoidb','pidbbid','pidbdw','pidbqa']},
  {ic:'👥',lb:'근태·결재',it:['attend','approve','emp','shift4','mypay']},
  {ic:'🦺',lb:'안전',it:['safetygear','safeedu','msds','edudoc']},
- {ic:'🏢',lb:'인천사업소 근태·결재',it:['icattend','icapprove','icemp','icmypay']},
+ {ic:'🏢',lb:'인천사업소',it:['icattend','icapprove','icemp','icmypay']},
  {ic:'🛡',lb:'관리자',it:['permadm']},
  {ic:'⚙',lb:'데이터',right:true,it:['sync','act:export','act:import','act:reload','act:undo']}
 ];
@@ -40263,6 +40265,7 @@ function stockTab(sp){
   var a=document.getElementById('sp-stk-sd'),b=document.getElementById('sp-stk-vs');
   if(a)a.classList.toggle('active',sp==='sd'); if(b)b.classList.toggle('active',sp==='vs');
   try{localStorage.setItem('dgrns_stockTab',sp);}catch(e){}
+  try{var ob=document.getElementById('vsOrderBox'),mw=document.getElementById('vsMainWrap'),obt=document.getElementById('vsOrderBtn');if(ob)ob.classList.add('hidden');if(mw)mw.classList.remove('hidden');if(obt)obt.textContent='📋 발주서 화면';}catch(e){}
   initStock(sp==='vs'?'베수비우스':'신동내화');}catch(e){}
 }
 // 2026-09-23: 입력 중 전체 재렌더 금지(커서 유지) → 모델만 갱신 + 파생셀(가용가능일)만 부분 갱신 + 카드 요약만 갱신.
@@ -48430,8 +48433,8 @@ function nfaHtml(q,mode){
   if(!D)return `<div style="${sty}">${head}<div style="font-size:12px;color:var(--muted)">이 기간은 사업계획 월별 데이터가 없어 활동량 계획을 만들 수 없습니다.</div></div>`;
   const ms=D.ms,arr=D.arr,multi=ms.length>1,yel='inp-yel';
   const inp=(o,kind,sub,ov,ph,w,warn)=>{const on=nfaHas(ov);return `<input type="number" step="any" min="0" class="iinp${on?' '+yel:''}" style="width:${w||68}px${(warn&&!on&&o.mj)?';border:2px solid #f97316;background:#fff7ed':''}" value="${on?ov:''}" placeholder="${ph}" onchange="nfaSet('${o.ym}','${kind}','${sub}',this.value)">`;};
-  const f1=nfFx(),sub=s=>`<div class="nfsub" style="font-size:10px;color:#94a3b8;white-space:nowrap">${s}</div>`;
-  const colHead=`<tr><th style="min-width:170px">항목</th>${arr.map(o=>`<th class="n">${o.m}월</th>`).join('')}${multi?'<th class="n">기간 합계</th>':''}<th style="min-width:150px">산출·입력 방법(마우스를 올리면 전체 표시)</th></tr>`;
+  const f1=nfFx(),sub=s=>`<div style="margin-top:3px"><span class="nfplan" title="계획(자동) — 생산량·보수패턴 기준. 위 입력칸을 비우면 이 값이 적용됩니다">${s}</span></div>`;
+  const colHead=`<tr><th style="min-width:170px">항목</th>${arr.map(o=>`<th class="n">${o.m}월${multi?'':'<br><small style="font-weight:400;color:#64748b">🟡 내 입력 · 🔵 계획(자동)</small>'}</th>`).join('')}${multi?'<th class="n">기간 합계</th>':''}<th style="min-width:150px">산출·입력 방법(마우스를 올리면 전체 표시)</th></tr>`;
   const secRow=s=>`<tr style="background:#e3eaf3"><td colspan="${arr.length+(multi?3:2)}" style="font-weight:800">${s}</td></tr>`;
   const row=(lab,cells,tot,note,b)=>`<tr><td style="${b?'font-weight:700':'padding-left:14px'}">${lab}</td>${cells}${multi?`<td class="n" style="font-weight:700">${tot}</td>`:''}<td class="nfnote" title="${esc(String(note||'').replace(/<[^>]+>/g,''))}">${note||''}</td></tr>`;
   let t=`<table class="bomtbl nfa-t${multi?' multi':''}" style="min-width:auto">${colHead}`;
@@ -48490,7 +48493,7 @@ function nfaHtml(q,mode){
   const major=mjA.length?`<div style="border:1px solid #fdba74;background:#fff7ed;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:12px;line-height:1.6"><b style="color:#c2410c">🛠 ${mjA.map(o=>o.m+'월').join('·')} 대보수 예정</b> — 영구장·대수리·주간보수·로저전극·발코니 등 <b>이벤트는 자동 계산 대상이 아니므로 주황색 칸에 직접 입력</b>해 주세요. ${mjOpen.length?'<b style="color:#c2410c">'+mjOpen.map(o=>o.m+'월').join('·')+'은 아직 입력된 이벤트가 없어 사업계획 월 대수가 그대로 적용 중입니다.</b>':'이벤트 입력이 확인되었습니다.'}</div>`:'';
   const concl=`<b>${esc(spLabel(q))}</b> 생산 ${Math.round(D.prod).toLocaleString()}톤(${f1(D.CH)}CH) 기준 래들 신축 <b>${f1(ld)}대</b>(계획 ${f1(ldp)}대), 턴디쉬 <b>${f1(td)}대</b>(계획 ${f1(tdp)}대) → 동국제강 제강 판매예상 <b>${f1(D.a)}백만원 · ${f1(D.w)}톤</b>, 사업계획(${f1(D.planA)}백만원 · ${f1(D.planW)}톤) 대비 <b style="${spCls(D.a-D.planA)}">${nfSg(D.a-D.planA,DD)}백만원 · ${nfSg(D.w-D.planW,DD)}톤</b> (생산량 ${nfSg(D.eff.prod.a,DD)} · 수명 ${nfSg(D.eff.life.a,DD)} · 보수 이벤트 ${nfSg(D.eff.ev.a,DD)} · 단가 ${nfSg(D.eff.price.a,DD)}백만원).`;
   const _hd=head+major,_cc=`<div style="font-size:12.5px;line-height:1.6;margin-bottom:8px">${concl}</div>`;
-  const _lg=`<div style="font-size:11px;color:var(--muted);margin-bottom:6px"><span style="display:inline-block;width:14px;height:10px;background:#ffeb3b;border:1px solid #f9a825;vertical-align:middle"></span> 노란색 = 직접 입력한 값(비우면 자동·사업계획 기본값). 칸 아래 작은 글씨는 사업계획 월 대수와 자동 계산값입니다.</div>`;
+  const _lg=`<div style="font-size:11.5px;color:#334155;margin-bottom:8px;line-height:1.7;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:6px 10px"><b>계획(자동)</b> <span class="nfplan" style="margin:0">계획 …</span> = 생산량 기준 + 래들·턴디쉬·전기로 <b>보수패턴 자동계산</b> 값입니다. &nbsp;|&nbsp; <b>내 입력</b> <span style="display:inline-block;width:14px;height:11px;background:#ffeb3b;border:1px solid #f9a825;vertical-align:middle;border-radius:2px"></span> = 이 칸에 <b>차월 판매계획</b>을 직접 적습니다(노란색). <b>비우면 계획(자동) 값이 그대로 적용</b>됩니다.</div>`;
   const _in=`<div class="tablewrap">${t}</div>`;
   const _pr=nfaPriceBlock(q,D);
   const _sm=`<div class="subhead" style="margin-top:10px">사업계획 대비 판매예상 (설비별)</div><div class="tablewrap">${st}</div>`;
