@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.11-3700">
+<meta name="app-build" content="2026.12.11-3900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1846,7 +1846,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     <div class="side-item" data-view="inv" onclick="nav('inv')"><span class="ic">📦</span>동국제강 내화물 원단위</div>
     <div class="side-item" data-view="perf" onclick="nav('perf')"><span class="ic">📊</span>동국제강 실적현황</div>
     <div class="side-item" data-view="mperf" onclick="nav('mperf')"><span class="ic">🗓️</span>월별 실적관리</div>
-    <div class="side-item" data-view="poscoin" onclick="nav('poscoin')"><span class="ic">🚚</span>포스코/시중 입고실적</div>
+    <div class="side-item" data-view="poscoin" onclick="nav('poscoin')"><span class="ic">🚚</span>판매현황(동국·포스코·시중 입고)</div>
   </div>
   <div class="side-group">
     <div class="gh">상품 재고관리</div>
@@ -4090,6 +4090,8 @@ service cloud.firestore {
     <div class="subhead">입고 내역 <span class="hint">입력 즉시 저장 · 수정/삭제 가능</span></div>
     <div class="tablewrap"><table class="bomtbl"><thead><tr><th>입고일</th><th>구분</th><th>분류</th><th>Q코드</th><th>설비</th><th>품명</th><th>업체/납품처</th><th class="n">수량</th><th>단위</th><th class="n">단가(원)</th><th class="n">금액(원)</th><th>비고</th><th style="width:96px">관리</th></tr></thead><tbody id="pi_body"></tbody></table></div>
     </div>
+    <!-- 2026-12-11: 동국제강 입고량(판매현황 통합) — 내화물 입고량 패널(#isp-inflow)을 연동(이동/복귀) -->
+    <div id="pi_dkPanel" class="hidden"></div>
   </section>
 
   <section id="v-dtkrpt" class="hidden">
@@ -19348,6 +19350,7 @@ function invTab(sp){invSub=sp;
   if(sp==='inflow')renderInflow();else if(sp==='month')renderInvMonth();else if(sp==='tot'){const a=document.getElementById('invt_ym'),b=document.getElementById('inv_ym');if(a&&b&&b.value)a.value=b.value;renderInvTot();}else if(sp==='det'){const a=document.getElementById('invdet_ym'),b=document.getElementById('inv_ym');if(a&&b&&b.value)a.value=b.value;renderInvDet();}else if(sp==='compare')renderInvCompare();else if(sp==='stock'){const a=document.getElementById('stk_ym'),b=document.getElementById('inv_ym');if(a&&b&&b.value)a.value=b.value;stkRender();}else renderInvMaster();
 }
 function initInv(){
+  try{salesDkReturn();}catch(e){}
   try{invAutoCatAll(false);}catch(e){}
   const yi=document.getElementById('inv_ym');if(!yi.value)yi.value=INV_SEL_YM||curYm();if(INV_SEL_YM)invYmSet(INV_SEL_YM,false);
   const di=document.getElementById('ii_date');if(!di.value)di.value=todayStr();
@@ -33124,8 +33127,9 @@ function piRowMatch(r,v,e){
 function piPriceMonth(e,ym){if(String(e.k).indexOf('포스코|')!==0){const o=piPov()[ym+'|'+e.k];if(o!=null)return +o;}return piEntryPrice(e,ym);}   // 포스코 = 품목마스터 단가 시점만, 시중 = 월 수정 가능
 function piTabsRender(){
   const box=document.getElementById('piVendTabs');if(!box)return;
+  const dkBtn=`<button class="subtab${piSt.tab==='동국제강'?' active':''}" onclick="piTab('동국제강')" title="동국제강 내화물 일별 입고 — 내화물 원단위와 같은 데이터로 연동">🏭 동국제강</button>`;
   const names=['포스코'].concat(piVendorNames());
-  box.innerHTML=names.map(n=>`<button class="subtab${piSt.tab===n?' active':''}" onclick="piTab(this.dataset.n)" data-n="${esc(n)}">${n==='포스코'?'🏭 ':'🏢 '}${esc(n)}</button>`).join('')
+  box.innerHTML=dkBtn+names.map(n=>`<button class="subtab${piSt.tab===n?' active':''}" onclick="piTab(this.dataset.n)" data-n="${esc(n)}">${n==='포스코'?'🏭 ':'🏢 '}${esc(n)}</button>`).join('')
     +`<button class="subtab" onclick="piVendorAdd()" title="새 시중 업체 시트를 추가합니다">＋ 업체 추가</button>`
     +`<button class="subtab${piSt.tab==='__sum'?' active':''}" onclick="piTab('__sum')">📋 월별 요약 · 입고 내역</button>`;
 }
@@ -33141,12 +33145,41 @@ function piVendorDel(){
   if(!confirm(`'${v}' 업체 시트를 삭제할까요?\n(이미 입력한 입고 기록은 지워지지 않고 [월별 요약·입고 내역]에 남습니다)`))return;
   piW('dgrns_pi_vendors',piVendorNames().filter(x=>x!==v));piSt.tab='포스코';renderPoscoIn();
 }
+/* 2026-12-11: 동국제강 입고 탭 — 내화물 입고량 패널(#isp-inflow)을 판매현황으로 이동/복귀(같은 invInData 연동) */
+let __dkMoved=false;
+function salesDkMove(){
+  const inflow=document.getElementById('isp-inflow'),host=document.getElementById('pi_dkPanel');
+  if(!inflow||!host)return;
+  if(!__dkMoved){
+    let ph=document.getElementById('isp-inflow-ph');
+    if(!ph){ph=document.createElement('div');ph.id='isp-inflow-ph';ph.style.display='none';inflow.parentNode.insertBefore(ph,inflow);}
+    host.appendChild(inflow);__dkMoved=true;
+  }
+  inflow.classList.add('active');
+  try{const di=document.getElementById('ii_date');if(di&&!di.value)di.value=todayStr();
+      const g=document.getElementById('ii_grp');if(g&&g.options.length<=1)g.innerHTML='<option value="">전체 설비</option>'+INV_GRP_ORDER.map(x=>`<option>${esc(x)}</option>`).join('');}catch(e){}
+  try{renderInflow();}catch(e){}
+}
+function salesDkReturn(){
+  if(!__dkMoved)return;
+  const inflow=document.getElementById('isp-inflow'),ph=document.getElementById('isp-inflow-ph');
+  if(inflow&&ph&&ph.parentNode){ph.parentNode.insertBefore(inflow,ph);ph.remove();}
+  __dkMoved=false;
+  /* inv 화면의 활성 서브탭 상태로 정합화(두 패널 동시 표시 방지) */
+  try{const cur='isp-'+((typeof invSub!=='undefined'&&invSub)?invSub:'inflow');
+      document.querySelectorAll('#v-inv .subpanel').forEach(p=>p.classList.toggle('active',p.id===cur));}catch(e){}
+}
 function renderPoscoIn(){
   try{poscoImportBuiltinQ();}catch(e){}
   const el=document.getElementById('pi_date');if(el&&!el.value)el.value=todayStr();
   piTabsRender();
-  const sum=piSt.tab==='__sum',sp=document.getElementById('pi_sheetPanel'),mp=document.getElementById('pi_sumPanel');
-  if(sp)sp.classList.toggle('hidden',sum);if(mp)mp.classList.toggle('hidden',!sum);
+  const dk=piSt.tab==='동국제강',sum=piSt.tab==='__sum';
+  const sp=document.getElementById('pi_sheetPanel'),mp=document.getElementById('pi_sumPanel'),dp=document.getElementById('pi_dkPanel');
+  if(dk)salesDkMove();else salesDkReturn();
+  if(sp)sp.classList.toggle('hidden',sum||dk);
+  if(mp)mp.classList.toggle('hidden',!(sum&&!dk));
+  if(dp)dp.classList.toggle('hidden',!dk);
+  if(dk)return;
   if(sum)renderPoscoInSum();else piSheetRender();
 }
 function piCtNote(){
@@ -35147,10 +35180,10 @@ function wpCards(){
   const all=wpItems().filter(x=>(wpUi.year||'2026')==='all'||String(x.year)===String(wpUi.year||'2026'));
   const n=all.length,c=s=>all.filter(x=>x.status===s).length,done=c('완료'),over=all.filter(wpMonthOver).length;
   const cb=(l,v,u,hl,fs)=>`<div class="costbox${hl?' hl':''}" style="cursor:pointer" onclick="wpQuick('${fs||''}')"><div class="cb-lab">${l}</div><div class="cb-val">${v}<small> ${u}</small></div></div>`;
-  document.getElementById('wpCards').innerHTML=cb('전체 업무',n,'건',true,'')+cb('진행중',c('진행중'),'건',false,'진행중')+cb('완료',done,'건',false,'완료')+cb('보류·중단',c('보류')+c('중단'),'건',false,'')
+  document.getElementById('wpCards').innerHTML=cb('전체 업무',n,'건',true,'')+cb('진행중',c('진행중'),'건',false,'진행중')+cb('완료',done,'건',false,'완료')+cb('보류·중단',c('보류')+c('중단'),'건',false,'보류')
     +cb('완료율',n?(done/n*100).toFixed(1):'-','%',true,'')+cb('기한 경과(미완료)',over,'건',false,'open');
 }
-function wpQuick(s){if(s===''){return;}document.getElementById('wp_status').value=s;wpFilterChange();}
+function wpQuick(s){const el=document.getElementById('wp_status');if(!el)return;el.value=s;wpFilterChange();}
 const wpMm=(mm,i)=>(mm||'000000000000')[i]||'0';
 function wpMiniBars(it){
   const c=(WP_ST[it.status]||WP_ST['예정']).c;let h='<div style="display:flex;gap:1px">';
