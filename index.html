@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.09-3000">
+<meta name="app-build" content="2026.12.11-3200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -292,6 +292,8 @@
   #vacTbl thead th,#vacTbl tbody td,#attStatTbl thead th,#attStatTbl tbody td,#otMonthTbl thead th,#otMonthTbl tbody td,#fieldStaffTbl thead th,#fieldStaffTbl tbody td{vertical-align:middle;text-align:center}
   #attStatTbl tbody td:last-child{text-align:left}   /* 근태현황 비고 */
   #fieldStaffTbl tbody td:nth-child(6),#fieldStaffTbl tbody td:nth-child(7){text-align:left}  /* 담당업무·메모 */
+  /* 2026-12-09: 월별 실적관리 래들·턴디쉬 사용실적 표 센터 정렬 */
+  #mpLadleTbl th,#mpLadleTbl td,#mpLadleRepTbl th,#mpLadleRepTbl td,#mpTdTbl th,#mpTdTbl td{vertical-align:middle;text-align:center}
   /* 2026-09-30: 재고관리(신동내화·베수비우스) 표의 삭제(✕) 열도 같은 이유로 고정 */
   #stockTbl_sd thead th:last-child,#stockTbl_vs thead th:last-child{position:sticky;right:0;z-index:3;background:var(--head)}
   #stockTbl_sd tbody td:last-child,#stockTbl_vs tbody td:last-child{position:sticky;right:0;z-index:1;background:inherit;box-shadow:-2px 0 4px -2px rgba(0,0,0,.15)}
@@ -3313,7 +3315,6 @@ service cloud.firestore {
     <div class="tb-lanes" id="tbLanes"></div>
     <div class="subtabs" id="tbSubtabs">
       <button class="subtab active" data-sp="board" onclick="tbTab('board')">🗂️ 업무 보드</button>
-      <button class="subtab" data-sp="proj" onclick="tbTab('proj')">📂 프로젝트 현황</button>
       <button class="subtab" data-sp="people" onclick="tbTab('people')">👤 담당자별</button>
       <button class="subtab" data-sp="list" onclick="tbTab('list')">📋 전체 목록</button>
       <button class="subtab" data-sp="feed" onclick="tbTab('feed')">🕘 활동 기록</button>
@@ -3337,7 +3338,6 @@ service cloud.firestore {
       <button class="subtab active" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
       <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 업체·설비별</button>
       <button class="subtab" data-sp="xl" onclick="wpTab('xl')">📑 엑셀 양식</button>
-      <button class="subtab" data-sp="tl" onclick="wpTab('tl')">🗓️ 월별 타임테이블</button>
       <button class="subtab" data-sp="series" onclick="wpTab('series')">🔗 연속성·변경이력</button>
     </div>
     <div class="subpanel" id="wsp-xl"><div id="wpXlBox"></div></div>
