@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.11-3900">
+<meta name="app-build" content="2026.12.11-4000">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1844,13 +1844,13 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <div class="side-group">
     <div class="gh">제강 원가 관리</div>
     <div class="side-item" data-view="inv" onclick="nav('inv')"><span class="ic">📦</span>동국제강 내화물 원단위</div>
-    <div class="side-item" data-view="perf" onclick="nav('perf')"><span class="ic">📊</span>동국제강 실적현황</div>
+    <div class="side-item" data-view="perf" onclick="nav('perf')"><span class="ic">📊</span>동국제강 설비 현황</div>
     <div class="side-item" data-view="mperf" onclick="nav('mperf')"><span class="ic">🗓️</span>월별 실적관리</div>
     <div class="side-item" data-view="poscoin" onclick="nav('poscoin')"><span class="ic">🚚</span>판매현황(동국·포스코·시중 입고)</div>
   </div>
   <div class="side-group">
     <div class="gh">상품 재고관리</div>
-    <div class="side-item" data-view="stockall" onclick="nav('stockall')"><span class="ic">📦</span>재고관리</div>
+    <div class="side-item" data-view="stockall" onclick="nav('stockall')"><span class="ic">📦</span>상품재고관리</div>
   </div>
   <div class="side-group">
     <div class="gh">포스코 (Q코드 기준 통합)</div>
@@ -2232,7 +2232,6 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     <div class="subtabs" id="prodmToggle">
       <button class="subtab active" data-sub="dk" onclick="prodmTab('dk')">🧱 동국제강 <span class="pmCnt" id="pmCntDk"></span></button>
       <button class="subtab" data-sub="posco" onclick="prodmTab('posco')">🏭 포스코 <span class="pmCnt" id="pmCntPo"></span></button>
-      <button class="subtab" data-sub="all" onclick="prodmTab('all')">📋 전체 (고객사 구분)</button>
     </div>
     <div id="prodm-lk" class="hidden"><div id="lkBox" style="padding:2px 0"></div></div>
     <!-- 2026-10-12: 동국제강/포스코를 한 표에서 고객사 열로 구분해 보는 조회 전용 탭 -->
@@ -3406,8 +3405,8 @@ service cloud.firestore {
   <!-- ===== 내화물 원단위 (재고·원단위) ===== -->
   <section id="v-inv" class="hidden">
     <div class="subtabs" id="invSubtabs">
-      <button class="subtab active" data-sp="inflow" onclick="invTab('inflow')">📥 내화물 입고량</button>
-      <button class="subtab" data-sp="month" onclick="invTab('month')">📦 월별 원단위</button>
+      <!-- 2026-12-11: 내화물 입고량 입력은 판매현황(동국제강 탭)으로 일원화 — 여기선 탭 제거(패널 #isp-inflow는 연동용으로 DOM 유지) -->
+      <button class="subtab active" data-sp="month" onclick="invTab('month')">📦 월별 원단위</button>
       <button class="subtab" data-sp="stock" onclick="invTab('stock')">🧾 재고량(월말재고 입력)</button>
       <button class="subtab" data-sp="tot" onclick="invTab('tot')">🧮 전체원단위(엑셀 양식)</button>
       <button class="subtab" data-sp="det" onclick="invTab('det')">📤 내부 원단위 공유용</button>
@@ -3415,7 +3414,7 @@ service cloud.firestore {
       <button class="subtab" data-sp="master" onclick="invTab('master')">🏷️ 원단위 품명</button>
     </div>
     <!-- 내화물 입고량 (일별) -->
-    <div class="subpanel active" id="isp-inflow">
+    <div class="subpanel" id="isp-inflow">
       <div class="toolrow">
         <label style="font-size:12px;color:var(--muted)">입고일자</label>
         <input type="date" class="selbox" id="ii_date" onchange="renderInflow()">
@@ -3475,7 +3474,7 @@ service cloud.firestore {
       <div id="stk_banner"></div>
       <div class="stk-wrap" id="stk_wrap"></div>
     </div>
-    <div class="subpanel" id="isp-month">
+    <div class="subpanel active" id="isp-month">
       <div class="toolrow">
         <label style="font-size:12px;color:var(--muted)">기준월</label>
         <input type="month" class="selbox" id="inv_ym" onchange="renderInvMonth()" title="한 번 고르면 월별·재고량·전체원단위·내부 공유용 탭에 공통 적용(이 PC에 기억)">
@@ -11935,8 +11934,8 @@ const TOPNAV=[
  {ic:'🔥',lb:'설비·현장',it:['board','daylog','ladle','tundish','eaf','mperf']},
  {ic:'🧱',lb:'내화물 기준·재고',it:['prodm','bom','stockall']},
  {ic:'🧾',lb:'견적·영업',it:['qitems','quote','salesq','saleshist']},
- {ic:'💰',lb:'매출·실적',it:['salesperf','inv','perf','poscoin']},
- {ic:'📈',lb:'계획·보고',it:['bizplan','nextfc','dtkrpt']},
+ {ic:'💰',lb:'매출·실적',it:['poscoin','salesperf','nextfc','inv','perf']},
+ {ic:'📈',lb:'사업계획 및 월 실적자료 보고',it:['bizplan','dtkrpt']},
  {ic:'🧪',lb:'포스코 입찰(Q코드)',it:['poscoidb','pidbbid','pidbdw','pidbqa']},
  {ic:'👥',lb:'근태·결재',it:['attend','approve','emp','shift4','mypay']},
  {ic:'🦺',lb:'안전',it:['safetygear','safeedu','msds','edudoc']},
@@ -18956,7 +18955,7 @@ async function invXlApply(){
   invXlRender();
 }
 
-let invSub='inflow';
+let invSub='month';
 const INV_XL09_END=spGet('biz','INV_XL09_END',{});
 const INV_XL10_ITEMS=spGet('biz','INV_XL10_ITEMS',{});
 const INV_XL10_TOT={EAF:3630.23,LF:5554.10,CC:2179.70,tot:11364.02,det:{eaf:3652.24,ld:5560.04,td:2168.53,all:11380.81},prod:119910};
@@ -19355,7 +19354,7 @@ function initInv(){
   const yi=document.getElementById('inv_ym');if(!yi.value)yi.value=INV_SEL_YM||curYm();if(INV_SEL_YM)invYmSet(INV_SEL_YM,false);
   const di=document.getElementById('ii_date');if(!di.value)di.value=todayStr();
   ['inv_grp','ii_grp'].forEach(id=>{const gsel=document.getElementById(id);if(gsel.options.length<=1)gsel.innerHTML='<option value="">전체 설비</option>'+INV_GRP_ORDER.map(g=>`<option>${esc(g)}</option>`).join('');});
-  renderInflow();
+  invTab(invSub==='inflow'?'month':(invSub||'month'));
 }
 /* ---- 일별 입고량 ---- */
 function invInRec(code,ymd){return invInData.find(r=>r.code===code&&r.ymd===ymd);}
@@ -21273,6 +21272,7 @@ let poscoBaseFocus=null;
 // 2026-09-29: "내화물 품목마스터" 화면 안의 탭(동국제강/포스코)으로 통합 — 기본은 동국제강.
 let prodmSub='dk';
 function prodmTab(sub){
+  if(sub==='all')sub='dk';
   prodmSub=sub;
   const dk=document.getElementById('prodm-dk'),pb=document.getElementById('v-poscobase'),al=document.getElementById('prodm-all'),lkd=document.getElementById('prodm-lk');
   if(lkd)lkd.classList.toggle('hidden',sub!=='lk');
@@ -33166,7 +33166,7 @@ function salesDkReturn(){
   if(inflow&&ph&&ph.parentNode){ph.parentNode.insertBefore(inflow,ph);ph.remove();}
   __dkMoved=false;
   /* inv 화면의 활성 서브탭 상태로 정합화(두 패널 동시 표시 방지) */
-  try{const cur='isp-'+((typeof invSub!=='undefined'&&invSub)?invSub:'inflow');
+  try{let s=(typeof invSub!=='undefined'&&invSub)?invSub:'month';if(s==='inflow')s='month';const cur='isp-'+s;
       document.querySelectorAll('#v-inv .subpanel').forEach(p=>p.classList.toggle('active',p.id===cur));}catch(e){}
 }
 function renderPoscoIn(){
