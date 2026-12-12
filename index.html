@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.11-4000">
+<meta name="app-build" content="2026.12.12-4100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1838,7 +1838,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
        대신 [내화물 품목마스터] 화면 상단에 동국제강/포스코 전환 탭을 두어 같은 화면 안에서 오간다(아래 v-prodm 참조). -->
   <div class="side-group">
     <div class="gh">내화물 기준정보</div>
-    <div class="side-item" data-view="prodm" onclick="nav('prodm')"><span class="ic">📦</span>내화물 품목마스터</div>
+    <div class="side-item" data-view="prodm" onclick="nav('prodm')"><span class="ic">📦</span>거래처 품명단가</div>
     <div class="side-item" data-view="bom" onclick="nav('bom')"><span class="ic">🧱</span>내화물 축조물량표</div>
   </div>
   <div class="side-group">
@@ -1846,11 +1846,11 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     <div class="side-item" data-view="inv" onclick="nav('inv')"><span class="ic">📦</span>동국제강 내화물 원단위</div>
     <div class="side-item" data-view="perf" onclick="nav('perf')"><span class="ic">📊</span>동국제강 설비 현황</div>
     <div class="side-item" data-view="mperf" onclick="nav('mperf')"><span class="ic">🗓️</span>월별 실적관리</div>
-    <div class="side-item" data-view="poscoin" onclick="nav('poscoin')"><span class="ic">🚚</span>판매현황(동국·포스코·시중 입고)</div>
+    <div class="side-item" data-view="poscoin" onclick="nav('poscoin')"><span class="ic">🚚</span>거래처 판매 현황</div>
   </div>
   <div class="side-group">
     <div class="gh">상품 재고관리</div>
-    <div class="side-item" data-view="stockall" onclick="nav('stockall')"><span class="ic">📦</span>상품재고관리</div>
+    <div class="side-item" data-view="stockall" onclick="nav('stockall')"><span class="ic">📦</span>상품 재고</div>
   </div>
   <div class="side-group">
     <div class="gh">포스코 (Q코드 기준 통합)</div>
@@ -11930,14 +11930,13 @@ function closeViewTab(v){
    it 배열: 화면 id 또는 'act:동작'. 사이드바에 있으나 여기 없는 항목은 ⚙ 데이터 아래쪽에 자동 추가. */
 const TOPNAV=[
  {ic:'🏠',lb:'홈',it:['home']},
- {ic:'🤝',lb:'팀 업무',it:['tboard','fieldwork','workprog']},
- {ic:'🔥',lb:'설비·현장',it:['board','daylog','ladle','tundish','eaf','mperf']},
+ {ic:'🤝',lb:'포항사업소 업무',it:['tboard','fieldwork','workprog']},
+ {ic:'🔥',lb:'동국제강 설비 수명 현황',it:['board','daylog','ladle','tundish','eaf','mperf']},
  {ic:'🧱',lb:'내화물 기준·재고',it:['prodm','bom','stockall']},
- {ic:'🧾',lb:'견적·영업',it:['qitems','quote','salesq','saleshist']},
+ {ic:'🧾',lb:'견적 검토·입찰 결과',it:['qitems','quote','salesq','saleshist','poscoidb','pidbbid','pidbdw','pidbqa']},
  {ic:'💰',lb:'매출·실적',it:['poscoin','salesperf','nextfc','inv','perf']},
- {ic:'📈',lb:'사업계획 및 월 실적자료 보고',it:['bizplan','dtkrpt']},
- {ic:'🧪',lb:'포스코 입찰(Q코드)',it:['poscoidb','pidbbid','pidbdw','pidbqa']},
- {ic:'👥',lb:'근태·결재',it:['attend','approve','emp','shift4','mypay']},
+ {ic:'📈',lb:'사업계획 및 월 실적자료',it:['bizplan','dtkrpt']},
+ {ic:'👥',lb:'포항사업소 근태/결재',it:['attend','approve','emp','shift4','mypay']},
  {ic:'🦺',lb:'안전',it:['safetygear','safeedu','msds','edudoc']},
  {ic:'🏢',lb:'인천사업소',it:['icattend','icapprove','icemp','icmypay']},
  {ic:'🛡',lb:'관리자',it:['permadm']},
@@ -33088,7 +33087,7 @@ function renderPoscoInSum(){
    · 탭: 🏭 포스코 | 시중 업체별(페럼인프라·우림엔지니어링 …, ＋업체 추가) | 📋 월별 요약·내역
    · 품목이 미리 펼쳐져 있고 "해당일 입고"만 입력 → 월 누적·금액·중량 자동. 저장은 기존 입고 기록(piData)과 같은 저장소라
      판매실적분석(po1/po2/rt)·사업계획 비교에 그대로 연동된다.  단가는 그 달만 수정(노랑)·↺ 복원. */
-let piSt={tab:'포스코',q:'',only:false,grp:'',add:false,ents:[]};
+let piSt={tab:'동국제강',q:'',only:false,grp:'',add:false,ents:[]};
 function piJ(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function piW(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}try{nfClear();}catch(e){}try{flashSave();}catch(e){}}
 function piCustomAll(){return piJ('dgrns_pi_items',{});}
