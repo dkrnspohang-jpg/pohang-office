@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.12-4100">
+<meta name="app-build" content="2026.12.12-4200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
     font-size:14px;line-height:1.45;display:flex;}
   h1,h2,h3{margin:0;font-weight:700}
   /* ===== Sidebar ===== */
-  .sidebar{width:240px;min-width:240px;background:var(--side);color:var(--side-ink);height:100vh;
+  .sidebar{width:276px;min-width:276px;background:var(--side);color:var(--side-ink);height:100vh;
     position:sticky;top:0;display:flex;flex-direction:column;overflow-y:auto;border-right:1px solid var(--line);
     box-shadow:2px 0 10px rgba(37,99,235,.05)}
   .side-brand{padding:16px 18px 14px;margin-bottom:2px}
@@ -156,7 +156,7 @@
   #sidenav{display:none}
   @media screen and (min-width:1201px){
     body.nav-side:not(.mv):not(.start) .sidebar{display:none!important}
-    body.nav-side:not(.mv):not(.start) #sidenav{display:flex;flex-direction:column;width:236px;min-width:236px;height:100vh;position:sticky;top:0;overflow-y:auto;
+    body.nav-side:not(.mv):not(.start) #sidenav{display:flex;flex-direction:column;width:276px;min-width:276px;height:100vh;position:sticky;top:0;overflow-y:auto;
       background:var(--side);color:var(--side-ink);border-right:1px solid var(--line);box-shadow:2px 0 10px rgba(37,99,235,.05);z-index:130}
     body.nav-side.sn-hide:not(.mv):not(.start) #sidenav{display:none}
   }
@@ -167,7 +167,7 @@
   #sidenav .sn-body{padding:10px 10px 6px;display:flex;flex-direction:column;flex:1 1 auto}
   #sidenav .sn-g{margin-bottom:2px}
   #sidenav .sn-g.bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:6px}
-  #sidenav .sn-gh{display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:700;text-align:left;border-radius:8px;cursor:pointer}
+  #sidenav .sn-gh{display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border:0;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:700;text-align:left;border-radius:8px;cursor:pointer;white-space:nowrap}
   #sidenav .sn-gh:hover{background:var(--sidehover,#eaf2ff);color:var(--accent)}
   #sidenav .sn-g.open>.sn-gh{background:var(--sidehover,#eaf2ff);color:var(--accent)}
   #sidenav .sn-g.on>.sn-gh{background:linear-gradient(135deg,var(--sideactive1,#2563eb),var(--sideactive2,#3b82f6));color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.28)}
