@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.13-4400">
+<meta name="app-build" content="2026.12.13-4500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1839,7 +1839,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <div class="side-group">
     <div class="gh">내화물 기준정보</div>
     <div class="side-item" data-view="prodm" onclick="nav('prodm')"><span class="ic">📦</span>거래처 품명단가</div>
-    <div class="side-item" data-view="bom" onclick="nav('bom')"><span class="ic">🧱</span>내화물 축조물량표</div>
+    <div class="side-item" data-view="bom" onclick="nav('bom')"><span class="ic">🧱</span>설비별 축조 물량 기준</div>
   </div>
   <div class="side-group">
     <div class="gh">제강 원가 관리</div>
@@ -3359,9 +3359,9 @@ service cloud.firestore {
   <section id="v-saleshist" class="hidden"><div id="sl_h_root"></div></section>
   <section id="v-fieldwork" class="hidden">
     <div class="subtabs" id="fieldSubtabs">
+      <button class="subtab adm-only" data-sp="staff" onclick="fieldTab('staff')">👥 담당자</button>
       <button class="subtab active" data-sp="company" onclick="fieldTab('company')">🏢 업체별</button>
       <button class="subtab" data-sp="hist" onclick="fieldTab('hist')">🗂️ 외근 히스토리 · 이슈/후속사항</button>
-      <button class="subtab adm-only" data-sp="staff" onclick="fieldTab('staff')">👥 담당자</button>
     </div>
     <div class="cards" id="fieldCards"></div>
     <div class="subpanel active" id="fsp-company">
@@ -11930,13 +11930,13 @@ function closeViewTab(v){
    it 배열: 화면 id 또는 'act:동작'. 사이드바에 있으나 여기 없는 항목은 ⚙ 데이터 아래쪽에 자동 추가. */
 const TOPNAV=[
  {ic:'🏠',lb:'홈',it:['home']},
- {ic:'🤝',lb:'포항사업소 업무',it:['tboard','fieldwork','workprog']},
+ {ic:'🤝',lb:'포항사업소 업무',it:['tboard','workprog','fieldwork']},
  {ic:'🔥',lb:'동국제강 설비 수명 현황',it:['board','daylog','ladle','tundish','eaf','mperf']},
  {ic:'🧱',lb:'내화물 기준·재고',it:['prodm','bom','stockall']},
- {ic:'🧾',lb:'견적·영업',it:['qitems','quote','salesq','saleshist']},
  {ic:'💰',lb:'매출·실적',it:['poscoin','salesperf','nextfc','inv','perf']},
  {ic:'📈',lb:'사업계획 및 월 실적자료',it:['bizplan','dtkrpt']},
  {ic:'🧪',lb:'포스코 입찰 및 입찰 결과',it:['poscoidb','pidbbid','pidbdw','pidbqa']},
+ {ic:'🧾',lb:'견적서 생성',it:['qitems','quote','salesq','saleshist']},
  {ic:'👥',lb:'포항사업소 근태/결재',it:['attend','approve','emp','shift4','mypay']},
  {ic:'🦺',lb:'안전',it:['safetygear','safeedu','msds','edudoc']},
  {ic:'🏢',lb:'인천사업소',it:['icattend','icapprove','icemp','icmypay']},
@@ -12171,7 +12171,7 @@ function nav(v){
   if(v==='report')initReport();
   if(v==='stocksd')initStock('신동내화');
   if(v==='stockvs')initStock('베수비우스');
-  if(v==='stockall'){var _sp='sd';try{_sp=localStorage.getItem('dgrns_stockTab')||'sd';}catch(e){}stockTab(_sp);}
+  if(v==='stockall'){stockTab('sd');}
   if(v==='poscononsup')pnInit();
   if(PIDB_VMAP[v]){pidbTabApply(PIDB_VMAP[v]);pidbInit();}
   if(v==='poscoinfo')pinfoInit();
@@ -46188,7 +46188,7 @@ function vwPanelRender(){
 var SUB_REG={
  ladle:{box:['ladleSubtabs'],fn:'ladleTab'}, tundish:{box:['tundishSubtabs'],fn:'tundishTab'}, eaf:{box:['eafSubtabs'],fn:'eafTab'},
  mperf:{box:['mperfSubtabs'],fn:'mperfTab'}, inv:{box:['invSubtabs'],fn:'invTab'}, attend:{box:['attendSubtabs'],fn:'attendTab'},
- workprog:{box:['wpSubtabs'],fn:'wpTab'}, fieldwork:{box:['fieldSubtabs'],fn:'fieldTab'}, posco:{box:['poscoSubtabs'],fn:'poscoTab'},
+ workprog:{box:['wpSubtabs'],fn:'wpTab'}, posco:{box:['poscoSubtabs'],fn:'poscoTab'},
  poscononsup:{box:['pnTabs'],fn:'pnTab'}, poscodoc:{box:['pdTabs'],fn:'pdTab'}, poscoinfo:{box:['pinfoSubtabs'],fn:'pinfoTab'}, poscoprep:{box:['prepSubtabs'],fn:'prepTab'}, salesperf:{box:['spTabs'],fn:'spTab'}, dtkrpt:{box:['dtkTabs'],fn:'dtkTab'},
  bizplan:{box:['bizplanToggle','bizplanMore'],fn:'bizplanTab'}, prodm:{box:['prodmToggle'],fn:'prodmTab'}, safetygear:{box:['sgToggle'],fn:'sgTab'}
 };
