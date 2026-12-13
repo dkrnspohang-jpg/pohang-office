@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.13-4500">
+<meta name="app-build" content="2026.12.13-4700">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1903,9 +1903,9 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
        포스코·시중은 화면 틀만 만들어 둠(사용자 지시: "포스코랑 시중은 구현만 해놓고 동국제강 먼저"). -->
   <div class="side-group">
     <div class="gh">견적서</div>
-    <div class="side-item" data-view="qitems" onclick="nav('qitems')"><span class="ic">🧮</span>견적 품목·제조원가</div>
+    
     <div class="side-item" data-view="quote" onclick="nav('quote')"><span class="ic">📑</span>견적검토·견적서</div>
-    <div class="side-item" data-view="salesq" onclick="nav('salesq')"><span class="ic">🧾</span>견적서 제출</div>
+    
     <div class="side-item" data-view="saleshist" onclick="nav('saleshist')"><span class="ic">🗂️</span>견적 이력 (업체별·제품별)</div>
     <div class="side-item" data-view="fieldwork" onclick="nav('fieldwork')"><span class="ic">📋</span>외근업무</div>
   </div>
@@ -3356,7 +3356,11 @@ service cloud.firestore {
   </section>
   <section id="v-salesfw" class="hidden"><div id="sl_fw_root"></div></section>
   <section id="v-salesq" class="hidden"><div id="sl_q_root"></div></section>
-  <section id="v-saleshist" class="hidden"><div id="sl_h_root"></div></section>
+  <section id="v-saleshist" class="hidden">
+    <div class="subtabs" id="histSubtabs"><button class="subtab active" data-sp="hist" onclick="shTab('hist')">🗂️ 견적 이력</button><button class="subtab" data-sp="cost" onclick="shTab('cost')">📊 견적 품목·제조원가</button></div>
+    <div id="sh_histPanel"><div id="sl_h_root"></div></div>
+    <div id="sh_costHost" class="hidden"></div>
+  </section>
   <section id="v-fieldwork" class="hidden">
     <div class="subtabs" id="fieldSubtabs">
       <button class="subtab adm-only" data-sp="staff" onclick="fieldTab('staff')">👥 담당자</button>
@@ -3378,7 +3382,7 @@ service cloud.firestore {
         <select class="selbox" id="f_cat" onchange="renderFieldHist()"><option value="">전체 구분</option><option value="구매">구매</option><option value="노재">노재</option></select>
         <select class="selbox" id="f_equip" onchange="renderFieldHist()"><option value="">노재-전체 설비</option></select>
         <select class="selbox" id="f_year" onchange="renderFieldHist()"><option value="">전체 연도</option></select>
-        <select class="selbox" id="f_view" onchange="renderFieldHist()"><option value="date">날짜순 보기</option><option value="grp">구분·설비별 보기</option></select>
+        <select class="selbox" id="f_view" onchange="renderFieldHist()"><option value="cust">업체별 보기</option><option value="date">날짜순 보기</option><option value="grp">구분·설비별 보기</option></select>
         <button class="btn sm" onclick="fieldOpenAll(true)">모두 펼치기</button><button class="btn sm" onclick="fieldOpenAll(false)">모두 접기</button>
         <span class="spacer"></span><span style="font-size:12px;color:var(--muted)" id="f_count"></span>
       </div>
@@ -4084,8 +4088,8 @@ service cloud.firestore {
     </div>
     <div id="pi_form"></div>
     <div class="cards" id="pi_cards"></div>
-    <div class="subhead">월별 요약 <span class="hint">구분(포스코/시중)별 입고 중량·금액</span></div>
-    <div class="tablewrap"><table class="bomtbl" style="min-width:0"><thead><tr><th>월</th><th class="n">포스코 중량(kg)</th><th class="n">포스코 금액(원)</th><th class="n">시중 중량(kg)</th><th class="n">시중 금액(원)</th><th class="n">합계 금액(원)</th></tr></thead><tbody id="pi_sum"></tbody></table></div>
+    <div class="subhead">월별 요약 <span class="hint">구분(동국제강·포스코·시중)별 입고 중량·금액 — 전체 조회</span></div>
+    <div class="tablewrap"><table class="bomtbl" style="min-width:0"><thead><tr><th>월</th><th class="n">동국제강 중량(kg)</th><th class="n">동국제강 금액(원)</th><th class="n">포스코 중량(kg)</th><th class="n">포스코 금액(원)</th><th class="n">시중 중량(kg)</th><th class="n">시중 금액(원)</th><th class="n">합계 금액(원)</th></tr></thead><tbody id="pi_sum"></tbody></table></div>
     <div class="subhead">입고 내역 <span class="hint">입력 즉시 저장 · 수정/삭제 가능</span></div>
     <div class="tablewrap"><table class="bomtbl"><thead><tr><th>입고일</th><th>구분</th><th>분류</th><th>Q코드</th><th>설비</th><th>품명</th><th>업체/납품처</th><th class="n">수량</th><th>단위</th><th class="n">단가(원)</th><th class="n">금액(원)</th><th>비고</th><th style="width:96px">관리</th></tr></thead><tbody id="pi_body"></tbody></table></div>
     </div>
@@ -4307,6 +4311,8 @@ service cloud.firestore {
   </section>
 
   <section id="v-quote" class="hidden">
+    <div class="subtabs" id="quoteSubtabs"><button class="subtab active" data-sp="make" onclick="qTab('make')">📝 견적검토·견적서</button><button class="subtab" data-sp="submit" onclick="qTab('submit')">📤 견적서 제출</button></div>
+    <div id="q_makePanel">
     <div class="formbar">
       <h3>견적 기본정보 <span style="font-weight:500;color:var(--muted);font-size:11.5px">(견적검토서·견적서 양식은 업로드된 엑셀 양식 그대로 출력)</span></h3>
       <div class="frow">
@@ -4372,6 +4378,8 @@ service cloud.firestore {
       <thead><tr><th>일자</th><th>고객사</th><th>견적명</th><th>제출 품목수</th><th>견적금액</th><th>총 영업이익</th><th>상태</th><th style="width:170px">관리</th></tr></thead>
       <tbody id="savedQuotes"></tbody>
     </table></div>
+    </div>
+    <div id="q_submitHost" class="hidden"></div>
   </section>
   <section id="v-qitems" class="hidden"><div id="qi_root"></div></section>
 
@@ -11936,7 +11944,7 @@ const TOPNAV=[
  {ic:'💰',lb:'매출·실적',it:['poscoin','salesperf','nextfc','inv','perf']},
  {ic:'📈',lb:'사업계획 및 월 실적자료',it:['bizplan','dtkrpt']},
  {ic:'🧪',lb:'포스코 입찰 및 입찰 결과',it:['poscoidb','pidbbid','pidbdw','pidbqa']},
- {ic:'🧾',lb:'견적서 생성',it:['qitems','quote','salesq','saleshist']},
+ {ic:'🧾',lb:'견적서 생성',it:['quote','saleshist']},
  {ic:'👥',lb:'포항사업소 근태/결재',it:['attend','approve','emp','shift4','mypay']},
  {ic:'🦺',lb:'안전',it:['safetygear','safeedu','msds','edudoc']},
  {ic:'🏢',lb:'인천사업소',it:['icattend','icapprove','icemp','icmypay']},
@@ -12109,8 +12117,20 @@ function toggleSidebarCollapse(){
   try{localStorage.setItem(side?'dgrns_sidenav_hide':'dgrns_side_collapsed',on?'1':'0');}catch(e){}
   syncSideCollapseBtn();
 }
+/* 2026-12-13: 견적 통합 탭 — 견적서 제출(v-salesq)·제조원가(v-qitems)를 견적검토/견적이력 하위 탭으로 이동·복귀 */
+let qTabSel='make',shSub='hist',__qMoved=false,__shMoved=false;
+function qReturnSalesq(){if(!__qMoved)return;const sq=document.getElementById('v-salesq'),ph=document.getElementById('v-salesq-ph');if(sq&&ph&&ph.parentNode){ph.parentNode.insertBefore(sq,ph);ph.remove();sq.classList.add('hidden');}__qMoved=false;}
+function qTab(sp){qTabSel=sp;document.querySelectorAll('#quoteSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));const mk=document.getElementById('q_makePanel'),host=document.getElementById('q_submitHost'),sq=document.getElementById('v-salesq');
+  if(sp==='submit'){if(sq&&host&&!__qMoved){let ph=document.getElementById('v-salesq-ph');if(!ph){ph=document.createElement('div');ph.id='v-salesq-ph';ph.style.display='none';sq.parentNode.insertBefore(ph,sq);}host.appendChild(sq);__qMoved=true;}if(sq)sq.classList.remove('hidden');if(mk)mk.classList.add('hidden');if(host)host.classList.remove('hidden');try{slInit('salesq');}catch(e){}}
+  else{qReturnSalesq();if(mk)mk.classList.remove('hidden');if(host)host.classList.add('hidden');}}
+function shReturnQitems(){if(!__shMoved)return;const qi=document.getElementById('v-qitems'),ph=document.getElementById('v-qitems-ph');if(qi&&ph&&ph.parentNode){ph.parentNode.insertBefore(qi,ph);ph.remove();qi.classList.add('hidden');}__shMoved=false;}
+function shTab(sp){shSub=sp;document.querySelectorAll('#histSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));const hp=document.getElementById('sh_histPanel'),host=document.getElementById('sh_costHost'),qi=document.getElementById('v-qitems');
+  if(sp==='cost'){if(qi&&host&&!__shMoved){let ph=document.getElementById('v-qitems-ph');if(!ph){ph=document.createElement('div');ph.id='v-qitems-ph';ph.style.display='none';qi.parentNode.insertBefore(ph,qi);}host.appendChild(qi);__shMoved=true;}if(qi)qi.classList.remove('hidden');if(hp)hp.classList.add('hidden');if(host)host.classList.remove('hidden');try{qiInit();}catch(e){}}
+  else{shReturnQitems();if(hp)hp.classList.remove('hidden');if(host)host.classList.add('hidden');}}
 function nav(v){
   closePcMenu();
+  if(v==='salesq'){nav('quote');try{qTab('submit');}catch(e){}return;}
+  if(v==='qitems'){nav('saleshist');try{shTab('cost');}catch(e){}return;}
   if(v==='__landing'){if(typeof vwAllOn==='function'&&vwAllOn()){vwLanding();return;}v=(typeof defaultView==='function'&&defaultView()!=='__landing')?defaultView():'home';}
   {const L=document.getElementById('vwLanding');if(L)L.hidden=true;}
   if(v==='report'){nav('dtkrpt');try{dtkTab('pu');}catch(e){}return;}   // 2026-10-09: 보고서 자동생성 → 영업판매 > 월말 보고자료 ① 탭
@@ -12140,7 +12160,7 @@ function nav(v){
   if(v==='eaf')renderEaf();
   if(v==='daylog')dlRender();
   if(v==='monthly')renderMonthly();
-  if(v==='quote'){ qiLoad(); if(!quoteInit){quoteInit=true;newQuote();}else renderQuoteItems(); renderSavedQuotes(); qiHistLoad().then(()=>{if(curView==='quote')renderQuoteItems();}); }
+  if(v==='quote'){ qiLoad(); if(!quoteInit){quoteInit=true;newQuote();}else renderQuoteItems(); renderSavedQuotes(); qiHistLoad().then(()=>{if(curView==='quote')renderQuoteItems();}); try{qTab('make');}catch(e){} }
   if(v==='qitems')qiInit();
   if(v==='posco')initPosco();
   if(v==='inv')initInv();
@@ -12148,6 +12168,7 @@ function nav(v){
   if(v==='news')initNews();
   if(v==='fieldwork')initField();
   if(v==='salesfw'||v==='salesq'||v==='saleshist')slInit(v);
+  if(v==='saleshist'){try{shTab('hist');}catch(e){}}
   if(v==='workprog')wpInit();
   if(v==='tboard')tbInit();
   if(v==='prodm')prodmTab(prodmSub||'dk'); // 2026-10-12: 다른 메뉴에 갔다가 돌아와도 보던 탭(동국제강/포스코/전체) 유지
@@ -20617,9 +20638,15 @@ function renderFieldHist(){
   const rows=fieldRows();
   document.getElementById('f_count').textContent=rows.length+' 건';
   try{document.getElementById('fieldIssueStrip').innerHTML=fieldIssueStrip();}catch(e){}
-  const view=(document.getElementById('f_view')||{}).value||'date';
+  const view=(document.getElementById('f_view')||{}).value||'cust';
   let html='';
-  if(view==='date'){html=rows.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(fieldCardHtml).join('');}
+  if(view==='cust'){
+    const map={};rows.forEach(r=>{const nm=fieldCompanyName(r.cu);(map[nm]=map[nm]||[]).push(r);});
+    Object.keys(map).sort((a,b)=>map[b].length-map[a].length||a.localeCompare(b)).forEach(nm=>{
+      html+=fieldGroupHtml('🏢 '+nm,'#2563eb',map[nm].slice().sort((a,b)=>b.d.localeCompare(a.d)));
+    });
+  }
+  else if(view==='date'){html=rows.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(fieldCardHtml).join('');}
   else{
     const buy=rows.filter(r=>fieldCats(r).includes('구매'));
     const furn=rows.filter(r=>fieldCats(r).includes('노재'));
@@ -33064,6 +33091,7 @@ function piRows(){
   return piData.filter(r=>(!dv||r.div===dv)&&(!y||String(r.date).slice(0,4)===y)&&(!m||String(r.date).slice(5,7)===m)
     &&(!q||((r.name||'')+' '+(r.vendor||'')+' '+(r.note||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
 }
+function piDkMonth(ym){let kg=0,amt=0;try{(INV_MASTER||[]).forEach(m=>{const q=invIn(m.c,ym)||0;if(!q)return;const pr=invPriceAt(m.c,ym)||0;amt+=q*pr;const u=(invItem(m.c).u||'').toLowerCase();if(u==='kg')kg+=q;});}catch(e){}return {kg:Math.round(kg),amt:Math.round(amt)};}
 function renderPoscoInSum(){
   piData=piLoad();
   const ys=[...new Set(piData.map(r=>String(r.date).slice(0,4)).concat([todayStr().slice(0,4)]))].sort().reverse();
@@ -33074,11 +33102,13 @@ function renderPoscoInSum(){
   const sum=(arr,d)=>arr.filter(r=>r.div===d).reduce((a,r)=>{a.kg+=piKg(r);a.amt+=piAmount(r);return a;},{kg:0,amt:0});
   const P=sum(rows,'포스코'),S=sum(rows,'시중');
   document.getElementById('pi_count').textContent=rows.length+'건';
-  document.getElementById('pi_cards').innerHTML=card('포스코 입고금액',(P.amt/1e6).toFixed(1),'백만원')+card('포스코 입고중량',Math.round(P.kg).toLocaleString(),'kg')+card('시중 입고금액',(S.amt/1e6).toFixed(1),'백만원')+card('시중 입고중량',Math.round(S.kg).toLocaleString(),'kg')+card('합계 입고금액',((P.amt+S.amt)/1e6).toFixed(1),'백만원');
+  const dkY={kg:0,amt:0};
+  const dkByMonth=Array.from({length:12},(_,i)=>{const d=piDkMonth(yr+'-'+String(i+1).padStart(2,'0'));dkY.kg+=d.kg;dkY.amt+=d.amt;return d;});
+  document.getElementById('pi_cards').innerHTML=card('동국제강 입고금액',(dkY.amt/1e6).toFixed(1),'백만원')+card('포스코 입고금액',(P.amt/1e6).toFixed(1),'백만원')+card('시중 입고금액',(S.amt/1e6).toFixed(1),'백만원')+card('합계 입고금액',((dkY.amt+P.amt+S.amt)/1e6).toFixed(1),'백만원');
   const base=piData.filter(r=>String(r.date).slice(0,4)===yr&&(!((document.getElementById('pi_div')||{}).value)||r.div===document.getElementById('pi_div').value));
   document.getElementById('pi_sum').innerHTML=Array.from({length:12},(_,i)=>{const mm=String(i+1).padStart(2,'0'),a=base.filter(r=>String(r.date).slice(5,7)===mm);
-    const p=sum(a,'포스코'),s2=sum(a,'시중');return `<tr><td><b>${i+1}월</b></td><td class="n">${p.kg?Math.round(p.kg).toLocaleString():'-'}</td><td class="n">${p.amt?wON(p.amt):'-'}</td><td class="n">${s2.kg?Math.round(s2.kg).toLocaleString():'-'}</td><td class="n">${s2.amt?wON(s2.amt):'-'}</td><td class="n"><b>${(p.amt+s2.amt)?wON(p.amt+s2.amt):'-'}</b></td></tr>`;}).join('')
-    +`<tr style="background:#f1f5f9;font-weight:800"><td>${yr}년 합계</td><td class="n">${Math.round(sum(base,'포스코').kg).toLocaleString()}</td><td class="n">${wON(sum(base,'포스코').amt)}</td><td class="n">${Math.round(sum(base,'시중').kg).toLocaleString()}</td><td class="n">${wON(sum(base,'시중').amt)}</td><td class="n">${wON(sum(base,'포스코').amt+sum(base,'시중').amt)}</td></tr>`;
+    const p=sum(a,'포스코'),s2=sum(a,'시중'),dk=dkByMonth[i];const tot=p.amt+s2.amt+dk.amt;return `<tr><td><b>${i+1}월</b></td><td class="n">${dk.kg?dk.kg.toLocaleString():'-'}</td><td class="n">${dk.amt?wON(dk.amt):'-'}</td><td class="n">${p.kg?Math.round(p.kg).toLocaleString():'-'}</td><td class="n">${p.amt?wON(p.amt):'-'}</td><td class="n">${s2.kg?Math.round(s2.kg).toLocaleString():'-'}</td><td class="n">${s2.amt?wON(s2.amt):'-'}</td><td class="n"><b>${tot?wON(tot):'-'}</b></td></tr>`;}).join('')
+    +`<tr style="background:#f1f5f9;font-weight:800"><td>${yr}년 합계</td><td class="n">${dkY.kg.toLocaleString()}</td><td class="n">${wON(dkY.amt)}</td><td class="n">${Math.round(sum(base,'포스코').kg).toLocaleString()}</td><td class="n">${wON(sum(base,'포스코').amt)}</td><td class="n">${Math.round(sum(base,'시중').kg).toLocaleString()}</td><td class="n">${wON(sum(base,'시중').amt)}</td><td class="n">${wON(dkY.amt+sum(base,'포스코').amt+sum(base,'시중').amt)}</td></tr>`;
   document.getElementById('pi_body').innerHTML=rows.map(r=>`<tr><td style="white-space:nowrap">${esc(r.date)}</td><td><span class="tag" style="font-size:10.5px;background:${r.div==='포스코'?'#dbeafe':'#fef3c7'};color:${r.div==='포스코'?'#1d4ed8':'#92400e'}">${esc(r.div)}</span></td><td style="font-size:11.5px">${r.div==='포스코'?(piGrp(r)==='기존'?'기존':'신규'):'-'}</td><td style="font-size:11px;font-family:monospace">${esc(r.code||'')}</td><td>${esc(r.cat||'')}</td><td>${esc(r.name)}</td><td>${esc(r.vendor||'')}</td><td class="n">${(+r.qty||0).toLocaleString()}</td><td>${r.unit==='ea'?'개':'kg'}</td><td class="n">${r.price?wON(r.price):'-'}</td><td class="n"><b>${wON(piAmount(r))}</b></td><td style="font-size:11.5px">${esc(r.note||'')}</td>
     <td style="white-space:nowrap"><button class="btn sm" onclick="piOpen('${r.id}')">수정</button> <button class="btn sm danger del-rec" onclick="piDel('${r.id}')">삭제</button></td></tr>`).join('')
     ||'<tr><td colspan="13"><div class="empty">입고 기록이 없습니다. [＋ 입고 추가]로 포스코·시중 입고 실적을 입력하세요.</div></td></tr>';
