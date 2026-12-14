@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.14-5200">
+<meta name="app-build" content="2026.12.14-5500">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4186,23 +4186,23 @@ service cloud.firestore {
 
     <div id="bpVerLegend" class="bp-legend"></div>
     <div class="subtabs" id="bizplanToggle">
-      <button class="subtab" data-sub="price" onclick="bizplanTab('price')" title="전체 품목 단가 조정률과 제외 품목(−10~+10%)을 설정합니다">💲 단가 설정</button>
       <button class="subtab active" data-sub="drive" onclick="bizplanTab('drive')">🧭 기초 입력</button>
-      <button class="subtab" data-sub="summary" onclick="bizplanTab('summary')">📋 요약</button>
-      <button class="subtab" data-sub="dk" onclick="bizplanTab('dk')">🧱 품목(수량·금액)</button>
-      <button class="subtab" data-sub="compare" onclick="bizplanTab('compare')">⚖ 계획 vs 실적</button>
-      <button class="subtab" id="bizplanMoreBtn" onclick="bizplanMoreToggle()" title="월판매계획·제강생산량·기준 보수계획·제강가동일수·업체별·포스코·시중·예상실적·실적 시트">⋯ 상세 시트 ▾</button>
+      <button class="subtab" data-sub="actual" onclick="bizplanTab('actual')">① 전년 실적</button>
+      <button class="subtab" data-sub="fc" onclick="bizplanTab('fc')">① 전년 예상실적</button>
+      <button class="subtab" data-sub="prod" onclick="bizplanTab('prod')">② 차년 생산계획</button>
+      <button class="subtab" data-sub="sched" onclick="bizplanTab('sched')">③ 차년 보수계획</button>
+      <button class="subtab" data-sub="dk" onclick="bizplanTab('dk')">④ 축조물량·품목</button>
+      <button class="subtab" data-sub="price" onclick="bizplanTab('price')" title="전체 품목 단가 조정률과 제외 품목(−10~+10%)을 설정합니다">⑤ 판매단가</button>
+      <button class="subtab" data-sub="salesplan" onclick="bizplanTab('salesplan')">⑥ 제강 월별 판매계획</button>
+      <button class="subtab" data-sub="posco" onclick="bizplanTab('posco')">⑦ 포스코</button>
+      <button class="subtab" data-sub="market" onclick="bizplanTab('market')">⑦ 시중</button>
+      <button class="subtab" data-sub="summary" onclick="bizplanTab('summary')">⑧ 요약·분석</button>
+      <button class="subtab" id="bizplanMoreBtn" onclick="bizplanMoreToggle()" title="제강가동일수·업체별 판매계획·계획 vs 실적">⋯ 상세 시트 ▾</button>
     </div>
     <div class="subtabs" id="bizplanMore" style="display:none;margin-top:-4px;background:#f6f8fa;border:1px dashed var(--line);border-radius:8px;padding:4px 6px">
-      <button class="subtab" data-sub="salesplan" onclick="bizplanTab('salesplan')">📊 월판매계획</button>
-      <button class="subtab" data-sub="prod" onclick="bizplanTab('prod')">🏭 제강생산량</button>
       <button class="subtab" data-sub="gd" onclick="bizplanTab('gd')">🗓 제강가동일수</button>
-      <button class="subtab" data-sub="sched" onclick="bizplanTab('sched')">📐 기준 보수계획</button>
       <button class="subtab" data-sub="vendorsales" onclick="bizplanTab('vendorsales')">🏢 업체별 판매계획</button>
-      <button class="subtab" data-sub="posco" onclick="bizplanTab('posco')">🧱 포스코</button>
-      <button class="subtab" data-sub="market" onclick="bizplanTab('market')">🛒 시중</button>
-      <button class="subtab" data-sub="fc" onclick="bizplanTab('fc')">📝 예상실적</button>
-      <button class="subtab" data-sub="actual" onclick="bizplanTab('actual')">📈 실적</button>
+      <button class="subtab" data-sub="compare" onclick="bizplanTab('compare')">⚖ 계획 vs 실적</button>
     </div>
 
     <div id="bizplan-price" style="display:none"></div>
@@ -34214,7 +34214,7 @@ const _shOv='background:#fffbe6;border-color:#e0b100';
 // ===== 2026-10-05: 🧭 기초 입력(허브) — 사업계획을 "앱 데이터에서 기초부터 연동"해 한 화면에서 끝내기 =====
 // 가동일수·일생산량 → 생산량·CH → 기준수명 → 보수 대수(핵심 보수 패턴) → 품목 수량(축조물량표) → 단가 → 금액 의 체인을 한 곳에서 보고 고친다.
 // 값은 기존 저장소(제강가동일수·기준 보수계획·단가 시나리오)에 그대로 기록되므로 다른 탭/버전/요약과 항상 일치한다.
-const BP_DETAIL_TABS=['salesplan','prod','sched','gd','vendorsales','posco','market','fc','actual'];
+const BP_DETAIL_TABS=['gd','vendorsales','compare'];
 function bizplanMoreToggle(force){
   const el=document.getElementById('bizplanMore'),b=document.getElementById('bizplanMoreBtn');if(!el)return;
   const show=(force!=null)?force:(el.style.display==='none');
@@ -47594,7 +47594,8 @@ function spRenderRank(){
   const OTHER_KW=['조선내화','신동','SN','ONQC','원진','KR','오성','타사','베스트','VESUV','베수','이비덴','IBIDEN'];
   const isOther=nm=>{const u=String(nm).toUpperCase();return OTHER_KW.some(k=>u.includes(k.toUpperCase()));};
   const tag=nm=>isOther(nm)?'<span style="font-size:8.5px;color:#94a3b8;border:1px solid #e2e8f0;border-radius:3px;padding:0 3px">타사</span>':'<span style="font-size:8.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:3px;padding:0 3px;font-weight:700">자사</span>';
-  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:10.5px;color:var(--muted);white-space:nowrap">${esc(r.g)}</td><td style="font-size:11px">${tag(r.name)} ${esc(r.name)}</td><td class="n" style="${spCls(r.d)};font-size:11px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d)).toLocaleString()}</td></tr>`;
+  const shortNm=nm=>{const x=String(nm);return x.length>26?x.slice(0,25)+'…':x;};
+  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:9.5px;color:var(--muted);white-space:nowrap">${esc(r.g)}</td><td style="font-size:10px" title="${esc(r.name)}">${tag(r.name)} ${esc(shortNm(r.name))}</td><td class="n" style="${spCls(r.d)};font-size:10.5px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d)).toLocaleString()}</td></tr>`;
   const upF=up.filter(r=>!onlyOurs||!isOther(r.name)),dnF=dn.filter(r=>!onlyOurs||!isOther(r.name));
   const opt=s=>months.map(ym=>`<option value="${ym}"${ym===s?' selected':''}>${invMonthLabel(ym)}</option>`).join('');
   const tbl=(title,arr,empty)=>`<div style="flex:1;min-width:300px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto"><tr><th colspan="3" style="text-align:left;background:#f8fafc">${title}</th></tr><tr><th style="width:52px">설비</th><th>품명 (자사/타사)</th><th class="n" style="width:92px">증감(원)</th></tr>${arr.map(rh).join('')||`<tr><td colspan="3"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
@@ -48709,6 +48710,8 @@ function nfTbl(p,x){
     t+=`<tr><td colspan="2" style="font-weight:700">${c.l}</td>${v1(o.pa)}${v1(o.fa)}<td class="n" style="${spCls(o.fa-o.pa)}">${x?nr1((o.fa-o.pa)):nvF(o.fa-o.pa)}</td>${c.k==='rf'?'<td></td><td></td><td></td>':`${v1(o.pw)}${v1(o.fw)}<td class="n" style="${spCls(o.fw-o.pw)}">${x?nr1((o.fw-o.pw)):nvF(o.fw-o.pw)}</td>`}<td></td></tr>`;if(c.k==='dg'){const o2=tot.dgx;ta.fa+=o2.fa;ta.fw+=o2.fw;t+=`<tr><td colspan="2" style="font-weight:700;padding-left:18px">└ 동국제강 기타(공사물량)</td>${v1(0)}${v1(o2.fa)}<td class="n" style="${spCls(o2.fa)}">${x?nr1(o2.fa):nvF(o2.fa)}</td>${v1(0)}${v1(o2.fw)}<td class="n" style="${spCls(o2.fw)}">${x?nr1(o2.fw):nvF(o2.fw)}</td><td></td></tr>`;}});
   t+=`<tr style="${x?'':'background:#eef2f6;'}font-weight:800"><td colspan="2">합계(축로제외)</td>${v1(ta.pa)}${v1(ta.fa)}<td class="n" style="${spCls(ta.fa-ta.pa)}">${x?nr1((ta.fa-ta.pa)):nvF(ta.fa-ta.pa)}</td>${v1(ta.pw)}${v1(ta.fw)}<td class="n" style="${spCls(ta.fw-ta.pw)}">${x?nr1((ta.fw-ta.pw)):nvF(ta.fw-ta.pw)}</td><td></td></tr>`;
   t+=`<tr><td colspan="2" style="font-weight:700">제강생산량(톤)</td>${x?`<td style="mso-number-format:'#,##0';text-align:center">${Math.round(pp)}</td><td style="mso-number-format:'#,##0';text-align:center">${Math.round(pf)}</td>`:`<td class="n">${spN(pp)}</td><td class="n">${spN(pf)}</td>`}<td class="n" style="${spCls(pf-pp)}">${spN(pf-pp)}</td><td colspan="4"></td></tr>`;
+  {const udP=pp>0?ta.pa*1e6/pp:0,udF=pf>0?ta.fa*1e6/pf:0,udD=udF-udP;
+   t+=`<tr style="${x?'':'background:#eff6ff'}"><td colspan="2" style="font-weight:700">예상 원단위(원/톤)</td>${x?`<td style="mso-number-format:'#,##0';text-align:center">${Math.round(udP)}</td><td style="mso-number-format:'#,##0';text-align:center">${Math.round(udF)}</td>`:`<td class="n">${Math.round(udP).toLocaleString()}</td><td class="n" style="font-weight:800;color:#b45309">${Math.round(udF).toLocaleString()}</td>`}<td class="n" style="${spCls(udD)}">${udD>0?'+':''}${Math.round(udD).toLocaleString()}</td><td colspan="4" style="font-size:10.5px;color:var(--muted)">= 합계(축로제외) 금액 ÷ 제강생산량</td></tr>`;}
   return t+'</table>';
 }
 /* 포스코·시중 업체별 차월 예상 입력 카드 */
