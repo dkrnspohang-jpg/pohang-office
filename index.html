@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.14-5800">
+<meta name="app-build" content="2026.12.14-5900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22606,7 +22606,7 @@ function pidbUsesOf(q){
 }
 function pidbSiteShort(s){return s==='포항제철소'?'포항':s==='광양제철소'?'광양':(s||'');}
 function pidbSiteCls(s){return s==='포항제철소'?'sp':s==='광양제철소'?'sk':'sx';}
-function pidbSiteChip(s){return s?`<span class="pidb-site ${pidbSiteCls(s)}">${esc(pidbSiteShort(s))}</span>`:'<span class="pidb-site sx">미정</span>';}
+function pidbSiteChip(s){if(!s)return '<span class="pidb-site sx">미정</span>';const _f=/포항/.test(s)?'포항제철소':/광양/.test(s)?'광양제철소':s;return `<span class="pidb-site ${pidbSiteCls(s)}">${esc(_f)}</span>`;}
 function pidbUseTxt(q){return pidbUsesOf(q).map(u=>[pidbSiteShort(u.site),u.detail,u.part].filter(Boolean).join(' ')).join(' / ');}
 /* ---- 스펙: 칸 단위 값 ---- */
 function pidbParseChem(s){const c={};String(s||'').split(/\s*[\/,]\s*/).forEach(t=>{const m=t.trim().match(/^([A-Za-z][A-Za-z0-9.()+]*)\s*(.+)$/);if(m)c[m[1]==='C'?'T.C':m[1]]=m[2].trim();});return c;}
@@ -22720,7 +22720,7 @@ const PIDB_VMAP={poscoidb:'item',pidbbid:'bid',pidbspec:'qa',pidbdw:'dw',pidbqa:
 const PIDB_T2V={item:'poscoidb',bid:'pidbbid',spec:'pidbspec',dw:'pidbdw',qa:'pidbqa'};
 const PIDB_TABS={
   item:{label:'① 포스코 품목별 상세',desc:'포스코 모든 품목의 기초 — 구분 · 형태 · Q코드 · 규격 · 단중 · 사용처. 제품명을 누르면 Q코드와 함께 스펙·도면·입찰이 연동되어 펼쳐집니다',
-    segs:[{ids:['chk']},{ids:['name']},{ids:['grp']},{ids:['type']},{ids:['qc']},{ids:['spec']},{ids:['uw']},{g:'사용처',gc:'g2',ids:['site','det','part']},{ids:['memo']}]},
+    segs:[{ids:['chk']},{ids:['name']},{ids:['grp']},{ids:['type']},{ids:['bidable']},{ids:['qc']},{ids:['spec']},{ids:['uw']},{g:'사용처',gc:'g2',ids:['site','det','part']}]},
   bid:{label:'② 입찰',desc:'범용B = 엑셀 입찰결과표와 같은 한 장(업체별 입찰 대상 ○ · 낙찰금액 · 합계) + 우리(동국) 경쟁현황 + 품명을 누르면 스펙·사용처·규격별 단가(kg×단중). SET 등은 품목 기준 표',
     segs:[{ids:['chk']},{ids:['name']},{ids:['grp']},{ids:['qc']},{ids:['spec']},{g:'입찰 정보',gc:'g3',ids:['bid','nbr','vend','pkg','pea','eff','rank','q27']},{ids:['del']}]},
   spec:{label:'③ 스펙',desc:'엑셀 자재규격표와 같은 한 장 — 정형품 · 부정형품 · 사용설비 + 구분·Q코드·도면·입찰 연동 (규격서 MJ·PJ·KJ, 직접 입력값 우선)',
@@ -22772,11 +22772,14 @@ const PIDB_COLS={
     pr:(x,o)=>`<td class="pn c1"><span class="car">${o.isOpen?'▼':'▶'}</span> <b>${esc(x.p.n)}</b>${pidbCmChip(x.p.k,x.ed,true)}${x.p.cust?` <span class="pidb-new" title="직접 추가한 신규 품목">신규</span>${x.ed?` <a href="#" class="pidb-ed" title="신규 품목 수정·삭제" onclick="event.stopPropagation();pidbCpOpen('${esc(x.p.k)}');return false">✎</a>`:''}`:''}${x.p.raw.length>1||x.p.raw[0]!==x.p.n?`<div class="s">${esc(x.p.raw.filter(r=>r!==x.p.n).join(' · '))}</div>`:''}</td>`,
     qr:()=>'<td class="pn c1 q0"></td>'},
   grp:{h:'구분',
-    pr:x=>`<td class="gc" ${PIDB_STOP}>${pidbGrpChips(x.gs)}${x.ed?` <a href="#" class="pidb-ed" title="구분 수정" onclick="pidbGrpEdit('${esc(x.p.k)}');return false">✎</a>`:''}${pidbOv.g[x.p.k]?'<div class="s">수정됨</div>':''}</td>`,
+    pr:x=>`<td class="gc" style="max-width:88px" ${PIDB_STOP}>${pidbGrpChips(x.gs)}${x.ed?` <a href="#" class="pidb-ed" title="구분 수정" onclick="pidbGrpEdit('${esc(x.p.k)}');return false">✎</a>`:''}${pidbOv.g[x.p.k]?'<div class="s">수정됨</div>':''}</td>`,
     qr:(x,c)=>`<td class="gc">${pidbGrpChips(x.gs.filter(g=>g!=='B'||pidbQb(c,x.L)||x.eff.length))}</td>`},
   type:{h:'형태',
     pr:x=>`<td class="tc" ${PIDB_STOP}>${x.ed?`<select class="pidb-sl" onchange="pidbTypeSet('${esc(x.p.k)}',this.value)"><option value="">미지정</option>${PIDB_TYPES.map(t=>`<option${t===x.ty?' selected':''}>${t}</option>`).join('')}</select>`:(x.ty?`<b>${x.ty}</b>`:'<span class="pidb-none">미지정</span>')}${x.p.t0?`<div class="s">${esc(x.p.t0)}</div>`:''}</td>`,
     qr:()=>'<td class="tc"></td>'},
+  bidable:{h:'당사<br>입찰가능',
+    pr:x=>{const can=x.gs&&(x.gs.indexOf('B')>=0||x.gs.indexOf('A')>=0);return `<td class="n" title="범용B·범용A = 당사 입찰 대상" style="font-weight:800;font-size:13px;color:${can?'#16a34a':'#dc2626'}">${can?'O':'X'}</td>`;},
+    qr:()=>'<td></td>'},
   qc:{h:'Q코드',
     pr:x=>`<td class="qc"><b>${x.p.qs.length}</b>개${x.qs.length!==x.p.qs.length?` <span class="s">(표시 ${x.qs.length})</span>`:''}</td>`,
     qr:(x,c)=>`<td class="qc"><code>${esc(c)}</code></td>`},
@@ -22798,7 +22801,7 @@ const PIDB_COLS={
     pr:x=>`<td class="uc">${[...x.sites].filter(s=>s!==undefined).sort().map(s=>pidbSiteChip(s)).join('')}</td>`,
     qr:(x,c)=>{const lines=pidbLines(c,x.ed),ed=x.ed;
       return `<td class="uc">${ed?lines.map((u,j)=>`<div class="ul"><select class="pidb-sl st${u.site==='포항제철소'?' sp':u.site==='광양제철소'?' sk':''}" onchange="pidbUseInline('${c}',${j},'site',this.value)"><option value="">미정</option>${['포항제철소','광양제철소','공통'].map(s=>`<option${s===u.site?' selected':''}>${s}</option>`).join('')}</select></div>`).join(''):(lines.length?lines.map(u=>`<div class="ul">${pidbSiteChip(u.site)}</div>`).join(''):'<div class="ul"><span class="pidb-none">미입력</span></div>')}</td>`;}},
-  det:{h:'상세사용<br>(공장·설비)',gc:'g2',
+  det:{h:'사용 공장 및 설비',gc:'g2',
     pr:x=>`<td class="uc s">${esc(pidbSmall([...x.dets]))}</td>`,
     qr:(x,c)=>{const lines=pidbLines(c,x.ed),it=PIDB.I[c],us=pidbUsesOf(c);
       const hint=(!us.length&&it[6])?`<span class="pidb-use gray" title="개방 390 목록의 설비 구분(사용처 상세 미확인)">${esc(it[6])}</span>`:'';
