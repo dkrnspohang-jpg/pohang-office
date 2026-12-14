@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.14-5500">
+<meta name="app-build" content="2026.12.14-5800">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1854,11 +1854,11 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   </div>
   <div class="side-group">
     <div class="gh">포스코 (Q코드 기준 통합)</div>
-    <div class="side-item" data-view="poscoidb" onclick="nav('poscoidb')"><span class="ic">📦</span>품목</div>
-    <div class="side-item" data-view="pidbbid" onclick="nav('pidbbid')"><span class="ic">🏷️</span>입찰</div>
+    <div class="side-item" data-view="poscoidb" onclick="nav('poscoidb')"><span class="ic">📦</span>포스코 품목별 상세</div>
+    <div class="side-item" data-view="pidbbid" onclick="nav('pidbbid')"><span class="ic">🏷️</span>포스코 입찰</div>
     
-    <div class="side-item" data-view="pidbdw" onclick="nav('pidbdw')"><span class="ic">📐</span>도면</div>
-    <div class="side-item" data-view="pidbqa" onclick="nav('pidbqa')"><span class="ic">🔢</span>Q코드 전체</div>
+    
+    
   </div>
   <div class="side-group">
     <div class="gh">근태 관리</div>
@@ -11942,7 +11942,7 @@ const TOPNAV=[
  {ic:'🧱',lb:'내화물 기준·재고',it:['prodm','bom','stockall']},
  {ic:'💰',lb:'매출·실적',it:['salesperf','poscoin','nextfc','inv','perf']},
  {ic:'📈',lb:'사업계획 및 월 실적자료',it:['bizplan','dtkrpt']},
- {ic:'🧪',lb:'포스코 입찰 및 입찰 결과',it:['poscoidb','pidbbid','pidbdw','pidbqa']},
+ {ic:'🧪',lb:'포스코 입찰·품목',it:['pidbbid','poscoidb']},
  {ic:'🧾',lb:'견적서 생성',it:['quote','saleshist']},
  {ic:'👥',lb:'포항사업소 근태/결재',it:['attend','approve','emp','shift4','mypay']},
  {ic:'🦺',lb:'안전',it:['safetygear','safeedu','msds','edudoc']},
@@ -22719,7 +22719,7 @@ let pidbTab='item';
 const PIDB_VMAP={poscoidb:'item',pidbbid:'bid',pidbspec:'qa',pidbdw:'dw',pidbqa:'qa'};
 const PIDB_T2V={item:'poscoidb',bid:'pidbbid',spec:'pidbspec',dw:'pidbdw',qa:'pidbqa'};
 const PIDB_TABS={
-  item:{label:'① 품목',desc:'포스코 모든 품목의 기초 — 구분 · 형태 · Q코드 · 규격 · 단중 · 사용처. 제품명을 누르면 Q코드와 함께 스펙·도면·입찰이 연동되어 펼쳐집니다',
+  item:{label:'① 포스코 품목별 상세',desc:'포스코 모든 품목의 기초 — 구분 · 형태 · Q코드 · 규격 · 단중 · 사용처. 제품명을 누르면 Q코드와 함께 스펙·도면·입찰이 연동되어 펼쳐집니다',
     segs:[{ids:['chk']},{ids:['name']},{ids:['grp']},{ids:['type']},{ids:['qc']},{ids:['spec']},{ids:['uw']},{g:'사용처',gc:'g2',ids:['site','det','part']},{ids:['memo']}]},
   bid:{label:'② 입찰',desc:'범용B = 엑셀 입찰결과표와 같은 한 장(업체별 입찰 대상 ○ · 낙찰금액 · 합계) + 우리(동국) 경쟁현황 + 품명을 누르면 스펙·사용처·규격별 단가(kg×단중). SET 등은 품목 기준 표',
     segs:[{ids:['chk']},{ids:['name']},{ids:['grp']},{ids:['qc']},{ids:['spec']},{g:'입찰 정보',gc:'g3',ids:['bid','nbr','vend','pkg','pea','eff','rank','q27']},{ids:['del']}]},
@@ -23141,7 +23141,7 @@ function pidbChipsUi(){
 }
 function pidbTabUi(){
   const bar=document.getElementById('pidb_tabs');
-  if(bar)bar.innerHTML=Object.keys(PIDB_TABS).filter(k=>k!=='spec').map(k=>`<button class="pidb-tab${k===pidbTab?' on':''}" onclick="pidbTabSet('${k}')">${PIDB_TABS[k].label}</button>`).join('<span class="pidb-arw">▶</span>')+`<span class="pidb-tdesc">${esc(PIDB_TABS[pidbTab].desc)}</span>`;
+  if(bar)bar.innerHTML=Object.keys(PIDB_TABS).filter(k=>k==='item'||k==='bid').map(k=>`<button class="pidb-tab${k===pidbTab?' on':''}" onclick="pidbTabSet('${k}')">${PIDB_TABS[k].label}</button>`).join('<span class="pidb-arw">▶</span>')+`<span class="pidb-tdesc">${esc(PIDB_TABS[pidbTab].desc)}</span>`;
   const isB=pidbBidIsB();
   {const bn=document.getElementById('pidb_banner'),cd=document.getElementById('pidb_cards');if(bn)bn.style.display=(pidbTab==='bid'||pidbTab==='spec'||pidbTab==='qa')?'none':'';if(cd)cd.style.display=(pidbTab==='spec')?'none':'';}
   document.querySelectorAll('#v-poscoidb [data-t]').forEach(e=>{let on=e.dataset.t.split(' ').includes(pidbTab);if(on&&e.dataset.m)on=(e.dataset.m==='B')?isB:!isB;e.style.display=on?'':'none';});
@@ -47290,13 +47290,14 @@ function spMoTbl(y,metric,x){
   t+=`<tr>${x?`<th style="${bg}">구분</th><th style="${bg}">구분</th>`:'<th>구분</th><th>구분</th>'}${Array.from({length:12},(_,i)=>th((i+1)+'월')).join('')}${th('합계')}</tr>`;
   const sec=(lab,fn,prodFn)=>{
     const cats=SP_CATS.filter(c=>metric!=='w'||c.k!=='rf');let tot=Array(12).fill(0),gt=0;
+    const isDiff=/차이/.test(lab);const cfmt=isDiff?(v=>x?fmt(v):`<td class="n" style="${spCls(v)}">${spN(v)}</td>`):fmt;
     let first=true;
     cats.forEach(c=>{
-      let s=0;const cells=Array.from({length:12},(_,i)=>{const v=fn(y,i+1,c.k)[f]||0;s+=v;if(c.k!=='rf')tot[i]+=v;return fmt(v);}).join('');
+      let s=0;const cells=Array.from({length:12},(_,i)=>{const v=fn(y,i+1,c.k)[f]||0;s+=v;if(c.k!=='rf')tot[i]+=v;return cfmt(v);}).join('');
       if(c.k!=='rf')gt+=s;
-      t+=`<tr>${first?`<td rowspan="${cats.length+2}" style="${x?bg:'font-weight:800;background:#f6f8fa;text-align:center'}">${lab}</td>`:''}<td>${c.g}${c.s?' '+c.s:''}</td>${cells}${fmt(s)}</tr>`;first=false;
+      t+=`<tr>${first?`<td rowspan="${cats.length+2}" style="${x?bg:'font-weight:800;background:#f6f8fa;text-align:center'}">${lab}</td>`:''}<td>${c.g}${c.s?' '+c.s:''}</td>${cells}${cfmt(s)}</tr>`;first=false;
     });
-    t+=`<tr style="${x?'':'background:#eef2f6;font-weight:800'}"><td>합계(축로제외)</td>${tot.map(fmt).join('')}${fmt(gt)}</tr>`;
+    t+=`<tr style="${x?'':'background:#fef2f2;font-weight:800;color:#dc2626'}"><td>합계(축로제외)</td>${tot.map(cfmt).join('')}${cfmt(gt)}</tr>`;
     if(metric==='w'){t+=`<tr><td>제강생산량(톤)</td>${Array.from({length:12},(_,i)=>fmt(prodFn(y,i+1))).join('')}${fmt(Array.from({length:12},(_,i)=>prodFn(y,i+1)).reduce((a,b)=>a+b,0))}</tr>`;}
     else{t+=`<tr><td>제강생산량(톤)</td>${Array.from({length:12},(_,i)=>fmt(prodFn(y,i+1))).join('')}${fmt(Array.from({length:12},(_,i)=>prodFn(y,i+1)).reduce((a,b)=>a+b,0))}</tr>`;}
   };
@@ -47464,16 +47465,16 @@ function spRenderInBase(){
         aIn=`<td class="n"><input type="number" step="any" class="iinp" style="width:118px;color:#c2410c;font-weight:700;${ovA?'background:#fef08a':''}" value="${ovA?s.aaO:''}" placeholder="${Math.round(ac.auto.a*10)/10} 자동" onchange="spSetField(${p.y},${m},'${c.k}','aaO',this.value)"></td>`
           +(c.k==='rf'?'':`<td class="n"><input type="number" step="any" class="iinp" style="width:118px;color:#c2410c;font-weight:700;${ovW?'background:#fef08a':''}" value="${ovW?s.awO:''}" placeholder="${Math.round(ac.auto.w*10)/10} 자동" onchange="spSetField(${p.y},${m},'${c.k}','awO',this.value)"></td>`);
       }else if(c.k==='rf'){
-        aIn=`<td class="n">${inp(p.y,m,c.k,'aa',s.aa,'0','color:#c2410c;font-weight:700')}</td><td class="n" style="color:#94a3b8">-</td>`;
+        aIn=`<td class="n">${inp(p.y,m,c.k,'aa',s.aa,'0','color:#c2410c;font-weight:700;background:#fef9c3;border:1.5px solid #f59e0b')}</td><td class="n" style="color:#94a3b8">-</td>`;
       }else{
-        aIn=`<td class="n">${inp(p.y,m,c.k,'aa',s.aa,'0','color:#c2410c;font-weight:700')}</td><td class="n">${inp(p.y,m,c.k,'aw',s.aw,'0','color:#c2410c;font-weight:700')}</td>`;
+        aIn=`<td class="n">${inp(p.y,m,c.k,'aa',s.aa,'0','color:#c2410c;font-weight:700;background:#fef9c3;border:1.5px solid #f59e0b')}</td><td class="n">${inp(p.y,m,c.k,'aw',s.aw,'0','color:#c2410c;font-weight:700;background:#fef9c3;border:1.5px solid #f59e0b')}</td>`;
       }
       const src=dk?(ac.ov?'수기 보정 <a href="javascript:spClearDkOv('+p.y+','+m+')" style="color:#1d4ed8">↺자동</a>':'원단위 입고 자동 연동'):poAuto?(ac.ov?'수기 보정 <a href="javascript:spClearAutoOv('+p.y+','+m+',\''+c.k+'\')" style="color:#1d4ed8">↺자동</a>':'포스코/시중 입고실적 자동 연동 ('+ac.auto.n+'건)'):(poK?'입고실적 없음 · 직접 입력 가능':'직접 입력');
       t+=`<tr><td>${c.l}</td><td class="n">${plIn('pa',pl.a,pl.da)}</td><td class="n">${c.k==='rf'?'<span style="color:#94a3b8">-</span>':plIn('pw',pl.w,pl.dw)}</td>${aIn}<td class="n" style="${pl.a>0?spCls(ac.a-pl.a):''}">${spR(ac.a,pl.a)}</td><td class="n" style="${pl.w>0?spCls(ac.w-pl.w):''}">${c.k==='rf'?'':spR(ac.w,pl.w)}</td><td style="font-size:11px;color:var(--muted)">${src}</td></tr>`;
     });
   });
   t+='</table>';
-  box.innerHTML=`<div class="subhead">${spLabel(p)} 실적 입력 <span class="hint">동국제강은 [내화물 원단위] 입고내역, 포스코(기존·신규)·시중은 [포스코/시중 입고실적]을 자동 집계(금액=입고량×단가) · 축로는 직접 입력 · 노란색=직접 수정한 값(비우면 기본값/자동값)</span></div><div class="tablewrap">${t}</div>`
+  box.innerHTML=`<div class="subhead">${spLabel(p)} 실적 입력 <span class="hint">동국제강은 [내화물 원단위] 입고내역, 포스코(기존·신규)·시중은 [포스코/시중 입고실적]을 자동 집계(금액=입고량×단가) · 축로·포스코신규 등은 직접 입력(노란 칸) · 자동 칸은 수정 시 노랑 표시</span></div><div class="tablewrap">${t}</div>`
     +`<div style="font-size:11px;color:var(--muted);margin:4px 2px 12px">※ 입력은 즉시 저장됩니다. 기간을 분기·반기로 선택하면 해당 기간의 모든 월이 한 화면에 표시됩니다. 계획 칸에 값을 넣으면 사업계획 기본값 대신 그 값이 요약·비교에 사용됩니다(비우면 기본값 복귀).</div>`;
 }
 const SP_XL_ACT=spGet('biz','SP_XL_ACT',{});   // 포항영업소(10월).xlsx(실제 기준 2026-09) 포항 시트 월 행렬 실적 BQ13:BY17, 단위 백만원: [제강, 포스코(기존), 신규, 시중, 축로]
