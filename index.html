@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.15-7100">
+<meta name="app-build" content="2026.12.15-7200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -345,6 +345,12 @@
   #bizplanItemWrap .binp,#bizplanTriWrap .binp{font-size:14px !important;padding:4px 6px;width:64px !important}
   #bizplanItemWrap .bpmamt,#bizplanTriWrap .bpmamt{font-size:12px !important}
   #v-bizplan .bomtbl th{text-align:center}
+  .home-launch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-bottom:18px}
+  .home-launch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:17px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .12s,background .12s,transform .12s,box-shadow .12s;text-align:center;font:inherit}
+  .home-launch:hover{border-color:#2563eb;background:#f0f6ff;transform:translateY(-1px);box-shadow:0 3px 12px rgba(37,99,235,.13)}
+  .home-launch .hl-ic{font-size:25px;line-height:1;filter:grayscale(.15)}
+  .home-launch .hl-lb{font-size:13px;font-weight:600;color:#334155;line-height:1.25}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .home-launch{background:#1e293b}:root:not([data-theme="light"]) .home-launch:hover{background:#1e3a5f}}
   .eaf-zone-tbl th{background:#f6f8fa;text-align:left;font-size:12px;padding:6px 10px;white-space:nowrap}
   .eaf-zone-tbl td{padding:4px 8px}
   .eaf-zone-tbl .zchk{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 8px;border-radius:6px;cursor:pointer}
@@ -10798,12 +10804,19 @@ function editSchedule(id){const r=scheduleData.find(x=>x.id===id);if(!r)return;s
   document.getElementById('schFormTitle').textContent='✎ 일정 수정';}
 async function removeSchedule(id){if(!canDelete()){alert('삭제는 관리자만 가능합니다.');return;}if(!confirm('이 일정을 삭제할까요?'))return;
   await delRec('schedule',id);scheduleData=scheduleData.filter(x=>x.id!==id);flashSave();toast('삭제되었습니다');renderHome();}
-function renderHomeCards(){const t=todayStr(),mo=`${calY}-${String(calM+1).padStart(2,'0')}`;
-  const todayCnt=scheduleData.filter(s=>schHas(s,t)).length,monCnt=scheduleData.filter(s=>s.date.slice(0,7)===mo||((s.end||'').slice(0,7)===mo)).length;
-  const up=scheduleData.filter(s=>(s.end&&s.end>s.date?s.end:s.date)>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  document.getElementById('homeCards').innerHTML=
-    card('오늘 일정',todayCnt,'건')+card('이번달 일정',monCnt,'건')+card('전체 일정',scheduleData.length,'건')
-    +`<div class="card"><div class="lbl">다가오는 일정</div><div class="val" style="font-size:14px">${up?esc(fmtMD(up.date))+' '+esc(up.title):'-'}</div></div>`;
+function renderHomeCards(){
+  const box=document.getElementById('homeCards');if(!box)return;
+  const canAdm=document.body.classList.contains('can-adm');
+  const seen={},out=[];
+  document.querySelectorAll('.side-item[data-view]').forEach(el=>{
+    const v=el.dataset.view;if(!v||v==='home'||seen[v])return;
+    if(el.classList.contains('adm-only')&&!canAdm)return;
+    seen[v]=1;
+    const icEl=el.querySelector('.ic');const ic=icEl?icEl.textContent.trim():'•';
+    let lab=(el.textContent||'').trim();if(ic)lab=lab.replace(ic,'').trim();lab=lab.replace(/\s*\d+\s*$/,'').trim();
+    out.push(`<button class="home-launch" onclick="nav('${v}')" title="${esc(lab)}"><span class="hl-ic">${esc(ic)}</span><span class="hl-lb">${esc(lab)}</span></button>`);
+  });
+  box.innerHTML=`<div style="font-size:13.5px;font-weight:700;color:#334155;margin:2px 2px 9px">⚡ 바로가기 — 필요한 업무를 눌러 바로 이동</div><div class="home-launch-grid">${out.join('')}</div>`;
 }
 function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=>s.who).filter(Boolean)])];
   document.getElementById('schWho').innerHTML=who.map(w=>`<option value="${esc(w)}">`).join('');}
