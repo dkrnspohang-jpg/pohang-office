@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.15-7310">
+<meta name="app-build" content="2026.12.15-7600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -351,6 +351,8 @@
   .home-launch .hl-ic{font-size:25px;line-height:1;filter:grayscale(.15)}
   .home-launch .hl-lb{font-size:13px;font-weight:600;color:#334155;line-height:1.25}
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .home-launch{background:#1e293b}:root:not([data-theme="light"]) .home-launch:hover{background:#1e3a5f}}
+  #poscoBaseBody td{text-align:center;vertical-align:middle}
+  #spBox-mt td,#spBox-mt th{text-align:center !important}
   .eaf-zone-tbl th{background:#f6f8fa;text-align:left;font-size:12px;padding:6px 10px;white-space:nowrap}
   .eaf-zone-tbl td{padding:4px 8px}
   .eaf-zone-tbl .zchk{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 8px;border-radius:6px;cursor:pointer}
@@ -3358,7 +3360,7 @@ service cloud.firestore {
     </div>
     <div class="subpanel" id="wsp-xl"><div id="wpXlBox"></div></div>
     <div class="subpanel active" id="wsp-list"><div class="tablewrap"><table class="bomtbl" style="min-width:1180px">
-      <thead><tr><th>No</th><th>거래처</th><th>주요 이슈사항</th><th>담당</th><th>시작</th><th>기한</th><th>상태</th><th class="n">진척</th><th>1~12월</th><th>최근 진행내용</th><th>관리</th></tr></thead><tbody id="wpBody"></tbody></table></div></div>
+      <thead><tr><th>No</th><th>거래처</th><th>설비</th><th>주요 이슈사항</th><th>시작</th><th>기한</th><th>상태</th><th>1~12월</th><th>최근 진행내용</th><th>관리</th></tr></thead><tbody id="wpBody"></tbody></table></div></div>
     <div class="subpanel" id="wsp-group"><div id="wpGroup"></div></div>
     <div class="subpanel" id="wsp-tl"><div class="tablewrap"><table class="bomtbl" id="wpTlTbl" style="min-width:980px"></table></div><div id="wpTt"></div></div>
     <div class="subpanel" id="wsp-series"><div style="font-weight:800;font-size:13px;margin:4px 0 6px">연속 업무 (연도별 상태)</div><div class="tablewrap" id="wpSeries"></div><div style="font-weight:800;font-size:13px;margin:14px 0 6px">변경 이력 (상태·기한·담당·진척)</div><div class="tablewrap" id="wpHist"></div></div>
@@ -10806,6 +10808,7 @@ async function removeSchedule(id){if(!canDelete()){alert('삭제는 관리자만
   await delRec('schedule',id);scheduleData=scheduleData.filter(x=>x.id!==id);flashSave();toast('삭제되었습니다');renderHome();}
 function renderHomeCards(){
   const box=document.getElementById('homeCards');if(!box)return;
+  box.className='';
   const groups=(typeof TOPNAV!=='undefined'?TOPNAV:[]).filter(g=>g&&g.lb!=='홈'&&!g.right&&Array.isArray(g.it)&&g.it.length);
   const out=[];
   groups.forEach(g=>{
@@ -35355,16 +35358,15 @@ function wpRenderList(){
     const lastT=last.replace(/^\[\d{4}-\d{2}\]\s*[-:]?\s*/,'');
     return `<tr${over?' style="background:#fff7f7"':''}>
       <td style="font-size:11px;color:var(--muted)">${it.year}·${it.no}</td>
-      <td style="min-width:106px"><div>${wpCuSel(it)}</div><div>${wpCaSel(it)}</div></td>
+      <td style="min-width:104px">${wpCuSel(it)}</td>
+      <td style="min-width:96px">${wpCaSel(it)}</td>
       <td style="min-width:210px"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${bd?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${wpProjChips('wl',it.id,it.title)}${(it.seed&&!it.confirmed)?` <span title="상태·기간 추정값" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
-      <td>${bd?`<span style="font-size:11.5px">${esc(it.owner||'포항사업소')}</span>`:`<input class="iinp" style="width:80px;text-align:left" value="${esc(it.owner||'포항사업소')}" onchange="wpEdit('${it.id}','owner',this.value)">`}</td>
       <td><input type="month" class="iinp" style="width:118px" value="${esc(it.start||'')}" onchange="wpEdit('${it.id}','start',this.value)"></td>
       <td><input type="month" class="iinp" style="width:118px;${over?'border-color:#dc2626':''}" value="${esc(it.due||'')}" onchange="wpEdit('${it.id}','due',this.value)"></td>
       <td><select class="selbox" style="color:${st.c};background:${st.bg};font-weight:700;min-width:70px" onchange="wpEdit('${it.id}','status',this.value)">${Object.keys(WP_ST).map(s=>`<option${s===it.status?' selected':''}>${s}</option>`).join('')}</select></td>
-      <td>${it.status==='완료'?'<b style="color:#15803d">100</b>':(bd?(it.progress==null?'':it.progress):`<input type="number" class="iinp" style="width:54px" min="0" max="100" value="${it.progress==null?'':it.progress}" placeholder="%" onchange="wpEdit('${it.id}','progress',this.value)">`)}</td>
       <td>${wpMiniBars(it)}</td>
       <td style="min-width:240px">${bd?`<span style="font-size:11px;color:${/적색|최신/.test(it.note||'')?'#c81e1e':'inherit'}" title="${esc(it.detail||'')}">${esc(lastT.slice(0,60))}</span>`:`<input class="iinp" style="width:250px;text-align:left;font-size:11px" value="${esc(lastT)}" placeholder="＋ 최근 진행내용" title="수정하면 최근 진행내용이 갱신됩니다" onchange="wpSetLastProgress('${it.id}',this.value)">`}</td>
-      <td><div class="acts"><button class="btn sm" onclick="wpOpenDetail('${it.id}')">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button><button class="btn sm" onclick="wpDel('${it.id}')" title="삭제${bd?' (보드 카드)':''}">🗑</button></div></td></tr>`;};
+      <td><div class="acts">${bd?'':`<button class="btn sm" style="color:#15803d;font-weight:700;border-color:#86efac" onclick="wpConfirmMonth('${it.id}')" title="이번 기준월 진행내용을 엑셀양식(월별)에 확정 반영">✔ 확정</button>`}<button class="btn sm" onclick="wpOpenDetail('${it.id}')" title="월별 진척(엑셀양식) 상세">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button><button class="btn sm" onclick="wpDel('${it.id}')" title="삭제${bd?' (보드 카드)':''}">🗑</button></div></td></tr>`;};
   let rows='',lastG=-1;
   openL.forEach(it=>{const g=grank(it);if(g!==lastG){lastG=g;rows+=`<tr><td colspan="11" style="background:${g===0?'#2563eb':g===1?'#7c3aed':'#64748b'};color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">■ ${GN[g]} (진행)</td></tr>`;}rows+=rowOf(it);});
   if(doneL.length){rows+=`<tr><td colspan="11" style="background:#15803d;color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`;let lg=-1;doneL.forEach(it=>{const g=grank(it);if(g!==lg){lg=g;rows+=`<tr><td colspan="11" style="background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;padding:3px 10px">· ${GN[g]}</td></tr>`;}rows+=rowOf(it);});}
@@ -35375,12 +35377,32 @@ function wpRenderList(){
 function wpSetLastProgress(id,text){
   if((''+id).indexOf('wpb-')===0){try{toast('보드 항목은 팀 업무 보드에서 수정하세요');}catch(e){}return;}
   const it=wpGet(id);if(!it)return;text=(text||'').trim();
+  const bm=(typeof wpBaseYM==='function')?wpBaseYM():{y:+todayStr().slice(0,4),m:+todayStr().slice(5,7)};
+  const ym=bm.y+'-'+String(bm.m).padStart(2,'0');
   let cur=(wpS.rows[id]&&wpS.rows[id].detail!=null)?wpS.rows[id].detail:(it.detail||'');
   let lines=cur.split('\n').filter(x=>x.trim());
-  const ym=(typeof todayStr==='function'?todayStr():new Date().toISOString().slice(0,10)).slice(0,7);
-  if(!text){lines.pop();}else{const nl='['+ym+'] - '+text;if(lines.length)lines[lines.length-1]=nl;else lines=[nl];}
+  const lastYm=lines.length?((lines[lines.length-1].match(/^\[(\d{4}-\d{2})\]/)||[])[1]):null;
+  if(!text){if(lastYm===ym)lines.pop();}
+  else{const nl='['+ym+'] - '+text;if(lastYm===ym)lines[lines.length-1]=nl;else lines.push(nl);}
   wpS.rows[id]=Object.assign(wpS.rows[id]||{id:id},{detail:lines.join('\n')});
   try{wpHistPush(id,'진행내용','',text,'');}catch(e){}wpSave();wpMirrorToBoard(id);wpRender();
+}
+/* 확정: 이번 기준월 진행내용을 엑셀양식(월별)에 확정 반영 (2026-12-15) */
+function wpConfirmMonth(id){
+  if((''+id).indexOf('wpb-')===0){try{toast('보드 항목은 팀 업무 보드에서 관리됩니다');}catch(e){}return;}
+  const it=wpGet(id);if(!it)return;
+  const bm=(typeof wpBaseYM==='function')?wpBaseYM():{y:+todayStr().slice(0,4),m:+todayStr().slice(5,7)};
+  const ym=bm.y+'-'+String(bm.m).padStart(2,'0');
+  let cur=(wpS.rows[id]&&wpS.rows[id].detail!=null)?wpS.rows[id].detail:(it.detail||'');
+  let lines=cur.split('\n').filter(x=>x.trim());
+  const lastRaw=lines[lines.length-1]||'';
+  const lastTxt=lastRaw.replace(/^\[\d{4}-\d{2}\]\s*[-:]?\s*/,'').trim();
+  if(!lastTxt){toast('최근 진행내용을 먼저 입력하세요');return;}
+  const lastYm=(lastRaw.match(/^\[(\d{4}-\d{2})\]/)||[])[1];
+  if(lastYm!==ym)lines.push('['+ym+'] - '+lastTxt);
+  wpS.rows[id]=Object.assign(wpS.rows[id]||{id:id},{detail:lines.join('\n'),confirmed:true});
+  try{wpHistPush(id,'확정',ym,lastTxt,'');}catch(e){}wpSave();wpMirrorToBoard(id);wpRender();
+  toast(bm.m+'월 진행내용을 엑셀양식에 확정 반영했습니다');
 }
 /* 업체·설비별 진행현황 — 색상 구분 + 진행사항 카드 (2026-12-08) */
 const WP_COC={'동국제강':'#2563eb','포스코':'#7c3aed','현대제철':'#0891b2','포스코퓨처엠':'#db2777','이비덴그라파이트코리아':'#ca8a04','시중':'#16a34a'};
