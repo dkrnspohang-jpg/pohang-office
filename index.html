@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.15-7720">
+<meta name="app-build" content="2026.12.15-7730">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27769,6 +27769,113 @@ try{const _mvh=mvHome;mvHome=function(){const r=_mvh.apply(this,arguments);try{i
     let ap=[...menu.querySelectorAll('button')].find(x=>/결재함/.test(x.textContent));
     if(!ap&&atcMgr()){const w2=document.createElement('div');w2.innerHTML=mvB('mv-m5','✍️ 결재함','대기 문서 없음 · 지난 결재 확인',"mvOpen('appr')");ap=w2.firstElementChild;menu.appendChild(ap);}
     if(ap)ap.after(b);else menu.appendChild(b);}}}catch(e){}return r;};}catch(e){}
+/* ============ 2026-12-15 잔업 달력 — 날짜별 잔업시간 · 인원 현황 (근태 달력과 같은 구조) ============
+   · 위치: 근태 관리 → 근태 달력 바로 아래 「⏱️ 잔업 달력」 / 인천 동일 / 모바일 홈 근태 달력 아래
+   · 데이터: 결재 완료(status==='done')된 잔업·휴일근로 · 날짜=근무일(date||at) · 시간=실잔업(hours, 없으면 gross-rest)
+   · 합계는 연인원(인원×시간) 기준, 휴일근로/평일잔업 색 구분 */
+function otcDate(o){return String((o&&(o.date||o.at))||'').slice(0,10);}
+function otcHours(o){if(o==null)return 0;if(o.hours!=null&&o.hours!=='')return +o.hours||0;const g=+o.gross||0,r=+o.rest||0;return Math.max(0,g-r);}
+function otcHoliday(o){return !!(o&&(o.type==='holiday'||/휴일/.test(o.reason||'')));}
+function otcColor(o){return otcHoliday(o)?'#dc2626':'#ea580c';}
+let otcY=new Date().getFullYear(),otcM=new Date().getMonth(),otcSel='',otcF={dept:'',pend:false},otcSig='';
+function otcYmd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function otcFinal(o){return o.status==='done';}
+function otcPend(o){return !otcFinal(o);}
+function otcEmp(o){return empData.find(e=>e.id===o.empId)||null;}
+function otcDept(o){const e=otcEmp(o);return normDept((e&&e.dept)||o.dept||'');}
+function otcWaitCnt(ym){return (otData||[]).filter(o=>o&&otcDate(o)&&o.status!=='rej'&&!o.del&&!otcFinal(o)&&otcDate(o).slice(0,7)===ym).length;}
+function otcRecs(){return (otData||[]).filter(o=>o&&otcDate(o)&&o.status!=='rej'&&!o.del&&((otcF.pend&&atcMgr())||!otcPend(o))&&(!otcF.dept||otcDept(o)===otcF.dept||otMembers(o).some(m=>normDept(m.dept||'')===otcF.dept)));}
+function otcByDate(){const m={};otcRecs().forEach(o=>{const d=otcDate(o);if(!d)return;(m[d]=m[d]||[]).push(o);});
+  Object.keys(m).forEach(k=>m[k].sort((a,b)=>otcHours(b)-otcHours(a)||String(a.name||'').localeCompare(String(b.name||''),'ko')));return m;}
+function otcManHours(o){return otcHours(o)*Math.max(1,otMembers(o).length);}
+function otcDayHours(arr){return arr.reduce((s,o)=>s+otcManHours(o),0);}
+function otcDayPpl(arr){const s=new Set();arr.forEach(o=>otMembers(o).forEach(m=>s.add(m.empId||m.name)));return s.size;}
+function otcDepts(){const s=new Set();(otData||[]).forEach(o=>{otMembers(o).forEach(m=>{const d=normDept(m.dept||'');if(d)s.add(d);});const d2=otcDept(o);if(d2)s.add(d2);});const ord=(typeof DEPT_SORT!=='undefined'?DEPT_SORT:[]);return [...s].sort((a,b)=>{const i=x=>{const k=ord.indexOf(x);return k<0?99:k;};return i(a)-i(b)||a.localeCompare(b,'ko');});}
+function otcHm(h){h=+h||0;return (Math.round(h*10)/10).toString().replace(/\.0$/,'')+'h';}
+/* ---- 화면 등록 ---- */
+(function(){try{
+  if(ALL_VIEWS.indexOf('otcal')<0)ALL_VIEWS.push('otcal');
+  VIEWS.otcal=['잔업 달력','날짜별 잔업시간 · 인원 현황 (최종 결재 완료)'];
+  IC_VIEWS.icotcal='otcal';IC_REV.otcal='icotcal';if(ATT_BASE.indexOf('otcal')<0)ATT_BASE.push('otcal');
+  VIEWS.icotcal=['인천 잔업 달력',VIEWS.otcal[1]];
+  TOPNAV.forEach(g=>{const i=g.it.indexOf('attcal'),j=g.it.indexOf('icattcal');if(i>=0&&g.it.indexOf('otcal')<0)g.it.splice(i+1,0,'otcal');if(j>=0&&g.it.indexOf('icotcal')<0)g.it.splice(j+1,0,'icotcal');});
+  const addSide=(after,v,lbl)=>{document.querySelectorAll('.side-item[data-view="'+after+'"]').forEach(el=>{if(el.parentNode.querySelector('.side-item[data-view="'+v+'"]'))return;const d=document.createElement('div');d.className='side-item';d.dataset.view=v;d.setAttribute('onclick',"nav('"+v+"')");d.innerHTML='<span class="ic">⏱️</span>'+lbl;el.after(d);});};
+  addSide('attcal','otcal','잔업 달력');addSide('icattcal','icotcal','잔업 달력');
+  const ct=document.querySelector('.content');if(ct&&!document.getElementById('v-otcal')){const sec=document.createElement('section');sec.id='v-otcal';sec.className='hidden';ct.appendChild(sec);}
+  try{topnavBuild();}catch(e){}try{applyRoleNav();}catch(e){}
+}catch(e){console.warn('잔업 달력 등록',e);}})();
+try{const _vox=viewAllowed;viewAllowed=function(v){if(v==='otcal'||v==='icotcal'){if(_vox.call(this,v==='otcal'?'approve':'icapprove'))return true;if(mvAtcOk()&&(v==='otcal'||(typeof isICUser==='function'&&isICUser())))return true;
+    try{if(appRole()==='viewer')return false;const pr=personRule();if(pr&&pr.views&&pr.views.indexOf(v)>=0)return true;const a=roleViewsOf(appRole());if(Array.isArray(a)&&a.indexOf(v)>=0)return true;}catch(e){}return false;}return _vox.apply(this,arguments);};}catch(e){}
+try{const _nvo=nav;nav=function(v){const r=_nvo.apply(this,arguments);if(v==='otcal'||v==='icotcal'){setTimeout(()=>{if(curView==='otcal')otcRender();},30);setTimeout(()=>{if(curView==='otcal')otcRender();},500);}return r;};}catch(e){}
+try{const _rfo=refreshAttend;refreshAttend=function(){const r=_rfo.apply(this,arguments);try{if(curView==='otcal')otcRender();}catch(e){}return r;};}catch(e){}
+setInterval(()=>{try{const s=(otData||[]).length+'|'+(otData||[]).map(o=>o.id+o.status+otcDate(o)).join(',').length;if(s===otcSig)return;otcSig=s;if(curView==='otcal'&&!document.body.classList.contains('mv'))otcRender();else if(document.body.classList.contains('mv')&&mvView==='otc')mvOt(true);}catch(e){}},4000);
+/* ---- PC 화면 ---- */
+function otcMove(d){otcM+=d;if(otcM<0){otcM=11;otcY--;}if(otcM>11){otcM=0;otcY++;}otcRender();}
+function otcToday(){const t=new Date();otcY=t.getFullYear();otcM=t.getMonth();otcSel=todayStr();otcRender();}
+function otcPick(ds){otcSel=ds;otcRender();}
+function otcSetF(k,v){otcF[k]=v;otcRender();}
+function otcRender(){const sec=document.getElementById('v-otcal');if(!sec)return;if(!otcSel)otcSel=todayStr();
+  const by=otcByDate(),today=todayStr(),ym=otcY+'-'+String(otcM+1).padStart(2,'0');
+  const monRecs=otcRecs().filter(o=>otcDate(o).slice(0,7)===ym);
+  const tdArr=by[today]||[],pend=otcWaitCnt(ym);
+  const monHours=monRecs.reduce((s,o)=>s+otcManHours(o),0);
+  const ppl=new Set();monRecs.forEach(o=>otMembers(o).forEach(m=>ppl.add(m.empId||m.name)));
+  const hol=monRecs.filter(o=>otcHoliday(o)).reduce((s,o)=>s+otcManHours(o),0);
+  const cards=`<div class="cards">
+    <div class="card"><div class="lbl">오늘 (${esc(today.slice(5).replace('-','/'))}) 잔업</div><div class="val">${otcHm(otcDayHours(tdArr))}</div><div class="sub" style="font-size:11.5px;color:var(--muted)">${tdArr.length?otcDayPpl(tdArr)+'명 · '+esc(tdArr.slice(0,4).map(o=>otWho(o)).join(' · ')):'없음'}</div></div>
+    <div class="card"><div class="lbl">${otcM+1}월 잔업시간</div><div class="val">${otcHm(monHours)}</div><div class="sub" style="font-size:11.5px;color:var(--muted)">${ppl.size}명 · ${monRecs.length}건 (연인원 기준)</div></div>
+    <div class="card"><div class="lbl">${otcM+1}월 휴일근로</div><div class="val">${otcHm(hol)}</div><div class="sub" style="font-size:11.5px;color:var(--muted)">평일 잔업 ${otcHm(monHours-hol)}</div></div>
+    <div class="card"><div class="lbl">${otcM+1}월 결재 중</div><div class="val">${pend}<small> 건</small></div><div class="sub" style="font-size:11.5px;color:var(--muted)">최종 결재 전 (달력 미반영)</div></div></div>`;
+  const depts=otcDepts();
+  const fil=`<div class="atc-fil"><select class="selbox" onchange="otcSetF('dept',this.value)"><option value="">소속 전체</option>${depts.map(d=>`<option${otcF.dept===d?' selected':''}>${esc(d)}</option>`).join('')}</select>
+    <span style="font-size:11.5px;color:var(--muted)"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ea580c;vertical-align:-1px;margin-right:3px"></span>평일 잔업<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#dc2626;vertical-align:-1px;margin:0 3px 0 10px"></span>휴일근로</span>
+    ${atcMgr()?`<label style="font-size:12.5px;display:flex;gap:4px;align-items:center"><input type="checkbox"${otcF.pend?' checked':''} onchange="otcSetF('pend',this.checked)">결재 중 문서도 보기(점선)</label>`:''}</div>`;
+  const dows=['일','월','화','수','목','금','토'];let g=dows.map((d,i)=>`<div class="cal-dow ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+  const start=new Date(otcY,otcM,1-new Date(otcY,otcM,1).getDay());
+  for(let i=0;i<42;i++){const dt=new Date(start);dt.setDate(start.getDate()+i);const ds=otcYmd(dt);
+    const out=dt.getMonth()!==otcM,dow=dt.getDay(),evs=by[ds]||[];let holn=null;try{holn=holInfo(ds).hol;}catch(e){}
+    const dayH=otcDayHours(evs);
+    const head=evs.length?`<div class="cal-ev" style="background:#fff7ed;color:#c2410c;border-left:3px solid #ea580c;font-weight:700">잔업 ${otcHm(dayH)} · ${otcDayPpl(evs)}명</div>`:'';
+    const cap=holn?2:3;
+    const ev=head+evs.slice(0,cap).map(o=>{const c=otcColor(o),p=otcPend(o);return `<div class="cal-ev${p?' pend':''}" title="${esc(otWho(o)+' · '+otcHm(otcHours(o))+(otcHoliday(o)?' · 휴일근로':'')+(p?' · 결재 중':''))}" style="${p?`background:#fff;color:${c};border:1px dashed ${c};border-left:3px dashed ${c}`:`background:${c}1a;color:${c};border-left:3px solid ${c}`}">${esc(otWho(o))} ${otcHm(otcHours(o))}</div>`;}).join('')+(evs.length>cap?`<div class="cal-ev" style="background:#eef2f6;color:#66707c">+${evs.length-cap}</div>`:'');
+    g+=`<div class="cal-cell ${out?'out':''} ${ds===otcSel?'sel':''} ${ds===today?'today0':''} ${holn?'hol':''}" onclick="otcPick('${ds}')"><span class="dn ${dow===0||holn?'sun':dow===6?'sat':''}">${dt.getDate()}</span>${holn?`<div class="cal-hol" title="${esc(holn)}">${esc(holn)}</div>`:''}${ev}</div>`;}
+  sec.innerHTML=cards+`<div class="cal-wrap"><div class="cal-main">
+    <div class="cal-head"><button class="btn sm" onclick="otcMove(-1)">◀</button><h3>${otcY}년 ${otcM+1}월</h3><button class="btn sm" onclick="otcMove(1)">▶</button><button class="btn sm" onclick="otcToday()">오늘</button><span class="today">오늘 ${today}</span></div>
+    ${fil}<div class="cal-grid">${g}</div></div>
+    <div class="cal-side"><div class="sd-day">${esc(otcSel)} (${dows[new Date(otcSel+'T00:00:00').getDay()]}) 잔업</div>${otcDayList(otcSel)}
+    <div style="margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.6">최종 결재가 끝난 잔업만 표시됩니다. 잔업시간은 4시간당 30분 휴게 공제 후 실잔업 기준이며, 합계는 연인원(인원×시간) 기준입니다.<br>신청은 「휴가 · 잔업 신청」, 결재는 「결재함」에서 합니다.</div></div></div>`;}
+function otcDayList(ds){const evs=(otcByDate()[ds]||[]);
+  if(!evs.length)return `<div class="empty" style="padding:16px">잔업 인원이 없습니다.</div>`;
+  const tot=otcDayHours(evs);
+  return `<div style="font-size:12px;color:var(--muted);margin-bottom:6px">${otcDayPpl(evs)}명 · 합계 ${otcHm(tot)} <span style="color:#94a3b8">(연인원)</span></div>`+evs.map(o=>{const c=otcColor(o),mem=otMembers(o);
+    return `<div class="atc-item" style="border-left:4px ${otcPend(o)?'dashed':'solid'} ${c}"><div class="t"><span style="display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:${c};border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:middle">${otcHoliday(o)?'휴일근로':'잔업'} ${otcHm(otcHours(o))}</span>${esc(otWho(o))} <span style="font-weight:500;font-size:12px;color:var(--muted)">${esc(otcDept(o))}</span></div>
+      <div class="m">🕒 ${esc((o.st||'')+(o.et?' ~ '+o.et:'')||'시간 미기재')}${o.rest?' · 휴게 '+o.rest+'h':''}${mem.length>1?' · '+mem.length+'명 ('+esc(mem.map(m=>m.name).join(', '))+')':''}</div>${o.reason&&(atcMgr()||otHas(o,myEmpId()))?`<div class="m">사유: ${esc(o.reason)}</div>`:''}</div>`;}).join('');}
+/* ---- 모바일 화면 ---- */
+let mvOtY=new Date().getFullYear(),mvOtM=new Date().getMonth(),mvOtSel='';
+function mvOtMove(d){mvOtM+=d;if(mvOtM<0){mvOtM=11;mvOtY--;}if(mvOtM>11){mvOtM=0;mvOtY++;}mvOt(true);}
+function mvOtPick(ds){mvOtSel=ds;mvOt(true);setTimeout(()=>{const el=document.getElementById('mvOtDay');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},30);}
+function mvOt(soft){mvView='otc';if(!soft)mvHead('잔업 달력','날짜별 잔업시간 · 인원',true);mvGo('');
+  if(!mvOtSel)mvOtSel=todayStr();const by=otcByDate(),today=todayStr();
+  const dows=['일','월','화','수','목','금','토'];let g=dows.map((d,i)=>`<div class="h ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
+  const start=new Date(mvOtY,mvOtM,1-new Date(mvOtY,mvOtM,1).getDay());
+  const weeks=Math.ceil((new Date(mvOtY,mvOtM,1).getDay()+new Date(mvOtY,mvOtM+1,0).getDate())/7);
+  for(let i=0;i<weeks*7;i++){const dt=new Date(start);dt.setDate(start.getDate()+i);const ds=otcYmd(dt),dow=dt.getDay(),evs=by[ds]||[];let holn=null;try{holn=holInfo(ds).hol;}catch(e){}
+    const dayH=otcDayHours(evs);
+    g+=`<div class="c ${dt.getMonth()!==mvOtM?'out':''} ${ds===mvOtSel?'sel':''} ${ds===today?'today':''}" onclick="mvOtPick('${ds}')"><span class="dn ${dow===0||holn?'sun':dow===6?'sat':''}">${dt.getDate()}</span>`
+      +(evs.length?`<div class="e" style="background:#ffedd5;color:#c2410c;border-left:2px solid #ea580c">${otcHm(dayH)}</div>`:'')
+      +(evs.length?`<div class="more">${otcDayPpl(evs)}명</div>`:'')+`</div>`;}
+  document.getElementById('mvBody').innerHTML=`<div class="mv-card" style="padding:12px 8px">
+     <div style="display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px"><button class="btn sm" onclick="mvOtMove(-1)">◀</button><b style="font-size:16px">${mvOtY}년 ${mvOtM+1}월</b><button class="btn sm" onclick="mvOtMove(1)">▶</button></div>
+     <div class="mv-atc-grid">${g}</div>
+     <div style="margin:8px 4px 0;font-size:11.5px;color:var(--muted)"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ea580c;vertical-align:-1px;margin-right:3px"></span>잔업시간(연인원) · 명수 · 날짜를 누르면 상세</div></div>
+    <div class="mv-card" id="mvOtDay" style="margin-top:12px"><div class="mv-h">${esc(mvOtSel)} (${dows[new Date(mvOtSel+'T00:00:00').getDay()]})</div>${otcDayList(mvOtSel)}
+     <div style="text-align:center;margin-top:8px"><button class="btn sm" onclick="mvOtSel=todayStr();mvOtY=new Date().getFullYear();mvOtM=new Date().getMonth();mvOt(true)">오늘로</button></div></div>`;}
+try{const _mo1=mvOpen0;mvOpen0=function(v){if(v==='otc'){if(!mvAtcOk()){toast('먼저 로그인하세요');return mvHome();}mvView='otc';return mvOt();}return _mo1.apply(this,arguments);};}catch(e){}
+try{const _mvh2=mvHome;mvHome=function(){const r=_mvh2.apply(this,arguments);try{if(mvView==='home'&&mvAtcOk()){const menu=document.querySelector('#mvBody .mv-menu');
+  if(menu&&!menu.querySelector('[data-otc]')){const w=document.createElement('div');w.innerHTML=mvB('mv-m6','⏱️ 잔업 달력','날짜별 잔업시간 · 인원',"mvOpen('otc')");const b=w.firstElementChild;b.dataset.otc='1';
+    let ap=[...menu.querySelectorAll('button')].find(x=>/근태 달력/.test(x.textContent));
+    if(ap)ap.after(b);else menu.appendChild(b);}}}catch(e){}return r;};}catch(e){}
+
 /* 2026-11-25: 주임(갑)도 주임 단계 결재 — 직급 순서 차단(lv>필요)에서 주임(갑, lv3)이 주임 단계(필요 lv2)를 결재하지 못하던 오류 수정.
    주임(을)·주임(갑) 모두 「주임」 단계 결재자: 지정 결재자가 있으면 그 사람만, 없으면 같은 소속 주임. 본인 문서는 제외(기존 규칙 유지). */
 try{const _caj=canApprove;canApprove=function(d){const r=_caj.apply(this,arguments);if(r)return r;
