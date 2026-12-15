@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.15-7600">
+<meta name="app-build" content="2026.12.15-7710">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -47677,22 +47677,45 @@ function spRenderIn(){
 // 품목별 변동 순위(기존 '실적관리' 화면 기능 통합)
 function spRenderRank(){
   const box=document.getElementById('spBox-rank');if(!box)return;
-  const months=invCompareMonthList(),cur=SP_ST.rank||{};
-  const A=cur.a||months[months.length-2]||months[0],B=cur.b||months[months.length-1]||months[0];
-  const rows=INV_MASTER.map(m=>{const it=invItem(m.c),aA=invUse(m.c,A)*invPriceAt(m.c,A),aB=invUse(m.c,B)*invPriceAt(m.c,B);return {name:it.n,g:m.g,aA:aA,aB:aB,d:aB-aA};}).filter(r=>r.aA||r.aB).sort((a,b)=>b.d-a.d);
-  const up=rows.filter(r=>r.d>0).slice(0,10),dn=rows.slice().reverse().filter(r=>r.d<0).slice(0,10);
-  const onlyOurs=!!(cur.ours);
-  const OTHER_KW=['조선내화','신동','SN','ONQC','원진','KR','오성','타사','베스트','VESUV','베수','이비덴','IBIDEN'];
+  const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const p=spCur(),ms=spMonths(p),y=String(p.y);
+  const onlyOurs=!!(SP_ST.rank&&SP_ST.rank.ours);
+  const OTHER_KW=['조선내화','신동','SN','ONQC','원진','KR','오성','타사','베스트','VESUV','베수','이비덴','IBIDEN','(매'];
   const isOther=nm=>{const u=String(nm).toUpperCase();return OTHER_KW.some(k=>u.includes(k.toUpperCase()));};
-  const tag=nm=>isOther(nm)?'<span style="font-size:8.5px;color:#94a3b8;border:1px solid #e2e8f0;border-radius:3px;padding:0 3px">타사</span>':'<span style="font-size:8.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:3px;padding:0 3px;font-weight:700">자사</span>';
-  const shortNm=nm=>{const x=String(nm);return x.length>26?x.slice(0,25)+'…':x;};
-  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:9.5px;color:var(--muted);white-space:nowrap">${esc(r.g)}</td><td style="font-size:10px" title="${esc(r.name)}">${tag(r.name)} ${esc(shortNm(r.name))}</td><td class="n" style="${spCls(r.d)};font-size:10.5px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d)).toLocaleString()}</td></tr>`;
+  // 1) 자재코드(qc)별로 사업계획 금액 합산 — 같은 코드를 쓰는 품목이 여러 개여도 1건으로
+  const planByQc={},eqByQc={},nmByQc={};
+  (typeof BIZPLAN_ITEMS_SEED!=='undefined'?BIZPLAN_ITEMS_SEED:[]).forEach((it,idx)=>{
+    if(!it||it.del)return;
+    const qc=(typeof planQcInfo==='function'?(planQcInfo(idx).c||''):'');
+    if(!qc)return;
+    let pl=0;ms.forEach(m=>{try{pl+=bizplanItemCalc(idx,m,y).amt||0;}catch(e){}});
+    planByQc[qc]=(planByQc[qc]||0)+pl;
+    if(!(qc in eqByQc))eqByQc[qc]=it.eq||'';
+    if(!(qc in nmByQc))nmByQc[qc]=it.name||'';
+  });
+  // 2) 자재코드별 실적(사용 금액) 1회 집계
+  const rows=[];let tPlan=0,tAct=0;
+  Object.keys(planByQc).forEach(qc=>{
+    let act=0;ms.forEach(m=>{const ym=y+'-'+String(m).padStart(2,'0');try{act+=(invUse(qc,ym)||0)*(invPriceAt(qc,ym)||0);}catch(e){}});
+    const nm=(typeof invItem==='function'?(invItem(qc).n||nmByQc[qc]||qc):(nmByQc[qc]||qc));
+    const plan=planByQc[qc];
+    if(!plan&&!act)return;
+    tPlan+=plan;tAct+=act;
+    rows.push({qc:qc,name:nm,g:eqByQc[qc],plan:plan,act:act,d:act-plan});
+  });
+  rows.sort((a,b)=>b.d-a.d);
+  const up=rows.filter(r=>r.d>0).slice(0,14);
+  const dn=rows.slice().reverse().filter(r=>r.d<0).slice(0,14);
   const upF=up.filter(r=>!onlyOurs||!isOther(r.name)),dnF=dn.filter(r=>!onlyOurs||!isOther(r.name));
-  const opt=s=>months.map(ym=>`<option value="${ym}"${ym===s?' selected':''}>${invMonthLabel(ym)}</option>`).join('');
-  const tbl=(title,arr,empty)=>`<div style="flex:1;min-width:300px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto"><tr><th colspan="3" style="text-align:left;background:#f8fafc">${title}</th></tr><tr><th style="width:52px">설비</th><th>품명 (자사/타사)</th><th class="n" style="width:92px">증감(원)</th></tr>${arr.map(rh).join('')||`<tr><td colspan="3"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
-  box.innerHTML=`<div class="subhead">품목별 사용금액 변동 순위 <span class="hint">두 시점 비교 — 증가(좌)·감소(우) · 자사(동국R&S)/타사 구분 · 증감요인 코멘트용</span></div>`
-    +`<div class="toolrow"><span style="font-size:12px;color:var(--muted)">비교 A(이전)</span><select class="selbox" onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{a:this.value});spRenderRank()">${opt(A)}</select><span style="font-size:12px;color:var(--muted)">→ B(이후)</span><select class="selbox" onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{b:this.value});spRenderRank()">${opt(B)}</select><label style="font-size:12px;margin-left:8px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank()"> 자사 품목만 보기</label></div>`
-    +`<div style="display:flex;gap:12px;flex-wrap:wrap">${tbl('📈 사용금액 증가 상위',upF,'증가 품목이 없습니다.')}${tbl('📉 사용금액 감소 상위',dnF,'감소 품목이 없습니다.')}</div>`;
+  const tag=nm=>isOther(nm)?'<span style="font-size:8.5px;color:#94a3b8;border:1px solid #e2e8f0;border-radius:3px;padding:0 3px">매입/타사</span>':'<span style="font-size:8.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:3px;padding:0 3px;font-weight:700">자사</span>';
+  const shortNm=nm=>{const x=String(nm);return x.length>20?x.slice(0,19)+'…':x;};
+  const mm=v=>v?Math.round(v/1e6).toLocaleString():'-';
+  const dcol=d=>d>0?'#c81e1e':d<0?'#1d4ed8':'#64748b';
+  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:9.5px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:10px" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:10px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:10px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:10.5px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
+  const tbl=(title,arr,empty)=>`<div style="flex:1;min-width:360px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto"><tr><th colspan="5" style="text-align:left;background:#f8fafc">${title}</th></tr><tr><th style="width:46px">설비</th><th>품명 (자재코드 기준)</th><th class="n">사업계획</th><th class="n">실적</th><th class="n">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
+  box.innerHTML=`<div class="subhead">품목별 변동 — 사업계획 vs 실적(사용) · 증감 <span class="hint">${spLabel(p)} 기준 · 자재코드 단위 집계(같은 코드 품목 합산) · 실적 = 사용량×사용단가 · 증감 = 실적 − 계획 · 단위: 백만원</span></div>`
+    +`<div class="toolrow"><label style="font-size:12px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank()"> 자사 품목만 보기(매입품 제외)</label><span style="flex:1"></span><span style="font-size:12px;color:#475569">합계 — 사업계획 <b>${Math.round(tPlan/1e6).toLocaleString()}</b> · 실적 <b>${Math.round(tAct/1e6).toLocaleString()}</b> · 증감 <b style="color:${dcol(tAct-tPlan)}">${(tAct-tPlan>=0?'+':'')+Math.round((tAct-tPlan)/1e6).toLocaleString()}</b> 백만원</span></div>`
+    +`<div style="display:flex;gap:12px;flex-wrap:wrap">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`;
 }
 // ── 엑셀 (양식 동일 · 숫자 서식 유지) ───────────────
 function spDownload(name,html){
