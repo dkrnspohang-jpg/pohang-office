@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.14-6500">
+<meta name="app-build" content="2026.12.15-6900">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -341,6 +341,10 @@
   .subpanel{display:none}
   .subpanel.active{display:block}
   .bomtbl{font-size:12.5px;min-width:720px}
+  #bizplanItemWrap .bomtbl td,#bizplanItemWrap .bomtbl th,#bizplanTriWrap .bomtbl td,#bizplanTriWrap .bomtbl th{font-size:14px !important;padding:7px 9px !important}
+  #bizplanItemWrap .binp,#bizplanTriWrap .binp{font-size:14px !important;padding:4px 6px;width:64px !important}
+  #bizplanItemWrap .bpmamt,#bizplanTriWrap .bpmamt{font-size:12px !important}
+  #v-bizplan .bomtbl th{text-align:center}
   .eaf-zone-tbl th{background:#f6f8fa;text-align:left;font-size:12px;padding:6px 10px;white-space:nowrap}
   .eaf-zone-tbl td{padding:4px 8px}
   .eaf-zone-tbl .zchk{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 8px;border-radius:6px;cursor:pointer}
@@ -4188,16 +4192,16 @@ service cloud.firestore {
 
     <div id="bpVerLegend" class="bp-legend"></div>
     <div class="subtabs" id="bizplanToggle">
-      <button class="subtab active" data-sub="drive" onclick="bizplanTab('drive')">🧭 기초 입력</button>
+      <button class="subtab active" data-sub="summary" onclick="bizplanTab('summary')">📊 요약·분석</button>
+      <button class="subtab" data-sub="salesplan" onclick="bizplanTab('salesplan')">📈 월별 판매계획</button>
+      <button class="subtab" data-sub="drive" onclick="bizplanTab('drive')">🧭 기초 입력</button>
       <button class="subtab" data-sub="actual" onclick="bizplanTab('actual')">① 전년 실적</button>
       <button class="subtab" data-sub="prod" onclick="bizplanTab('prod')">② 차년도 예상생산량</button>
       <button class="subtab" data-sub="sched" onclick="bizplanTab('sched')">③ 차년 보수계획</button>
-      <button class="subtab" data-sub="dk" onclick="bizplanTab('dk')">④ 축조물량·품목</button>
       <button class="subtab" data-sub="price" onclick="bizplanTab('price')" title="전체 품목 단가 조정률과 제외 품목(−10~+10%)을 설정합니다">⑤ 판매단가</button>
-      <button class="subtab" data-sub="salesplan" onclick="bizplanTab('salesplan')">⑥ 제강 월별 판매계획</button>
       <button class="subtab" data-sub="posco" onclick="bizplanTab('posco')">⑦ 포스코</button>
       <button class="subtab" data-sub="market" onclick="bizplanTab('market')">⑦ 시중</button>
-      <button class="subtab" data-sub="summary" onclick="bizplanTab('summary')">⑧ 요약·분석</button>
+      <button class="subtab" data-sub="link" onclick="bizplanTab('link')">🔗 사업계획 연동</button>
       <button class="subtab" id="bizplanMoreBtn" onclick="bizplanMoreToggle()" title="제강가동일수·업체별 판매계획·계획 vs 실적">⋯ 상세 시트 ▾</button>
     </div>
     <div class="subtabs" id="bizplanMore" style="display:none;margin-top:-4px;background:#f6f8fa;border:1px dashed var(--line);border-radius:8px;padding:4px 6px">
@@ -4223,6 +4227,7 @@ service cloud.firestore {
            원본 엑셀에는 업체별 구매 다원화 "비율" 수치가 어디에도 없음을 전체 시트·정의된 이름·
            메모까지 확인했다(산출기준에 "다원화 비율 반영"이라는 서술만 있고 실제 수치는 없음).
            대신 실제로 기록된 래들 수명관리 이력(업체: DK/KR/원진)에서 집계한 실적 기준 비율을 보여준다. -->
+      <div id="bizplanSchedExtra" style="display:none">
       <div class="subhead" style="margin-top:18px">구매선 다원화 비율(래들 해체 기준 · 콘보수·SL보수 제외) <span class="hint">⚠ 원본 엑셀 "2026년 사업계획" 파일에는 업체별 다원화 "비율" 수치가 없습니다(산출기준에 서술만 있음). 아래는 실제 래들 수명관리 화면에 기록된 해체 이력(업체: DK/KR/원진)을 집계한 실적 기준 비율입니다 — 계획 수치가 아니라 참고용입니다.</span></div>
       <div style="margin:2px 0 6px;font-size:12px;color:#475569">집계 기간 <select class="selbox" id="bizplanVrPeriod" style="font-size:12px" onchange="window.__bpVrPeriod=this.value;renderBizplanVendorRatio();renderBizplanDivPanel()"><option value="all">전체</option><option value="y12">최근 12개월</option><option value="ytd">올해</option></select> <span style="color:#64748b">· 래들 수명관리의 <b>해체·폐기</b> 기록만 집계하며 콘보수·SL보수·대수리·사용 기록과 평균제외(CHK) 건은 제외합니다.</span></div>
       <div class="tablewrap" style="margin-bottom:18px"><table class="bomtbl" style="min-width:500px">
@@ -4240,6 +4245,7 @@ service cloud.firestore {
         <tbody id="bizplanSumBody"></tbody>
         <tfoot><tr id="bizplanSumFoot" style="font-weight:700;background:#f6f8fa"></tr></tfoot>
       </table></div>
+      </div><!-- /bizplanSchedExtra -->
       <div id="rpBox_biz"></div>
 
       <div class="subhead" style="margin-top:22px">단가 시나리오(인상·인하) <span class="hint">현재단가를 기준으로 분기별 조정률(%)을 입력하면 아래 품목별 금액·위 연간 구매금액 카드에 반영됩니다(음수=인하, 양수=인상). 라이브 단가 자체는 바뀌지 않습니다.</span></div>
@@ -4308,6 +4314,7 @@ service cloud.firestore {
     <div id="bizplan-posco" style="display:none"></div>
     <div id="bizplan-market" style="display:none"></div>
     <div id="bizplan-salesplan" style="display:none"></div>
+    <div id="bizplan-link" style="display:none"></div>
   </section>
 
   <section id="v-quote" class="hidden">
@@ -30814,7 +30821,7 @@ function loadBizplanOv(){
     return {prod,items,priceScenario,verMeta,verStore,divers,notes,fc,vnote,itemOv:(v.itemOv&&typeof v.itemOv==='object')?v.itemOv:{},pxOk:(v.pxOk&&typeof v.pxOk==='object')?v.pxOk:{}};
   }catch(e){return bizplanOvBlank();}
 }
-let bizplanOv=loadBizplanOv(), bizplanCurTab='drive', bizplanCurYear=(()=>{const d=new Date(),y=d.getFullYear()+(d.getMonth()>=8?1:0);return BIZPLAN_YEARS.includes(String(y))?String(y):String(Math.max(2026,d.getFullYear()));})();   // 9월부터는 다음 해 사업계획(작성 중)이 기본
+let bizplanOv=loadBizplanOv(), bizplanCurTab='summary', bizplanCurYear=(()=>{const d=new Date(),y=d.getFullYear()+(d.getMonth()>=8?1:0);return BIZPLAN_YEARS.includes(String(y))?String(y):String(Math.max(2026,d.getFullYear()));})();   // 9월부터는 다음 해 사업계획(작성 중)이 기본
 
 /* ===== 2026-10-19 (rpt73): 사업계획 품목 — 규격·단중·단가를 품목마스터 기준으로 불러오기 + 모든 품목 수정 가능 =====
    · 시드(엑셀 이관) 품목은 원래 수정할 곳이 없었음 → bizplanOv.itemOv[idx]={n,spec,uw,price,basis} 로 보정값을 저장(팀 동기화·백업 포함), 원본값은 it._o0 에 보관
@@ -31732,7 +31739,7 @@ function bizplanFillYearSel(){
   sel.innerHTML=BIZPLAN_YEARS.map(y=>`<option value="${y}">${y}년(${+y<=cy?'확정':'작성중'})</option>`).join('');
   sel.value=bizplanCurYear;
 }
-function initBizplan(){bizplanFillYearSel();bizplanTab(bizplanCurTab||'drive');}
+function initBizplan(){bizplanFillYearSel();try{const _sp=document.getElementById('bizplan-salesplan'),_dk=document.getElementById('bizplan-dk');if(_sp&&_dk&&_dk.parentNode===_sp.parentNode&&_sp.nextElementSibling!==_dk)_dk.parentNode.insertBefore(_sp,_dk);}catch(e){}bizplanTab(bizplanCurTab||'drive');}
 /* ============ 2027 사업계획 V-1(엑셀 초안) 수식 점검 결과 (2026-10-13) ============
    대상: 2027년 사업계획(포항영업소).xlsx — 전 수식 5,519개 정규화 비교 + 2026 V7 대응 비교 + 시트 간 교차 대조(LibreOffice 재계산 일치) */
 const BP27_AUDIT=spGet('biz','BP27_AUDIT',[]);
@@ -31847,12 +31854,13 @@ function renderBizplanPrice(){
 }
 
 function bizplanTab(t){
-  const panels={price:'bizplan-price',drive:'bizplan-drive',summary:'bizplan-summary',salesplan:'bizplan-salesplan',vendorsales:'bizplan-vendorsales',dk:'bizplan-dk',sched:'bizplan-sched',prod:'bizplan-prod',gd:'bizplan-gd',fc:'bizplan-fc',actual:'bizplan-actual',compare:'bizplan-compare',posco:'bizplan-posco',market:'bizplan-market'};
+  const panels={price:'bizplan-price',drive:'bizplan-drive',summary:'bizplan-summary',salesplan:'bizplan-salesplan',vendorsales:'bizplan-vendorsales',dk:'bizplan-dk',sched:'bizplan-sched',prod:'bizplan-prod',gd:'bizplan-gd',fc:'bizplan-fc',actual:'bizplan-actual',compare:'bizplan-compare',posco:'bizplan-posco',market:'bizplan-market',link:'bizplan-link'};
   if(!panels[t])t='drive';
   bizplanCurTab=t;
   document.querySelectorAll('#bizplanToggle .subtab, #bizplanMore .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sub===t));
   {const det=BP_DETAIL_TABS.includes(t),mb=document.getElementById('bizplanMoreBtn');if(det)bizplanMoreToggle(true);if(mb)mb.classList.toggle('active',det);}
   Object.keys(panels).forEach(k=>{const e=document.getElementById(panels[k]);if(e)e.style.display=(k===t)?'':'none';});
+  if(t==='salesplan'){const _d=document.getElementById('bizplan-dk');if(_d)_d.style.display='';}
   // 연도·버전 선택이 탭 공통(맨 위)이므로 탭과 무관하게 항상 갱신한다.
   bizplanYearTab(bizplanCurYear||'2026'); // 탭별 패널 렌더는 bizplanYearTab 안에서 1회만 수행
 }
@@ -31880,6 +31888,7 @@ function bizplanYearTab(year){
   if(bizplanCurTab==='sched')renderBizplanSched();
   if(bizplanCurTab==='actual')renderBizplanActual();
   if(bizplanCurTab==='compare')renderBizplanCompare();
+  if(bizplanCurTab==='link')renderBizplanLink();
   bizplanRenderExtraTabs();
   bizplanSaveStamp();
 }
@@ -34090,6 +34099,31 @@ function bizplanSchedCopyPrev(){
   bizplanSchedChanged();
   if(typeof toast==='function')toast(`${prev}년 기준 보수계획 설정(${n}개 패턴·수명)을 복사했습니다 (직접 지정 대수는 생산량 비율 ×${ratio.toFixed(2)} 환산)`);
 }
+function renderBizplanLink(){
+  const el=document.getElementById('bizplan-link');if(!el)return;
+  const year=bizplanCurYear, pats=bizplanSchedPatterns();
+  const rowsMap={};
+  pats.forEach(b=>(b.rows||[]).forEach(r=>{const k=bizplanBomKey4(b.equip,r);(rowsMap[k]=rowsMap[k]||{k,equip:b.equip,nm:bpRowNm(r),spec:bpRowSpec(r),bu:r.bu||'',row:r,codes:[]}).codes.push(b.code);}));
+  const allRows=Object.values(rowsMap);
+  const mapMan=bizplanSchedBomMap(), manN=Object.keys(mapMan).length;
+  const rowSt=u=>bizplanBomRowState(u.equip,u.row);
+  const unmatchedN=allRows.filter(u=>rowSt(u)==='none').length;
+  const opts=(eq,cur)=>`<option value="auto">자동 판단</option><option value="-1"${cur===-1?' selected':''}>연동 안 함(수기)</option>`+BIZPLAN_ITEMS_SEED.map((it,i)=>it.eq===eq&&!it.del?`<option value="${i}"${cur===i?' selected':''}>${esc(bpDN(it))} ${esc(String(bpDS(it)==null?'':bpDS(it)))}</option>`:'').join('');
+  const unRows=allRows.sort((a,b)=>(rowSt(a)==='none'?0:1)-(rowSt(b)==='none'?0:1)).map(u=>{
+    const eq=({ladle:'LD',tundish:'TD',eaf:'EAF'})[u.equip];
+    const cur=bizplanBomRowItem(u.equip,u.row), st=rowSt(u), isMan=(st==='manual'||st==='off');
+    return `<tr style="${st==='none'?'background:#fef08a':''}"><td>${esc(u.equip)}</td><td>${esc(u.bu)}</td><td>${esc(u.nm)}</td><td>${esc(String(u.spec))}</td><td style="font-size:11px;color:#94a3b8">${esc(u.codes.join(', '))}</td>
+      <td><select class="selbox" style="max-width:300px" data-k="${esc(u.k)}" onchange="setBizplanBomMap(this.dataset.k,this.value)">${isMan?opts(eq,cur):opts(eq,-99).replace('<option value="auto">','<option value="auto" selected>').replace('>자동 판단</option>',st==='none'?'>— 대응 품목을 선택하세요 —</option>':'>자동 판단</option>')}</select>${bizplanBomRowIsDef(u.equip,u.row)&&st==='off'?' <span class="tag" style="font-size:10px;background:#dcfce7;color:#166534" title="초기 기준: 연동하지 않고 수기 입력을 유지하는 행입니다. 품목을 고르면 그 선택이 우선합니다.">기준·수기</span>':st==='off'?' <span class="tag" style="font-size:10px">수기 확정</span>':st==='manual'?(bizplanBomRowIsDef(u.equip,u.row)?' <span class="tag" style="font-size:10px;background:#dcfce7;color:#166534" title="초기 기준으로 연결된 값입니다. 다른 품목을 고르면 그 선택이 우선합니다.">기준</span>':' <span class="tag" style="font-size:10px">수동</span>'):(cur>=0?' <span style="font-size:10.5px;color:#16a34a">자동</span>':' <b style="font-size:10.5px;color:#a16207">미연결</b>')}${st==='none'?` <button class="btn sm" style="padding:0 6px" data-k="${esc(u.k)}" onclick="bizplanBomRowToItem(this.dataset.k)" title="이 물량표 행을 새 품목으로 등록하고 바로 연동합니다">＋ 품목으로 추가</button>`:''}</td></tr>`;
+  }).join('');
+  el.innerHTML=`
+  <div class="toolrow" style="margin-bottom:6px"><span class="subhead" style="margin:0">사업계획 연동 점검 — ${year}년 · ${esc(bizplanVerCur(year))}
+    <span class="hint">물량표 ↔ 사업계획 품목 연동이 제대로 되었는지 확인·연결합니다. 여기만 맞춰 두면 보수계획·판매계획 수량이 자동으로 이어집니다.</span></span></div>
+  ${bizplanUnlinkedPanelHtml(year,allRows,unmatchedN)}
+  <details style="margin-top:12px"${unmatchedN?' open':''}><summary style="cursor:pointer;font-weight:700">물량표 ↔ 사업계획 품목 연동 점검 (전체 ${allRows.length}행 중 <span style="${unmatchedN?'background:#fef08a;padding:0 5px;border-radius:4px':''}">미연동 ${unmatchedN}행</span>${manN?` · 수동 지정 ${manN}건`:''})</summary>
+    <div style="font-size:12px;color:#64748b;margin:6px 0">물량표의 모든 행과 대응 품목입니다 — <b>물량표 행이 가리키는 품목마스터에 연결된 사업계획 품목으로 자동 연결</b>됩니다(<b style="background:#fef08a;padding:0 4px">노란색 = 대응 사업계획 품목 없음 → 원가용이면 "연동 안 함"</b>). 대응 품목을 고르면 노란색이 풀립니다. 연동하지 않을 행은 "연동 안 함(수기)"으로 확정하세요. 한 번 지정하면 모든 연도에 적용되며, 같은 품명·규격이라도 구분(부위)별로 따로 지정됩니다. 물량표에 없는 품목은 수기 입력 그대로입니다.</div>
+    <div class="tablewrap"><table class="bomtbl" style="min-width:820px"><thead><tr><th>설비</th><th>구분</th><th>물량표 품명</th><th>규격</th><th>패턴</th><th>대응 품목</th></tr></thead><tbody>${unRows||'<tr><td colspan="6"><div class="empty">모두 연동되었습니다.</div></td></tr>'}</tbody></table></div>
+  </details>`;
+}
 function renderBizplanSched(){
   const el=document.getElementById('bizplan-sched');if(!el)return;
   const year=bizplanCurYear, s=bizplanSchedCfg(year), M=bizplanSchedMatrix(year);
@@ -34152,21 +34186,7 @@ function renderBizplanSched(){
       body+=`<tr style="font-size:12px;color:#64748b"><td colspan="6" style="text-align:right">기준 필요 대수(${need.toFixed(1)}) 대비 — 보수 대수 ${cmpSum}대 (래들: 신축·중수리 / 턴디쉬: 전체 보수, 콘·SL보수 제외)</td><td colspan="12"></td><td class="n" style="${diff<-0.5?'color:#c81e1e':diff>0.5?'color:#1d4ed8':''}">${diff>=0?'+':''}${diff.toFixed(1)}</td><td></td></tr>`;
     }
   });
-  // 연동 현황: 물량표의 모든 (품명·규격) 행과 대응 품목
   const linkedItems=[...M.mapped];
-  const rowsMap={};
-  pats.forEach(b=>(b.rows||[]).forEach(r=>{const k=bizplanBomKey4(b.equip,r);(rowsMap[k]=rowsMap[k]||{k,equip:b.equip,nm:bpRowNm(r),spec:bpRowSpec(r),bu:r.bu||'',row:r,codes:[]}).codes.push(b.code);}));
-  const allRows=Object.values(rowsMap);
-  const mapMan=bizplanSchedBomMap(), manN=Object.keys(mapMan).length;
-  const rowSt=u=>bizplanBomRowState(u.equip,u.row);
-  const unmatchedN=allRows.filter(u=>rowSt(u)==='none').length;
-  const opts=(eq,cur)=>`<option value="auto">자동 판단</option><option value="-1"${cur===-1?' selected':''}>연동 안 함(수기)</option>`+BIZPLAN_ITEMS_SEED.map((it,i)=>it.eq===eq&&!it.del?`<option value="${i}"${cur===i?' selected':''}>${esc(bpDN(it))} ${esc(String(bpDS(it)==null?'':bpDS(it)))}</option>`:'').join('');
-  const unRows=allRows.sort((a,b)=>(rowSt(a)==='none'?0:1)-(rowSt(b)==='none'?0:1)).map(u=>{
-    const eq=({ladle:'LD',tundish:'TD',eaf:'EAF'})[u.equip];
-    const cur=bizplanBomRowItem(u.equip,u.row), st=rowSt(u), isMan=(st==='manual'||st==='off');
-    return `<tr style="${st==='none'?'background:#fef08a':''}"><td>${esc(u.equip)}</td><td>${esc(u.bu)}</td><td>${esc(u.nm)}</td><td>${esc(String(u.spec))}</td><td style="font-size:11px;color:#94a3b8">${esc(u.codes.join(', '))}</td>
-      <td><select class="selbox" style="max-width:300px" data-k="${esc(u.k)}" onchange="setBizplanBomMap(this.dataset.k,this.value)">${isMan?opts(eq,cur):opts(eq,-99).replace('<option value="auto">','<option value="auto" selected>').replace('>자동 판단</option>',st==='none'?'>— 대응 품목을 선택하세요 —</option>':'>자동 판단</option>')}</select>${bizplanBomRowIsDef(u.equip,u.row)&&st==='off'?' <span class="tag" style="font-size:10px;background:#dcfce7;color:#166534" title="초기 기준: 연동하지 않고 수기 입력을 유지하는 행입니다. 품목을 고르면 그 선택이 우선합니다.">기준·수기</span>':st==='off'?' <span class="tag" style="font-size:10px">수기 확정</span>':st==='manual'?(bizplanBomRowIsDef(u.equip,u.row)?' <span class="tag" style="font-size:10px;background:#dcfce7;color:#166534" title="초기 기준으로 연결된 값입니다. 다른 품목을 고르면 그 선택이 우선합니다.">기준</span>':' <span class="tag" style="font-size:10px">수동</span>'):(cur>=0?' <span style="font-size:10.5px;color:#16a34a">자동</span>':' <b style="font-size:10.5px;color:#a16207">미연결</b>')}${st==='none'?` <button class="btn sm" style="padding:0 6px" data-k="${esc(u.k)}" onclick="bizplanBomRowToItem(this.dataset.k)" title="이 물량표 행을 새 품목으로 등록하고 바로 연동합니다">＋ 품목으로 추가</button>`:''}</td></tr>`;
-  }).join('');
   const eqBtn=(k,l)=>`<button class="subtab${eqSel===k?' active':''}" style="${eqSel===k?'font-weight:800':''}" onclick="setBizplanSchedEq('${k}')">${l}</button>`;
   const tot=(code)=>bizplanSchedMonths(code,year).total;
   const sumEq=k=>pats.filter(b=>b.equip===k).reduce((a,b)=>a+tot(b.code),0);
@@ -34185,12 +34205,7 @@ function renderBizplanSched(){
   <div class="toolrow" style="margin-bottom:6px;gap:6px">${eqBtn('ladle','래들')}${eqBtn('tundish','턴디쉬')}${eqBtn('eaf','전기로')}${eqBtn('all','전체')}</div>
   <div class="tablewrap"><table class="bomtbl" style="min-width:1560px">
     <thead><tr><th colspan="${NC}" style="text-align:left">월별 보수 대수 (노란 칸 = 직접 입력)</th></tr></thead>
-    <tbody>${body}</tbody></table></div>
-  ${bizplanUnlinkedPanelHtml(year,allRows,unmatchedN)}
-  <details style="margin-top:12px"${unmatchedN?' open':''}><summary style="cursor:pointer;font-weight:700">물량표 ↔ 사업계획 품목 연동 점검 (전체 ${allRows.length}행 중 <span style="${unmatchedN?'background:#fef08a;padding:0 5px;border-radius:4px':''}">미연동 ${unmatchedN}행</span>${manN?` · 수동 지정 ${manN}건`:''})</summary>
-    <div style="font-size:12px;color:#64748b;margin:6px 0">물량표의 모든 행과 대응 품목입니다 — <b>물량표 행이 가리키는 품목마스터에 연결된 사업계획 품목으로 자동 연결</b>됩니다(<b style="background:#fef08a;padding:0 4px">노란색 = 대응 사업계획 품목 없음 → 원가용이면 "연동 안 함"</b>). 대응 품목을 고르면 노란색이 풀립니다. 연동하지 않을 행은 "연동 안 함(수기)"으로 확정하세요. 한 번 지정하면 모든 연도에 적용되며, 같은 품명·규격이라도 구분(부위)별로 따로 지정됩니다. 물량표에 없는 품목은 수기 입력 그대로입니다.</div>
-    <div class="tablewrap"><table class="bomtbl" style="min-width:820px"><thead><tr><th>설비</th><th>구분</th><th>물량표 품명</th><th>규격</th><th>패턴</th><th>대응 품목</th></tr></thead><tbody>${unRows||'<tr><td colspan="6"><div class="empty">모두 연동되었습니다.</div></td></tr>'}</tbody></table></div>
-  </details>`;
+    <tbody>${body}</tbody></table></div>`;
 }
 
 
@@ -34468,7 +34483,7 @@ function renderBizplanProdSheet(){
     const prevCell=(first||!r.m)?`<td class="n">${_shN(r.prevAct)}</td>`:`<td class="n"><input style="width:78px;${_shInp};${r.isOv?_shOv:''}" value="${r.isOv?Math.round(r.prevAct):''}" placeholder="${r.ph}" title="${r.kind==='실적'?'실적(수정하면 입력값 우선)':'예상값 — 직접 입력하세요(비우면 자동)'}" onchange="setBizplanFcVal('${P}','prod',${r.m},'v',this.value)"></td>`;
     const ov=(bizplanOv.prod[Y]||{})[r.m], isCurOv=ov!=null&&ov!=='';
     const gdOn=bizplanGdOn(Y);
-    return `<tr><td style="font-weight:600">${r.m}월${r.kind==='추정'||r.kind==='예상(계획)'||r.kind==='입력'?'<span style="font-size:10.5px;color:#c2410c"> 예상</span>':''}</td>
+    return `<tr><td style="font-weight:600">${r.m}월</td>
       <td class="n" style="color:#64748b">${_shN(r.prevPlan)}</td>${prevCell}
       <td class="n"><input style="width:86px;${_shInp};${isCurOv?_shOv:''}" value="${Math.round(r.cur)}" title="${isCurOv?'직접 수정한 값':(gdOn?'제강가동일수 시트(가동일×일생산성)에서 계산된 값':'기본값(전년 계획 승계)')} — 고치면 이 값이 우선" onchange="setBizplanProd(${r.m},this.value)"></td>
       <td class="n" style="${_bpcol?_bpcol(d):''}">${d>=0?'+':''}${_shN(d)}</td><td class="n" style="${_bpcol?_bpcol(d):''}">${d>=0?'+':''}${pct.toFixed(1)}%</td>
