@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.15-7710">
+<meta name="app-build" content="2026.12.15-7720">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2520,7 +2520,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
             <button class="btn hidden" id="lv_cancel" onclick="resetLeaveForm()">취소</button>
           </div></div>
         </div>
-        <div style="font-size:11.5px;color:var(--accent);margin-top:8px">※ 결재선 <b>신청 → 해당 반 주임 → 계장 → 기성 → 사업소장</b> (본인보다 상위 직급부터 시작 · <b>⚙️ 결재선 설정</b>에서 변경). 결재 완료 후 <b>관리직이 [확인]</b> = 회사 시스템 입력 완료. 차감 기준 — <b style="color:#1d4ed8">연차 차감</b>: 연차·오전반차·오후반차 / <b style="color:#15803d">연중휴가 차감</b>: 연중휴가 / <b>차감 없음(기록만)</b>: 경조사·조퇴·주휴·훈련·교육·출장. 반차·조퇴는 0.5일로 집계됩니다.</div>
+        <div style="font-size:11.5px;color:var(--accent);margin-top:8px">※ 결재선 <b>신청 → 해당 반 주임 → 계장 → 기성 → 사업소장</b> (본인보다 상위 직급부터 시작 · <b>⚙️ 결재선 설정</b>에서 변경). 결재 완료 후 <b>관리직이 [확인]</b> = 회사 시스템 입력 완료. 차감 기준 — <b style="color:#1d4ed8">연차 차감</b>: 연차·오전반차·오후반차 / <b style="color:#15803d">연중휴가 차감</b>: 연중휴가 / <b>차감 없음(기록만)</b>: 경조사·조퇴·주휴·훈련·교육·출장·기타휴가. 반차·조퇴는 0.5일로 집계됩니다.</div>
       </div>
       <div class="toolrow">
         <select class="selbox" id="lv_fEmp" onchange="renderLeave();renderLeaveCards()"></select>
@@ -2603,7 +2603,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         <input class="search" id="vc_search" placeholder="성명 검색" oninput="renderVac()">
         <button class="btn" onclick="downloadVac()">📥 엑셀</button>
         <button class="btn adm-only" onclick="openLvBulk()">📋 휴가 기록 일괄 등록</button>
-        <span class="spacer"></span><span style="font-size:11.5px;color:var(--muted)">연차 차감 : 연차·오전반차·오후반차 · 연중휴가 차감 : 연중휴가 · <b>약정연차</b> : 반기 4일 · <b>비차감</b> : 경조사·조퇴·주휴·훈련·교육·출장</span>
+        <span class="spacer"></span><span style="font-size:11.5px;color:var(--muted)">연차 차감 : 연차·오전반차·오후반차 · 연중휴가 차감 : 연중휴가 · <b>약정연차</b> : 반기 4일 · <b>비차감</b> : 경조사·조퇴·주휴·훈련·교육·출장·기타휴가</span>
       </div>
       <div class="tablewrap"><table id="vacTbl">
         <thead><tr>
@@ -2611,7 +2611,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
           <th colspan="4" style="background:#eaf2fb">법정연차</th>
           <th colspan="3" style="background:#fffbeb">약정연차 <span style="font-weight:400;font-size:9.5px">(반기)</span></th>
           <th colspan="3" style="background:#f0fdf4">연중휴가</th>
-          <th rowspan="2" class="n" title="경조사·조퇴·주휴·훈련·교육·출장 (차감 없음)">비차감<br><span style="font-weight:400;font-size:9.5px">기록만</span></th><th rowspan="2">최근 사용일</th><th rowspan="2" style="width:70px">내역</th>
+          <th rowspan="2" class="n" title="경조사·조퇴·주휴·훈련·교육·출장·기타휴가 (차감 없음)">비차감<br><span style="font-weight:400;font-size:9.5px">기록만</span></th><th rowspan="2">최근 사용일</th><th rowspan="2" style="width:70px">내역</th>
         </tr>
         <tr>
           <th class="n" style="background:#eaf2fb">부여</th><th class="n" style="background:#eaf2fb">사용</th><th class="n" style="background:#eaf2fb">결재중</th><th class="n" style="background:#eaf2fb">잔여</th>
@@ -42362,10 +42362,10 @@ function normRank(r){r=(r||'').trim();return RANK_ALIAS[r]||r;}
 const JUNIOR_MAX=3;   // 주임(갑) 이하 = 반 단위
 function rankLv(e){return RANK_LV[normRank((e&&e.rank)||'사원')]||1;}
 const WORKTIME={'상주':'08:30 ~ 17:30','교대':'4조 3교대'};
-const LEAVE_TYPES=['연차','오전반차','오후반차','약정연차','조퇴','경조사','연중휴가','주휴','훈련','교육','출장'];
+const LEAVE_TYPES=['연차','오전반차','오후반차','약정연차','조퇴','경조사','연중휴가','주휴','훈련','교육','출장','기타휴가'];
 const HALF_TYPES=['오전반차','오후반차'];      // 0.5일
 const ANNUAL_TYPES=['연차','오전반차','오후반차'];            // 연차에서 차감
-const NO_DEDUCT_TYPES=['경조사','조퇴','주휴','훈련','교육','출장'];  // 차감 없음(기록만)
+const NO_DEDUCT_TYPES=['경조사','조퇴','주휴','훈련','교육','출장','기타휴가'];  // 차감 없음(기록만)
 function leaveKind(t){
   if(ANNUAL_TYPES.includes(t))return 'ann';
   if(t===YEAR_LEAVE_TYPE)return 'yr';
