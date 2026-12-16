@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.16-7820">
+<meta name="app-build" content="2026.12.16-7840">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10818,10 +10818,12 @@ function renderHomeCards(){
   box.className='';
   const _ow=(typeof dlOwner==='function'&&dlOwner());const groups=(typeof TOPNAV!=='undefined'?TOPNAV:[]).filter(g=>g&&g.lb!=='홈'&&!g.right&&Array.isArray(g.it)&&g.it.length&&(_ow||(g.lb!=='인천사업소'&&g.lb!=='관리자')));
   const out=[];
+  const _PAL=['#dc2626','#2563eb','#16a34a','#f97316','#7c3aed','#0891b2','#db2777','#eab308','#0d9488','#9333ea','#64748b'];let _ci=0;
   groups.forEach(g=>{
     const target=g.it.find(v=>!/^act:/.test(v));
     if(!target)return;
-    out.push(`<button class="home-launch" onclick="nav('${target}')" title="${esc(g.lb)}"><span class="hl-ic">${esc(g.ic||'•')}</span><span class="hl-lb">${esc(g.lb)}</span></button>`);
+    const _c=_PAL[_ci++%_PAL.length];
+    out.push(`<button class="home-launch" onclick="nav('${target}')" title="${esc(g.lb)}" style="border-color:${_c}66;border-left:5px solid ${_c};background:${_c}12"><span class="hl-ic" style="color:${_c}">${esc(g.ic||'•')}</span><span class="hl-lb" style="color:${_c}">${esc(g.lb)}</span></button>`);
   });
   box.innerHTML=`<div style="font-size:13.5px;font-weight:700;color:#334155;margin:2px 2px 9px">⚡ 바로가기 — 필요한 업무를 눌러 바로 이동</div><div class="home-launch-grid">${out.join('')}</div>`;
 }
@@ -47572,7 +47574,7 @@ function spRenderMt(){
     mm+=`<tr><td style="font-weight:600">${d.g} · ${d.l}</td>${per.map(o=>c(o[d.k])).join('')}${c(T[d.k])}</tr>`;
   });
   mm+='</table>';
-  box.innerHTML=spMtTopSummary(p)+`<div class="subhead">설비별 보수 계획 대비 실적 · ${spLabel(p)} <span class="hint">양식의 [설비 / 보수구분 / 계획 / 실적 / 증감액 / 비고] 그대로 · 증감액(원)·비고는 직접 입력</span></div>`
+  box.innerHTML=`<div class="subhead">⚙ 설비별 보수 계획 대비 실적 (생산량·설비 현황 통합) · ${spLabel(p)} <span class="hint">양식의 [설비 / 보수구분 / 계획 / 실적 / 증감액 / 비고] 그대로 · 증감액(원)·비고는 직접 입력</span></div>`
     +`<div class="tablewrap">${spMtTbl(p,false)}</div>`
     +`<div style="font-size:11px;color:var(--muted);margin:4px 2px 12px">※ 계획: EAF 전극교체·발코니=사업계획 EAF 보수계획, LD 신축=연주 CH÷래들 수명, LD영구장·S/L교체·PP교체·TD영구장=사업계획 [기준 보수계획] 패턴 월별 대수(2026년은 패턴 미설정 시 0), TD 축조=사업계획 턴디쉬 소요 · <b>주간보수는 월 단위로 직접 입력</b>(월 선택 시 입력칸 표시) · 실적: 전기로·래들/턴디쉬 수명관리에 등록된 해체·SL보수·콘보수·대수리(영구장) 건수 자동 집계(진행 중인 달은 현재까지)</div>`
     ;
@@ -47836,7 +47838,7 @@ function spRenderRank(){
   const shortNm=nm=>{const x=String(nm);return x.length>26?x.slice(0,25)+'…':x;};
   const mm=v=>v?Math.round(v/1e6).toLocaleString():'-';
   const dcol=d=>d>0?'#c81e1e':d<0?'#1d4ed8':'#64748b';
-  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:11.5px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:12.5px" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:12px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:12px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:13px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
+  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:13px;padding:7px 10px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:13.5px;padding:7px 10px" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:13px;padding:7px 10px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:13px;padding:7px 10px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:14.5px;padding:7px 10px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
   const tbl=(title,arr,empty)=>`<div style="flex:1;min-width:430px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto;font-size:12px"><tr><th colspan="5" style="text-align:left;background:#dbe4f0;font-size:13px">${title}</th></tr><tr><th style="width:52px">설비</th><th>품명 (자재코드 기준)</th><th class="n">사업계획</th><th class="n">실적</th><th class="n">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
   box.innerHTML=`<div class="subhead">품목별 변동 — 사업계획 vs 실적(사용) · 증감 <span class="hint">${spLabel(p)} 기준 · 자재코드 단위 집계(같은 코드 품목 합산) · 실적 = 사용량×사용단가 · 증감 = 실적 − 계획 · 단위: 백만원</span></div>`
     +`<div class="toolrow"><label style="font-size:12px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank()"> 자사 품목만 보기(매입품 제외)</label><span style="flex:1"></span><span style="font-size:12px;color:#475569">합계 — 사업계획 <b>${Math.round(tPlan/1e6).toLocaleString()}</b> · 실적 <b>${Math.round(tAct/1e6).toLocaleString()}</b> · 증감 <b style="color:${dcol(tAct-tPlan)}">${(tAct-tPlan>=0?'+':'')+Math.round((tAct-tPlan)/1e6).toLocaleString()}</b> 백만원</span></div>`
@@ -48838,20 +48840,19 @@ function nfaHtml(q,mode){
   };
   const pcodes=eq=>{const all=Object.keys(arr[0].info).filter(c=>arr[0].info[c].eq===eq),main=NFA_MAIN[eq]||[];
     return nfaMore()?all:main.filter(c=>all.includes(c)).concat(all.filter(c=>!main.includes(c)&&arr.some(o=>o.cnt[c]>0||o.pcnt[c]>0||o.info[c].kind==='auto')));};
-  t+=secRow('② 래들 — 평균 수명 ÷ 조업 CH = 보수(신축) 대수 · 대수리 이벤트');
-  t+=row('래들 평균 해체수명(CH)',arr.map(o=>{const inpH=inp(o,'L','ld',(NFA[o.ym]&&NFA[o.ym].L&&NFA[o.ym].L.ld)||'',f1(o.lifeD.ld));const eff=(NFA[o.ym]&&NFA[o.ym].L&&nfaHas(NFA[o.ym].L.ld))?+NFA[o.ym].L.ld:o.lifeD.ld;return tri('실적 '+o.LL.n+'건 · 계획 '+o.LL.plan,inpH,o.LL.plan,eff,0);}).join(''),'','래들 사용현황의 최근 12개월 해체 평균(5건 이상). 다른 값으로 계산하려면 입력');
-  pcodes('ladle').forEach(c=>{t+=patRow(c,'ladle');});
-  t+=secRow('③ 턴디쉬 — 수명 ÷ 조업 CH · 대수리 이벤트');
-  t+=row('150각(철근재) 평균수명(CH)',arr.map(o=>{const inpH=inp(o,'L','td150',(NFA[o.ym]&&NFA[o.ym].L&&NFA[o.ym].L.td150)||'',f1(o.lifeD.td150));const eff=(NFA[o.ym]&&NFA[o.ym].L&&nfaHas(NFA[o.ym].L.td150))?+NFA[o.ym].L.td150:o.lifeD.td150;return tri('계획 '+o.TL.p150,inpH,o.TL.p150,eff,0);}).join(''),'','턴디쉬 사용현황 최근 12개월 평균');
-  t+=row('B·L·BB(형강재) 평균수명(CH)',arr.map(o=>{const inpH=inp(o,'L','tdsec',(NFA[o.ym]&&NFA[o.ym].L&&NFA[o.ym].L.tdsec)||'',f1(o.lifeD.tdsec));const eff=(NFA[o.ym]&&NFA[o.ym].L&&nfaHas(NFA[o.ym].L.tdsec))?+NFA[o.ym].L.tdsec:o.lifeD.tdsec;return tri('계획 '+o.TL.pSec,inpH,o.TL.pSec,eff,0);}).join(''),'','');
-  pcodes('tundish').forEach(c=>{t+=patRow(c,'tundish');});
-  t+=secRow('④ 전기로 — 주간보수 · 마모장 보수 · 전극/발코니');
+  t+=secRow('② 전기로 — 주간보수 · 마모장 보수 · 전극/발코니');
   t+=row('주간보수(회)',arr.map(o=>{const inpH=inp(o,'wk','',(NFA[o.ym]&&NFA[o.ym].wk)||'',f1(o.wkP),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].wk)?'⚠ 대보수월 · ':'')+'계획 '+f1(o.wkP),inpH,o.wkP,o.wk,0);}).join(''),f1(arr.reduce((s,o)=>s+o.wk,0)),'열간보수재(SPRAY·ANKERHARTH·MAGRAM·올리빈) = 계획 × 주간보수 횟수 비',true);
   pcodes('eaf').forEach(c=>{t+=patRow(c,'eaf');});
   t+=row('로저전극 교체(회) 🔗',arr.map(o=>{const inpH=inp(o,'roj','',(NFA[o.ym]&&NFA[o.ym].roj)||'',f1(o.roj),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].roj)?'⚠ 대보수월 · ':'')+'계획 '+o.rojP,inpH,o.rojP,o.roj,0);}).join(''),f1(arr.reduce((s,o)=>s+o.roj,0)),'교체 횟수에 비례해 연결 품목(전극 DONG-DC) 수량·금액 반영 — 0회 입력 시 연결 품목 0 · <button class="btn sm" onclick="nfaLinkDlg()">🔗 연결 품목 지정</button>');
   t+=row('발코니 교체(회) 🔗',arr.map(o=>{const inpH=inp(o,'bal','',(NFA[o.ym]&&NFA[o.ym].bal)||'',f1(o.bal),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].bal)?'⚠ 대보수월 · ':'')+'계획 '+o.balP,inpH,o.balP,o.bal,0);}).join(''),f1(arr.reduce((s,o)=>s+o.bal,0)),'기본값: 전극 교체 후 누적 CH ÷ 최근 6회 평균수명 · 교체 횟수에 비례해 연결 품목(PGT-FM7C·SMC-95 발코니 보수재) 수량·금액 반영 · <button class="btn sm" onclick="nfaLinkDlg()">🔗 연결 품목 지정</button>');
-  t+=row('🛠 대보수 월 (표시)',arr.map(o=>triSpan(`<label style="font-size:11.5px"><input type="checkbox" ${o.mj?'checked':''} onchange="nfaSet('${o.ym}','mj','',this.checked?1:0)"> 대보수</label>`)).join(''),'','체크한 달은 이벤트 입력칸(영구장·대수리·주간보수·로저전극·발코니)이 주황색으로 표시됩니다. 기본: 팀 업무 보드의 「대보수」 카드 기한월 · 없으면 2026년 11~12월',true);
-  t+=secRow('⑤ 차월 판매예상에 반영');
+  t+=secRow('③ 래들 — 평균 수명 ÷ 조업 CH = 보수(신축) 대수 · 대수리 이벤트');
+  t+=row('래들 평균 해체수명(CH)',arr.map(o=>{const inpH=inp(o,'L','ld',(NFA[o.ym]&&NFA[o.ym].L&&NFA[o.ym].L.ld)||'',f1(o.lifeD.ld));const eff=(NFA[o.ym]&&NFA[o.ym].L&&nfaHas(NFA[o.ym].L.ld))?+NFA[o.ym].L.ld:o.lifeD.ld;return tri('실적 '+o.LL.n+'건 · 계획 '+o.LL.plan,inpH,o.LL.plan,eff,0);}).join(''),'','래들 사용현황의 최근 12개월 해체 평균(5건 이상). 다른 값으로 계산하려면 입력');
+  pcodes('ladle').forEach(c=>{t+=patRow(c,'ladle');});
+  t+=secRow('④ 턴디쉬 — 수명 ÷ 조업 CH · 대수리 이벤트');
+  t+=row('150각(철근재) 평균수명(CH)',arr.map(o=>{const inpH=inp(o,'L','td150',(NFA[o.ym]&&NFA[o.ym].L&&NFA[o.ym].L.td150)||'',f1(o.lifeD.td150));const eff=(NFA[o.ym]&&NFA[o.ym].L&&nfaHas(NFA[o.ym].L.td150))?+NFA[o.ym].L.td150:o.lifeD.td150;return tri('계획 '+o.TL.p150,inpH,o.TL.p150,eff,0);}).join(''),'','턴디쉬 사용현황 최근 12개월 평균');
+  t+=row('B·L·BB(형강재) 평균수명(CH)',arr.map(o=>{const inpH=inp(o,'L','tdsec',(NFA[o.ym]&&NFA[o.ym].L&&NFA[o.ym].L.tdsec)||'',f1(o.lifeD.tdsec));const eff=(NFA[o.ym]&&NFA[o.ym].L&&nfaHas(NFA[o.ym].L.tdsec))?+NFA[o.ym].L.tdsec:o.lifeD.tdsec;return tri('계획 '+o.TL.pSec,inpH,o.TL.pSec,eff,0);}).join(''),'','');
+  pcodes('tundish').forEach(c=>{t+=patRow(c,'tundish');});
+  t+=row('🛠 대보수 월 (표시)',arr.map(o=>triSpan(`<label style="font-size:11.5px"><input type="checkbox" ${o.mj?'checked':''} onchange="nfaSet('${o.ym}','mj','',this.checked?1:0)"> 대보수</label>`)).join(''),'','체크한 달은 이벤트 입력칸(영구장·대수리·주간보수·로저전극·발코니)이 주황색으로 표시됩니다. 기본: 팀 업무 보드의 「대보수」 카드 기한월 · 없으면 2026년 11~12월',true);  t+=secRow('⑤ 차월 판매예상에 반영');
   t+=row('이 달 예상 금액·중량으로 사용',arr.map(o=>triSpan(`<label style="font-size:11.5px"><input type="checkbox" ${o.apply?'checked':''} onchange="nfaSet('${o.ym}','apply','',this.checked)"> 반영</label>`)).join(''),'','체크하면 [차월 예상 실적]의 동국제강 예상(출처: 활동량 계획)과 판매실적분석에 반영. 직접 입력한 예상값이 있으면 그 값이 우선',true);
   t+='</table>';
 
