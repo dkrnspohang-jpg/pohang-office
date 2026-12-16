@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.16-7840">
+<meta name="app-build" content="2026.12.16-7850">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10819,8 +10819,9 @@ function renderHomeCards(){
   const _ow=(typeof dlOwner==='function'&&dlOwner());const groups=(typeof TOPNAV!=='undefined'?TOPNAV:[]).filter(g=>g&&g.lb!=='홈'&&!g.right&&Array.isArray(g.it)&&g.it.length&&(_ow||(g.lb!=='인천사업소'&&g.lb!=='관리자')));
   const out=[];
   const _PAL=['#dc2626','#2563eb','#16a34a','#f97316','#7c3aed','#0891b2','#db2777','#eab308','#0d9488','#9333ea','#64748b'];let _ci=0;
+  const _navOk=v=>!/^act:/.test(v)&&!(v==='board'&&document.body.classList.contains('board-off'))&&(typeof viewAllowed!=='function'||viewAllowed(v));
   groups.forEach(g=>{
-    const target=g.it.find(v=>!/^act:/.test(v));
+    const target=g.it.find(_navOk)||g.it.find(v=>!/^act:/.test(v)&&!(v==='board'&&document.body.classList.contains('board-off')));
     if(!target)return;
     const _c=_PAL[_ci++%_PAL.length];
     out.push(`<button class="home-launch" onclick="nav('${target}')" title="${esc(g.lb)}" style="border-color:${_c}66;border-left:5px solid ${_c};background:${_c}12"><span class="hl-ic" style="color:${_c}">${esc(g.ic||'•')}</span><span class="hl-lb" style="color:${_c}">${esc(g.lb)}</span></button>`);
