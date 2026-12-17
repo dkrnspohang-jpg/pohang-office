@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.17-7930">
+<meta name="app-build" content="2026.12.17-7940">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4052,7 +4052,7 @@ service cloud.firestore {
     <div class="subtabs" id="spTabs">
       <button class="subtab active" data-sp="sum" onclick="spTab('sum')">① 요약표 · COMMENT</button>
       <button class="subtab" data-sp="mt" onclick="spTab('mt')">② 보수 계획 vs 실적</button>
-      <button class="subtab" data-sp="mo" onclick="spTab('mo')">③ 월별 계획·실적 · 품목분석</button>
+      <button class="subtab" data-sp="mo" onclick="spTab('mo')">③ 월별 계획·실적</button>
       <button class="subtab" data-sp="in" onclick="spTab('in')">⑤ 실적 입력</button>
     </div>
     <div class="subpanel active" id="spp-sum"><div id="spBox-sum"></div></div>
@@ -47753,7 +47753,9 @@ function spRenderMt(){
   box.innerHTML=`<div class="subhead">⚙ 설비별 보수 계획 대비 실적 (생산량·설비 현황 통합) · ${spLabel(p)} <span class="hint">양식의 [설비 / 보수구분 / 계획 / 실적 / 증감액 / 비고] 그대로 · 증감액(원)·비고는 직접 입력</span></div>`
     +`<div class="tablewrap">${spMtTbl(p,false)}</div>`
     +`<div style="font-size:11px;color:var(--muted);margin:4px 2px 12px">※ 계획: EAF 전극교체·발코니=사업계획 EAF 보수계획, LD 신축=연주 CH÷래들 수명, LD영구장·S/L교체·PP교체·TD영구장=사업계획 [기준 보수계획] 패턴 월별 대수(2026년은 패턴 미설정 시 0), TD 축조=사업계획 턴디쉬 소요 · <b>주간보수는 월 단위로 직접 입력</b>(월 선택 시 입력칸 표시) · 실적: 전기로·래들/턴디쉬 수명관리에 등록된 해체·SL보수·콘보수·대수리(영구장) 건수 자동 집계(진행 중인 달은 현재까지)</div>`
+    +`<div class="subhead" style="margin-top:22px;border-top:2px solid #e2e8f0;padding-top:14px">📊 품목별 변동 — 계획 대 실적 (${esc(spLabel(p))} 기준)</div><div id="spBox-rankInline"></div>`
     ;
+  try{spRenderRank('spBox-rankInline');}catch(e){}
 }
 function spMoPeriodTbl(y,f,view){
   const all=spPeriodsOfYear(y);
@@ -47780,9 +47782,7 @@ function spRenderMo(){
   const sel=`<div class="toolrow"><span style="font-size:12px;color:var(--muted)">보기</span><select class="selbox" onchange="SP_ST.moView=this.value;spRenderMo()">${['m','q','h','y'].map(v=>`<option value="${v}"${view===v?' selected':''}>${vn[v]}</option>`).join('')}</select><span style="font-size:11.5px;color:var(--muted)">· 분기·반기·연간 조회 통합</span></div>`;
   box.innerHTML=`<div class="subhead">${y}년 ${vn[view]} 계획 · 실적 · 차이 (${f==='w'?'중량 · 톤':'금액 · 백만원'}) <span class="hint">계획 / 실적 / 차이(실적−계획) 구분별 — 보기에서 월·분기·반기·연간 전환</span></div>`
     +sel
-    +`<div class="tablewrap">${view==='m'?spMoTbl(y,f,false):spMoPeriodTbl(y,f,view)}</div>`
-    +`<div class="subhead" style="margin-top:22px;border-top:2px solid #e2e8f0;padding-top:14px">📊 품목별 변동 — 계획 대 실적 (실적 분석)</div><div id="spBox-rankInline"></div>`;
-  try{spRenderRank('spBox-rankInline');}catch(e){}
+    +`<div class="tablewrap">${view==='m'?spMoTbl(y,f,false):spMoPeriodTbl(y,f,view)}</div>`;
 }
 function spPeriodsOfYear(y){return [{k:'1Q',p:{y:y,t:'q',n:1}},{k:'2Q',p:{y:y,t:'q',n:2}},{k:'3Q',p:{y:y,t:'q',n:3}},{k:'4Q',p:{y:y,t:'q',n:4}},{k:'상반기',p:{y:y,t:'h',n:1}},{k:'하반기',p:{y:y,t:'h',n:2}},{k:'연간',p:{y:y,t:'h',n:1},full:true}];}
 function spYearSum(y,k,f){ // 연간 합산 보조
