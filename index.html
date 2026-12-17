@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.17-7910">
+<meta name="app-build" content="2026.12.17-7930">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -824,7 +824,7 @@
   .dl-tbl tr.today td:first-child{background:#fde68a}
   .dl-tbl input{width:100%;min-width:60px;box-sizing:border-box;border:0;background:transparent;text-align:center;padding:5px 2px;font-size:12.5px}
   .dl-tbl input:focus{outline:2px solid var(--accent);background:#fff}
-  .dl-tbl td.dl-note input{text-align:left;min-width:220px}
+  .dl-tbl td.dl-note input{text-align:center;min-width:280px}
   .dl-new{background:#bfdbfe!important}.dl-end{background:#fde047!important}.dl-cone{background:#fdba74!important}.dl-sl{background:#fbcfe8!important}
   .dl-seg{background:#e0f2fe!important;font-weight:700}.dl-txt{background:#f1f5f9!important;font-size:11.5px}
   .dl-tbl td.dl-new input,.dl-tbl td.dl-end input,.dl-tbl td.dl-cone input,.dl-tbl td.dl-sl input,.dl-tbl td.dl-seg input,.dl-tbl td.dl-txt input{background:transparent;font-weight:700}
@@ -836,7 +836,6 @@
   #dlTbl{user-select:none}#dlTbl input{user-select:text}
   #dlTbl td.dl-merged{vertical-align:middle;background:#eef5ff;position:relative;box-shadow:inset 0 0 0 1px #93c5fd}
   #dlTbl td.dl-merged input{text-align:center;font-weight:700;color:#1e3a8a}
-  #dlTbl td.dl-merged.dl-note input{text-align:left}
   #dlTbl td .dl-unmg{position:absolute;top:1px;right:1px;width:15px;height:15px;line-height:13px;padding:0;font-size:10px;border:1px solid #cbd5e1;border-radius:3px;background:#fff;color:#64748b;cursor:pointer;opacity:.35}
   #dlTbl td.dl-merged:hover .dl-unmg{opacity:1}
   .dl-cl{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.55}
@@ -851,7 +850,9 @@
   .dl-tbl tr.dl-carry td{background:#eff6ff;text-align:center;font-size:12.5px;font-weight:700;color:#1e3a8a;line-height:1.25;padding:3px 2px}
   .dl-tbl tr.dl-carry td:first-child{background:#dbeafe;font-size:11px;min-width:78px;text-align:left}
   .dl-tbl td.dl-avg{text-align:center;font-weight:700;color:#92400e;background:#fef3c7!important}
-  .dl-tbl th.dl-tdh{background:#7c2d12}.dl-tbl tr.dl-sep td{height:6px;background:#cbd5e1!important;padding:0}
+  .dl-tbl th.dl-tdh{background:#7c2d12;min-width:92px;font-size:12.5px}
+  .dl-tbl td.dl-tdc input{min-width:84px;text-align:center}
+  #dlTbl td.dl-merged.dl-note input{text-align:center}.dl-tbl tr.dl-sep td{height:6px;background:#cbd5e1!important;padding:0}
   .dl-tbl th:first-child,.dl-tbl td:first-child{min-width:78px!important}
   .dl-sum{border-collapse:collapse;font-size:12.5px;width:100%}
   .dl-sum th{background:#334155;color:#fff;padding:6px 8px;text-align:left}
@@ -890,7 +891,9 @@
   .ero-mark{position:absolute;top:-6px;width:3px;height:38px;background:#111}
   .subhead{font-size:13px;font-weight:700;color:#3a4552;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
   .subhead .hint{font-size:11.5px;color:var(--muted);font-weight:500}
-  .mini{font-size:13.5px;min-width:640px}
+  .mini{font-size:13.5px;min-width:640px;border-collapse:collapse}
+  .mini td,.mini th{border:1px solid #d7dee8}
+  .mini tbody tr:hover td{background:#eef4fd}
   .placeholder{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:60px 20px;text-align:center;color:var(--muted)}
   .placeholder .pic{font-size:40px;margin-bottom:12px}
   .placeholder h3{font-size:17px;color:var(--ink);margin-bottom:6px}
@@ -2043,7 +2046,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     </table></div>
     <div class="subhead">래들번호별 현황 <span class="hint">영구장 교체 이후 누적수명·신축횟수</span></div>
     <div class="tablewrap"><table class="mini">
-      <thead><tr><th>래들번호</th><th>상태</th><th>현재수명</th><th>영구장 수리일</th><th>영구장 누적수명</th><th>신축횟수<br><span style="font-weight:400;font-size:10px">(영구장 이후)</span></th><th>대수리</th><th>최근 해체수명</th><th>최근 SL보수</th></tr></thead>
+      <thead><tr><th>래들번호</th><th>상태</th><th>철피</th><th>현재수명</th><th>영구장 수리일</th><th>영구장 누적수명</th><th>신축횟수<br><span style="font-weight:400;font-size:10px">(영구장 이후)</span></th><th>대수리</th><th>최근 해체수명</th><th>최근 SL보수</th></tr></thead>
       <tbody id="ladleSummary"></tbody>
     </table></div>
     <div class="formbar">
@@ -2058,7 +2061,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
           <select id="l_type" onchange="onLadleTypeChange()">
             <option>사용</option><option>1차콘교체</option><option>2차콘교체</option>
             <option>3차콘교체</option><option>콘보수</option><option>SL보수</option>
-            <option>대수리(영구장)</option><option>철피신규</option><option>해체</option><option>폐기</option>
+            <option>대수리(영구장)</option><option>철피신규</option><option>철피폐기</option><option>해체</option><option>폐기</option>
           </select>
         </div>
         <div class="field w-sel hidden" id="l_slpatWrap"><label>S/L 보수 패턴</label>
@@ -3030,7 +3033,7 @@ service cloud.firestore {
     <div class="tablewrap"><table class="mini" id="tundishMonthKind"></table></div>
     <div class="subhead">호수별 누적수명 <span class="hint">(상단 고정 — 참고용) 사용차수 · 최고CH · 영구장누적 · 최근 사용일자·CH</span></div>
     <div class="tablewrap"><table class="mini">
-      <thead><tr><th>호수</th><th>종류</th><th>상태</th><th>차수</th><th>최고CH</th><th>영구장누적</th><th>영구장 수리일</th><th>최근 사용일자</th><th>최근 사용CH</th></tr></thead>
+      <thead><tr><th>호수</th><th>종류</th><th>상태</th><th>철피</th><th>차수</th><th>최고CH</th><th>영구장누적</th><th>영구장 수리일</th><th>최근 사용일자</th><th>최근 사용CH</th></tr></thead>
       <tbody id="tundishSummary"></tbody>
     </table></div>
     <div class="formbar">
@@ -4049,9 +4052,8 @@ service cloud.firestore {
     <div class="subtabs" id="spTabs">
       <button class="subtab active" data-sp="sum" onclick="spTab('sum')">① 요약표 · COMMENT</button>
       <button class="subtab" data-sp="mt" onclick="spTab('mt')">② 보수 계획 vs 실적</button>
-      <button class="subtab" data-sp="mo" onclick="spTab('mo')">③ 월별 계획·실적</button>
+      <button class="subtab" data-sp="mo" onclick="spTab('mo')">③ 월별 계획·실적 · 품목분석</button>
       <button class="subtab" data-sp="in" onclick="spTab('in')">⑤ 실적 입력</button>
-      <button class="subtab" data-sp="rank" onclick="spTab('rank')">⑥ 품목별 변동 순위</button>
     </div>
     <div class="subpanel active" id="spp-sum"><div id="spBox-sum"></div></div>
     <div class="subpanel" id="spp-mt"><div id="spBox-mt"></div></div>
@@ -5123,7 +5125,7 @@ function ladleUse(r){
 function ladleIsOpen(r){return !ladleData.some(x=>x.no===r.no&&END_EVT.includes(x.type)&&x.date>=r.date);}
 function fmtMD(d){if(!d)return '';const p=String(d).split('-');return p.length>=3?(p[1].replace(/^0/,'')+'/'+p[2].replace(/^0/,'')):d;}
 function fmtYMD(d){if(!d)return '';const p=String(d).split('-');return p.length>=3?(p[0].slice(2)+'.'+p[1].replace(/^0/,'')+'.'+p[2].replace(/^0/,'')):d;}
-function ltClass(t){return{'사용':'t-use','신축':'t-new','1차콘교체':'t-cone2','2차콘교체':'t-cone2','3차콘교체':'t-cone2','콘보수':'t-cone2','SL보수':'t-slg','대수리(영구장)':'t-perm','철피신규':'t-perm','해체':'t-tear','폐기':'t-tear'}[t]||'t-use';}
+function ltClass(t){return{'사용':'t-use','신축':'t-new','1차콘교체':'t-cone2','2차콘교체':'t-cone2','3차콘교체':'t-cone2','콘보수':'t-cone2','SL보수':'t-slg','대수리(영구장)':'t-perm','철피신규':'t-perm','철피폐기':'t-out','해체':'t-tear','폐기':'t-tear'}[t]||'t-use';}
 function ttClass(t){return{'사용':'t-use','신축':'t-new','B.O':'t-out','대수리(영구장)':'t-big','철피신규':'t-big','철피폐기':'t-out','해체':'t-out'}[t]||'t-use';}
 /* 업체별 색상 */
 const VENDOR_COLORS={'DK':['#e4edf9','#1f5fa8'],'KR':['#e7f5ec','#1f8a4c'],'원진':['#f3ecfb','#7a3fb0'],'미지정':['#eef1f4','#66707c']};
@@ -5928,7 +5930,15 @@ function renderLadleSummary(){
     const rd=lastRepair?lastRepair.date:'';
     const newCnt=list.filter(r=>END_EVT.includes(r.type)&&(!rd||r.date>=rd)).length+(done?0:1);
     const status=done?`<span class="tag t-done">${last.type}</span>`:`<span class="tag t-live">사용중</span>`;
-    return `<tr><td><strong>${esc(noLabel(no))}</strong></td><td>${status}</td>
+    const shellNew=[...list].reverse().find(r=>r.type==='철피신규');
+    const shellScrap=[...list].reverse().find(r=>r.type==='철피폐기');
+    const scrapped=shellScrap&&(!shellNew||shellScrap.date>=shellNew.date);
+    const chulpi=scrapped
+      ? `<span class="tag t-out">철피폐기</span><div style="font-size:10px;color:#64748b;margin-top:1px">${esc(shellScrap.date)}${shell?' · 누적 '+shell._shell+'CH':''}</div>`
+      : shellNew
+        ? `<span class="tag t-perm">신규</span><div style="font-size:10px;color:#64748b;margin-top:1px">${esc(shellNew.date)}</div>`
+        : `<span class="tag t-live" style="opacity:.7">사용중</span>`;
+    return `<tr><td><strong>${esc(noLabel(no))}</strong></td><td>${status}</td><td>${chulpi}</td>
       <td>${curLife!=null?`<span class="ch-cum">${curLife}</span>`:'-'}</td>
       <td>${lastRepair?`<span class="tag t-perm">${esc(lastRepair.date)}</span>`:'<span style="color:#c5ccd3">미등록</span>'}</td>
       <td><span class="ch-shell" style="font-weight:700">${shell?shell._shell:0}</span></td>
@@ -9677,7 +9687,7 @@ function renderTundish(){
 function renderTundishSummary(){
   const g={};tundishData.forEach(r=>{(g[r.no]=g[r.no]||[]).push(r);});
   const nos=Object.keys(g).sort(cmpNo);const tb=document.getElementById('tundishSummary');
-  if(!nos.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty">데이터 없음</div></td></tr>`;return;}
+  if(!nos.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty">데이터 없음</div></td></tr>`;return;}
   tb.innerHTML=nos.map(no=>{
     const list=withCum(g[no]);const last=list[list.length-1];
     const camps=list.filter(r=>END_EVT.includes(r.type)).length + (END_EVT.includes(last.type)?0:1);
@@ -9686,10 +9696,16 @@ function renderTundishSummary(){
     const done=END_EVT.includes(last.type);
     const scrap=tdScrapped(list);
     const status=scrap?`<span class="tag t-out">철피폐기</span>`:done?`<span class="tag t-done">해체</span>`:`<span class="tag" style="background:#ffedd5;color:#b45309;font-weight:700">사용대기</span>`;
+    const shellNew=[...list].reverse().find(r=>r.type==='철피신규');
+    const shellScrap=[...list].reverse().find(r=>r.type==='철피폐기');
+    const chulpi=(shellScrap&&(!shellNew||shellScrap.date>=shellNew.date))
+      ? `<span class="tag t-out">철피폐기</span><div style="font-size:10px;color:#64748b;margin-top:1px">${esc(shellScrap.date)}</div>`
+      : shellNew ? `<span class="tag t-big">신규</span><div style="font-size:10px;color:#64748b;margin-top:1px">${esc(shellNew.date)}</div>`
+      : `<span class="tag t-use" style="opacity:.7">사용중</span>`;
     /* 2026-10-09: 최근 사용일자·최근 사용CH — 마지막으로 실제 사용한(사용·해체·철피폐기) 기록의 일자와 수명 */
     const lu=[...list].reverse().find(r=>(r.type==='사용'||END_EVT.includes(r.type))&&((r.daily||0)>0||r.type==='사용'));
     const luCH=lu?(lu.type==='사용'?(lu._camp||lu.daily||0):(lu.daily||lu._camp||0)):null;
-    return `<tr><td><strong>${esc(no)}</strong></td><td>${tdKindCell(no,last.kind)}</td><td>${status}</td>
+    return `<tr><td><strong>${esc(no)}</strong></td><td>${tdKindCell(no,last.kind)}</td><td>${status}</td><td>${chulpi}</td>
       <td>${camps}</td><td><span class="ch-num">${maxCH}</span></td><td><span class="ch-shell">${last._shell}</span></td>
       <td>${lastRepair?`<span class="tag t-big">${esc(lastRepair.date)}</span>`:'-'}</td>
       <td>${lu?esc(lu.date):'-'}</td><td>${lu?`<span class="ch-cum">${luCH}</span>`:'-'}</td></tr>`;
@@ -10844,7 +10860,7 @@ function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=
    - 백데이터: DAYLOG_SEED = 엑셀 2025~2026년 시트 / 직접 고친 칸만 localStorage('dgrns_daylog')에 덧씌움 */
 const DAYLOG_SEED=spGet('ops','DAYLOG_SEED',{"cells":{},"notes":{},"tops":{},"cols":{}});
 const DL_DEF_COLS=['NO.1','NO.2','NO.3','NO.5','NO.6','NO.7','NO.8','NO.9','NO.10','NO.11','NO.12','NO.13','NO.15'];
-const DL_TD=['TD_T','TD_1','TD_2'], DL_TDNAME={TD_T:'턴디쉬 사이즈',TD_1:'턴디쉬 no',TD_2:'턴디쉬 수명'};
+const DL_TD=['TD_T','TD_1','TD_2'], DL_TDNAME={TD_T:'턴디쉬 SIZE',TD_1:'턴디쉬 NO',TD_2:'턴디쉬 수명'};
 const DL_TOP=[['c1','1차콘수명'],['c2','2차콘수명'],['c3','3차콘수명'],['end','해체수명'],['sl','SL보수'],['memo','비고']];
 let dlStore=(()=>{try{const o=JSON.parse(localStorage.getItem('dgrns_daylog')||'{}');o.cells=o.cells||{};o.notes=o.notes||{};o.tops=o.tops||{};o.carry=o.carry||{};o.merges=o.merges||{};return o;}catch(e){return {cells:{},notes:{},tops:{},carry:{},merges:{}};}})();
 let dlAutoCache=null;
@@ -11021,7 +11037,7 @@ function dlRender(){if(!dlxSwept){dlxSwept=true;setTimeout(()=>{try{dlxAutoSweep
   const mi=document.getElementById('dlMonth');if(mi)mi.value=dlYM;
   try{const ac=document.getElementById('dlxAutoChk');if(ac)ac.checked=dlxAutoOn();}catch(e){}
   const [y,m]=dlYM.split('-').map(Number),nd=dlDays(dlYM),cols=dlCols(),WK=['일','월','화','수','목','금','토'],td=todayStr();
-  let h='<thead><tr><th>구분</th>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+DL_TD.map(c=>`<th class="dl-tdh">${DL_TDNAME[c]}</th>`).join('')+'<th style="min-width:240px;text-align:left">비고(조업 특이사항)</th></tr></thead><tbody>';
+  let h='<thead><tr><th>구분</th>'+cols.map(c=>`<th>${esc(c)}</th>`).join('')+DL_TD.map(c=>`<th class="dl-tdh">${DL_TDNAME[c]}</th>`).join('')+'<th class="dl-noteh" style="min-width:300px;text-align:center">비고(조업 특이사항)</th></tr></thead><tbody>';
   // 맨 위 : 전월 마지막 데이터(이월 · 읽기 전용)
   h+=`<tr class="dl-carry" title="지난달에 마지막으로 기록된 칸입니다. 칸을 눌러 직접 고칠 수 있습니다(비우면 자동 값). 이번 달 1일 칸에서 '+7'처럼 입력하면 이 누적에 더해집니다"><td>전월 마지막<br><span style="font-weight:400;font-size:9.5px;color:#475569">(이월)</span></td>`
     +cols.map(no=>{const c=dlCarry(dlYM,no);
@@ -11032,7 +11048,7 @@ function dlRender(){if(!dlxSwept){dlxSwept=true;setTimeout(()=>{try{dlxAutoSweep
     h+=`<tr class="dl-top"><td>${lb}</td>`;
     cols.forEach(no=>{const man=dlTopManual(dlYM,k,no),au=!man&&k!=='memo'&&!!dlTopAuto(dlYM,k,no);
       h+=`<td><input data-top="${k}" data-no="${esc(no)}" class="${au?'dl-autov':''}" value="${esc(dlTopGet(dlYM,k,no))}"${au?' title="일일 기록칸에서 자동 집계된 값입니다 (직접 고치면 그 값이 우선)"':''} onchange="dlEditTop(this)" onkeydown="dlKey(event,this)" autocomplete="off"></td>`;});
-    h+=k==='memo'?`<td colspan="3"></td>`:`<td class="dl-avg" colspan="3" data-avg="${k}">${dlAvg(dlYM,k,cols)===''?'':'평균 '+dlAvg(dlYM,k,cols)}</td>`;
+    h+=`<td colspan="3" class="dl-topblank" style="background:#faf7ef"></td>`;
     h+='<td></td></tr>';});
   h+=`<tr class="dl-sep"><td colspan="${cols.length+5}"></td></tr>`;
   const _ORDER=dlColOrder();
@@ -11046,7 +11062,7 @@ function dlRender(){if(!dlxSwept){dlxSwept=true;setTimeout(()=>{try{dlxAutoSweep
         h+=`<td class="dl-merged${isN?' dl-note':''}"${rs>1?` rowspan="${rs}"`:''}${cs>1?` colspan="${cs}"`:''}><input data-mc1="${mg.c1}" data-mr1="${mg.r1}" value="${esc(mg.v||'')}" placeholder="대보수 등" onchange="dlMergeEditInp(this)" onkeydown="dlKey(event,this)" autocomplete="off"><button type="button" class="dl-unmg" title="병합 해제" onclick="dlUnmerge(${mg.c1},${mg.r1})">⊟</button></td>`;
         return; }
       if(no==='__note__'){h+=`<td class="dl-note"><input data-note="1" data-d="${d}" value="${esc(dlGetNote(dlYM,String(d)))}" onchange="dlEditNote(this)" onkeydown="dlKey(event,this)" autocomplete="off"></td>`;}
-      else{const v=dlGet(dlYM,no,String(d));h+=`<td class="${dlCls(v)}"><input data-no="${esc(no)}" data-d="${d}" value="${esc(v)}" onchange="dlEdit(this)" onkeydown="dlKey(event,this)" autocomplete="off"></td>`;}
+      else{const v=dlGet(dlYM,no,String(d)),tdc=no.indexOf("TD_")===0?" dl-tdc":"";h+=`<td class="${dlCls(v)}${tdc}"><input data-no="${esc(no)}" data-d="${d}" value="${esc(v)}" onchange="dlEdit(this)" onkeydown="dlKey(event,this)" autocomplete="off"></td>`;}
     });
     h+=`</tr>`;
   }
@@ -45006,7 +45022,7 @@ function renderMpLadle(){
     body+=`<tr><td><b>${m}월</b></td>`+cells.map(c=>c?`<td class="n"><span class="ch-cum">${c.life}</span></td>`:'<td></td>').join('')
       +`<td class="n">${got.length}</td><td class="n">${sum}</td><td class="n"><b>${Math.round(sum/got.length)}</b></td></tr>`;
     body+=`<tr style="background:#fafbfc"><td style="font-size:10.5px;color:var(--muted)">비고</td>`
-      +cells.map(c=>c?`<td style="font-size:9.5px;color:${c.pat==='SL보수'?'#15803d':'#64748b'};text-align:center">${esc(c.vendor)}<br>${c.pat}</td>`:'<td></td>').join('')
+      +cells.map(c=>{if(!c)return '<td></td>';const vc=VENDOR_COLORS[c.vendor]||VENDOR_COLORS['미지정'];return `<td style="font-size:9.5px;text-align:center;background:${vc[0]}"><span style="color:${vc[1]};font-weight:800">${esc(c.vendor)}</span><br><span style="color:${c.pat==='SL보수'?'#15803d':'#64748b'}">${c.pat}</span></td>`;}).join('')
       +`<td colspan="3"></td></tr>`;
   });
   const all=tds.map(r=>+r.daily||0);
@@ -47564,8 +47580,12 @@ function spMtTbl(p,x){
   const bg='background:#dbe4f0;font-weight:bold;text-align:center;';
   const th=s=>x?`<th style="${bg}">${s}</th>`:`<th>${s}</th>`;
   let t=x?`<table border="1">`:`<table class="bomtbl" style="min-width:auto">`;
-  t+=`<tr>${th('설비')}${th('보수구분')}${th('계획(건)')}${th('실적(건)')}${th('증감(건)')}${th('증감액(원)')}${th('비고')}</tr>`;
-  let sumAmt=0;
+  t+=`<tr>${x?'':`<th style="background:#e8eef6">거래처</th>`}${th('설비')}${th('보수구분')}${th('계획(건)')}${x?th('실적(건)'):`<th style="background:#d8f0e2">실적(건)</th>`}${x?th('증감(건)'):`<th style="background:#fbe7c4">증감(건)</th>`}${th('증감액(원)')}${th('비고')}</tr>`;
+  let sumAmt=0,firstRow=true;
+  // 판매금액(백만원) — 포스코(기존+신규)·시중, 현재 기간 합
+  const _ms=spMonths(p);
+  const _poP=_ms.reduce((a,m)=>a+(spPlan(p.y,m,'po1').a||0)+(spPlan(p.y,m,'po2').a||0),0),_poA=_ms.reduce((a,m)=>a+(spAct(p.y,m,'po1').a||0)+(spAct(p.y,m,'po2').a||0),0);
+  const _rtP=_ms.reduce((a,m)=>a+(spPlan(p.y,m,'rt').a||0),0),_rtA=_ms.reduce((a,m)=>a+(spAct(p.y,m,'rt').a||0),0);
   ['EAF','LD','TD'].forEach(g=>{
     const rows=SP_MT_DEF.filter(d=>d.g===g),m=mt[g]||{},n=rows.length;
     sumAmt+=(+m.amt||0);
@@ -47573,15 +47593,16 @@ function spMtTbl(p,x){
       const v=T[d.k],df=v.a-v.p;
       const rv=z=>Math.round((z||0)*10)/10;
       let tdp=x?`<td style="text-align:center">${rv(v.p)}</td>`:`<td class="n">${spC(v.p)}</td>`;
-      let tda=x?`<td style="text-align:center">${rv(v.a)}</td>`:`<td class="n">${spC(v.a)}</td>`;
+      let tda=x?`<td style="text-align:center">${rv(v.a)}</td>`:`<td class="n" style="background:#f1fbf5">${spC(v.a)}</td>`;
       if(d.k==='wk'&&!x&&p.t==='m'){
         tdp=`<td class="n"><input type="number" class="iinp" style="width:56px" value="${v.p||''}" placeholder="0" onchange="spSetWk(${p.y},${p.n},'p',this.value)"></td>`;
-        tda=`<td class="n"><input type="number" class="iinp" style="width:56px" value="${v.a||''}" placeholder="0" onchange="spSetWk(${p.y},${p.n},'a',this.value)"></td>`;
+        tda=`<td class="n" style="background:#f1fbf5"><input type="number" class="iinp" style="width:56px" value="${v.a||''}" placeholder="0" onchange="spSetWk(${p.y},${p.n},'a',this.value)"></td>`;
       }
-      const dd=x?`<td style="text-align:center">${rv(df)}</td>`:`<td class="n" style="${spCls(df)}">${spD(df)}</td>`;
+      const dd=x?`<td style="text-align:center">${rv(df)}</td>`:`<td class="n" style="background:#fef8ed;${spCls(df)}">${spD(df)}</td>`;
       let first='';
+      if(firstRow&&!x){first+=`<td rowspan="11" style="font-weight:800;background:#eef4fb;text-align:center;vertical-align:middle;color:#1d4ed8">동국제강</td>`;firstRow=false;}
       if(i===0){
-        first=x?`<td rowspan="${n}" style="${bg}">${g}</td>`:`<td rowspan="${n}" style="font-weight:800;background:#f6f8fa;text-align:center">${g}</td>`;
+        first+=x?`<td rowspan="${n}" style="${bg}">${g}</td>`:`<td rowspan="${n}" style="font-weight:800;background:#f6f8fa;text-align:center">${g}</td>`;
       }
       let tail='';
       if(i===0){
@@ -47594,8 +47615,13 @@ function spMtTbl(p,x){
   const et=mt.ETC||{};sumAmt+=(+et.amt||0);
   t+=x?`<tr><td style="${bg}">기타</td><td></td><td></td><td></td><td></td><td style="mso-number-format:'#,##0';text-align:center">${et.amt!=null&&et.amt!==''?+et.amt:''}</td><td>${esc(et.note||'')}</td></tr>`
     :`<tr><td style="font-weight:800;background:#f6f8fa;text-align:center">기타</td><td></td><td></td><td></td><td></td><td><input type="number" class="iinp" style="width:104px" value="${et.amt!=null&&et.amt!==''?et.amt:''}" placeholder="원" onchange="spSetMt('ETC','amt',this.value===''?'':+this.value)"></td><td><input style="width:100%;min-width:200px;border:1px solid var(--line);border-radius:6px;padding:4px;font-size:12px" value="${esc(et.note||'')}" onchange="spSetMt('ETC','note',this.value)"></td></tr>`;
+  if(!x){ // 포스코·시중 판매금액(백만원) 한 줄씩
+    const amtRow=(cust,pp,aa,color)=>`<tr><td style="font-weight:800;text-align:center;background:${color};color:#334155">${cust}</td><td colspan="2" style="color:#64748b">판매금액(백만원)</td><td class="n">${spN(pp)}</td><td class="n" style="background:#f1fbf5">${spN(aa)}</td><td class="n" style="background:#fef8ed;${spCls(aa-pp)}">${spD(aa-pp)}</td><td class="n" style="color:#94a3b8">${spD(aa-pp)}</td><td style="font-size:11px;color:#94a3b8">판매계획 기준</td></tr>`;
+    t+=amtRow('포스코',_poP,_poA,'#f1ecfb');
+    t+=amtRow('시중',_rtP,_rtA,'#eafaf0');
+  }
   t+=x?`<tr><td colspan="2" style="${bg}">Total</td><td></td><td></td><td></td><td style="mso-number-format:'#,##0';text-align:center;font-weight:bold">${sumAmt}</td><td></td></tr>`
-    :`<tr style="background:#eef2f6;font-weight:800"><td colspan="2">Total</td><td></td><td></td><td></td><td class="n">${sumAmt?Math.round(sumAmt).toLocaleString():'-'}</td><td></td></tr>`;
+    :`<tr style="background:#eef2f6;font-weight:800"><td colspan="3">Total(동국제강 보수 증감액)</td><td></td><td></td><td></td><td class="n">${sumAmt?Math.round(sumAmt).toLocaleString():'-'}</td><td></td></tr>`;
   return t+'</table>';
 }
 /* 2026-12-17 #10: 동국제강 판매(계획/실적)를 설비(전기로=EAF·래들=LD·턴디쉬=TD/CC)별로 배분.
@@ -47652,19 +47678,19 @@ function spMoTbl(y,metric,x){
     {lab:'포스코',p:m=>po(m,spPlan),a:m=>po(m,spAct)},
     {lab:'시중',p:m=>spPlan(y,m,'rt')[f]||0,a:m=>spAct(y,m,'rt')[f]||0},
   ];
-  const sec=(lab,pick,band)=>{
+  const sec=(lab,pick,band,tint)=>{
     const n=ROWS.length+2;let first=true;
     const isDiff=/증감/.test(lab);const cfmt=isDiff?(v=>`<td class="n" style="${spCls(v)}">${spD(v)}</td>`):fmt;
     ROWS.forEach(r=>{let s=0;const cells=Array.from({length:12},(_,i)=>{const v=pick(r,i+1);s+=v;return cfmt(v);}).join('');
-      t+=`<tr>${first?`<td rowspan="${n}" style="font-weight:800;background:${band};text-align:center">${lab}</td>`:''}<td style="${r.dg?'padding-left:14px':'font-weight:700'}">${r.lab}</td>${cells}${cfmt(s)}</tr>`;first=false;});
+      t+=`<tr>${first?`<td rowspan="${n}" style="font-weight:800;background:${band};text-align:center;border-left:3px solid ${band}">${lab}</td>`:''}<td style="background:${tint};${r.dg?'padding-left:14px':'font-weight:700'}">${r.lab}</td>${cells}${cfmt(s)}</tr>`;first=false;});
     let gt=0;const tc=Array.from({length:12},(_,i)=>{let v=0;ROWS.forEach(r=>v+=pick(r,i+1));gt+=v;return cfmt(v);}).join('');
     t+=`<tr style="background:#fef2f2;font-weight:800;color:#dc2626"><td>합계(축로제외)</td>${tc}${cfmt(gt)}</tr>`;
     const pr=m=>isDiff?(spProdAct(y,m)-spProdPlan(y,m)):(lab==='실적'?spProdAct(y,m):spProdPlan(y,m));
     let ps=0;const pc=Array.from({length:12},(_,i)=>{const v=pr(i+1);ps+=v;return fmt(v);}).join('');
     t+=`<tr><td>제강생산량(톤)</td>${pc}${fmt(ps)}</tr>`;};
-  sec('계획',(r,m)=>r.p(m),'#dbe4f0');
-  sec('실적',(r,m)=>r.a(m),'#dcfce7');
-  sec('증감',(r,m)=>r.a(m)-r.p(m),'#fef3c7');
+  sec('계획',(r,m)=>r.p(m),'#bcd4ef','#eef4fb');
+  sec('실적',(r,m)=>r.a(m),'#b6f0ca','#edfbf2');
+  sec('증감',(r,m)=>r.a(m)-r.p(m),'#fcd979','#fef6e3');
   return t+'</table>';
 }
 function spGrow(el){if(!el||!el.offsetParent)return;el.style.height='auto';const h=el.scrollHeight+2;el.style.height=Math.min(h,window.innerHeight*0.8)+'px';el.style.overflowY=h>window.innerHeight*0.8?'auto':'hidden';}
@@ -47691,6 +47717,11 @@ function spRenderSum(){
     +`<div class="xl-legend"><b>색상 안내</b><i style="background:#bdd7ee;color:#1f3864">계획</i><i style="background:#c6e0b4;color:#274e13">실적</i><i style="background:#f8cbad;color:#833c0b">예상</i><span>달성율 →</span><i style="background:#c6efce;color:#006100">100% 이상</i><i style="background:#ffeb9c;color:#7f4f00">90~99%</i><i style="background:#ffc7ce;color:#9c0006">90% 미만</i><i style="background:#f2f2f2;color:#7f7f7f">0% (미입력)</i></div>`
     +`<div style="font-size:11px;color:var(--muted);margin:4px 2px 12px">※ 누적 실적은 ${p.y}년 1월부터 ${spLabel(p)} 말까지 · <b>누적 달성율 = 누적 실적 ÷ 연간 계획(1~12월)</b>(색상은 1월~${spLabel(p)} 계획 대비 달성 여부: 100% 이상 초록 · 90% 이상 노랑 · 미만 빨강) · 그 외 달성율 = 실적 ÷ 계획 · 계획은 [사업계획]${p.y===2026?'(2026 V7 월별 판매계획)':' 엔진(다원화 반영)'}에서 가져오며 [실적 입력] 탭에서 월별로 직접 수정할 수 있습니다.</div>`
     +`<div class="subhead">COMMENT · 증가요인 · 감소요인</div><div style="display:flex;gap:10px;flex-wrap:wrap">${col('cur',spLabel(p,true)+' 실적')}${col('fc',spLabel(np,true)+' 예상 실적')}${col('cum',p.y+'년 누적 실적')}</div>`
+    +(()=>{try{const r=spRecGet(spAnchorId(p)),mt=(r&&r.mt)||{},lab={EAF:'전기로',LD:'래들',TD:'턴디쉬',ETC:'기타'};
+      const items=['EAF','LD','TD','ETC'].map(g=>({g:lab[g],note:String((mt[g]&&mt[g].note)||'').trim()})).filter(x=>x.note);
+      if(!items.length)return '';
+      return `<div class="subhead" style="margin-top:14px">● 설비별 보수 비고 <span class="hint">② 보수 계획 vs 실적의 설비별 비고를 자동 수집</span></div><div class="tablewrap"><table class="bomtbl" style="min-width:auto"><tr><th style="width:90px">설비</th><th style="text-align:left">비고</th></tr>${items.map(x=>`<tr><td style="font-weight:700;text-align:center;background:#f6f8fa">${esc(x.g)}</td><td style="white-space:pre-wrap;text-align:left">${esc(x.note)}</td></tr>`).join('')}</table></div>`;
+    }catch(e){return '';}})()
     +(()=>{try{return spAutoCmBasis(p);}catch(e){console.error(e);return '';}})()
     +`<div class="subhead">● 주요 ISSUE 사항</div><div class="tablewrap">${it}</div>`;
   spGrowAll(box);setTimeout(()=>spGrowAll(box),250);
@@ -47749,7 +47780,9 @@ function spRenderMo(){
   const sel=`<div class="toolrow"><span style="font-size:12px;color:var(--muted)">보기</span><select class="selbox" onchange="SP_ST.moView=this.value;spRenderMo()">${['m','q','h','y'].map(v=>`<option value="${v}"${view===v?' selected':''}>${vn[v]}</option>`).join('')}</select><span style="font-size:11.5px;color:var(--muted)">· 분기·반기·연간 조회 통합</span></div>`;
   box.innerHTML=`<div class="subhead">${y}년 ${vn[view]} 계획 · 실적 · 차이 (${f==='w'?'중량 · 톤':'금액 · 백만원'}) <span class="hint">계획 / 실적 / 차이(실적−계획) 구분별 — 보기에서 월·분기·반기·연간 전환</span></div>`
     +sel
-    +`<div class="tablewrap">${view==='m'?spMoTbl(y,f,false):spMoPeriodTbl(y,f,view)}</div>`;
+    +`<div class="tablewrap">${view==='m'?spMoTbl(y,f,false):spMoPeriodTbl(y,f,view)}</div>`
+    +`<div class="subhead" style="margin-top:22px;border-top:2px solid #e2e8f0;padding-top:14px">📊 품목별 변동 — 계획 대 실적 (실적 분석)</div><div id="spBox-rankInline"></div>`;
+  try{spRenderRank('spBox-rankInline');}catch(e){}
 }
 function spPeriodsOfYear(y){return [{k:'1Q',p:{y:y,t:'q',n:1}},{k:'2Q',p:{y:y,t:'q',n:2}},{k:'3Q',p:{y:y,t:'q',n:3}},{k:'4Q',p:{y:y,t:'q',n:4}},{k:'상반기',p:{y:y,t:'h',n:1}},{k:'하반기',p:{y:y,t:'h',n:2}},{k:'연간',p:{y:y,t:'h',n:1},full:true}];}
 function spYearSum(y,k,f){ // 연간 합산 보조
@@ -47947,8 +47980,9 @@ function spRenderIn(){
   box.insertAdjacentHTML('afterbegin','<div class="toolrow" style="margin-bottom:6px"><button class="btn" onclick="spImportXl()" title="포항영업소(10월).xlsx 포항 시트 월 행렬(1~9월 실적)을 불러와 반영">📥 엑셀 1~9월 실적 반영</button><button class="btn" onclick="undoOpen()">↶ 되돌리기</button><span style="font-size:11.5px;color:var(--muted)">엑셀 합계(축로 제외) 9월 1,279.2 · 3분기 3,552.5 · 누적 10,282.4 백만원 기준</span></div>');
 }
 // 품목별 변동 순위(기존 '실적관리' 화면 기능 통합)
-function spRenderRank(){
-  const box=document.getElementById('spBox-rank');if(!box)return;
+function spRenderRank(boxId){
+  boxId=boxId||'spBox-rank';SP_ST._rankBox=boxId;
+  const box=document.getElementById(boxId);if(!box)return;
   const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const p=spCur(),ms=spMonths(p),y=String(p.y);
   const onlyOurs=!!(SP_ST.rank&&SP_ST.rank.ours);
@@ -47986,7 +48020,7 @@ function spRenderRank(){
   const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:11.5px;padding:3px 7px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:12px;padding:3px 8px;line-height:1.3" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:12px;padding:3px 7px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:12px;padding:3px 7px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:12.5px;padding:3px 8px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
   const tbl=(title,arr,empty)=>`<div style="flex:1 1 440px;min-width:400px;max-width:600px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto;font-size:12px"><tr><th colspan="5" style="text-align:left;background:#dbe4f0;font-size:12.5px;padding:4px 8px">${title}</th></tr><tr><th style="width:46px">설비</th><th>품명 (자재코드 기준)</th><th class="n" style="width:74px">사업계획</th><th class="n" style="width:62px">실적</th><th class="n" style="width:70px">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
   box.innerHTML=`<div class="subhead">품목별 변동 — 사업계획 vs 실적(사용) · 증감 <span class="hint">${spLabel(p)} 기준 · 자재코드 단위 집계(같은 코드 품목 합산) · 실적 = 사용량×사용단가 · 증감 = 실적 − 계획 · 단위: 백만원</span></div>`
-    +`<div class="toolrow"><label style="font-size:12px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank()"> 자사 품목만 보기(매입품 제외)</label><span style="flex:1"></span><span style="font-size:12px;color:#475569">합계 — 사업계획 <b>${Math.round(tPlan/1e6).toLocaleString()}</b> · 실적 <b>${Math.round(tAct/1e6).toLocaleString()}</b> · 증감 <b style="color:${dcol(tAct-tPlan)}">${(tAct-tPlan>=0?'+':'')+Math.round((tAct-tPlan)/1e6).toLocaleString()}</b> 백만원</span></div>`
+    +`<div class="toolrow"><label style="font-size:12px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank(SP_ST._rankBox)"> 자사 품목만 보기(매입품 제외)</label><span style="flex:1"></span><span style="font-size:12px;color:#475569">합계 — 사업계획 <b>${Math.round(tPlan/1e6).toLocaleString()}</b> · 실적 <b>${Math.round(tAct/1e6).toLocaleString()}</b> · 증감 <b style="color:${dcol(tAct-tPlan)}">${(tAct-tPlan>=0?'+':'')+Math.round((tAct-tPlan)/1e6).toLocaleString()}</b> 백만원</span></div>`
     +`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`;
 }
 // ── 엑셀 (양식 동일 · 숫자 서식 유지) ───────────────
