@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.16-7850">
+<meta name="app-build" content="2026.12.17-7880">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -927,7 +927,8 @@
   .cal-bok{font-size:11px;font-weight:700;color:#b45309;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal-ev .cal-memo{display:block;font-size:10.5px;font-weight:500;opacity:.85;overflow:hidden;text-overflow:ellipsis}
   .cal-ev{font-size:12px;margin-top:3px;padding:2px 6px;border-radius:5px;background:#e2ecfb;color:#1d4ed8;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}
-  .cal-side{width:320px;min-width:280px;flex:none}
+  .cal-side{width:320px;min-width:280px;flex:none;margin-top:46px}
+  @media(max-width:900px){.cal-side{margin-top:0}}
   .cal-side .sd-day{font-size:15px;font-weight:700;margin-bottom:8px}
   .sd-item{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:7px;background:#fff}
   .sd-item .t{font-weight:700;font-size:13px}
@@ -2304,6 +2305,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <span style="font-size:12px;color:var(--muted)">분기 확정 →</span>
       <select class="selbox" id="pm_qtr" style="width:110px"></select>
       <span class="ddw"><button class="btn primary" title="단가 시점 만들기·확정·삭제" onclick="ddT(this,event)">🕒 시점 관리 ▾</button><div class="ddm"><button class="ddi" onclick="newPricePoint()">🆕 신규 시점<small>선택한 분기를 새 단가 시점으로 만들고 그 시점 단가를 바로 수정(현재 라이브 단가는 유지)</small></button><button class="ddi" onclick="confirmQuarterBtn()">📌 현재값으로 확정<small>현재(라이브) 단가를 선택 분기에 그대로 덮어써 저장</small></button><hr><button class="ddi dng" onclick="delSnap()">확정 삭제<small>현재 조회중인 확정 분기를 삭제</small></button></div></span>
+      <button class="btn primary" title="동국제강 단가조정 세부내역 엑셀(.xlsx: 자재코드=Q코드 열) 또는 단가양식 CSV를 읽어 선택한 단가 시점에 일괄 반영합니다 — 27년 1분기 등 분기 단가 준비용" onclick="document.getElementById('priceFile').click()">📥 엑셀 단가 등록</button>
       <button class="btn" onclick="priceAuditOpen()" title="분기별 확정 단가를 한 표로 비교 — 누락·0원·급변·현재값 불일치 점검">💲 시점 변동 확인</button>
       <button class="btn" id="pcBtn" onclick="pcManage()" title="단가를 바꿀 때 원단위·판매계획·전기로 보고서 중 어디에 적용할지 정한 결과(고정된 단가)를 확인·해제합니다">⚙ 단가 적용 범위</button>
     </div>
@@ -2796,7 +2798,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <button class="btn sm primary" style="display:none" onclick="dlSave(true)">💾 저장</button>
     </div>
     <div class="dl-help"><b>참고용 기록표</b>입니다 — 엑셀 해체일지와 같은 양식으로 매일 기록하면 래들·턴디쉬 수명관리에 자동 반영됩니다(래들 10/4·턴디쉬 9/29 이후 입력분부터 · 기존 수명관리 기록·모식도는 바꾸지 않음 · 위 '수명관리 자동 연동'으로 끌 수 있음).
-      칸에는 <b>누적</b> 또는 <b>누적/구간</b>(예: 96/39)을 적고, 보수·교체일에는 <b>신축 · 해체 · 콘보수 · SL보수</b>를 그대로 적습니다. 래들 칸에 <b>+7</b>을 입력하면 위 칸 누적에 7을 더해 줍니다. Enter/↑↓로 아래·위 칸 이동, 입력은 즉시 저장됩니다. <b>칸을 끌거나 Shift+클릭·Shift+방향키</b>로 범위를 잡으면 <b>Delete</b>로 한 번에 지우고, Ctrl+C/V로 복사·붙여넣기(엑셀 표도 칸칸이)할 수 있습니다. <span id="dlSelInfo" style="color:#1d4ed8;font-weight:700"></span>
+      칸에는 <b>누적</b> 또는 <b>누적/구간</b>(예: 96/39)을 적고, 보수·교체일에는 <b>신축 · 해체 · 콘보수 · SL보수</b>를 그대로 적습니다. 래들 칸에 <b>+7</b>을 입력하면 위 칸 누적에 7을 더해 줍니다. Enter/↑↓로 아래·위 칸 이동, 입력은 즉시 저장됩니다. <b>칸을 끌거나 Shift+클릭·Shift+방향키</b>로 범위를 잡으면 <b>Delete</b>로 한 번에 지우고, <b>📋 일괄 입력</b>으로 같은 값(대보수 등)을 한 번에 채우며, Ctrl+C/V로 복사·붙여넣기(엑셀 표도 칸칸이)할 수 있습니다. <span id="dlSelInfo" style="color:#1d4ed8;font-weight:700"></span>
       <span class="dl-lg dl-new">신축</span><span class="dl-lg dl-end">해체</span><span class="dl-lg dl-cone">콘보수</span><span class="dl-lg dl-sl">SL보수</span><span class="dl-lg dl-seg">누적/구간</span></div>
     <div class="dl-wrap"><table class="dl-tbl" id="dlTbl"></table></div>
     <h3 style="margin:18px 0 6px;font-size:14px">📊 이 달 마감 요약 <span style="font-weight:400;color:var(--muted);font-size:12px">(위 기록표에서 자동 집계 · 전월/전년 동월 비교 · 수명관리 교차점검)</span>
@@ -11047,7 +11049,15 @@ function dlSelDraw(){const t=document.getElementById('dlTbl');if(!t)return;
   t.querySelectorAll('td.dl-sel').forEach(x=>x.classList.remove('dl-sel'));
   if(!dlSelMulti())return;const R=dlSelRect();
   for(let r=R.r1;r<=R.r2;r++){const tr=t.rows[r];if(!tr)continue;for(let c=R.c1;c<=R.c2;c++){const td=tr.cells[c];if(td&&td.querySelector('input'))td.classList.add('dl-sel');}}
-  const n=t.querySelectorAll('td.dl-sel').length;const b=document.getElementById('dlSelInfo');if(b)b.textContent=n?`✔ ${n}칸 선택됨 — Delete: 한 번에 지우기 · Ctrl+C/V: 복사·붙여넣기 · Esc: 해제`:'';}
+  const n=t.querySelectorAll('td.dl-sel').length;const b=document.getElementById('dlSelInfo');if(b)b.innerHTML=n?`✔ ${n}칸 선택됨 — <button class="btn sm" style="padding:1px 7px;font-weight:700" onclick="dlSelFill()">📋 일괄 입력(대보수 등)</button> · Delete 지우기 · Ctrl+C/V 복사 · Esc 해제`:'';}
+/* 2026-12-17: 선택 범위에 같은 값 한 번에 채우기(대보수 등 비고 연속 입력) */
+function dlSelFill(){
+  if(!dlSelMulti()){toast('먼저 칸을 끌거나 Shift로 범위를 선택하세요');return;}
+  const inps=dlSelInputs();let cur='';outer:for(const row of inps){for(const i of row){if(i&&i.value){cur=i.value;break outer;}}}
+  const v=prompt('선택한 칸에 한 번에 채울 내용을 적으세요 (예: 대보수)',cur||'대보수');
+  if(v==null)return;
+  const aff=new Set();let n=0;inps.forEach(row=>row.forEach(i=>{if(i){dlApplyInput(i,v,aff);n++;}}));
+  dlAfterBulk(aff);toast(n+'칸에 '+(v?('「'+v+'」'):'(빈칸)')+' 입력했습니다');}
 function dlSelClear(){dlSel=null;dlSelDraw();}
 function dlSelInputs(){const t=document.getElementById('dlTbl'),R=dlSelRect(),out=[];if(!t||!R)return out;
   for(let r=R.r1;r<=R.r2;r++){const row=[];for(let c=R.c1;c<=R.c2;c++){const i=dlCellInput(r,c);row.push(i||null);}out.push(row);}return out;}
@@ -27652,7 +27662,8 @@ function nfdHtml(p,open){const np=spNext(p),lab=spLabel(np);
 window.addEventListener('DOMContentLoaded',()=>{
 /* 판매실적분석 화면: 요약(접힘)·보수(펼침) 탭 아래에 붙임 */
   try{const _nfdSum=spRenderSum;spRenderSum=function(){const r=_nfdSum.apply(this,arguments);try{const b=document.getElementById('spBox-sum');if(b){const o=b.querySelector('.nfd-box');const wasOpen=o&&o.open;if(o)o.remove();b.insertAdjacentHTML('beforeend',nfdHtml(spCur(),wasOpen));}}catch(e){console.warn('nfd',e);}return r;};}catch(e){}
-try{const _nfdMt=spRenderMt;spRenderMt=function(){const r=_nfdMt.apply(this,arguments);try{const b=document.getElementById('spBox-mt');if(b){const o=b.querySelector('.nfd-box');if(o)o.remove();b.insertAdjacentHTML('beforeend',nfdHtml(spCur(),true));}}catch(e){console.warn('nfd',e);}return r;};}catch(e){}
+/* 2026-12-17: ② 보수 계획 vs 실적 탭에서는 차월 예상 상세를 떼어냄 — 차월 예상실적 화면으로 이동(한 페이지 과밀 방지) */
+try{const _nfdMt=spRenderMt;spRenderMt=function(){const r=_nfdMt.apply(this,arguments);try{const b=document.getElementById('spBox-mt');if(b){const o=b.querySelector('.nfd-box');if(o)o.remove();}}catch(e){console.warn('nfd',e);}return r;};}catch(e){}
 /* 최종 확정 시 차월 예상값 저장(정확도 비교용) */
 try{const _nfdFin=spFinConfirm;spFinConfirm=async function(){const p=spCur(),np=spNext(p),r=await _nfdFin.apply(this,arguments);
   try{const f=spFinGet(p);if(f&&!f.fcSnap&&np.t==='m'){const s={y:np.y,m:np.n,at:Date.now(),prod:spProdFc(np.y,np.n).v,k:{}};SP_CATS.forEach(c=>{const v=spFc(np.y,np.n,c.k);s.k[c.k]={a:v.a||0,w:v.w||0};});
@@ -35493,7 +35504,7 @@ function wpRenderList(){
       <td><select class="selbox" style="color:${st.c};background:${st.bg};font-weight:700;min-width:70px" onchange="wpEdit('${it.id}','status',this.value)">${Object.keys(WP_ST).map(s=>`<option${s===it.status?' selected':''}>${s}</option>`).join('')}</select></td>
       <td>${wpMiniBars(it)}</td>
       <td style="min-width:240px">${bd?`<span style="font-size:11px;color:${/적색|최신/.test(it.note||'')?'#c81e1e':'inherit'}" title="${esc(it.detail||'')}">${esc(lastT.slice(0,60))}</span>`:`<input class="iinp" style="width:250px;text-align:left;font-size:11px" value="${esc(lastT)}" placeholder="＋ 최근 진행내용" title="수정하면 최근 진행내용이 갱신됩니다" onchange="wpSetLastProgress('${it.id}',this.value)">`}</td>
-      <td><div class="acts">${bd?'':`<button class="btn sm" style="color:#15803d;font-weight:700;border-color:#86efac" onclick="wpConfirmMonth('${it.id}')" title="이번 기준월 진행내용을 엑셀양식(월별)에 확정 반영">✔ 확정</button>`}<button class="btn sm" onclick="wpOpenDetail('${it.id}')" title="월별 진척(엑셀양식) 상세">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button><button class="btn sm" onclick="wpDel('${it.id}')" title="삭제${bd?' (보드 카드)':''}">🗑</button></div></td></tr>`;};
+      <td><div class="acts">${bd?'':(it.confirmed?`<span class="btn sm" style="color:#94a3b8;border-color:#e2e8f0;background:#f8fafc;cursor:default" title="엑셀양식(월별)에 확정 반영됨">✓ 확정됨</span>`:`<button class="btn sm" style="color:#b45309;font-weight:700;border-color:#fcd34d;background:#fffbeb" onclick="wpConfirmMonth('${it.id}')" title="이번 기준월 최근 진행내용을 엑셀양식(월별)에 확정 반영합니다">확정 ↵</button>`)}<button class="btn sm" onclick="wpOpenDetail('${it.id}')" title="월별 진척(엑셀양식) 상세">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button><button class="btn sm" onclick="wpDel('${it.id}')" title="삭제${bd?' (보드 카드)':''}">🗑</button></div></td></tr>`;};
   let rows='',lastG=-1;
   openL.forEach(it=>{const g=grank(it);if(g!==lastG){lastG=g;rows+=`<tr><td colspan="11" style="background:${g===0?'#2563eb':g===1?'#7c3aed':'#64748b'};color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">■ ${GN[g]} (진행)</td></tr>`;}rows+=rowOf(it);});
   if(doneL.length){rows+=`<tr><td colspan="11" style="background:#15803d;color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`;let lg=-1;doneL.forEach(it=>{const g=grank(it);if(g!==lg){lg=g;rows+=`<tr><td colspan="11" style="background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;padding:3px 10px">· ${GN[g]}</td></tr>`;}rows+=rowOf(it);});}
@@ -35595,6 +35606,7 @@ function wpOpenDetail(id){
   let ov=document.getElementById('wpOverlay');
   if(!ov){ov=document.createElement('div');ov.id='wpOverlay';ov.className='qdoc-overlay';ov.innerHTML='<div class="qdoc" style="max-width:720px;padding:18px" id="wpDetail"></div>';document.body.appendChild(ov);}
   const st=WP_ST[it.status]||WP_ST['예정'];
+  const mp=wpMonthMap(it),bmo=(typeof wpBaseYM==='function'&&+wpBaseYM().y===+it.year)?wpBaseYM().m:0;
   document.getElementById('wpDetail').innerHTML=`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="font-size:15px">${it.year}년 · ${esc(it.customer)||'-'}</b><span style="font-size:11px;font-weight:700;color:${st.c};background:${st.bg};border-radius:4px;padding:1px 7px">${it.status}</span><span style="flex:1"></span><button class="btn sm danger" onclick="wpDel('${it.id}')">삭제</button><button class="btn sm" onclick="wpDetailClose()">닫기</button></div>
     <div style="display:grid;grid-template-columns:80px 1fr;gap:6px 8px;font-size:12.5px;align-items:center">
@@ -35603,7 +35615,15 @@ function wpOpenDetail(id){
       <label>업무명</label><input class="iinp" style="text-align:left;width:100%" value="${esc(it.title)}" onchange="wpEdit('${id}','title',this.value)">
       <label>비고</label><input class="iinp" style="text-align:left;width:100%" value="${esc(it.note||'')}" onchange="wpEdit('${id}','note',this.value)">
       <label>기간·상태</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="month" class="iinp" style="width:130px" value="${esc(it.start||'')}" onchange="wpEdit('${id}','start',this.value)"><span>~</span><input type="month" class="iinp" style="width:130px" value="${esc(it.due||'')}" onchange="wpEdit('${id}','due',this.value)"><select class="selbox" onchange="wpEdit('${id}','status',this.value)">${Object.keys(WP_ST).map(x=>`<option${x===it.status?' selected':''}>${x}</option>`).join('')}</select></div>
-      <label style="align-self:start">진행 내용</label><textarea class="iinp" style="width:100%;height:230px;text-align:left;font-size:12px;line-height:1.5" onchange="wpEdit('${id}','detail',this.value)" placeholder="[2026-10] - 내용  (월별로 한 줄씩)">${esc(it.detail||'')}</textarea>
+      <label style="align-self:start">월별 진행<br><span style="font-weight:400;color:var(--muted);font-size:10.5px">엑셀양식과 동일</span></label>
+      <div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+          ${Array.from({length:12},(_,i)=>{const mo=i+1;const txt=(mp[mo]||[]).join('\n');const on=(mo===bmo);return `<div style="border:1px solid ${on?'#f59e0b':'var(--line)'};border-radius:6px;padding:4px 6px;background:${on?'#fffbeb':'#fff'}"><div style="font-size:11px;font-weight:700;color:${on?'#b45309':'#475569'};margin-bottom:2px">${mo}월${on?' · 기준월':''}</div><textarea class="iinp" style="width:100%;height:54px;text-align:left;font-size:11.5px;line-height:1.4;resize:vertical" placeholder="-" onchange="wpSetMonthText('${id}',${mo},this.value);wpSave();wpMirrorToBoard('${id}')">${esc(txt)}</textarea></div>`;}).join('')}
+        </div>
+        <details style="margin-top:8px"><summary style="cursor:pointer;font-size:11.5px;color:var(--accent)">전체 원문 보기·편집 (월 태그 없는 줄 포함)</summary>
+          <textarea class="iinp" style="width:100%;height:150px;text-align:left;font-size:12px;line-height:1.5;margin-top:4px" onchange="wpEdit('${id}','detail',this.value);wpOpenDetail('${id}')" placeholder="[2026-10] - 내용  (월별로 한 줄씩)">${esc(it.detail||'')}</textarea>
+        </details>
+      </div>
     </div>
     <div style="margin-top:8px;font-size:11.5px">${tbxProjChips('wl',id)?'📂 연결된 프로젝트: '+tbxProjChips('wl',id):'<span style="color:var(--muted)">📂 연결된 프로젝트 없음 — 팀 업무 보드의 프로젝트 카드에서 연결합니다</span>'}</div>
     ${it.reason?`<div style="font-size:11px;color:#b45309;margin-top:8px">상태 추정 근거: ${esc(it.reason)}</div>`:''}
@@ -35713,7 +35733,7 @@ function wpRenderXl(){
     const rows=L.filter(x=>+x.year===y).sort(WP_BYCU),yy=String(y).slice(2);  /* 업무목록과 동일 순서 (2026-12-08) */
     const office=(rows[0]&&rows[0].office)||'포항사업소';
     const BM=wpBaseMonth(y);
-    let t=`<table class="wpxt"><thead><tr><th rowspan="2">영업소</th><th rowspan="2">거래처</th><th rowspan="2" colspan="2">주요 이슈사항</th><th colspan="12">진행사항(${yy}년)</th><th colspan="3" class="ref refc">참고 (시작·기한·상태)</th><th rowspan="2" class="ref mgt">관리</th></tr><tr>${Array.from({length:12},(_,i)=>`<th${(i+1===BM)?' class="base" title="기준월 — 이번 달 실적(완료)"':(i+1===BM+1&&BM>0)?' class="hot" title="차월 — 다음 달 계획"':''}>${i+1}월${(i+1===BM)?'<div style="font-size:9.5px;font-weight:700">실적</div>':(i+1===BM+1&&BM>0)?'<div style="font-size:9.5px;font-weight:700">차월</div>':''}</th>`).join('')}<th class="ref refc">시작</th><th class="ref refc">기한</th><th class="ref refc">상태</th></tr></thead><tbody>`;
+    let t=`<table class="wpxt"><thead><tr><th rowspan="2">영업소</th><th rowspan="2">거래처</th><th rowspan="2" style="width:48px">설비</th><th rowspan="2">주요 이슈사항</th><th colspan="12">진행사항(${yy}년)</th><th colspan="3" class="ref refc">참고 (시작·기한·상태)</th><th rowspan="2" class="ref mgt">관리</th></tr><tr>${Array.from({length:12},(_,i)=>`<th${(i+1===BM)?' class="base" title="기준월 — 이번 달 실적(완료)"':(i+1===BM+1&&BM>0)?' class="hot" title="차월 — 다음 달 계획"':''}>${i+1}월${(i+1===BM)?'<div style="font-size:9.5px;font-weight:700">실적</div>':(i+1===BM+1&&BM>0)?'<div style="font-size:9.5px;font-weight:700">차월</div>':''}</th>`).join('')}<th class="ref refc">시작</th><th class="ref refc">기한</th><th class="ref refc">상태</th></tr></thead><tbody>`;
     // 병합 그룹 계산
     const n=rows.length,custSpan=Array(n).fill(0),catSpan=Array(n).fill(0);
     for(let i=0;i<n;){let j=i;while(j+1<n&&rows[j+1].customer===rows[i].customer)j++;custSpan[i]=j-i+1;
@@ -35730,7 +35750,7 @@ function wpRenderXl(){
           tr+=`<td class="g" rowspan="${catSpan[i]}"><div contenteditable="true" data-old="${esc(it.category)}" data-ids="${ids}" onblur="wpxGrp(this,'category')">${esc(it.category)}</div></td>`;}
         tr+=`<td class="ttl"><div contenteditable="true" onblur="wpxTitle(this,'${it.id}')" id="wpxT_${it.id}">${esc(it.title)}</div>${(it.seed&&!it.confirmed)?' <span title="상태·기간은 원본 문구로 추정한 값입니다" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>':''}</td>`;
       }else{
-        tr+=`<td class="ttl" colspan="2"><div contenteditable="true" onblur="wpxTitle(this,'${it.id}')" id="wpxT_${it.id}">${esc(it.title)}</div>${(it.seed&&!it.confirmed)?' <span title="상태·기간은 원본 문구로 추정한 값입니다" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>':''}</td>`;
+        tr+=`<td class="g"><div contenteditable="true" data-old="" data-ids="${it.id}" onblur="wpxGrp(this,'category')" title="설비 직접 입력"></div></td><td class="ttl"><div contenteditable="true" onblur="wpxTitle(this,'${it.id}')" id="wpxT_${it.id}">${esc(it.title)}</div>${(it.seed&&!it.confirmed)?' <span title="상태·기간은 원본 문구로 추정한 값입니다" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>':''}</td>`;
       }
       const SP=wpEffSpan(it,mp);
       for(let m=1;m<=12;m++){
@@ -36417,14 +36437,10 @@ const TB_PROJ_LANE={k:'xproj',n:'프로젝트 업무',ic:'📂',c:'#0f766e'};
 const TB_PROJ_SEED=spGet('biz','TB_PROJ_SEED',[]);
 /* 2026-11-09: '프로젝트 업무' 분류(폴더) — 프로젝트별 진행사항을 한눈에 보는 칸. 분류는 항상 맨 앞에 두고, 포스코 진행현황 5건은 처음 한 번만 등록(삭제·수정 후 다시 만들지 않음) */
 function tbEnsureProj(){
+  /* 2026-12-17: '프로젝트 업무' 분류 제거 — 쓰지 않아 숨김(카드는 localStorage에 남겨 복구 가능) */
   try{
-    if(!tbCfg.lanes.some(l=>l.k==='xproj')){
-      tbCfg.lanes.unshift(Object.assign({},TB_PROJ_LANE));
-      try{localStorage.setItem('dgrns_tb_cfg',JSON.stringify(tbCfg));}catch(e){}
-    }
-    if(tbRo())return;
-    if(localStorage.getItem('dgrns_tb_seed_proj')==='1')return;
-    TB_PROJ_SEED.forEach(c=>{const k=TB_PRE+c.id;if(localStorage.getItem(k)==null)localStorage.setItem(k,JSON.stringify(c));});
+    const i=tbCfg.lanes.findIndex(l=>l.k==='xproj');
+    if(i>=0){tbCfg.lanes.splice(i,1);try{localStorage.setItem('dgrns_tb_cfg',JSON.stringify(tbCfg));}catch(e){}}
     localStorage.setItem('dgrns_tb_seed_proj','1');
   }catch(e){}
 }
@@ -36455,6 +36471,7 @@ function tbLoad(){
       if(!c.s){c.s=(c.cr||'').slice(0,10)||todayStr();ch=true;}
       if(ch){try{localStorage.setItem(k,JSON.stringify(c));}catch(e){}}
       tbCards.push(c);}}catch(e){}}}
+  tbCards=tbCards.filter(c=>c.ln!=='xproj');
 }
 function tbLanes(){return tbCfg.lanes;}
 function tbLane(k){return tbLanes().find(l=>l.k===k)||tbLanes()[0];}
@@ -41016,6 +41033,17 @@ function vsOrderRender(){
   const md=vsAsOf().slice(5,7).replace(/^0/,'')+'/'+vsAsOf().slice(8,10).replace(/^0/,'');
   const bl=x=>(x&&+x)?iN(+x):'';
   let h=`<div style="font-size:11.5px;color:var(--muted);margin:2px 2px 8px">※ 업체 발송 <b>발주서 양식</b> 화면입니다. <b style="color:#dc2626">발주량·제작요청</b> 칸을 입력하면 재고관리에 <b>즉시 확정 저장</b>됩니다. 같은 양식은 [📋 발주서 엑셀]로 저장하세요.</div>
+  <div style="margin:2px 2px 12px;padding:10px 12px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fbff">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <b style="font-size:12.5px">📷 베수비우스 발주 화면 사진</b>
+      <span style="font-size:11px;color:var(--muted)">업체 발주 시스템 화면을 캡처해 이 영역에서 <b>Ctrl+V</b>로 붙여넣거나 파일을 선택하세요</span>
+      <span style="flex:1"></span>
+      <button class="btn sm" onclick="document.getElementById('vsOrdImgFile').click()">📁 파일 선택</button>
+      <button class="btn sm" onclick="vsOrdImgClear()" title="첨부한 발주 화면 사진을 지웁니다">🗑 사진 삭제</button>
+      <input type="file" id="vsOrdImgFile" accept="image/*" style="display:none" onchange="vsOrdImgPick(this.files&&this.files[0])">
+    </div>
+    <div id="vsOrdImgBox" tabindex="0" title="여기를 한 번 클릭한 뒤 Ctrl+V로 캡처 이미지를 붙여넣을 수 있습니다">${vsOrdImgHtml()}</div>
+  </div>
   <div class="tablewrap"><table class="bomtbl" style="min-width:980px"><thead><tr>
    <th style="width:150px">품명</th><th style="width:96px">CODE</th><th class="n" style="width:72px">월 사용량</th>
    <th class="n" style="width:84px;background:#fffbcc">제강 內 재고</th><th class="n" style="width:84px">창고재고<br><small>(${md})</small></th>
@@ -41038,6 +41066,23 @@ function vsOrderRender(){
   h+='</tbody></table></div>';
   box.innerHTML=h;
 }
+/* 2026-12-17: 베수비우스 발주 화면 사진 첨부(캡처 붙여넣기/파일) — 로컬 저장, 1400px JPEG로 축소 */
+const VS_ORDIMG_KEY='dgrns_vs_ord_img';
+function vsOrdImgGet(){try{return localStorage.getItem(VS_ORDIMG_KEY)||'';}catch(e){return '';}}
+function vsOrdImgHtml(){const d=vsOrdImgGet();
+  return d?`<img src="${d}" style="max-width:100%;max-height:420px;border:1px solid #d7dee6;border-radius:6px;display:block" alt="발주 화면 사진">`
+          :`<div style="color:#94a3b8;font-size:12px;padding:18px;text-align:center">첨부된 발주 화면 사진이 없습니다 — 캡처 후 이 영역을 클릭하고 Ctrl+V 하거나 [파일 선택]을 누르세요</div>`;}
+function vsOrdImgSet(d){try{localStorage.setItem(VS_ORDIMG_KEY,d||'');}catch(e){toast('사진 저장 실패: 용량이 큽니다');return;}const b=document.getElementById('vsOrdImgBox');if(b)b.innerHTML=vsOrdImgHtml();}
+function vsOrdImgClear(){vsOrdImgSet('');toast('발주 화면 사진을 지웠습니다');}
+function vsOrdImgFromBlob(blob){if(!blob)return;const img=new Image();const url=URL.createObjectURL(blob);
+  img.onload=()=>{try{const mx=1400,sc=Math.min(1,mx/img.naturalWidth);const w=Math.round(img.naturalWidth*sc),hh=Math.round(img.naturalHeight*sc);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=hh;cv.getContext('2d').drawImage(img,0,0,w,hh);
+    vsOrdImgSet(cv.toDataURL('image/jpeg',0.82));toast('발주 화면 사진을 첨부했습니다');}catch(e){toast('이미지 처리 실패');}URL.revokeObjectURL(url);};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('이미지를 읽지 못했습니다');};img.src=url;}
+function vsOrdImgPick(file){if(file)vsOrdImgFromBlob(file);}
+document.addEventListener('paste',e=>{const box=document.getElementById('vsOrdImgBox');if(!box||!box.offsetParent)return;
+  const ae=document.activeElement;const inside=box.contains(ae)||ae===box||(ae&&ae.closest&&ae.closest('#vsOrderBox')&&!/INPUT|TEXTAREA/.test(ae.tagName));
+  if(!inside)return;const items=(e.clipboardData&&e.clipboardData.items)||[];for(const it of items){if(it.type&&it.type.indexOf('image')===0){const bl=it.getAsFile();if(bl){e.preventDefault();vsOrdImgFromBlob(bl);return;}}}});
 function vsOrdInput(id,field,val){
   try{editStock(id,field,val);}catch(e){}
   try{const r=stockData.find(x=>x.id===id);if(r){const s=(+r.orderQty||0)+(+r.mfg||0);const c=document.getElementById('vsordSum_'+id);if(c)c.textContent=iN(s);}}catch(e){}
@@ -47499,6 +47544,30 @@ function spMtTbl(p,x){
     :`<tr style="background:#eef2f6;font-weight:800"><td colspan="2">Total</td><td></td><td></td><td></td><td class="n">${sumAmt?Math.round(sumAmt).toLocaleString():'-'}</td><td></td></tr>`;
   return t+'</table>';
 }
+/* 2026-12-17 #10: 동국제강 판매(계획/실적)를 설비(전기로=EAF·래들=LD·턴디쉬=TD/CC)별로 배분.
+   권위 총액(spPlan/spAct 'dg')을 사업계획 품목(계획)·입고 실적(실적)의 설비 금액 비율로 나눠 합계를 그대로 유지한다. */
+function spDgEqSplit(y,m,metric){
+  const f=metric==='w'?'w':'a';
+  const totP=spPlan(y,m,'dg')[f]||0, totA=spAct(y,m,'dg')[f]||0;
+  const planEq={eaf:0,ld:0,td:0};
+  try{(typeof BIZPLAN_ITEMS_SEED!=='undefined'?BIZPLAN_ITEMS_SEED:[]).forEach((it,idx)=>{if(!it||it.del)return;
+    const e=it.eq==='EAF'?'eaf':it.eq==='LD'?'ld':it.eq==='TD'?'td':null;if(!e)return;
+    let v=0;try{const c=bizplanItemCalc(idx,m,String(y));v=(f==='w')?(c.wt||0):((c.amt||0)/1e6);}catch(_){}
+    planEq[e]+=v;});}catch(e){}
+  const actEq={eaf:0,ld:0,td:0},ym=y+'-'+String(m).padStart(2,'0');
+  try{(typeof INV_MASTER!=='undefined'?INV_MASTER:[]).forEach(mm=>{
+    if(typeof invSalesSec==='function'&&invSalesSec(mm.c)==='out')return;
+    const e=mm.g==='EAF'?'eaf':mm.g==='LF'?'ld':mm.g==='CC'?'td':null;if(!e)return;
+    const q=invIn(mm.c,ym)||0;if(!q)return;
+    if(f==='a')actEq[e]+=q*(invPriceAt(mm.c,ym)||0)/1e6;
+    else{const it=invItem(mm.c),uu=String(it.u||'').toLowerCase();actEq[e]+=(uu==='kg'?q:q*invUnitKg(it))/1000;}
+  });}catch(e){}
+  const alloc=(tot,ratio)=>{let sum=ratio.eaf+ratio.ld+ratio.td;
+    if(!(sum>0)){ratio=planEq;sum=planEq.eaf+planEq.ld+planEq.td;}
+    if(!(sum>0))return {eaf:0,ld:0,td:tot};
+    return {eaf:tot*ratio.eaf/sum,ld:tot*ratio.ld/sum,td:tot*ratio.td/sum};};
+  return {plan:alloc(totP,planEq),act:alloc(totA,actEq)};
+}
 function spMoTbl(y,metric,x){
   const bg='background:#dbe4f0;font-weight:bold;text-align:center;';
   const th=s=>x?`<th style="${bg}">${s}</th>`:`<th class="n">${s}</th>`;
@@ -47506,21 +47575,42 @@ function spMoTbl(y,metric,x){
   const fmt=v=>x?`<td style="mso-number-format:'#,##0${f==='w'?'':''}';text-align:center">${Math.round(v*10)/10}</td>`:`<td class="n">${spN(v)}</td>`;
   let t=x?`<table border="1">`:`<table class="bomtbl" style="min-width:auto">`;
   t+=`<tr>${x?`<th style="${bg}">구분</th><th style="${bg}">구분</th>`:'<th>구분</th><th>구분</th>'}${Array.from({length:12},(_,i)=>th((i+1)+'월')).join('')}${th('합계')}</tr>`;
-  const sec=(lab,fn,prodFn)=>{
-    const cats=SP_CATS.filter(c=>metric!=='w'||c.k!=='rf');let tot=Array(12).fill(0),gt=0;
-    const isDiff=/차이/.test(lab);const cfmt=isDiff?(v=>x?fmt(v):`<td class="n" style="${spCls(v)}">${spN(v)}</td>`):fmt;
-    let first=true;
-    cats.forEach(c=>{
-      let s=0;const cells=Array.from({length:12},(_,i)=>{const v=fn(y,i+1,c.k)[f]||0;s+=v;if(c.k!=='rf')tot[i]+=v;return cfmt(v);}).join('');
-      if(c.k!=='rf')gt+=s;
-      t+=`<tr>${first?`<td rowspan="${cats.length+2}" style="${x?bg:'font-weight:800;background:#f6f8fa;text-align:center'}">${lab}</td>`:''}<td>${c.g}${c.s?' '+c.s:''}</td>${cells}${cfmt(s)}</tr>`;first=false;
-    });
-    t+=`<tr style="${x?'':'background:#fef2f2;font-weight:800;color:#dc2626'}"><td>합계(축로제외)</td>${tot.map(cfmt).join('')}${cfmt(gt)}</tr>`;
-    if(metric==='w'){t+=`<tr><td>제강생산량(톤)</td>${Array.from({length:12},(_,i)=>fmt(prodFn(y,i+1))).join('')}${fmt(Array.from({length:12},(_,i)=>prodFn(y,i+1)).reduce((a,b)=>a+b,0))}</tr>`;}
-    else{t+=`<tr><td>제강생산량(톤)</td>${Array.from({length:12},(_,i)=>fmt(prodFn(y,i+1))).join('')}${fmt(Array.from({length:12},(_,i)=>prodFn(y,i+1)).reduce((a,b)=>a+b,0))}</tr>`;}
-  };
-  sec('계획',spPlan,spProdPlan);sec('실적',spAct,spProdAct);
-  sec('차이(실적−계획)',(yy,m,k)=>{const a=spAct(yy,m,k),pp=spPlan(yy,m,k);return {a:a.a-pp.a,w:a.w-pp.w};},(yy,m)=>spProdAct(yy,m)-spProdPlan(yy,m));
+  if(x){ /* 엑셀(포항영업소 양식) — 기존 구분 유지 */
+    const sec=(lab,fn,prodFn)=>{
+      const cats=SP_CATS.filter(c=>metric!=='w'||c.k!=='rf');let tot=Array(12).fill(0),gt=0;let first=true;
+      cats.forEach(c=>{
+        let s=0;const cells=Array.from({length:12},(_,i)=>{const v=fn(y,i+1,c.k)[f]||0;s+=v;if(c.k!=='rf')tot[i]+=v;return fmt(v);}).join('');
+        if(c.k!=='rf')gt+=s;
+        t+=`<tr>${first?`<td rowspan="${cats.length+2}" style="${bg}">${lab}</td>`:''}<td>${c.g}${c.s?' '+c.s:''}</td>${cells}${fmt(s)}</tr>`;first=false;});
+      t+=`<tr><td>합계(축로제외)</td>${tot.map(fmt).join('')}${fmt(gt)}</tr>`;
+      t+=`<tr><td>제강생산량(톤)</td>${Array.from({length:12},(_,i)=>fmt(prodFn(y,i+1))).join('')}${fmt(Array.from({length:12},(_,i)=>prodFn(y,i+1)).reduce((a,b)=>a+b,0))}</tr>`;};
+    sec('계획',spPlan,spProdPlan);sec('실적',spAct,spProdAct);
+    sec('차이(실적−계획)',(yy,m,k)=>{const a=spAct(yy,m,k),pp=spPlan(yy,m,k);return {a:a.a-pp.a,w:a.w-pp.w};},(yy,m)=>spProdAct(yy,m)-spProdPlan(yy,m));
+    return t+'</table>';
+  }
+  /* 화면용: 동국제강(설비별) + 포스코(기존+신규) + 시중 + 합계 */
+  const _dgC={},dgSplit=m=>_dgC[m]||(_dgC[m]=spDgEqSplit(y,m,metric));
+  const po=(m,fn)=>(fn(y,m,'po1')[f]||0)+(fn(y,m,'po2')[f]||0);
+  const ROWS=[
+    {lab:'동국제강 · 전기로',dg:1,p:m=>dgSplit(m).plan.eaf,a:m=>dgSplit(m).act.eaf},
+    {lab:'동국제강 · 래들',dg:1,p:m=>dgSplit(m).plan.ld,a:m=>dgSplit(m).act.ld},
+    {lab:'동국제강 · 턴디쉬',dg:1,p:m=>dgSplit(m).plan.td,a:m=>dgSplit(m).act.td},
+    {lab:'포스코',p:m=>po(m,spPlan),a:m=>po(m,spAct)},
+    {lab:'시중',p:m=>spPlan(y,m,'rt')[f]||0,a:m=>spAct(y,m,'rt')[f]||0},
+  ];
+  const sec=(lab,pick,band)=>{
+    const n=ROWS.length+2;let first=true;
+    const isDiff=/증감/.test(lab);const cfmt=isDiff?(v=>`<td class="n" style="${spCls(v)}">${spD(v)}</td>`):fmt;
+    ROWS.forEach(r=>{let s=0;const cells=Array.from({length:12},(_,i)=>{const v=pick(r,i+1);s+=v;return cfmt(v);}).join('');
+      t+=`<tr>${first?`<td rowspan="${n}" style="font-weight:800;background:${band};text-align:center">${lab}</td>`:''}<td style="${r.dg?'padding-left:14px':'font-weight:700'}">${r.lab}</td>${cells}${cfmt(s)}</tr>`;first=false;});
+    let gt=0;const tc=Array.from({length:12},(_,i)=>{let v=0;ROWS.forEach(r=>v+=pick(r,i+1));gt+=v;return cfmt(v);}).join('');
+    t+=`<tr style="background:#fef2f2;font-weight:800;color:#dc2626"><td>합계(축로제외)</td>${tc}${cfmt(gt)}</tr>`;
+    const pr=m=>isDiff?(spProdAct(y,m)-spProdPlan(y,m)):(lab==='실적'?spProdAct(y,m):spProdPlan(y,m));
+    let ps=0;const pc=Array.from({length:12},(_,i)=>{const v=pr(i+1);ps+=v;return fmt(v);}).join('');
+    t+=`<tr><td>제강생산량(톤)</td>${pc}${fmt(ps)}</tr>`;};
+  sec('계획',(r,m)=>r.p(m),'#dbe4f0');
+  sec('실적',(r,m)=>r.a(m),'#dcfce7');
+  sec('증감',(r,m)=>r.a(m)-r.p(m),'#fef3c7');
   return t+'</table>';
 }
 function spGrow(el){if(!el||!el.offsetParent)return;el.style.height='auto';const h=el.scrollHeight+2;el.style.height=Math.min(h,window.innerHeight*0.8)+'px';el.style.overflowY=h>window.innerHeight*0.8?'auto':'hidden';}
@@ -47836,14 +47926,14 @@ function spRenderRank(){
   const dn=rows.slice().reverse().filter(r=>r.d<0).slice(0,14);
   const upF=up.filter(r=>!onlyOurs||!isOther(r.name)),dnF=dn.filter(r=>!onlyOurs||!isOther(r.name));
   const tag=nm=>isOther(nm)?'<span style="font-size:8.5px;color:#94a3b8;border:1px solid #e2e8f0;border-radius:3px;padding:0 3px">매입/타사</span>':'<span style="font-size:8.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:3px;padding:0 3px;font-weight:700">자사</span>';
-  const shortNm=nm=>{const x=String(nm);return x.length>26?x.slice(0,25)+'…':x;};
+  const shortNm=nm=>{const x=String(nm);return x.length>24?x.slice(0,23)+'…':x;};
   const mm=v=>v?Math.round(v/1e6).toLocaleString():'-';
   const dcol=d=>d>0?'#c81e1e':d<0?'#1d4ed8':'#64748b';
-  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:13px;padding:7px 10px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:13.5px;padding:7px 10px" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:13px;padding:7px 10px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:13px;padding:7px 10px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:14.5px;padding:7px 10px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
-  const tbl=(title,arr,empty)=>`<div style="flex:1;min-width:430px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto;font-size:12px"><tr><th colspan="5" style="text-align:left;background:#dbe4f0;font-size:13px">${title}</th></tr><tr><th style="width:52px">설비</th><th>품명 (자재코드 기준)</th><th class="n">사업계획</th><th class="n">실적</th><th class="n">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
+  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:11.5px;padding:3px 7px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:12px;padding:3px 8px;line-height:1.3" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:12px;padding:3px 7px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:12px;padding:3px 7px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:12.5px;padding:3px 8px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
+  const tbl=(title,arr,empty)=>`<div style="flex:1 1 440px;min-width:400px;max-width:600px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto;font-size:12px"><tr><th colspan="5" style="text-align:left;background:#dbe4f0;font-size:12.5px;padding:4px 8px">${title}</th></tr><tr><th style="width:46px">설비</th><th>품명 (자재코드 기준)</th><th class="n" style="width:74px">사업계획</th><th class="n" style="width:62px">실적</th><th class="n" style="width:70px">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
   box.innerHTML=`<div class="subhead">품목별 변동 — 사업계획 vs 실적(사용) · 증감 <span class="hint">${spLabel(p)} 기준 · 자재코드 단위 집계(같은 코드 품목 합산) · 실적 = 사용량×사용단가 · 증감 = 실적 − 계획 · 단위: 백만원</span></div>`
     +`<div class="toolrow"><label style="font-size:12px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank()"> 자사 품목만 보기(매입품 제외)</label><span style="flex:1"></span><span style="font-size:12px;color:#475569">합계 — 사업계획 <b>${Math.round(tPlan/1e6).toLocaleString()}</b> · 실적 <b>${Math.round(tAct/1e6).toLocaleString()}</b> · 증감 <b style="color:${dcol(tAct-tPlan)}">${(tAct-tPlan>=0?'+':'')+Math.round((tAct-tPlan)/1e6).toLocaleString()}</b> 백만원</span></div>`
-    +`<div style="display:flex;gap:12px;flex-wrap:wrap">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`;
+    +`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`;
 }
 // ── 엑셀 (양식 동일 · 숫자 서식 유지) ───────────────
 function spDownload(name,html){
