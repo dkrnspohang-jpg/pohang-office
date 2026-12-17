@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.17-7900">
+<meta name="app-build" content="2026.12.17-7910">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2803,7 +2803,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <button class="btn sm primary" style="display:none" onclick="dlSave(true)">💾 저장</button>
     </div>
     <div class="dl-help"><b>참고용 기록표</b>입니다 — 엑셀 해체일지와 같은 양식으로 매일 기록하면 래들·턴디쉬 수명관리에 자동 반영됩니다(래들 10/4·턴디쉬 9/29 이후 입력분부터 · 기존 수명관리 기록·모식도는 바꾸지 않음 · 위 '수명관리 자동 연동'으로 끌 수 있음).
-      칸에는 <b>누적</b> 또는 <b>누적/구간</b>(예: 96/39)을 적고, 보수·교체일에는 <b>신축 · 해체 · 콘보수 · SL보수</b>를 그대로 적습니다. 래들 칸에 <b>+7</b>을 입력하면 위 칸 누적에 7을 더해 줍니다. Enter/↑↓로 아래·위 칸 이동, 입력은 즉시 저장됩니다. <b>칸을 끌거나 Shift+클릭·Shift+방향키</b>로 범위를 잡으면 <b>Delete</b>로 한 번에 지우고, <b>📋 일괄 입력</b>으로 같은 값(대보수 등)을 한 번에 채우거나 <b>🔗 셀 병합</b>으로 여러 날을 한 칸으로 합치며, Ctrl+C/V로 복사·붙여넣기(엑셀 표도 칸칸이)할 수 있습니다. <span id="dlSelInfo" style="color:#1d4ed8;font-weight:700"></span>
+      칸에는 <b>누적</b> 또는 <b>누적/구간</b>(예: 96/39)을 적고, 보수·교체일에는 <b>신축 · 해체 · 콘보수 · SL보수</b>를 그대로 적습니다. 래들 칸에 <b>+7</b>을 입력하면 위 칸 누적에 7을 더해 줍니다. Enter/↑↓로 아래·위 칸 이동, 입력은 즉시 저장됩니다. <b>칸을 끌거나 Shift+클릭·Shift+방향키</b>로 범위를 잡으면 <b>Delete</b>로 한 번에 지우고, <b>📋 일괄 입력</b>으로 같은 값(대보수 등)을 한 번에 채우거나 <b>🔗 셀 병합</b>·<b>✂ 셀 분할</b>로 가로·세로 범위를 한 칸으로 합치거나 되돌리며, Ctrl+C/V로 복사·붙여넣기(엑셀 표도 칸칸이)할 수 있습니다. <span id="dlSelInfo" style="color:#1d4ed8;font-weight:700"></span>
       <span class="dl-lg dl-new">신축</span><span class="dl-lg dl-end">해체</span><span class="dl-lg dl-cone">콘보수</span><span class="dl-lg dl-sl">SL보수</span><span class="dl-lg dl-seg">누적/구간</span></div>
     <div class="dl-wrap"><table class="dl-tbl" id="dlTbl"></table></div>
     <h3 style="margin:18px 0 6px;font-size:14px">📊 이 달 마감 요약 <span style="font-weight:400;color:var(--muted);font-size:12px">(위 기록표에서 자동 집계 · 전월/전년 동월 비교 · 수명관리 교차점검)</span>
@@ -10850,27 +10850,46 @@ let dlStore=(()=>{try{const o=JSON.parse(localStorage.getItem('dgrns_daylog')||'
 let dlAutoCache=null;
 function dlSave(show){dlAutoCache=null;dlxInvalidate();try{localStorage.setItem('dgrns_daylog',JSON.stringify(dlStore));}catch(e){}flashSave();if(show)toast('저장되었습니다');}
 /* 2026-12-17: 수명현황 세로 셀 병합 (대보수 등 — 여러 날을 한 칸으로) · 호수/턴디쉬 열은 data-no, 비고는 '__note__' */
+/* 열 순서(병합 좌표 기준): 호수 + 턴디쉬 + 비고(__note__) · 병합은 값 오버레이(원본 칸 데이터는 건드리지 않음) */
+function dlColOrder(){return dlCols().concat(DL_TD,['__note__']);}
 function dlMerges(ym){return (dlStore.merges&&dlStore.merges[ym])||[];}
-function dlMergeOf(ym,c,d){return dlMerges(ym).find(m=>m.c===c&&d>=m.r1&&d<=m.r2)||null;}
-function dlMergeAddRange(ym,c,r1,r2){dlStore.merges=dlStore.merges||{};const arr=(dlStore.merges[ym]||[]).filter(m=>!(m.c===c&&!(m.r2<r1||m.r1>r2)));arr.push({c:c,r1:r1,r2:r2});dlStore.merges[ym]=arr;}
-function dlMergeRemoveAt(ym,c,d){const arr=dlMerges(ym);const i=arr.findIndex(m=>m.c===c&&d>=m.r1&&d<=m.r2);if(i<0)return false;arr.splice(i,1);if(!arr.length&&dlStore.merges)delete dlStore.merges[ym];return true;}
-function dlMergeSelected(){
-  if(!dlSelMulti()){toast('병합할 세로 범위를 먼저 선택하세요 (한 열에서 여러 날)');return;}
-  const inps=dlSelInputs();const colset=new Set(),days=[];let bad=false;
-  inps.forEach(row=>row.forEach(i=>{if(!i){bad=true;return;}if(i.dataset.carry!=null||i.dataset.top!=null){bad='top';return;}
-    const c=i.dataset.note?'__note__':i.dataset.no,dd=i.dataset.d;if(c==null||dd==null){bad=true;return;}colset.add(c);days.push(+dd);}));
-  if(bad==='top'){toast('상단 요약칸은 병합할 수 없습니다');return;}
-  if(bad||colset.size!==1){toast('한 열(세로)에서 날짜칸만 선택해 주세요');return;}
-  const col=[...colset][0],r1=Math.min(...days),r2=Math.max(...days);
-  if(r2<=r1){toast('두 칸 이상 선택하세요');return;}
-  let v='';for(let d=r1;d<=r2;d++){const vv=col==='__note__'?dlGetNote(dlYM,String(d)):dlGet(dlYM,col,String(d));if(vv&&String(vv).trim()){v=vv;break;}}
-  const aff=new Set();
-  for(let d=r1;d<=r2;d++){if(col==='__note__')dlSetNote(dlYM,String(d),v);else{dlSet(dlYM,col,String(d),v);aff.add(col);}}
-  dlMergeAddRange(dlYM,col,r1,r2);dlSelClear();dlSave();dlRender();
-  try{aff.forEach(no=>dlxAutoQueue(dlYM,no));}catch(e){}
-  toast('셀을 병합했습니다 — 칸 내용을 고치면 범위 전체가 같이 바뀝니다');
+function dlMergeAt(ym,ci,d){return dlMerges(ym).find(m=>ci>=m.c1&&ci<=m.c2&&d>=m.r1&&d<=m.r2)||null;}
+function dlSelCells(){ // 선택 영역의 {ci, d, isTop(병합칸), mkey} 목록 — 상단 요약칸이면 bad
+  const inps=dlSelInputs(),ORDER=dlColOrder(),out=[];let bad=false;
+  inps.forEach(row=>row.forEach(i=>{if(!i)return;if(i.dataset.carry!=null||i.dataset.top!=null){bad='top';return;}
+    if(i.dataset.mc1!=null){out.push({merged:i.dataset.mc1+'_'+i.dataset.mr1});return;}
+    const key=i.dataset.note?'__note__':i.dataset.no,ci=ORDER.indexOf(key),dd=i.dataset.d;
+    if(ci<0||dd==null){bad=true;return;}out.push({ci:ci,d:+dd});}));
+  return {bad:bad,cells:out};
 }
-function dlUnmerge(col,d){dlMergeRemoveAt(dlYM,col,d);dlSave();dlRender();toast('병합을 해제했습니다');}
+function dlMergeSelected(){
+  if(!dlSel){toast('병합할 범위를 먼저 선택하세요 (드래그 또는 Shift)');return;}
+  const r=dlSelCells();
+  if(r.bad==='top'){toast('상단 요약칸은 병합할 수 없습니다');return;}
+  if(r.bad){toast('날짜칸만 선택해 주세요');return;}
+  const normal=r.cells.filter(c=>c.ci!=null);
+  if(normal.length<2){toast('두 칸 이상(가로·세로 범위)을 선택하세요');return;}
+  const cis=normal.map(c=>c.ci),days=normal.map(c=>c.d);
+  const c1=Math.min(...cis),c2=Math.max(...cis),r1=Math.min(...days),r2=Math.max(...days);
+  const ORDER=dlColOrder();
+  let v='';outer:for(let d=r1;d<=r2;d++)for(let ci=c1;ci<=c2;ci++){const key=ORDER[ci];const vv=key==='__note__'?dlGetNote(dlYM,String(d)):dlGet(dlYM,key,String(d));if(vv&&String(vv).trim()){v=vv;break outer;}}
+  dlStore.merges=dlStore.merges||{};
+  const arr=(dlStore.merges[dlYM]||[]).filter(m=>m.c2<c1||m.c1>c2||m.r2<r1||m.r1>r2);   // 겹치는 기존 병합 제거
+  arr.push({c1:c1,c2:c2,r1:r1,r2:r2,v:v});dlStore.merges[dlYM]=arr;
+  dlSelClear();dlSave();dlRender();
+  toast('셀을 병합했습니다 — 병합 칸을 눌러 내용(대보수 등)을 쓰면 됩니다');
+}
+function dlSplitSelected(){
+  if(!dlSel){toast('분할할 병합 칸을 선택하세요');return;}
+  const r=dlSelCells(),rm=new Set();
+  r.cells.forEach(c=>{if(c.merged){rm.add(c.merged);}else{const m=dlMergeAt(dlYM,c.ci,c.d);if(m)rm.add(m.c1+'_'+m.r1);}});
+  if(!rm.size){toast('선택 영역에 병합된 칸이 없습니다');return;}
+  const arr=dlMerges(dlYM);dlStore.merges[dlYM]=arr.filter(m=>!rm.has(m.c1+'_'+m.r1));
+  if(!dlStore.merges[dlYM].length)delete dlStore.merges[dlYM];
+  dlSelClear();dlSave();dlRender();toast(rm.size+'개 병합을 분할했습니다');
+}
+function dlUnmerge(c1,r1){const arr=dlMerges(dlYM);dlStore.merges[dlYM]=arr.filter(m=>!(m.c1===+c1&&m.r1===+r1));if(dlStore.merges[dlYM]&&!dlStore.merges[dlYM].length)delete dlStore.merges[dlYM];dlSave();dlRender();toast('병합을 해제했습니다');}
+function dlMergeEditInp(inp){const c1=+inp.dataset.mc1,r1=+inp.dataset.mr1,m=dlMerges(dlYM).find(x=>x.c1===c1&&x.r1===r1);if(m){m.v=inp.value.trim();dlSave();}}
 let dlYM=null;
 function dlNum(a){return parseInt(String(a).replace(/\D/g,''),10)||0;}
 function dlCols(ym){ // 래들 호수 열 : 그 달 엑셀 머리글 → 없으면 가장 가까운 이전 달 → 기본
@@ -11016,15 +11035,19 @@ function dlRender(){if(!dlxSwept){dlxSwept=true;setTimeout(()=>{try{dlxAutoSweep
     h+=k==='memo'?`<td colspan="3"></td>`:`<td class="dl-avg" colspan="3" data-avg="${k}">${dlAvg(dlYM,k,cols)===''?'':'평균 '+dlAvg(dlYM,k,cols)}</td>`;
     h+='<td></td></tr>';});
   h+=`<tr class="dl-sep"><td colspan="${cols.length+5}"></td></tr>`;
+  const _ORDER=dlColOrder();
   for(let d=1;d<=nd;d++){
     const w=new Date(y,m-1,d).getDay(),ds=dlYM+'-'+String(d).padStart(2,'0');
     h+=`<tr class="${(w===0||w===6)?'we':''} ${ds===td?'today':''}"><td>${d}<span style="font-weight:400;font-size:10px"> ${WK[w]}</span></td>`;
-    cols.concat(DL_TD).forEach(no=>{const mg=dlMergeOf(dlYM,no,d);if(mg&&d>mg.r1)return;const v=dlGet(dlYM,no,String(d));
-      const span=mg?(mg.r2-mg.r1+1):1,rs=span>1?` rowspan="${span}"`:'',mc=span>1?' dl-merged':'',un=span>1?`<button type="button" class="dl-unmg" title="병합 해제" onclick="dlUnmerge('${esc(no)}',${d})">⊟</button>`:'';
-      h+=`<td class="${dlCls(v)}${mc}"${rs}><input data-no="${esc(no)}" data-d="${d}" value="${esc(v)}" onchange="dlEdit(this)" onkeydown="dlKey(event,this)" autocomplete="off">${un}</td>`;});
-    const mgN=dlMergeOf(dlYM,'__note__',d);
-    if(!(mgN&&d>mgN.r1)){const spanN=mgN?(mgN.r2-mgN.r1+1):1,rsN=spanN>1?` rowspan="${spanN}"`:'',mcN=spanN>1?' dl-merged':'',unN=spanN>1?`<button type="button" class="dl-unmg" title="병합 해제" onclick="dlUnmerge('__note__',${d})">⊟</button>`:'';
-      h+=`<td class="dl-note${mcN}"${rsN}><input data-note="1" data-d="${d}" value="${esc(dlGetNote(dlYM,String(d)))}" onchange="dlEditNote(this)" onkeydown="dlKey(event,this)" autocomplete="off">${unN}</td>`;}
+    _ORDER.forEach((no,ci)=>{
+      const mg=dlMergeAt(dlYM,ci,d);
+      if(mg){ if(!(ci===mg.c1&&d===mg.r1))return;   // 병합 영역의 좌상단만 렌더, 나머지는 건너뜀
+        const rs=mg.r2-mg.r1+1,cs=mg.c2-mg.c1+1,isN=(_ORDER[mg.c2]==='__note__'&&_ORDER[mg.c1]==='__note__');
+        h+=`<td class="dl-merged${isN?' dl-note':''}"${rs>1?` rowspan="${rs}"`:''}${cs>1?` colspan="${cs}"`:''}><input data-mc1="${mg.c1}" data-mr1="${mg.r1}" value="${esc(mg.v||'')}" placeholder="대보수 등" onchange="dlMergeEditInp(this)" onkeydown="dlKey(event,this)" autocomplete="off"><button type="button" class="dl-unmg" title="병합 해제" onclick="dlUnmerge(${mg.c1},${mg.r1})">⊟</button></td>`;
+        return; }
+      if(no==='__note__'){h+=`<td class="dl-note"><input data-note="1" data-d="${d}" value="${esc(dlGetNote(dlYM,String(d)))}" onchange="dlEditNote(this)" onkeydown="dlKey(event,this)" autocomplete="off"></td>`;}
+      else{const v=dlGet(dlYM,no,String(d));h+=`<td class="${dlCls(v)}"><input data-no="${esc(no)}" data-d="${d}" value="${esc(v)}" onchange="dlEdit(this)" onkeydown="dlKey(event,this)" autocomplete="off"></td>`;}
+    });
     h+=`</tr>`;
   }
   document.getElementById('dlTbl').innerHTML=h+'</tbody>';
@@ -11037,8 +11060,7 @@ function dlEdit(inp){
   const pm=/^\+\s*(\d+)$/.exec(v);
   if(pm&&!no.startsWith('TD_'))v=String(dlPrevNum(dlYM,no,d)+parseInt(pm[1],10));
   inp.value=v;dlSet(dlYM,no,String(d),v);
-  const _mg=dlMergeOf(dlYM,no,d);if(_mg){for(let dd=_mg.r1;dd<=_mg.r2;dd++)if(dd!==d)dlSet(dlYM,no,String(dd),v);}
-  inp.parentElement.className=dlCls(v)+(_mg?' dl-merged':'');dlSave();dlRefreshTops();dlRenderSum();
+  inp.parentElement.className=dlCls(v);dlSave();dlRefreshTops();dlRenderSum();
   try{dlxAutoQueue(dlYM,no);}catch(e){}
 }
 function dlRefreshTops(){const cols=dlCols();
@@ -11050,7 +11072,7 @@ function dlResetTops(){if(!(dlStore.tops[dlYM]&&Object.keys(dlStore.tops[dlYM]).
   delete dlStore.tops[dlYM];dlSave(true);dlRender();}
 function dlEditTop(inp){const v=inp.value.trim();inp.value=v;dlTopSet(dlYM,inp.dataset.top,inp.dataset.no,v);dlSave();
   const k=inp.dataset.top,c=document.querySelector(`#dlTbl td[data-avg="${k}"]`);if(c){const a=dlAvg(dlYM,k,dlCols());c.textContent=a===''?'':'평균 '+a;}}
-function dlEditNote(inp){const v=inp.value.trim();inp.value=v;dlSetNote(dlYM,inp.dataset.d,v);const d=+inp.dataset.d,mg=dlMergeOf(dlYM,'__note__',d);if(mg){for(let dd=mg.r1;dd<=mg.r2;dd++)if(dd!==d)dlSetNote(dlYM,String(dd),v);}dlSave();}
+function dlEditNote(inp){const v=inp.value.trim();inp.value=v;dlSetNote(dlYM,inp.dataset.d,v);dlSave();}
 function dlKey(e,inp){
   const k=e.key;
   if(dlShiftExtend(e,inp))return;
@@ -11081,7 +11103,7 @@ function dlSelDraw(){const t=document.getElementById('dlTbl');if(!t)return;
   t.querySelectorAll('td.dl-sel').forEach(x=>x.classList.remove('dl-sel'));
   if(!dlSelMulti())return;const R=dlSelRect();
   for(let r=R.r1;r<=R.r2;r++){const tr=t.rows[r];if(!tr)continue;for(let c=R.c1;c<=R.c2;c++){const td=tr.cells[c];if(td&&td.querySelector('input'))td.classList.add('dl-sel');}}
-  const n=t.querySelectorAll('td.dl-sel').length;const b=document.getElementById('dlSelInfo');if(b)b.innerHTML=n?`✔ ${n}칸 선택됨 — <button class="btn sm" style="padding:1px 7px;font-weight:700" onclick="dlSelFill()">📋 일괄 입력(대보수 등)</button> <button class="btn sm" style="padding:1px 7px;font-weight:700" onclick="dlMergeSelected()">🔗 셀 병합</button> · Delete 지우기 · Ctrl+C/V 복사 · Esc 해제`:'';}
+  const n=t.querySelectorAll('td.dl-sel').length;const b=document.getElementById('dlSelInfo');if(b)b.innerHTML=n?`✔ ${n}칸 선택됨 — <button class="btn sm" style="padding:1px 7px;font-weight:700" onclick="dlSelFill()">📋 일괄 입력(대보수 등)</button> <button class="btn sm" style="padding:1px 7px;font-weight:700" onclick="dlMergeSelected()">🔗 셀 병합</button> <button class="btn sm" style="padding:1px 7px;font-weight:700" onclick="dlSplitSelected()">✂ 셀 분할</button> · Delete 지우기 · Ctrl+C/V 복사 · Esc 해제`:'';}
 /* 2026-12-17: 선택 범위에 같은 값 한 번에 채우기(대보수 등 비고 연속 입력) */
 function dlSelFill(){
   if(!dlSelMulti()){toast('먼저 칸을 끌거나 Shift로 범위를 선택하세요');return;}
