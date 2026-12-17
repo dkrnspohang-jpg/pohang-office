@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.17-7880">
+<meta name="app-build" content="2026.12.17-7890">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10839,7 +10839,7 @@ function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=
    - 백데이터: DAYLOG_SEED = 엑셀 2025~2026년 시트 / 직접 고친 칸만 localStorage('dgrns_daylog')에 덧씌움 */
 const DAYLOG_SEED=spGet('ops','DAYLOG_SEED',{"cells":{},"notes":{},"tops":{},"cols":{}});
 const DL_DEF_COLS=['NO.1','NO.2','NO.3','NO.5','NO.6','NO.7','NO.8','NO.9','NO.10','NO.11','NO.12','NO.13','NO.15'];
-const DL_TD=['TD_T','TD_1','TD_2'], DL_TDNAME={TD_T:'턴디쉬 종류',TD_1:'턴디쉬 ①',TD_2:'턴디쉬 ②'};
+const DL_TD=['TD_T','TD_1','TD_2'], DL_TDNAME={TD_T:'턴디쉬 사이즈',TD_1:'턴디쉬 no',TD_2:'턴디쉬 수명'};
 const DL_TOP=[['c1','1차콘수명'],['c2','2차콘수명'],['c3','3차콘수명'],['end','해체수명'],['sl','SL보수'],['memo','비고']];
 let dlStore=(()=>{try{const o=JSON.parse(localStorage.getItem('dgrns_daylog')||'{}');o.cells=o.cells||{};o.notes=o.notes||{};o.tops=o.tops||{};o.carry=o.carry||{};return o;}catch(e){return {cells:{},notes:{},tops:{},carry:{}};}})();
 let dlAutoCache=null;
@@ -27839,7 +27839,7 @@ try{const _vox=viewAllowed;viewAllowed=function(v){if(v==='otcal'||v==='icotcal'
     try{if(appRole()==='viewer')return false;const pr=personRule();if(pr&&pr.views&&pr.views.indexOf(v)>=0)return true;const a=roleViewsOf(appRole());if(Array.isArray(a)&&a.indexOf(v)>=0)return true;}catch(e){}return false;}return _vox.apply(this,arguments);};}catch(e){}
 try{const _nvo=nav;nav=function(v){const r=_nvo.apply(this,arguments);if(v==='otcal'||v==='icotcal'){setTimeout(()=>{if(curView==='otcal')otcRender();},30);setTimeout(()=>{if(curView==='otcal')otcRender();},500);}return r;};}catch(e){}
 try{const _rfo=refreshAttend;refreshAttend=function(){const r=_rfo.apply(this,arguments);try{if(curView==='otcal')otcRender();}catch(e){}return r;};}catch(e){}
-setInterval(()=>{try{const s=(otData||[]).length+'|'+(otData||[]).map(o=>o.id+o.status+otcDate(o)).join(',').length;if(s===otcSig)return;otcSig=s;if(curView==='otcal'&&!document.body.classList.contains('mv'))otcRender();else if(document.body.classList.contains('mv')&&mvView==='otc')mvOt(true);}catch(e){}},4000);
+setInterval(()=>{try{const s=(otData||[]).length+'|'+(otData||[]).map(o=>o.id+o.status+otcDate(o)).join(',').length;if(s===otcSig)return;otcSig=s;if(curView==='otcal'&&!document.body.classList.contains('mv'))otcRender();else if(document.body.classList.contains('mv')&&mvView==='otc')mvOtc(true);}catch(e){}},4000);
 /* ---- PC 화면 ---- */
 function otcMove(d){otcM+=d;if(otcM<0){otcM=11;otcY--;}if(otcM>11){otcM=0;otcY++;}otcRender();}
 function otcToday(){const t=new Date();otcY=t.getFullYear();otcM=t.getMonth();otcSel=todayStr();otcRender();}
@@ -27884,9 +27884,9 @@ function otcDayList(ds){const evs=(otcByDate()[ds]||[]);
       <div class="m">🕒 ${esc((o.st||'')+(o.et?' ~ '+o.et:'')||'시간 미기재')}${o.rest?' · 휴게 '+o.rest+'h':''}${mem.length>1?' · '+mem.length+'명 ('+esc(mem.map(m=>m.name).join(', '))+')':''}</div>${o.reason&&(atcMgr()||otHas(o,myEmpId()))?`<div class="m">사유: ${esc(o.reason)}</div>`:''}</div>`;}).join('');}
 /* ---- 모바일 화면 ---- */
 let mvOtY=new Date().getFullYear(),mvOtM=new Date().getMonth(),mvOtSel='';
-function mvOtMove(d){mvOtM+=d;if(mvOtM<0){mvOtM=11;mvOtY--;}if(mvOtM>11){mvOtM=0;mvOtY++;}mvOt(true);}
-function mvOtPick(ds){mvOtSel=ds;mvOt(true);setTimeout(()=>{const el=document.getElementById('mvOtDay');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},30);}
-function mvOt(soft){mvView='otc';if(!soft)mvHead('잔업 달력','날짜별 잔업시간 · 인원',true);mvGo('');
+function mvOtMove(d){mvOtM+=d;if(mvOtM<0){mvOtM=11;mvOtY--;}if(mvOtM>11){mvOtM=0;mvOtY++;}mvOtc(true);}
+function mvOtPick(ds){mvOtSel=ds;mvOtc(true);setTimeout(()=>{const el=document.getElementById('mvOtDay');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},30);}
+function mvOtc(soft){mvView='otc';if(!soft)mvHead('잔업 달력','날짜별 잔업시간 · 인원',true);mvGo('');
   if(!mvOtSel)mvOtSel=todayStr();const by=otcByDate(),today=todayStr();
   const dows=['일','월','화','수','목','금','토'];let g=dows.map((d,i)=>`<div class="h ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
   const start=new Date(mvOtY,mvOtM,1-new Date(mvOtY,mvOtM,1).getDay());
@@ -27900,8 +27900,8 @@ function mvOt(soft){mvView='otc';if(!soft)mvHead('잔업 달력','날짜별 잔�
      <div class="mv-atc-grid">${g}</div>
      <div style="margin:8px 4px 0;font-size:11.5px;color:var(--muted)"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ea580c;vertical-align:-1px;margin-right:3px"></span>잔업시간(연인원) · 명수 · 날짜를 누르면 상세</div></div>
     <div class="mv-card" id="mvOtDay" style="margin-top:12px"><div class="mv-h">${esc(mvOtSel)} (${dows[new Date(mvOtSel+'T00:00:00').getDay()]})</div>${otcDayList(mvOtSel)}
-     <div style="text-align:center;margin-top:8px"><button class="btn sm" onclick="mvOtSel=todayStr();mvOtY=new Date().getFullYear();mvOtM=new Date().getMonth();mvOt(true)">오늘로</button></div></div>`;}
-try{const _mo1=mvOpen0;mvOpen0=function(v){if(v==='otc'){if(!mvAtcOk()){toast('먼저 로그인하세요');return mvHome();}mvView='otc';return mvOt();}return _mo1.apply(this,arguments);};}catch(e){}
+     <div style="text-align:center;margin-top:8px"><button class="btn sm" onclick="mvOtSel=todayStr();mvOtY=new Date().getFullYear();mvOtM=new Date().getMonth();mvOtc(true)">오늘로</button></div></div>`;}
+try{const _mo1=mvOpen0;mvOpen0=function(v){if(v==='otc'){if(!mvAtcOk()){toast('먼저 로그인하세요');return mvHome();}mvView='otc';return mvOtc();}return _mo1.apply(this,arguments);};}catch(e){}
 try{const _mvh2=mvHome;mvHome=function(){const r=_mvh2.apply(this,arguments);try{if(mvView==='home'&&mvAtcOk()){const menu=document.querySelector('#mvBody .mv-menu');
   if(menu&&!menu.querySelector('[data-otc]')){const w=document.createElement('div');w.innerHTML=mvB('mv-m6','⏱️ 잔업 달력','날짜별 잔업시간 · 인원',"mvOpen('otc')");const b=w.firstElementChild;b.dataset.otc='1';
     let ap=[...menu.querySelectorAll('button')].find(x=>/근태 달력/.test(x.textContent));
