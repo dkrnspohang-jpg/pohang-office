@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.17-7950">
+<meta name="app-build" content="2026.12.17-7960">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -47575,8 +47575,27 @@ function xlPaintAll(){document.body.classList.add('xl-on');
 (function(){let tm=null;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{xlPaintAll();}catch(e){console.error('xlPaint',e);}},60);};
   const start=()=>{new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
+/* 2026-12-17: 설비(EAF·LD·TD)별 금액 증감 + 증감요인 자동 코멘트 — 품목별 변동(사업계획 vs 실적 사용)을 설비로 합산 */
+function spEqDelta(p){
+  const ms=spMonths(p),y=String(p.y),planByQc={},eqByQc={},nmByQc={};
+  try{(typeof BIZPLAN_ITEMS_SEED!=='undefined'?BIZPLAN_ITEMS_SEED:[]).forEach((it,idx)=>{if(!it||it.del)return;
+    const qc=(typeof planQcInfo==='function'?(planQcInfo(idx).c||''):'');if(!qc)return;
+    let pl=0;ms.forEach(m=>{try{pl+=bizplanItemCalc(idx,m,y).amt||0;}catch(e){}});
+    planByQc[qc]=(planByQc[qc]||0)+pl;if(!(qc in eqByQc))eqByQc[qc]=it.eq||'';if(!(qc in nmByQc))nmByQc[qc]=it.name||'';});}catch(e){}
+  const byEq={EAF:{amt:0,inc:[],dec:[]},LD:{amt:0,inc:[],dec:[]},TD:{amt:0,inc:[],dec:[]}};
+  Object.keys(planByQc).forEach(qc=>{let act=0;ms.forEach(m=>{const ym=y+'-'+String(m).padStart(2,'0');try{act+=(invUse(qc,ym)||0)*(invPriceAt(qc,ym)||0);}catch(e){}});
+    const plan=planByQc[qc];if(!plan&&!act)return;const g=eqByQc[qc];if(!byEq[g])return;const d=act-plan;byEq[g].amt+=d;
+    const nm=(typeof invItem==='function'?(invItem(qc).n||nmByQc[qc]||qc):(nmByQc[qc]||qc));
+    (d>0?byEq[g].inc:byEq[g].dec).push({nm:String(nm).split(',')[0],d:d});});
+  Object.keys(byEq).forEach(g=>{const o=byEq[g];o.inc.sort((a,b)=>b.d-a.d);o.dec.sort((a,b)=>a.d-b.d);
+    const inc=o.inc.slice(0,3).map(r=>`${r.nm} +${Math.round(r.d/1e6).toLocaleString()}`).join(', ');
+    const dec=o.dec.slice(0,3).map(r=>`${r.nm} ${Math.round(r.d/1e6).toLocaleString()}`).join(', ');
+    o.note=[inc?'▲ '+inc:'',dec?'▼ '+dec:''].filter(Boolean).join('\n')||'변동 없음';});
+  return byEq;
+}
 function spMtTbl(p,x){
   const T=spMtPeriod(p),r=spRecGet(spAnchorId(p)),mt=(r&&r.mt)||{};
+  const _eqD=(!x)?(function(){try{return spEqDelta(p);}catch(e){return null;}})():null;
   const bg='background:#dbe4f0;font-weight:bold;text-align:center;';
   const th=s=>x?`<th style="${bg}">${s}</th>`:`<th>${s}</th>`;
   let t=x?`<table border="1">`:`<table class="bomtbl" style="min-width:auto">`;
@@ -47588,7 +47607,10 @@ function spMtTbl(p,x){
   const _rtP=_ms.reduce((a,m)=>a+(spPlan(p.y,m,'rt').a||0),0),_rtA=_ms.reduce((a,m)=>a+(spAct(p.y,m,'rt').a||0),0);
   ['EAF','LD','TD'].forEach(g=>{
     const rows=SP_MT_DEF.filter(d=>d.g===g),m=mt[g]||{},n=rows.length;
-    sumAmt+=(+m.amt||0);
+    const autoAmt=(_eqD&&_eqD[g])?Math.round(_eqD[g].amt):0;
+    const dispAmt=(m.amt!=null&&m.amt!=='')?+m.amt:autoAmt;
+    const autoNote=(_eqD&&_eqD[g])?_eqD[g].note:'';
+    sumAmt+=x?(+m.amt||0):dispAmt;
     rows.forEach((d,i)=>{
       const v=T[d.k],df=v.a-v.p;
       const rv=z=>Math.round((z||0)*10)/10;
@@ -47607,7 +47629,7 @@ function spMtTbl(p,x){
       let tail='';
       if(i===0){
         tail=x?`<td rowspan="${n}" style="mso-number-format:'#,##0';text-align:center">${m.amt!=null&&m.amt!==''?+m.amt:''}</td><td rowspan="${n}" style="white-space:pre-wrap;mso-data-placement:same-cell">${esc(m.note||'')}</td>`
-          :`<td rowspan="${n}"><input type="number" class="iinp" style="width:104px" value="${m.amt!=null&&m.amt!==''?m.amt:''}" placeholder="원" onchange="spSetMt('${g}','amt',this.value===''?'':+this.value)"></td><td rowspan="${n}"><textarea style="width:100%;min-width:200px;min-height:54px;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:5px;font-size:12px;font-family:inherit" onchange="spSetMt('${g}','note',this.value)">${esc(m.note||'')}</textarea></td>`;
+          :`<td rowspan="${n}" style="text-align:center;vertical-align:middle"><div style="font-weight:800;font-size:13px;${spCls(dispAmt)}">${dispAmt?dispAmt.toLocaleString():'-'}</div><div style="font-size:9px;color:#94a3b8">${(m.amt!=null&&m.amt!=='')?'직접입력':'자동(품목변동)'}</div><input type="number" class="iinp" style="width:92px;font-size:10px;margin-top:2px" value="${m.amt!=null&&m.amt!==''?m.amt:''}" placeholder="직접(덮어쓰기)" onchange="spSetMt('${g}','amt',this.value===''?'':+this.value)"></td><td rowspan="${n}" style="vertical-align:top;min-width:230px"><div style="font-size:11.5px;line-height:1.6;white-space:pre-wrap;color:#334155;background:#f8fafc;border:1px solid #eef2f6;border-radius:6px;padding:5px 7px" title="품목별 변동(사업계획 대비 실적)에서 자동 요약">${esc(autoNote)}</div><textarea style="width:100%;min-width:200px;min-height:30px;margin-top:4px;box-sizing:border-box;border:1px solid var(--line);border-radius:6px;padding:4px;font-size:11.5px;font-family:inherit" placeholder="+ 직접 메모(선택)" onchange="spSetMt('${g}','note',this.value)">${esc(m.note||'')}</textarea></td>`;
       }
       t+=`<tr>${first}<td style="${x?'text-align:center':''}">${d.l}</td>${tdp}${tda}${dd}${tail}</tr>`;
     });
@@ -48014,21 +48036,15 @@ function spRenderRank(boxId){
   const dn=rows.slice().reverse().filter(r=>r.d<0).slice(0,14);
   const upF=up.filter(r=>!onlyOurs||!isOther(r.name)),dnF=dn.filter(r=>!onlyOurs||!isOther(r.name));
   const tag=nm=>isOther(nm)?'<span style="font-size:8.5px;color:#94a3b8;border:1px solid #e2e8f0;border-radius:3px;padding:0 3px">매입/타사</span>':'<span style="font-size:8.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:3px;padding:0 3px;font-weight:700">자사</span>';
-  const shortNm=nm=>{const x=String(nm);return x.length>24?x.slice(0,23)+'…':x;};
+  const shortNm=nm=>{const x=String(nm);return x.length>34?x.slice(0,33)+'…':x;};
   const mm=v=>v?Math.round(v/1e6).toLocaleString():'-';
   const dcol=d=>d>0?'#c81e1e':d<0?'#1d4ed8':'#64748b';
-  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:11.5px;padding:3px 7px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:12px;padding:3px 8px;line-height:1.3" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:12px;padding:3px 7px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:12px;padding:3px 7px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:12.5px;padding:3px 8px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
+  const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:12.5px;padding:5px 9px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:13.5px;padding:5px 10px;line-height:1.35" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:13px;padding:5px 9px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:13px;padding:5px 9px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:800;font-size:14px;padding:5px 10px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
   const tbl=(title,arr,empty)=>`<div style="flex:1 1 48%;min-width:360px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto;font-size:12px"><tr><th colspan="5" style="text-align:left;background:#dbe4f0;font-size:12.5px;padding:4px 8px">${title}</th></tr><tr><th style="width:46px">설비</th><th>품명 (자재코드 기준)</th><th class="n" style="width:74px">사업계획</th><th class="n" style="width:62px">실적</th><th class="n" style="width:70px">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
   box.innerHTML=`<div class="subhead">품목별 변동 — 사업계획 vs 실적(사용) · 증감 <span class="hint">${spLabel(p)} 기준 · 자재코드 단위 집계(같은 코드 품목 합산) · 실적 = 사용량×사용단가 · 증감 = 실적 − 계획 · 단위: 백만원</span></div>`
     +`<div class="toolrow"><label style="font-size:12px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank(SP_ST._rankBox)"> 자사 품목만 보기(매입품 제외)</label><span style="flex:1"></span><span style="font-size:12px;color:#475569">합계 — 사업계획 <b>${Math.round(tPlan/1e6).toLocaleString()}</b> · 실적 <b>${Math.round(tAct/1e6).toLocaleString()}</b> · 증감 <b style="color:${dcol(tAct-tPlan)}">${(tAct-tPlan>=0?'+':'')+Math.round((tAct-tPlan)/1e6).toLocaleString()}</b> 백만원</span></div>`
-    +`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`
-    +(()=>{const cl=(arr,sg)=>arr.slice(0,8).map(r=>`- ${E(r.g)} ${E(shortNm(r.name))} ${sg}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}백만`).join('\n');
-      const incTxt=cl(upF,'+'),decTxt=cl(dnF,'-');SP_ST._rankCm={inc:incTxt,dec:decTxt};
-      return `<div class="subhead" style="margin-top:16px">📝 증감 자동 코멘트 <span class="hint">증가·감소 상위 품목을 자동 요약</span></div>`
-      +`<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1 1 48%;min-width:360px;background:#fff6f6;border:1px solid #fecaca;border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.75;white-space:pre-wrap"><b style="color:#c81e1e">▲ 증가요인</b>\n${incTxt||'해당 없음'}</div><div style="flex:1 1 48%;min-width:360px;background:#f4f8ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.75;white-space:pre-wrap"><b style="color:#1d4ed8">▼ 감소요인</b>\n${decTxt||'해당 없음'}</div></div>`
-      +`<div style="margin-top:8px"><button class="btn sm primary" onclick="spRankToComment()">🤖 이 내용을 ① 요약·COMMENT 증가·감소요인에 반영</button></div>`;})();
+    +`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`;
 }
-async function spRankToComment(){try{const c=SP_ST._rankCm||{};await spSetCm('cur','inc',c.inc||'');await spSetCm('cur','dec',c.dec||'');toast('① 요약·COMMENT 증가·감소요인에 반영했습니다');}catch(e){toast('반영 실패');}}
 // ── 엑셀 (양식 동일 · 숫자 서식 유지) ───────────────
 function spDownload(name,html){
   const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>포항</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'
