@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.17-7940">
+<meta name="app-build" content="2026.12.17-7950">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3937,7 +3937,7 @@ service cloud.firestore {
           <th style="min-width:90px">연간 수량·금액</th>
         </tr></thead>
         <tbody id="sgOrderBody"></tbody>
-        <tfoot><tr id="sgOrderFoot" style="font-weight:700;background:#f6f8fa"></tr></tfoot>
+        <tfoot><tr id="sgOrderFoot" style="font-weight:700;background:#eaf0f9;position:sticky;bottom:0;z-index:6;box-shadow:0 -2px 0 #1d4ed8"></tr></tfoot>
       </table></div>
     </div>
 
@@ -30703,12 +30703,12 @@ function renderSgOrder(){
       const amt=sgOrderAmt(c,item,sgOrderYear,i);
       const autoP=sgLatestPrice(item,sgOrderYear,i);
       return `<td class="n" style="min-width:56px">
-        <input class="binp sg-qty" style="width:48px;text-align:right;border:1px solid var(--line);padding:2px 3px;font-size:12px" value="${c.q===''?'':c.q}" placeholder="수량" title="수량" oninput="editSgOrder('${esc(item)}',${i},'q',this.value)">
+        <input class="binp sg-qty" style="width:48px;text-align:right;border:1px solid var(--line);padding:2px 3px;font-size:12px" value="${c.q===''?'':c.q}" placeholder="" title="수량" oninput="editSgOrder('${esc(item)}',${i},'q',this.value)">
         <input class="binp sg-price" style="width:48px;text-align:right;border:1px solid transparent;padding:1px 3px;font-size:9.5px;color:var(--muted);margin-top:1px" value="${c.p===''?'':c.p}" placeholder="${autoP===''?'단가':Number(autoP).toLocaleString()}" title="이 달 실제 단가(비우면 최신단가 자동 적용)" oninput="editSgOrder('${esc(item)}',${i},'p',this.value)">
         <div id="${sgOrderAmtCellId(item,i)}" style="font-size:9.5px;color:#94a3b8;text-align:right;margin-top:1px">${amt===''?'':wON(amt)}</div>
       </td>`;
     }).join('');
-    return `<tr><td>${esc(item)}</td><td style="text-align:center;color:var(--muted);font-size:11px">${esc(unit)}</td>${cells}<td class="n" style="font-weight:700"><span id="${sgOrderKey(item)}_q">${qTotal.toLocaleString()}</span><div style="font-size:9.5px;color:var(--muted);font-weight:400" id="${sgOrderKey(item)}_a">${wON(aTotal)}</div></td></tr>`;
+    return `<tr><td>${esc(item)}</td><td style="text-align:center;color:var(--muted);font-size:11px">${esc(unit)}</td>${cells}<td class="n" style="font-weight:800;background:#eef4fb;min-width:86px"><span id="${sgOrderKey(item)}_q" style="font-size:14px;color:#1d4ed8">${qTotal.toLocaleString()}</span><div style="font-size:11.5px;color:#334155;font-weight:700" id="${sgOrderKey(item)}_a">${wON(aTotal)}</div></td></tr>`;
   }).join('')||`<tr><td colspan="15"><div class="empty">등록된 품목이 없습니다 — [품목단가·원가절감] 탭에서 먼저 품목을 등록하세요.</div></td></tr>`;
   const cnt=document.getElementById('sg_orderCount');if(cnt)cnt.textContent=items.length+'개 품목 · '+sgOrderYear+'년 · 칸마다 위=수량(입력) · 가운데=단가(비우면 자동) · 아래=금액(계산)';
   renderSgOrderFoot();
@@ -30727,7 +30727,7 @@ function renderSgOrderFoot(){
     grandQty+=arr.reduce((a,c)=>a+(+c.q||0),0);
     grandAmt+=arr.reduce((a,c,i)=>a+(sgOrderAmt(c,item,sgOrderYear,i)||0),0);
   });
-  foot.innerHTML=`<td>월 합계</td><td></td>${monthQty.map((v,i)=>`<td class="n">${v.toLocaleString()}<div style="font-size:9.5px;color:var(--muted);font-weight:400">${wON(monthAmt[i])}</div></td>`).join('')}<td class="n" style="color:var(--accent)">${grandQty.toLocaleString()}<div style="font-size:9.5px;font-weight:400">${wON(grandAmt)}</div></td>`;
+  foot.innerHTML=`<td style="font-weight:800;font-size:13px">월 합계</td><td></td>${monthQty.map((v,i)=>`<td class="n" style="font-weight:700;font-size:13px">${v.toLocaleString()}<div style="font-size:11px;color:#1d4ed8;font-weight:700">${wON(monthAmt[i])}</div></td>`).join('')}<td class="n" style="background:#1d4ed8;color:#fff;min-width:96px"><div style="font-size:16px;font-weight:800">${grandQty.toLocaleString()}</div><div style="font-size:12.5px;font-weight:700;margin-top:1px">${wON(grandAmt)}</div></td>`;
 }
 function downloadSgOrder(){
   const items=sgOrderItems();
@@ -48018,11 +48018,17 @@ function spRenderRank(boxId){
   const mm=v=>v?Math.round(v/1e6).toLocaleString():'-';
   const dcol=d=>d>0?'#c81e1e':d<0?'#1d4ed8':'#64748b';
   const rh=r=>`<tr${isOther(r.name)?'':' style="background:#f8fbff"'}><td style="font-size:11.5px;padding:3px 7px;color:var(--muted);white-space:nowrap">${E(r.g)}</td><td style="font-size:12px;padding:3px 8px;line-height:1.3" title="${E(r.name)} · ${E(r.qc)}">${tag(r.name)} ${E(shortNm(r.name))}</td><td class="n" style="font-size:12px;padding:3px 7px;color:#64748b">${mm(r.plan)}</td><td class="n" style="font-size:12px;padding:3px 7px">${mm(r.act)}</td><td class="n" style="color:${dcol(r.d)};font-weight:700;font-size:12.5px;padding:3px 8px;white-space:nowrap">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}</td></tr>`;
-  const tbl=(title,arr,empty)=>`<div style="flex:1 1 440px;min-width:400px;max-width:600px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto;font-size:12px"><tr><th colspan="5" style="text-align:left;background:#dbe4f0;font-size:12.5px;padding:4px 8px">${title}</th></tr><tr><th style="width:46px">설비</th><th>품명 (자재코드 기준)</th><th class="n" style="width:74px">사업계획</th><th class="n" style="width:62px">실적</th><th class="n" style="width:70px">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
+  const tbl=(title,arr,empty)=>`<div style="flex:1 1 48%;min-width:360px"><div class="tablewrap"><table class="bomtbl" style="min-width:auto;font-size:12px"><tr><th colspan="5" style="text-align:left;background:#dbe4f0;font-size:12.5px;padding:4px 8px">${title}</th></tr><tr><th style="width:46px">설비</th><th>품명 (자재코드 기준)</th><th class="n" style="width:74px">사업계획</th><th class="n" style="width:62px">실적</th><th class="n" style="width:70px">증감</th></tr>${arr.map(rh).join('')||`<tr><td colspan="5"><div class="empty">${empty}</div></td></tr>`}</table></div></div>`;
   box.innerHTML=`<div class="subhead">품목별 변동 — 사업계획 vs 실적(사용) · 증감 <span class="hint">${spLabel(p)} 기준 · 자재코드 단위 집계(같은 코드 품목 합산) · 실적 = 사용량×사용단가 · 증감 = 실적 − 계획 · 단위: 백만원</span></div>`
     +`<div class="toolrow"><label style="font-size:12px"><input type="checkbox" ${onlyOurs?'checked':''} onchange="SP_ST.rank=Object.assign(SP_ST.rank||{},{ours:this.checked});spRenderRank(SP_ST._rankBox)"> 자사 품목만 보기(매입품 제외)</label><span style="flex:1"></span><span style="font-size:12px;color:#475569">합계 — 사업계획 <b>${Math.round(tPlan/1e6).toLocaleString()}</b> · 실적 <b>${Math.round(tAct/1e6).toLocaleString()}</b> · 증감 <b style="color:${dcol(tAct-tPlan)}">${(tAct-tPlan>=0?'+':'')+Math.round((tAct-tPlan)/1e6).toLocaleString()}</b> 백만원</span></div>`
-    +`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`;
+    +`<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start">${tbl('📈 증가 상위 (실적>계획)',upF,'증가 품목이 없습니다.')}${tbl('📉 감소 상위 (실적<계획)',dnF,'감소 품목이 없습니다.')}</div>`
+    +(()=>{const cl=(arr,sg)=>arr.slice(0,8).map(r=>`- ${E(r.g)} ${E(shortNm(r.name))} ${sg}${Math.abs(Math.round(r.d/1e6)).toLocaleString()}백만`).join('\n');
+      const incTxt=cl(upF,'+'),decTxt=cl(dnF,'-');SP_ST._rankCm={inc:incTxt,dec:decTxt};
+      return `<div class="subhead" style="margin-top:16px">📝 증감 자동 코멘트 <span class="hint">증가·감소 상위 품목을 자동 요약</span></div>`
+      +`<div style="display:flex;gap:12px;flex-wrap:wrap"><div style="flex:1 1 48%;min-width:360px;background:#fff6f6;border:1px solid #fecaca;border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.75;white-space:pre-wrap"><b style="color:#c81e1e">▲ 증가요인</b>\n${incTxt||'해당 없음'}</div><div style="flex:1 1 48%;min-width:360px;background:#f4f8ff;border:1px solid #bfdbfe;border-radius:8px;padding:9px 11px;font-size:12px;line-height:1.75;white-space:pre-wrap"><b style="color:#1d4ed8">▼ 감소요인</b>\n${decTxt||'해당 없음'}</div></div>`
+      +`<div style="margin-top:8px"><button class="btn sm primary" onclick="spRankToComment()">🤖 이 내용을 ① 요약·COMMENT 증가·감소요인에 반영</button></div>`;})();
 }
+async function spRankToComment(){try{const c=SP_ST._rankCm||{};await spSetCm('cur','inc',c.inc||'');await spSetCm('cur','dec',c.dec||'');toast('① 요약·COMMENT 증가·감소요인에 반영했습니다');}catch(e){toast('반영 실패');}}
 // ── 엑셀 (양식 동일 · 숫자 서식 유지) ───────────────
 function spDownload(name,html){
   const h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>포항</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->'
