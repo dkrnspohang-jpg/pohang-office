@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8020">
+<meta name="app-build" content="2026.12.21-8040">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -35742,6 +35742,14 @@ function wpMonthMap(it){
     else if(cur&&l.trim())(o[cur]=o[cur]||[]).push(l.trim());});
   return o;
 }
+/* 2026-12-21: 월 칸은 이미 '○월' 열이므로 내용 앞 날짜("11/3", "11/3일", "[11/30 외근]")를 떼어 간결화 (표시·엑셀 전용) */
+function wpStripDay(s){
+  return String(s||'')
+    .replace(/^\s*\[\s*\d{1,2}\/\d{1,2}\s+([^\]]+)\]\s*/,'[$1] ')   /* [11/30 외근] → [외근] */
+    .replace(/^\s*\[\s*\d{1,2}\/\d{1,2}\s*\]\s*/,'')               /* [11/3] → '' */
+    .replace(/^\s*\d{1,2}\/\d{1,2}\s*일?\s*[-–~:·)]*\s*/,'')        /* 11/3 · 11/3일 · 11/3- → '' */
+    .trim();
+}
 function wpSetMonthText(id,mo,text){
   const it=wpGet(id);if(!it)return;
   const ym=it.year+'-'+String(mo).padStart(2,'0'),ents=[];let cur='';
@@ -35814,17 +35822,20 @@ function wpBaseMonth(yr){const b=wpBaseYM();return b.y===+yr?b.m:0;}
 function wpSetBase(v){try{localStorage.setItem('dgrns_wpbase',v);}catch(e){}wpRenderXl();}
 function wpRenderXl(){
   const box=document.getElementById('wpXlBox');if(!box)return;
-  const L=wpFiltered();
+  // 2026-12-21: 엑셀 양식(연간 진행현황)은 상태 필터와 무관하게 완료 포함 전체 표시 (연도·거래처·검색만 반영)
+  const _y=wpUi.year||'2026',_cu=wpUi.cust||'',_q=(wpUi.q||'').toLowerCase();
+  const L=wpItems().filter(x=>(_y==='all'||String(x.year)===String(_y))&&(!_cu||x.customer===_cu)
+    &&(!_q||((x.title||'')+(x.detail||'')+(x.customer||'')+(x.owner||'')).toLowerCase().includes(_q))).sort((a,b)=>(b.year-a.year)||(a.no-b.no));
   if(!L.length){box.innerHTML='<div class="empty">조건에 맞는 업무가 없습니다.</div>';return;}
   const years=[...new Set(L.map(x=>+x.year))].sort((a,b)=>b-a);
   let h='<div class="wpx-lg"><b>보는 법</b><span>이슈 제목·거래처·구분은 글자를 눌러 바로 수정 · 월 칸을 누르면 진행내용 입력(Ctrl+Enter 저장) · 내용이 있는 첫 달~마지막 달은 상태 색으로 자동 채움 · 마지막 달에 완료/보류/중단 표시</span><span style="display:inline-flex;gap:4px;align-items:center">막대 색 = 상태</span>'
     +`<span class="wpx-hot">기준월 <select class="selbox" onchange="wpSetBase(this.value)" title="이 달(실적)과 다음 달(차월)을 빨간색으로 표시합니다"><option value="auto"${wpBaseSel()==='auto'?' selected':''}>자동(${wpBaseYM().m}월)</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${wpBaseSel()===String(i+1)?' selected':''}>${i+1}월</option>`).join('')}</select> = 실적(빨강) · 차월(빨강)</span>`
-    +Object.keys(WP_ST).map(s=>`<span style="display:inline-flex;gap:3px;align-items:center"><i style="background:${WP_ST[s].c}"></i>${s}</span>`).join('')+`<span style="flex:1"></span><button class="btn sm" onclick="wpXlRefToggle()" title="시작·기한·상태 열을 접어 진행사항 칸을 넓힙니다">${wpXlRef?'◀ 참고열 접기':'▶ 참고열(시작·기한·상태) 보기'}</button></div>`;
+    +Object.keys(WP_ST).map(s=>`<span style="display:inline-flex;gap:3px;align-items:center"><i style="background:${WP_ST[s].c}"></i>${s}</span>`).join('')+`<span style="flex:1"></span></div>`;
   years.forEach(y=>{
     const rows=L.filter(x=>+x.year===y).sort(WP_BYCU),yy=String(y).slice(2);  /* 업무목록과 동일 순서 (2026-12-08) */
     const office=(rows[0]&&rows[0].office)||'포항사업소';
     const BM=wpBaseMonth(y);
-    let t=`<table class="wpxt"><thead><tr><th rowspan="2">영업소</th><th rowspan="2">거래처</th><th rowspan="2" style="width:48px">설비</th><th rowspan="2">주요 이슈사항</th><th colspan="12">진행사항(${yy}년)</th><th colspan="3" class="ref refc">참고 (시작·기한·상태)</th><th rowspan="2" class="ref mgt">관리</th></tr><tr>${Array.from({length:12},(_,i)=>`<th${(i+1===BM)?' class="base" title="기준월 — 이번 달 실적(완료)"':(i+1===BM+1&&BM>0)?' class="hot" title="차월 — 다음 달 계획"':''}>${i+1}월${(i+1===BM)?'<div style="font-size:9.5px;font-weight:700">실적</div>':(i+1===BM+1&&BM>0)?'<div style="font-size:9.5px;font-weight:700">차월</div>':''}</th>`).join('')}<th class="ref refc">시작</th><th class="ref refc">기한</th><th class="ref refc">상태</th></tr></thead><tbody>`;
+    let t=`<table class="wpxt"><thead><tr><th rowspan="2">영업소</th><th rowspan="2">거래처</th><th rowspan="2" style="width:48px">설비</th><th rowspan="2">주요 이슈사항</th><th colspan="12">진행사항(${yy}년) — 월별 진행 · 완료 내용</th><th rowspan="2" style="width:62px">상태</th><th rowspan="2" class="ref mgt">관리</th></tr><tr>${Array.from({length:12},(_,i)=>`<th${(i+1===BM)?' class="base" title="기준월 — 이번 달 실적(완료)"':(i+1===BM+1&&BM>0)?' class="hot" title="차월 — 다음 달 계획"':''}>${i+1}월${(i+1===BM)?'<div style="font-size:9.5px;font-weight:700">실적</div>':(i+1===BM+1&&BM>0)?'<div style="font-size:9.5px;font-weight:700">차월</div>':''}</th>`).join('')}</tr></thead><tbody>`;
     // 병합 그룹 계산
     const n=rows.length,custSpan=Array(n).fill(0),catSpan=Array(n).fill(0);
     for(let i=0;i<n;){let j=i;while(j+1<n&&rows[j+1].customer===rows[i].customer)j++;custSpan[i]=j-i+1;
@@ -35846,37 +35857,35 @@ function wpRenderXl(){
       const SP=wpEffSpan(it,mp);
       for(let m=1;m<=12;m++){
         const k=wpMm(it.mm,m-1),bar=k==='1'||k==='3'||SP.e[m],note=k==='2'||k==='3',lines=mp[m]||[];
-        let body=lines.length?`<div class="tx">${lines.map(s=>'- '+esc(s)).join('<br>')}</div>`:(note?`<span style="color:${st.c}">●</span>`:'');
+        let body=lines.length?`<div class="tx">${lines.map(s=>'- '+esc(wpStripDay(s))).join('<br>')}</div>`:(note?`<span style="color:${st.c}">●</span>`:'');
         const endB=(m===SP.last&&WP_END[it.status]);
         if(endB)body+=`<span class="endb" style="font-size:9.5px;font-weight:800;color:${st.c};background:#fff;border:1px solid ${st.c};border-radius:3px;padding:0 4px">${WP_END[it.status]}</span>`;
         const hot=(m===BM||(BM>0&&m===BM+1));
-        tr+=`<td class="m${(m===BM)?' base':(hot?' hot':'')}${endB?' hasend':''}" data-id="${it.id}" data-m="${m}" onclick="wpxCell(this)" ${lines.length?`title="${esc(lines.map(s=>'- '+s).join('\n'))}"`:''} style="${bar?'background:'+(WP_TINT[it.status]||'#e2e8f0'):''}"><div class="bar" onclick="event.stopPropagation();wpxBar('${it.id}',${m-1})" title="${m}월 진행 기간 표시 켜기/끄기" style="${bar?'background:'+st.c:''}"></div><div class="t">${body}</div></td>`;
+        tr+=`<td class="m${(m===BM)?' base':(hot?' hot':'')}${endB?' hasend':''}" data-id="${it.id}" data-m="${m}" onclick="wpxCell(this)" ${lines.length?`title="${esc(lines.map(s=>'- '+wpStripDay(s)).join('\n'))}"`:''} style="${bar?'background:'+(WP_TINT[it.status]||'#e2e8f0'):''}"><div class="bar" onclick="event.stopPropagation();wpxBar('${it.id}',${m-1})" title="${m}월 진행 기간 표시 켜기/끄기" style="${bar?'background:'+st.c:''}"></div><div class="t">${body}</div></td>`;
       }
-      tr+=`<td class="ref refc"><input type="month" class="iinp" value="${esc(it.start||'')}" onchange="wpEdit('${it.id}','start',this.value)"></td>`
-        +`<td class="ref refc"><input type="month" class="iinp" style="${over?'border-color:#dc2626':''}" value="${esc(it.due||'')}" onchange="wpEdit('${it.id}','due',this.value)"></td>`
-        +`<td class="ref refc"><select class="selbox" style="color:${st.c};background:${st.bg};font-weight:700;min-width:70px" onchange="wpEdit('${it.id}','status',this.value)">${Object.keys(WP_ST).map(s=>`<option${s===it.status?' selected':''}>${s}</option>`).join('')}</select></td>`
+      tr+=`<td><select class="selbox" style="color:${st.c};background:${st.bg};font-weight:700;min-width:62px" onchange="wpEdit('${it.id}','status',this.value)">${Object.keys(WP_ST).map(s=>`<option${s===it.status?' selected':''}>${s}</option>`).join('')}</select></td>`
         +`<td class="act"><button class="btn" title="위로" onclick="wpxMove('${it.id}',-1)">▲</button><button class="btn" title="아래로" onclick="wpxMove('${it.id}',1)">▼</button><button class="btn" title="이 아래에 이슈 추가" onclick="wpxAdd('${it.id}')">＋</button><button class="btn" title="상세 · 시작/기한/상태 편집 · 삭제" onclick="wpOpenDetail('${it.id}')">⋯</button></td></tr>`;
       t+=tr;
     });
     t+='</tbody></table>';
     h+=`<div style="font-weight:800;font-size:13px;margin:6px 2px">■ 영업소별 주요업무 진행현황 (${y}년) <button class="btn sm" style="margin-left:8px" onclick="wpxAddCust(${y})">＋ 거래처·이슈 추가</button></div><div class="wpx${wpXlRef?'':' noref'}">${t}</div>`;
   });
-  h+='<div style="font-size:11px;color:var(--muted);margin:0 2px 8px">* 개선업무 or 신규업무의 연속성을 보기 위함(월 실적 자료 작성시 최신업데이트必) · 시작·기한·상태는 원본 엑셀에 없는 참고 항목입니다. 변경은 입력 즉시 저장됩니다.</div>';
+  h+='<div style="font-size:11px;color:var(--muted);margin:0 2px 8px">* 월별로 어떤 업무를 어떻게 진행·완료했는지 히스토리로 봅니다 · 월 칸은 날짜(일) 없이 내용만(월은 열에서 확인) · 완료 시 마지막 달에 완료 표시 · 상태는 참고 항목이며, 변경은 입력 즉시 저장됩니다.</div>';
   box.innerHTML=h;
   box.querySelectorAll('td.m .tx').forEach(e=>{if(e.scrollHeight>e.clientHeight+1)e.parentElement.parentElement.classList.add('clip');});
   if(wpXlFocus){const e=document.getElementById('wpxT_'+wpXlFocus);wpXlFocus=null;if(e){e.focus();try{const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);}catch(x){}}}
 }
 /* ---- 엑셀(.xlsx): 원본 양식 (영업소·거래처·구분·주요 이슈사항·1~12월 진행) + 참고 열(시작·기한·상태·진척) ---- */
 function wpXlsSheet(bk,y,rows){
-  const cw=14.5,W=[10,11,11,34].concat(Array(12).fill(cw)).concat([9,9,8,8]);
+  const cw=14.5,W=[10,11,11,34].concat(Array(12).fill(cw)).concat([9,8]);
   const S=bk.sheet(y+'년',{cols:W,land:true,fitH:1,paper:'a3'}),yy=String(y).slice(2);
   const hs={b:1,sz:10,fill:'#d9e1f2',color:'#1f3864',bd:'a',h:'center',v:'center',wrap:true},hr={b:1,sz:10,fill:'#ececec',color:'#475569',bd:'a',h:'center',v:'center'};
   const P=(r,c,v,o,r2,c2)=>{S.put(r,c,v,o);if((r2&&r2>r)||(c2&&c2>c))S.merge(r,c,r2||r,c2||c,o);};
   P(1,1,`■ 영업소별 주요업무 진행현황 (${y}년) — 기준 ${todayStr()}`,{b:1,sz:13,h:'left'},1,12);S.height(1,22);
-  P(3,1,'영업소',hs,4,1);P(3,2,'거래처',hs,4,2);P(3,3,'주요 이슈사항',hs,4,4);P(3,5,`진행사항(${yy}년)`,hs,3,16);P(3,17,'참고 (시작·기한·상태)',hr,3,20);
+  P(3,1,'영업소',hs,4,1);P(3,2,'거래처',hs,4,2);P(3,3,'주요 이슈사항',hs,4,4);P(3,5,`진행사항(${yy}년) — 월별 진행 · 완료 내용`,hs,3,16);P(3,17,'참고',hr,3,18);
   const BM=wpBaseMonth(y),hotH={b:1,sz:10,fill:'#fee2e2',color:'#b91c1c',bd:'a',h:'center',v:'center',wrap:true};
   for(let m=1;m<=12;m++){const hot=(m===BM||(BM>0&&m===BM+1));S.put(4,4+m,m+'월'+(m===BM?' (실적)':(BM>0&&m===BM+1)?' (차월)':''),hot?hotH:hs);}
-  [['시작',17],['기한',18],['상태',19],['진척(%)',20]].forEach(a=>S.put(4,a[1],a[0],hr));
+  [['상태',17],['진척(%)',18]].forEach(a=>S.put(4,a[1],a[0],hr));
   const n=rows.length;let r=5;const R0=5;
   const ctr={sz:10,b:1,bd:'a',h:'center',v:'center',wrap:true,fill:'#f4f7fb'};
   // 그룹 병합 범위 계산
@@ -35887,7 +35896,7 @@ function wpXlsSheet(bk,y,rows){
   rows.forEach((it,i)=>{
     const st=WP_ST[it.status]||WP_ST['예정'],mp=wpMonthMap(it);
     let lines=qxTextH(it.title,it.category?34:45);
-    for(let m=1;m<=12;m++){const t=(mp[m]||[]).map(s=>'- '+s).join('\n');lines=Math.max(lines,qxTextH(t,cw));}
+    for(let m=1;m<=12;m++){const t=(mp[m]||[]).map(s=>'- '+wpStripDay(s)).join('\n');lines=Math.max(lines,qxTextH(t,cw));}
     S.height(r,Math.max(34,lines*12+6));
     if(i===0)P(R0,1,it.office||'포항사업소',ctr,R0+n-1,1);
     if(custSpan[i])P(r,2,it.customer||'',ctr,r+custSpan[i]-1,2);
@@ -35899,22 +35908,23 @@ function wpXlsSheet(bk,y,rows){
     const SPX=wpEffSpan(it,mp);
     for(let m=1;m<=12;m++){
       const k=wpMm(it.mm,m-1),bar=k==='1'||k==='3'||SPX.e[m],note=k==='2'||k==='3',ls=mp[m]||[];
-      let txt=ls.length?ls.map(s=>'- '+s).join('\n'):(note?'●':'');
+      let txt=ls.length?ls.map(s=>'- '+wpStripDay(s)).join('\n'):(note?'●':'');
       if(m===SPX.last&&WP_END[it.status])txt+=(txt?'\n':'')+'['+WP_END[it.status]+']';
       S.put(r,4+m,txt,{sz:9,bd:'a',h:ls.length?'left':'center',v:ls.length?'top':'center',wrap:true,fill:bar?(WP_TINT[it.status]||'#e2e8f0'):undefined,color:note&&!ls.length?st.c:((m===BM||(BM>0&&m===BM+1))?'#c00000':'#1e293b')});
     }
     const rf={sz:10,bd:'a',h:'center',v:'center'};
-    S.put(r,17,it.start||'',rf);S.put(r,18,it.due||'',rf);
-    S.put(r,19,it.status||'',{sz:10,b:1,bd:'a',h:'center',v:'center',fill:st.bg,color:st.c});
-    S.put(r,20,it.progress==null?'':+it.progress,rf);
+    S.put(r,17,it.status||'',{sz:10,b:1,bd:'a',h:'center',v:'center',fill:st.bg,color:st.c});
+    S.put(r,18,it.progress==null?'':+it.progress,rf);
     r++;
   });
   r++;S.put(r,1,'* 개선업무 or 신규업무의 연속성을 보기 위함(월 실적 자료 작성시 최신업데이트必)',{sz:9,h:'left'});
   if(BM>0){r++;S.put(r,1,'* 빨간색 표시 = '+BM+'월(이번 달 실적) · '+(BM<12?(BM+1)+'월(차월)':'')+' — 이번 달 진행 업무를 확인·업데이트하는 칸',{sz:9,h:'left',color:'#b91c1c'});}
-  r++;S.put(r,1,'* 월 칸의 색 = 진행 기간(내용이 있는 첫 달~마지막 달 자동 채움), 색상은 상태(진행중 파랑·완료 초록·보류 주황·중단 빨강·예정 회색), 마지막 달에 완료·보류·중단 표시. 시작·기한·상태·진척은 참고 열입니다.',{sz:9,h:'left'});
+  r++;S.put(r,1,'* 월 칸의 색 = 진행 기간(내용이 있는 첫 달~마지막 달 자동 채움), 색상은 상태(진행중 파랑·완료 초록·보류 주황·중단 빨강·예정 회색), 마지막 달에 완료·보류·중단 표시. 월 칸은 날짜(일) 없이 내용만 — 월은 열에서 확인. 상태·진척은 참고 열입니다.',{sz:9,h:'left'});
 }
 async function wpExportXlsx(){
-  const L=wpFiltered();if(!L.length){toast('내보낼 업무가 없습니다');return;}
+  const _y=wpUi.year||'2026',_cu=wpUi.cust||'',_q=(wpUi.q||'').toLowerCase();
+  const L=wpItems().filter(x=>(_y==='all'||String(x.year)===String(_y))&&(!_cu||x.customer===_cu)&&(!_q||((x.title||'')+(x.detail||'')+(x.customer||'')+(x.owner||'')).toLowerCase().includes(_q)));
+  if(!L.length){toast('내보낼 업무가 없습니다');return;}
   const bk=qxBook(),years=[...new Set(L.map(x=>+x.year))].sort((a,b)=>b-a);
   years.forEach(y=>wpXlsSheet(bk,y,L.filter(x=>+x.year===y).sort((a,b)=>a.no-b.no)));
   await qxSave(bk,'업무진행현황_'+(wpUi.year==='all'?'전체':(wpUi.year||'2026'))+'_'+todayStr().replace(/-/g,''));
