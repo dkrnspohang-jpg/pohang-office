@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8010">
+<meta name="app-build" content="2026.12.21-8020">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1765,6 +1765,8 @@ table thead th:not([style*="text-align:left"]):not([style*="text-align: left"]),
   td,th{text-align:center!important;vertical-align:middle}
   td input:not([type=checkbox]):not([type=radio]),td select{text-align:center!important}
   td textarea{text-align:left!important}
+  /* 긴 텍스트(진행내용·이슈제목 등)는 좌측 — 가운데 강제에서 예외 */
+  .wpxt td.ttl,.wpxt td.ttl *,.wpxt td.m,.wpxt td.m .t,.wpxt td.m .tx,.wpxt td.m textarea{text-align:left!important}
 </style>
 </head>
 <body>
@@ -10570,7 +10572,7 @@ function qxBook(){
           else sd+=`<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${_xe(c.v)}</t></is></c>`;});
         sd+='</row>';});
       const cols=(o.cols||[]).map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join('');
-      const xml=XH+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${colL(maxC)}${maxR}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"${i===0?' tabSelected="1"':''}/></sheetViews><sheetFormatPr defaultRowHeight="18"/>${cols?`<cols>${cols}</cols>`:''}<sheetData>${sd}</sheetData>${S.merges.length?`<mergeCells count="${S.merges.length}">${S.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${o.land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="${o.fitH==null?0:o.fitH}"/>${S.pics.length?'<drawing r:id="rId1"/>':''}</worksheet>`;
+      const xml=XH+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${colL(maxC)}${maxR}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"${i===0?' tabSelected="1"':''}/></sheetViews><sheetFormatPr defaultRowHeight="18"/>${cols?`<cols>${cols}</cols>`:''}<sheetData>${sd}</sheetData>${S.merges.length?`<mergeCells count="${S.merges.length}">${S.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="${o.paper==='a3'?'8':o.paper==='a3l'?'8':'9'}" orientation="${o.land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="${o.fitH==null?0:o.fitH}"/>${S.pics.length?'<drawing r:id="rId1"/>':''}</worksheet>`;
       zip.file(`xl/worksheets/sheet${i+1}.xml`,xml);
       ct.push(`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
       wbRels.push(`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`);
@@ -35867,7 +35869,7 @@ function wpRenderXl(){
 /* ---- 엑셀(.xlsx): 원본 양식 (영업소·거래처·구분·주요 이슈사항·1~12월 진행) + 참고 열(시작·기한·상태·진척) ---- */
 function wpXlsSheet(bk,y,rows){
   const cw=14.5,W=[10,11,11,34].concat(Array(12).fill(cw)).concat([9,9,8,8]);
-  const S=bk.sheet(y+'년',{cols:W,land:true,fitH:1}),yy=String(y).slice(2);
+  const S=bk.sheet(y+'년',{cols:W,land:true,fitH:1,paper:'a3'}),yy=String(y).slice(2);
   const hs={b:1,sz:10,fill:'#d9e1f2',color:'#1f3864',bd:'a',h:'center',v:'center',wrap:true},hr={b:1,sz:10,fill:'#ececec',color:'#475569',bd:'a',h:'center',v:'center'};
   const P=(r,c,v,o,r2,c2)=>{S.put(r,c,v,o);if((r2&&r2>r)||(c2&&c2>c))S.merge(r,c,r2||r,c2||c,o);};
   P(1,1,`■ 영업소별 주요업무 진행현황 (${y}년) — 기준 ${todayStr()}`,{b:1,sz:13,h:'left'},1,12);S.height(1,22);
