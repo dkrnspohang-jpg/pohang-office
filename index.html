@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8140">
+<meta name="app-build" content="2026.12.21-8160">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11913,7 +11913,7 @@ const VIEWS={home:['포항사업소 일정','일정·스케줄 관리 (향후 �
   poscodoc:['포스코 자료','포스코 자료 정리 색인 · 납품단가 연동제 · 배분율 조정 이력 · 입찰·계약·정산 자료 파일(링크는 팀 공유, 파일은 이 PC에 보관)'],
   edudoc:['교육 자료','안전·작업 교육 자료 모음 · 링크는 팀 공유로 함께 보이고, 올린 파일은 이 PC에 보관됩니다'],
   mypay:['내 급여 계산','근무표 합계(시간·일수)와 기본시급을 넣으면 참고용 예상 급여가 계산됩니다 · 입력값은 이 기기에만 저장'],
-  poscoin:['포스코/시중 입고실적','포스코·시중 납품(입고) 실적을 직접 입력하고 월별로 집계합니다 — 동국제강 외 판매 분석용'],
+  poscoin:['거래처 판매 현황','동국제강·포스코·시중 거래처별 납품(입고) 실적을 입력하고 월별로 집계·분석합니다'],
   mperf:['월별 실적관리','전기로·래들·턴디쉬 월별 사용실적 (2026년 내화물 사용현황 양식 기준 자동 집계)'],
   planperf:['판매실적분석','사업계획 대비 판매실적 분석 (판매실적분석 화면으로 통합)'],
   salesperf:['판매실적분석','월·분기·반기 사업계획 대비 판매실적 · 동국제강=원단위 입고 자동연동 · 포스코/시중/축로 직접입력 · 보수 계획 vs 실적 · 분기/반기 비교 · 엑셀(포항영업소 양식)'],
@@ -19671,22 +19671,22 @@ function renderInflowCore(){
   const tD=S.main.d+S.direct.d+S.out.d,tM=S.main.m+S.direct.m+S.out.m,sD=S.main.d+S.direct.d,sM=S.main.m+S.direct.m;   // 제강 매출합계(형강가열로 별도)
   const tot=(lab,dv,mv,bg)=>`<tr style="background:${bg};font-weight:800"><td colspan="6">${lab}</td><td class="n">${iN(dv)}</td><td></td><td class="n">${iN(mv)}</td><td></td></tr>`;
   const __ibody=items.length?body
-    +tot('★ 매출합계 (직매출 제외 · 일반)',S.main.d,S.main.m,'#e0f2fe')
+    +tot('★ 매출합계 (직매출 제외 · 일반 · 형강가열로 포함)',S.main.d+S.rhf.d,S.main.m+S.rhf.m,'#e0f2fe')
+    +(S.rhf.m||S.rhf.d?`<tr style="background:#fff7ed;font-size:11.5px"><td colspan="6" style="text-align:right;color:#9a3412">└ 그 중 형강가열로 (매출 포함 · 원단위 제외)</td><td class="n" style="color:#9a3412">${iN(S.rhf.d)}</td><td></td><td class="n" style="color:#9a3412">${iN(S.rhf.m)}</td><td></td></tr>`:'')
     +tot('🏷 직매출 (별도)',S.direct.d,S.direct.m,'#ede9fe')
-    +tot('★ 동국R&S 마감금액 (매출합계 + 직매출) — 매출 마감 기준',sD,sM,'#dbeafe')
+    +tot('★ 동국R&S 마감금액 (매출합계 + 직매출) — 매출 마감 기준',sD+S.rhf.d,sM+S.rhf.m,'#dbeafe')
     +tot('전체 합계 (미포함 포함 · 원단위 기준 · 형강가열로 제외)',tD,tM,'#eef2f6')
-    +(S.rhf.m||S.rhf.d?tot('🔥 형강가열로 매출 (원단위 제외 · 별도 기록)',S.rhf.d,S.rhf.m,'#ffedd5')+tot('★ 총 매출 (제강 매출합계 + 형강가열로)',sD+S.rhf.d,sM+S.rhf.m,'#dbeafe'):'')
     :`<tr><td colspan="10"><div class="empty">품목이 없습니다.</div></td></tr>`;
   {const tbe=document.getElementById('inflowBody');if(tbe.__h!==__ibody||!tbe.firstChild){tbe.innerHTML=__ibody;tbe.__h=__ibody;}}
   document.getElementById('ii_count').textContent=items.length+' 품목';
   const cb=(l,v,u,hl,sub)=>`<div class="costbox${hl?' hl':''}"><div class="cb-lab">${l}</div><div class="cb-val">${v}<small> ${u}</small></div>${sub?`<div style="font-size:10.5px;opacity:.85;margin-top:2px">${sub}</div>`:''}</div>`;
   const mn=(+ym.slice(5))+'월',M=x=>(x/1e6).toFixed(1);
   const __ic=
-    cb(d+' 입고금액 (동국R&S 마감)',M(sD),'백만원',true,`미포함 ${M(S.out.d)} · 전체 ${M(tD)}`)
-    +cb(mn+' 누적 동국R&S 마감금액',M(sM),'백만원',false,`매출합계(직매출 제외) ${M(S.main.m)} + 직매출 ${M(S.direct.m)}`)
+    cb(d+' 입고금액 (동국R&S 마감)',M(sD+S.rhf.d),'백만원',true,`형강 ${M(S.rhf.d)} 포함 · 미포함(타사) ${M(S.out.d)}`)
+    +cb(mn+' 누적 동국R&S 마감금액',M(sM+S.rhf.m),'백만원',false,`매출합계(일반+형강) ${M(S.main.m+S.rhf.m)} + 직매출 ${M(S.direct.m)}`)
     +cb(mn+' 누적 미포함(타사)',M(S.out.m),'백만원',false,Object.keys(OC).filter(c=>OC[c].m).map(c=>c+' '+M(OC[c].m)).join(' · ')||'-')
     +cb(mn+' 누적 전체(원단위 기준)',M(tM),'백만원',false,'형강가열로 제외')
-    +cb(mn+' 누적 형강가열로(매출 기록)',M(S.rhf.m),'백만원',false,'원단위·제강 원가 미포함')
+    +cb(mn+' 누적 형강가열로',M(S.rhf.m),'백만원',false,'매출합계에 포함 · 원단위 제외')
     +cb('입고 품목수(당일/월)',items.filter(x=>invInDay(x.m.c,d)>0).length+' / '+items.filter(x=>(invInDaily(x.m.c,ym)||0)>0).length,'개');
   {const ce=document.getElementById('inflowCards');if(ce.__h!==__ic){ce.innerHTML=__ic;ce.__h=__ic;}}
 }
@@ -19739,21 +19739,21 @@ function renderInflowRange(){
   const mainA=rows.filter(r=>r.sec==='main').reduce((s,r)=>s+r.amt,0),dirA=rows.filter(r=>r.sec==='direct').reduce((s,r)=>s+r.amt,0),ours=mainA+dirA,oth=rows.filter(r=>r.sec==='out').reduce((s,r)=>s+r.amt,0),rh=rows.filter(r=>r.sec==='rhf').reduce((s,r)=>s+r.amt,0);
   const sub=Object.keys(by).sort((a,b)=>by[b].a-by[a].a).map(k=>`<tr style="background:#f8fafc;font-size:11.5px"><td colspan="7" style="text-align:right;color:#475569">${esc(k)} ${by[k].n}건 소계</td><td class="n">${iN(by[k].a)}</td><td></td></tr>`).join('');
   document.getElementById('inflowRangeBody').innerHTML=body?body+sub
-    +`<tr style="background:#e0f2fe;font-weight:800"><td colspan="7">★ 매출합계 (직매출 제외 · 일반)</td><td class="n">${iN(mainA)}</td><td></td></tr>`
+    +`<tr style="background:#e0f2fe;font-weight:800"><td colspan="7">★ 매출합계 (직매출 제외 · 일반 · 형강가열로 포함)</td><td class="n">${iN(mainA+rh)}</td><td></td></tr>`
+    +(rh?`<tr style="background:#fff7ed;font-size:11.5px"><td colspan="7" style="text-align:right;color:#9a3412">└ 그 중 형강가열로 (매출 포함 · 원단위 제외)</td><td class="n" style="color:#9a3412">${iN(rh)}</td><td></td></tr>`:'')
     +`<tr style="background:#ede9fe;font-weight:800"><td colspan="7">🏷 직매출 (별도)</td><td class="n">${iN(dirA)}</td><td></td></tr>`
-    +`<tr style="background:#dbeafe;font-weight:800"><td colspan="7">★ 동국R&amp;S 마감금액 (매출합계 + 직매출)</td><td class="n">${iN(ours)}</td><td></td></tr>`
+    +`<tr style="background:#dbeafe;font-weight:800"><td colspan="7">★ 동국R&amp;S 마감금액 (매출합계 + 직매출)</td><td class="n">${iN(mainA+rh+dirA)}</td><td></td></tr>`
     +(oth?`<tr style="background:#e5e7eb;font-weight:800"><td colspan="7">타사 입고 (매출 미포함)</td><td class="n">${iN(oth)}</td><td></td></tr>`:'')
-    +(rh?`<tr style="background:#ffedd5;font-weight:800"><td colspan="7">형강가열로</td><td class="n">${iN(rh)}</td><td></td></tr>`:'')
     +`<tr style="background:#eef2f6;font-weight:800"><td colspan="7">합계 (표시 중인 전체)</td><td class="n">${iN(tot)}</td><td></td></tr>`:`<tr><td colspan="9"><div class="empty">해당 기간에 입고 기록이 없습니다.</div></td></tr>`;
   document.getElementById('ir_count').textContent=rows.length+'건';
   // 업체별 요약 칩 — 업체 필터와 무관하게 이 기간 전체를 보여 주고, 누르면 그 업체만 조회
   const all=inflowRangeRows(true),B={};all.forEach(r=>{const o=B[r.vend]=B[r.vend]||{n:0,a:0,sec:r.sec};o.n++;o.a+=r.amt;});
-  const aOurs=all.filter(r=>r.sec==='main'||r.sec==='direct').reduce((s,r)=>s+r.amt,0),aOut=all.filter(r=>r.sec==='out').reduce((s,r)=>s+r.amt,0);
+  const aOurs=all.filter(r=>r.sec==='main'||r.sec==='direct').reduce((s,r)=>s+r.amt,0),aOut=all.filter(r=>r.sec==='out').reduce((s,r)=>s+r.amt,0),aRh=all.filter(r=>r.sec==='rhf').reduce((s,r)=>s+r.amt,0);
   const cur=(document.getElementById('ir_vend')||{}).value||'';
   const chip=(lab,sub,v,hl)=>`<div onclick="irVend('${v}')" style="cursor:pointer;border:2px solid ${cur===v?'#2563eb':'#e2e8f0'};background:${hl?'#eff6ff':'#fff'};border-radius:10px;padding:5px 12px"><div style="font-size:11px;color:#64748b">${lab}</div><div style="font-weight:800;font-size:14px">${sub}</div></div>`;
   const ordr=Object.keys(B).sort((a,b)=>B[b].a-B[a].a);
   const s=document.getElementById('ir_sum');
-  if(s)s.innerHTML=all.length?chip('전체',iN(aOurs+aOut+all.filter(r=>r.sec==='rhf').reduce((x,r)=>x+r.amt,0))+'원','',false)+chip('★ 동국R&S 마감금액',iN(aOurs)+'원','ours',true)+chip('타사 합계',iN(aOut)+'원','out',false)
+  if(s)s.innerHTML=all.length?chip('전체',iN(aOurs+aOut+aRh)+'원','',false)+chip('★ 동국R&S 마감금액 (형강 포함)',iN(aOurs+aRh)+'원','ours',true)+chip('타사 합계',iN(aOut)+'원','out',false)
     +ordr.map(k=>chip(k+' · '+B[k].n+'건',iN(B[k].a)+'원',k==='동국R&S'?'cat:일반':k==='직매출'?'cat:직매출':k==='형강가열로'?'rhf':'cat:'+k,false)).join(''):'';
 }
 /* 2026-12-21: 기간별 입고 내역 조회에서 직접 수정·삭제 —
@@ -47955,7 +47955,7 @@ function spRenderInBase(){
       }else{
         aIn=`<td class="n" style="text-align:center;font-weight:700;color:#0f172a">${spN(ac.a)}</td><td class="n" style="text-align:center;color:#0f172a">${spN(ac.w)}</td>`;
       }
-      const src=dk?(ac.ov?'수기 보정 <a href="javascript:spClearDkOv('+p.y+','+m+')" style="color:#1d4ed8">↺자동</a>':'원단위 입고 자동 연동'):poAuto?(ac.ov?'수기 보정 <a href="javascript:spClearAutoOv('+p.y+','+m+',\''+c.k+'\')" style="color:#1d4ed8">↺자동</a>':'포스코/시중 입고실적 자동 연동 ('+ac.auto.n+'건)'):(poK?'입고실적 없음':'직접 입력');
+      const src=dk?(ac.ov?'수기 보정 <a href="javascript:spClearDkOv('+p.y+','+m+')" style="color:#1d4ed8">↺자동</a>':'원단위 입고 자동 연동'):poAuto?(ac.ov?'수기 보정 <a href="javascript:spClearAutoOv('+p.y+','+m+',\''+c.k+'\')" style="color:#1d4ed8">↺자동</a>':'거래처 판매 현황 자동 연동 ('+ac.auto.n+'건)'):(poK?'입고실적 없음':'직접 입력');
       t+=`<tr><td>${c.l}</td><td class="n" style="text-align:center;background:#eef4fb">${plIn('pa',pl.a,pl.da)}</td><td class="n" style="text-align:center;background:#eef4fb">${rf?'<span style="color:#94a3b8">-</span>':plIn('pw',pl.w,pl.dw)}</td>${aIn}<td class="n" style="text-align:center;${pl.a>0?spCls(ac.a-pl.a):''}">${spR(ac.a,pl.a)}</td><td class="n" style="text-align:center;${pl.w>0?spCls(ac.w-pl.w):''}">${rf?'':spR(ac.w,pl.w)}</td><td style="font-size:11px;color:var(--muted)">${src}</td></tr>`;
     });
     // 합계(축로 제외)
@@ -47964,7 +47964,7 @@ function spRenderInBase(){
     t+=`<tr style="background:#eef2f6;font-weight:800"><td>합계(축로제외)</td><td class="n" style="text-align:center">${spN(_spa)}</td><td class="n" style="text-align:center">${spN(_spw)}</td><td class="n" style="text-align:center;color:#0f172a">${spN(_saa)}</td><td class="n" style="text-align:center;color:#0f172a">${spN(_saw)}</td><td class="n" style="text-align:center;${_spa>0?spCls(_saa-_spa):''}">${spR(_saa,_spa)}</td><td class="n" style="text-align:center;${_spw>0?spCls(_saw-_spw):''}">${spR(_saw,_spw)}</td><td></td></tr>`;
   });
   t+='</table>';
-  box.innerHTML=`<div class="subhead">${spLabel(p)} 실적 입력 <span class="hint">동국제강은 [내화물 원단위] 입고내역, 포스코(기존·신규)·시중은 [포스코/시중 입고실적]을 자동 집계(금액=입고량×단가) · 축로·포스코신규 등은 직접 입력(노란 칸) · 자동 칸은 수정 시 노랑 표시</span></div><div class="tablewrap">${t}</div>`
+  box.innerHTML=`<div class="subhead">${spLabel(p)} 실적 입력 <span class="hint">동국제강은 [내화물 원단위] 입고내역, 포스코(기존·신규)·시중은 [거래처 판매 현황]을 자동 집계(금액=입고량×단가) · 축로·포스코신규 등은 직접 입력(노란 칸) · 자동 칸은 수정 시 노랑 표시</span></div><div class="tablewrap">${t}</div>`
     +`<div style="font-size:11px;color:var(--muted);margin:4px 2px 12px">※ 입력은 즉시 저장됩니다. 기간을 분기·반기로 선택하면 해당 기간의 모든 월이 한 화면에 표시됩니다. 계획 칸에 값을 넣으면 사업계획 기본값 대신 그 값이 요약·비교에 사용됩니다(비우면 기본값 복귀).</div>`;
 }
 const SP_XL_ACT=spGet('biz','SP_XL_ACT',{});   // 포항영업소(10월).xlsx(실제 기준 2026-09) 포항 시트 월 행렬 실적 BQ13:BY17, 단위 백만원: [제강, 포스코(기존), 신규, 시중, 축로]
