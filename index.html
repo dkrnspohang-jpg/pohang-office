@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8100">
+<meta name="app-build" content="2026.12.21-8110">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3488,7 +3488,7 @@ service cloud.firestore {
       <div class="costgrid" id="inflowCards"></div>
       <div style="font-size:11.5px;color:var(--accent);margin:2px 2px 10px">※ 매일 입고분을 품목별로 입력하세요. 그 달 1~말일 입고가 합산되어 [월별 원단위]의 입고량으로 자동 반영됩니다. 오른쪽 '월 누적'은 해당 월 총 입고입니다. <b>매출합계</b> 칸에서 포함/미포함·구분(직매출·원진·KR·조선내화·오성)을 고치면 아래 구역과 합계가 바뀌고, <b>단가 ✎</b>는 그 달만 직접 수정됩니다(노랑=수정됨, ↺=원래 단가로 복원).</div>
       <div class="tablewrap"><table class="bomtbl" id="inflowTbl" style="min-width:980px">
-        <thead><tr><th>설비</th><th title="체크 = 매출합계 포함 · 구분 선택">매출합계</th><th style="min-width:200px">고객사 품명</th><th>단위</th><th class="n" title="직접 수정 가능(그 달만 적용)">단가 ✎</th><th class="n">해당일 입고</th><th class="n">해당일 입고금액</th><th class="n" title="한 달 입고 합계 — 직접 수정 가능(차액은 날짜별 기록에 반영). 타사(미포함) 품목은 월말에 이 칸에 한 번에 입력">월 누적입고 ✎</th><th class="n">월 누적 입고금액</th><th>입고일수</th></tr></thead>
+        <thead><tr><th>설비</th><th title="체크 = 매출합계 포함 · 구분 선택">매출합계</th><th style="min-width:130px">고객사 품명</th><th>단위</th><th class="n" title="직접 수정 가능(그 달만 적용)">단가 ✎</th><th class="n">해당일 입고</th><th class="n">해당일 입고금액</th><th class="n" title="한 달 입고 합계 — 직접 수정 가능(차액은 날짜별 기록에 반영). 타사(미포함) 품목은 월말에 이 칸에 한 번에 입력">월 누적입고 ✎</th><th class="n">월 누적 입고금액</th><th>입고일수</th></tr></thead>
         <tbody id="inflowBody"></tbody>
       </table></div>
     </div>
@@ -5108,7 +5108,7 @@ const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMo
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
-function num(v){return v===''||v==null?null:Number(v);}
+function num(v){return v===''||v==null?null:Number(typeof v==='string'?v.replace(/,/g,''):v);}
 function cmpNo(a,b){const na=parseInt(String(a).replace(/\D/g,''),10),nb=parseInt(String(b).replace(/\D/g,''),10);
   if(!isNaN(na)&&!isNaN(nb)&&na!==nb)return na-nb;return String(a).localeCompare(String(b));}
 /* 내부 저장값은 그대로 'NO.1' 형태를 유지하고, 화면 표시만 '1호' 형태로 보여준다 (정렬·검색·데이터 연동은 영향 없음) */
@@ -15684,7 +15684,7 @@ function invPriceSrc(code,ym){
   const o=invMOv[code]||{};return o.p!=null?'직접 입력':'기본단가(엑셀)';
 }
 function setInvForcePrice(code,ym,val){
-  const base=invPriceBase(code,ym),v=(val===''||val==null)?null:(+val);
+  const base=invPriceBase(code,ym),v=num(val);
   if(v==null||isNaN(v)||v===base){if(invPriceForce[code]){delete invPriceForce[code][ym];if(!Object.keys(invPriceForce[code]).length)delete invPriceForce[code];}}
   else (invPriceForce[code]=invPriceForce[code]||{})[ym]=v;
   saveInvPriceForce();flashSave();
@@ -19656,11 +19656,11 @@ function renderInflowCore(){
       <td style="font-size:10.5px;color:var(--muted);text-align:center" title="설비는 [원단위 품명] 탭에서 수정">${esc(m.g)}</td>
       <td style="white-space:nowrap"><label title="체크 = 매출합계에 포함 · 해제 = 미포함(타사 공급품 등)" style="cursor:pointer"><input type="checkbox" ${inf.ex?'':'checked'} onchange="setInvSalesEx('${m.c}',!this.checked)"> 포함</label>
         <div><select style="width:84px;font-size:11px;border:1px solid #cbd5e1;border-radius:4px;padding:1px;${inf.forced?'background:#fef08a':''}" title="매출 구분${inf.forced?' (직접 지정함 · 자동 구분: '+inf.autoCat+(inf.autoEx?'/미포함':'/포함')+')':' (자동 구분)'}" onchange="setInvSalesCat('${m.c}',this.value)">${INV_SALES_CATS.map(c=>`<option${c===inf.cat?' selected':''}>${c}</option>`).join('')}</select></div></td>
-      <td title="자재코드·품명은 [원단위 품명] 탭에서만 수정합니다"><div style="font-size:10px;font-weight:700;font-family:monospace;margin-bottom:2px;${m.c?'color:#334155':'color:#b45309;background:#fef08a;display:inline-block;padding:0 4px;border-radius:3px'}">${m.c?esc(m.c):'코드 없음 — 원단위 품명 탭에서 입력'}</div><div style="min-width:190px;font-weight:600" title="${esc(it.n)}">${esc(it.n)}</div></td><td style="text-align:center" title="단위는 [원단위 품명] 탭에서 수정">${esc(it.u)}</td>
-      <td class="n" style="white-space:nowrap"><input type="number" class="iinp" data-ik="${m.c}|p" style="width:92px;${fp?'background:#fef08a;font-weight:700':''}" value="${Math.round(pr*100)/100}" title="단가 수정 (${ym} 이 달만 적용) · 출처: ${invPriceSrc(m.c,ym)}" onchange="setInvForcePrice('${m.c}','${ym}',this.value)">${fp?` <button class="btn sm" style="padding:0 5px" title="강제수정 해제 → 원래 단가로 복원" onclick="setInvForcePrice('${m.c}','${ym}','')">↺</button>`:''}<div style="font-size:9.5px;color:${fp?'#a16207':'#94a3b8'}">${invPriceSrc(m.c,ym)}</div></td>
+      <td title="자재코드·품명은 [원단위 품명] 탭에서만 수정합니다"><div style="font-size:10px;font-weight:700;font-family:monospace;margin-bottom:2px;${m.c?'color:#334155':'color:#b45309;background:#fef08a;display:inline-block;padding:0 4px;border-radius:3px'}">${m.c?esc(m.c):'코드 없음 — 원단위 품명 탭에서 입력'}</div><div style="min-width:120px;max-width:180px;font-weight:600;font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.25" title="${esc(it.n)}">${esc(it.n)}</div></td><td style="text-align:center" title="단위는 [원단위 품명] 탭에서 수정">${esc(it.u)}</td>
+      <td class="n" style="white-space:nowrap"><input type="text" inputmode="decimal" class="iinp" data-ik="${m.c}|p" style="width:96px;font-size:13.5px;font-weight:700;${fp?'background:#fef08a':''}" value="${(Math.round(pr*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})}" title="단가 수정 (${ym} 이 달만 적용) · 출처: ${invPriceSrc(m.c,ym)}" onchange="setInvForcePrice('${m.c}','${ym}',this.value)">${fp?` <button class="btn sm" style="padding:0 5px" title="강제수정 해제 → 원래 단가로 복원" onclick="setInvForcePrice('${m.c}','${ym}','')">↺</button>`:''}<div style="font-size:9.5px;color:${fp?'#a16207':'#94a3b8'}">${invPriceSrc(m.c,ym)}</div></td>
       <td class="n"><input type="number" class="iinp" data-ik="${m.c}|d" value="${dq||''}" placeholder="0" onchange="setInflow('${m.c}','${d}',this.value)"></td>
       <td class="n">${dq?iN(dq*pr):'-'}</td>
-      <td class="n"><input type="number" class="iinp" data-ik="${m.c}|m" style="width:92px;font-weight:700;color:#1d4ed8${sec==='out'?';background:#fffbeb;border-color:#f59e0b':''}" value="${mq||''}" placeholder="${sec==='out'?'월말 입력':'0'}" title="${sec==='out'?ym+' 월말 일괄 입력 — 타사 입고를 중량·수량 확인 후 한 번에 입력하면 '+ymLast(ym)+' 입고로 기록됩니다(다시 고치면 차액만 반영)':ym+' 한 달 입고 합계 — 직접 고치면 차액이 날짜별 기록에 반영됩니다(늘리면 선택한 입고일자, 줄이면 늦은 날짜부터 차감)'}" onchange="setInflowMonth('${m.c}','${ym}',this.value)"></td>
+      <td class="n"><input type="text" inputmode="numeric" class="iinp" data-ik="${m.c}|m" style="width:96px;font-size:13.5px;font-weight:700;color:#1d4ed8${sec==='out'?';background:#fffbeb;border-color:#f59e0b':''}" value="${mq?mq.toLocaleString():''}" placeholder="${sec==='out'?'월말 입력':'0'}" title="${sec==='out'?ym+' 월말 일괄 입력 — 타사 입고를 중량·수량 확인 후 한 번에 입력하면 '+ymLast(ym)+' 입고로 기록됩니다(다시 고치면 차액만 반영)':ym+' 한 달 입고 합계 — 직접 고치면 차액이 날짜별 기록에 반영됩니다(늘리면 선택한 입고일자, 줄이면 늦은 날짜부터 차감)'}" onchange="setInflowMonth('${m.c}','${ym}',this.value)"></td>
       <td class="n" style="font-weight:700;color:#1d4ed8">${mq?iN(mq*pr):'-'}</td>
       <td style="font-size:11px;color:var(--muted);white-space:nowrap">${days?days+'일':'-'}${(sec==='out'&&mq&&invInData.some(r=>r.code===m.c&&r.mo&&(r.ymd||'').slice(0,7)===ym))?'<div style="color:#b45309;font-weight:700">월말입력</div>':''}</td></tr>`;});
   flush();
