@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8050">
+<meta name="app-build" content="2026.12.21-8060">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5922,9 +5922,24 @@ function renderLadleVendorSummary(){
 const LD_STATUS=['사용중','해체','철피폐기','신규','폐기','반출'];
 function lifeStatColor(v){return v==='철피폐기'?'#dc2626':v==='폐기'?'#b91c1c':v==='반출'?'#9333ea':v==='해체'?'#b45309':v==='신규'?'#2563eb':'#15803d';}
 function lifeStatSel(store,no,cur,onDone){const sc=lifeStatColor(cur);
-  return `<select class="selbox" style="padding:3px 7px;font-weight:700;min-width:84px;color:${sc}" onchange="lifeStatSet('${store}','${esc(no)}',this.value);${onDone}">${LD_STATUS.map(x=>`<option${x===cur?' selected':''}>${x}</option>`).join('')}</select>`;}
+  return `<select class="selbox" style="padding:3px 7px;font-weight:700;min-width:84px;color:${sc}" title="'신규' 선택 시 신규 철피 투입으로 등록되어 영구장누적·차수가 초기화됩니다" onchange="lifeStatOnChange('${store}','${esc(no)}',this.value,function(){${onDone}})">${LD_STATUS.map(x=>`<option${x===cur?' selected':''}>${x}</option>`).join('')}</select>`;}
 function lifeStatGet(store,no){try{return (JSON.parse(localStorage.getItem(store)||'{}'))[no]||'';}catch(e){return '';}}
 function lifeStatSet(store,no,v){try{const o=JSON.parse(localStorage.getItem(store)||'{}');if(v)o[no]=v;else delete o[no];localStorage.setItem(store,JSON.stringify(o));}catch(e){}try{flashSave();}catch(e){}}
+/* 2026-12-21: 상태 '신규' 선택 = 신규 철피 투입 → 영구장누적·차수 초기화(철피신규 1건 등록). 래들·턴디쉬 공통 */
+function lifeStatOnChange(store,no,v,done){
+  if(v==='신규'){lifeNewShell(store,no,done);return;}
+  lifeStatSet(store,no,v);try{done&&done();}catch(e){}
+}
+async function lifeNewShell(store,no,done){
+  const isTd=store==='dgrns_tdstat';
+  if(!confirm(noLabel(no)+' — 신규 철피 투입으로 등록할까요?\n\n· 영구장누적·차수가 0으로 초기화되고 새 차수가 시작됩니다.\n· 기존 기록은 지우지 않고, 오늘 날짜 이후부터 새로 누적합니다.')){try{done&&done();}catch(e){}return;}
+  const rec={id:uid(),date:todayStr(),no:String(no),type:'철피신규',daily:0,note:'신규 철피(초기화)',seq:Date.now(),src:'status'};
+  if(isTd){const lastTd=tundishData.filter(r=>String(r.no)===String(no)).sort((a,b)=>b.date.localeCompare(a.date))[0];if(lastTd&&lastTd.kind)rec.kind=lastTd.kind;}
+  try{await putRec(isTd?'tundish':'ladle',rec);(isTd?tundishData:ladleData).push(rec);}catch(e){console.warn('철피신규',e);}
+  lifeStatSet(store,no,'사용중');
+  try{if(isTd)refreshTundish();else refreshLadle();}catch(e){}
+  try{toast(noLabel(no)+' 신규 철피 초기화 완료 — 새 차수 시작');}catch(e){}
+}
 function lstatGet(no){return lifeStatGet('dgrns_ladlestat',no);}
 function lstatSet(no,v){lifeStatSet('dgrns_ladlestat',no,v);}
 function renderLadleSummary(){
