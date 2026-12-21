@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8130">
+<meta name="app-build" content="2026.12.21-8140">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19550,8 +19550,11 @@ async function setInflow(code,ymd,val,noRender){
   let r=invInRec(code,ymd);const q=invR(num(val))||0;   // 2026-11-06: 입고 수량은 입력 즉시 정수로 반올림
   if(!r){r={id:code+'|'+ymd,code,ymd,qty:q};invInData.push(r);}else r.qty=q;
   try{await putRec('invin',r);flashSave();}catch(e){console.error('setInflow',e);try{toast('⚠ 입고량 저장 실패 — 화면을 새로고침(F5)한 뒤 다시 입력하세요 ('+((e&&e.message)||e)+')');}catch(e2){}}
-  if(!noRender)renderInflow();
+  if(!noRender){renderInflow();irRefresh();}
 }
+/* 2026-12-21: 입력 그리드에서 저장하면, 바로 위 [기간별 입고 내역 조회]가 열려 있을 때 같이 다시 그려서
+   하단 수정이 상단 조회·합계에 즉시 반영되도록 함(따로 날짜를 다시 고르지 않아도 됨). */
+function irRefresh(){try{const irb=document.getElementById('ir_box');if(irb&&!irb.classList.contains('hidden'))renderInflowRange();}catch(e){}}
 /* 2026-11-05: '월 누적입고' 칸을 직접 고칠 수 있게 함 — 합계만 알고 있을 때(예: 엑셀 월 입고 합계) 날짜별로 나누지 않고 입력.
    늘릴 때는 선택한 입고일자(같은 달이면) · 없으면 마지막 입고일 · 없으면 말일 기록에 차액을 더하고,
    줄일 때는 늦은 날짜 기록부터 차례로 뺍니다. 날짜별 기록은 [기간별 입고 내역 조회]·월별 원단위 ‘일별✎’에서 확인·수정됩니다. */
@@ -19574,7 +19577,7 @@ async function setInflowMonth(code,ym,val){
     msg='늦은 입고일부터 '+(-delta).toLocaleString()+' 차감';
   }
   try{toast(ym+' 월 입고 합계 '+T.toLocaleString()+' 으로 수정 ('+msg+')');}catch(e){}
-  renderInflow();try{renderInvMonth();}catch(e){}
+  renderInflow();irRefresh();try{renderInvMonth();}catch(e){}
 }
 /* 2026-10-05: 매출합계 포함/미포함 구분 — 엑셀 '입고량' 시트 기준(제강합계 = 동국 매출 + 직매출, 원진·KR·조선내화·오성은 타사내화물로 별도 매출)
    자동 구분은 기본값일 뿐이며 품목별로 구분·포함 여부를 직접 고칠 수 있다(강제수정, 브라우저에 저장). */
@@ -33518,7 +33521,7 @@ function salesDkMove(){
   inflow.classList.add('active');
   try{const di=document.getElementById('ii_date');if(di&&!di.value)di.value=todayStr();
       const g=document.getElementById('ii_grp');if(g&&g.options.length<=1)g.innerHTML='<option value="">전체 설비</option>'+INV_GRP_ORDER.map(x=>`<option>${esc(x)}</option>`).join('');}catch(e){}
-  try{renderInflow();}catch(e){}
+  try{renderInflow();}catch(e){}try{irRefresh();}catch(e){}   // 2026-12-21: 탭 전환·재진입 때 기간조회도 최신으로 다시 그림
 }
 function salesDkReturn(){
   if(!__dkMoved)return;
