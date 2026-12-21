@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8170">
+<meta name="app-build" content="2026.12.21-8180">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19748,12 +19748,12 @@ function renderInflowRange(){
   document.getElementById('ir_count').textContent=rows.length+'건';
   // 업체별 요약 칩 — 업체 필터와 무관하게 이 기간 전체를 보여 주고, 누르면 그 업체만 조회
   const all=inflowRangeRows(true),B={};all.forEach(r=>{const o=B[r.vend]=B[r.vend]||{n:0,a:0,sec:r.sec};o.n++;o.a+=r.amt;});
-  const aOurs=all.filter(r=>r.sec==='main'||r.sec==='direct').reduce((s,r)=>s+r.amt,0),aOut=all.filter(r=>r.sec==='out').reduce((s,r)=>s+r.amt,0),aRh=all.filter(r=>r.sec==='rhf').reduce((s,r)=>s+r.amt,0);
+  const aOurs=all.filter(r=>r.sec==='main'||r.sec==='direct').reduce((s,r)=>s+r.amt,0),aOut=all.filter(r=>r.sec==='out').reduce((s,r)=>s+r.amt,0),aRh=all.filter(r=>r.sec==='rhf').reduce((s,r)=>s+r.amt,0),aMain=all.filter(r=>r.sec==='main').reduce((s,r)=>s+r.amt,0);
   const cur=(document.getElementById('ir_vend')||{}).value||'';
   const chip=(lab,sub,v,hl)=>`<div onclick="irVend('${v}')" style="cursor:pointer;border:2px solid ${cur===v?'#2563eb':'#e2e8f0'};background:${hl?'#eff6ff':'#fff'};border-radius:10px;padding:5px 12px"><div style="font-size:11px;color:#64748b">${lab}</div><div style="font-weight:800;font-size:14px">${sub}</div></div>`;
   const ordr=Object.keys(B).sort((a,b)=>B[b].a-B[a].a);
   const s=document.getElementById('ir_sum');
-  if(s)s.innerHTML=all.length?chip('전체',iN(aOurs+aOut+aRh)+'원','',false)+chip('★ 동국R&S 마감금액 (형강 포함)',iN(aOurs+aRh)+'원','ours',true)+chip('타사 합계',iN(aOut)+'원','out',false)
+  if(s)s.innerHTML=all.length?chip('전체',iN(aOurs+aOut+aRh)+'원','',false)+chip('★ 매출합계 (직매출 제외·형강 포함)',iN(aMain+aRh)+'원','sale',true)+chip('★ 동국R&S 마감금액 (매출합계+직매출)',iN(aOurs+aRh)+'원','ours',true)+chip('타사 합계',iN(aOut)+'원','out',false)
     +ordr.map(k=>chip(k+' · '+B[k].n+'건',iN(B[k].a)+'원',k==='동국R&S'?'cat:일반':k==='직매출'?'cat:직매출':k==='형강가열로'?'rhf':'cat:'+k,false)).join(''):'';
 }
 /* 2026-12-21: 기간별 입고 내역 조회에서 직접 수정·삭제 —
@@ -19811,6 +19811,7 @@ function invVendHit(code,v){
   if(v==='ours')return s==='main'||s==='direct';
   if(v==='out')return s==='out';
   if(v==='rhf')return s==='rhf';
+  if(v==='sale')return s==='main'||s==='rhf';   // 매출합계(직매출 제외·일반+형강가열로)
   if(v.startsWith('cat:')){const c=v.slice(4);return s!=='rhf'&&((c==='일반')?(s==='main'):(inf.cat===c));}
   return true;
 }
