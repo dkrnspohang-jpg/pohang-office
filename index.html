@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8160">
+<meta name="app-build" content="2026.12.21-8170">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -19537,8 +19537,8 @@ function invInEditRender(code,ym){
 async function invInEditQty(code,ym,ymd,val){await setInflow(code,ymd,val);invInEditRender(code,ym);try{renderInvMonth();}catch(e){}}
 async function invInEditDel(code,ym,ymd){
   if(!confirm(ymd+' 입고 기록을 삭제할까요?'))return;
-  const r=invInRec(code,ymd);if(r){await delRec('invin',r.id);invInData=invInData.filter(x=>x!==r);}
-  flashSave();invInEditRender(code,ym);try{renderInvMonth();renderInflow();}catch(e){}
+  await invinPurge(code,ymd);
+  invInEditRender(code,ym);try{renderInvMonth();renderInflow();irRefresh();}catch(e){}
 }
 async function invInEditAdd(code,ym){
   const d=(document.getElementById('iie_d')||{}).value,q=num((document.getElementById('iie_q')||{}).value)||0;
@@ -19760,16 +19760,41 @@ function renderInflowRange(){
    입력 그리드는 품목마스터를 돌며 보여주므로, 같은/비슷한 품명이 두 코드로 나뉘어 있거나
    품목마스터 정리로 코드가 바뀐 기록은 그리드에서 안 보여 고칠 수 없었다.
    조회는 기록(invInData)을 코드+날짜로 직접 지목하므로 여기서 고치면 어떤 경우든 반영된다. */
+/* 2026-12-21: 입고 기록 완전 삭제·정리 — 삭제해도 다시 살아나던 문제 해결.
+   원인: ① 같은 코드·날짜 기록이 로컬에 2건 이상 중복이면 한 건만 지워지고 나머지가 남음,
+         ② 팀 저장소(Firebase)에 다른 id로 같은 기록이 남아 있으면 다시 동기화돼 되살아남.
+   → 코드+날짜의 모든 기록을 로컬·팀 저장소에서 한꺼번에 지우고, 삭제표식을 남겨 재동기화도 막는다. */
+async function invinPurge(code,ymd){
+  const local=invInData.filter(r=>r.code===code&&r.ymd===ymd);
+  for(const r of local){try{await delRec('invin',r.id);}catch(e){console.error('invinPurge local',e);}}
+  invInData=invInData.filter(r=>!(r.code===code&&r.ymd===ymd));
+  try{
+    if(fbOn&&typeof fbReadItems==='function'&&typeof fbWriteItems==='function'){
+      const rr=await fbReadItems('invin');
+      if(rr&&rr.exists){
+        const hit=(rr.items||[]).filter(r=>r&&r.code===code&&r.ymd===ymd);
+        if(hit.length){
+          hit.forEach(r=>{if(r.id!=null)(window.fbTomb['invin']=window.fbTomb['invin']||new Set()).add(r.id);});
+          await fbWriteItems('invin',(rr.items||[]).filter(r=>!(r&&r.code===code&&r.ymd===ymd)));
+        }
+      }
+    }
+  }catch(e){console.error('invinPurge fb',e);}
+  flashSave();
+  return local.length;
+}
 async function inflowRangeQty(code,ymd,val){
-  await setInflow(code,ymd,val,true);   // setInflow 내부에서 코드+날짜 기록을 직접 갱신(0이면 조회에서 사라짐)
+  const dup=invInData.filter(r=>r.code===code&&r.ymd===ymd);   // 중복 기록이면 첫 건만 남기고 정리한 뒤 값 반영
+  if(dup.length>1){for(let i=1;i<dup.length;i++){try{await delRec('invin',dup[i].id);}catch(e){}}invInData=invInData.filter(r=>!(r.code===code&&r.ymd===ymd)||r===dup[0]);}
+  await setInflow(code,ymd,val,true);
   renderInflowRange();try{renderInflow();}catch(e){}try{renderInvMonth();}catch(e){}
 }
 async function inflowRangeDel(code,ymd){
   const it=invItem(code);
-  if(!confirm(ymd+' · '+(it.n||code)+' ('+code+')\n이 날짜·품목 입고 기록을 삭제할까요?'))return;
-  const r=invInRec(code,ymd);
-  if(r){try{await delRec('invin',r.id);}catch(e){console.error('inflowRangeDel',e);try{toast('⚠ 삭제 저장 실패 — F5 후 다시 시도하세요');}catch(e2){}}invInData=invInData.filter(x=>x!==r);}
-  flashSave();try{toast(ymd+' '+(it.n||code)+' 입고 기록을 삭제했습니다');}catch(e){}
+  const matches=invInData.filter(r=>r.code===code&&r.ymd===ymd);
+  if(!confirm(ymd+' · '+(it.n||code)+' ('+code+')\n이 날짜·품목 입고 기록'+(matches.length>1?' '+matches.length+'건':'')+'을 완전히 삭제할까요?\n(팀 저장소에서도 지워 다시 살아나지 않습니다)'))return;
+  const n=await invinPurge(code,ymd);
+  try{toast(ymd+' '+(it.n||code)+' 입고 기록을 삭제했습니다'+(n>1?' ('+n+'건)':''));}catch(e){}
   renderInflowRange();try{renderInflow();}catch(e){}try{renderInvMonth();}catch(e){}
 }
 function downloadInflowRange(){
