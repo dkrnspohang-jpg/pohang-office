@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8070">
+<meta name="app-build" content="2026.12.21-8100">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -48576,12 +48576,11 @@ function nfAutoHtml(q){
   t+=row('전기로 로저전극(회)',D.roj.p,D.roj.f,1,D.ok?D.dA.EAF:null,'전극 교체 후 누적 CH ÷ 최근 6회 평균수명 (금액은 조업 CH 비)');
   t+=row('전기로 발코니(회)',D.bal.p,D.bal.f,1,null,'동일 방식');
   if(D.ok){
-    t+=`<tr style="background:#eef2f6;font-weight:800"><td>동국제강 제강 예상 매출(백만원)</td>${cell(N1(D.pa))}${cell(N1(D.a))}${dc(D.a-D.pa,DD)}${dc(D.a-D.pa,DD)}<td style="font-size:11px;font-weight:400;color:var(--muted)">래들+턴디쉬+전기로 증감 합계</td></tr>`;
+    /* 2026-12-21: '동국제강 제강 예상 매출/중량' 행은 위 요약표와 중복이라 제거 — 단가효과 반영 매출만 남김 */
     try{const pxs=A.RC.C.PLD+A.RC.C.PTD+A.RC.C.PEAF;
       if(NF_PRICE_ON&&Math.abs(pxs)>=0.005){const PR=nfPriceRates(q.y,spMonths(q)[0]),f=g=>PR[g]?nfSg(PR[g].r*100,1)+'%':'-';
         t+=`<tr><td style="padding-left:22px;color:#475569">└ 단가 ${pxs>0?'인상':'인하'} 효과 포함</td><td></td><td></td><td></td>${dc(pxs,DD)}<td style="font-size:11px;color:var(--muted)">최근 ${PR.ms.length}개월(${PR.ms.slice().reverse().join('·')}월) 실적 평균단가 변동률 — 래들 ${f('LD')} · 턴디쉬 ${f('TD')} · 전기로 ${f('EAF')} (금액에 가산)</td></tr>`;
         t+=`<tr style="background:#eef2f6;font-weight:800"><td>단가 효과 반영 제강 예상 매출(백만원)</td>${cell(N1(D.pa))}${cell(N1(D.a+pxs))}${dc(D.a+pxs-D.pa,DD)}${dc(D.a+pxs-D.pa,DD)}<td style="font-size:11px;font-weight:400;color:var(--muted)">판매실적분석 예상 판매실적에 반영되는 금액</td></tr>`;}}catch(e){}
-    t+=`<tr style="background:#eef2f6;font-weight:800"><td>동국제강 제강 예상 중량(톤)</td>${cell(N1(D.pw))}${cell(N1(D.w))}${dc(D.w-D.pw,DD)}<td></td><td></td></tr>`;
   }
   t+='</table>';
   const R=nfRunTable(q);
@@ -49059,11 +49058,18 @@ function nfaHtml(q,mode){
     ? `<tr><th style="min-width:170px">항목</th>${arr.map(o=>`<th class="n">${o.m}월</th>`).join('')}<th class="n">기간 합계</th><th style="min-width:150px">산출·입력 방법(마우스를 올리면 전체 표시)</th></tr>`
     : `<tr><th style="min-width:150px">항목</th><th class="n" style="background:#eef4ff;min-width:84px">계획<br><small style="font-weight:400;color:#64748b">자동</small></th><th class="n" style="background:#fffde7;min-width:92px">예상실적<br><small style="font-weight:400;color:#64748b">🟡 내 입력</small></th><th class="n" style="min-width:64px">증감</th><th style="min-width:130px">산출·입력 방법(참고)</th></tr>`;
   const secRow=s=>`<tr style="background:#e3eaf3"><td colspan="${COLS}" style="font-weight:800">${s}</td></tr>`;
-  const row=(lab,cells,tot,note,b)=>`<tr><td style="${b?'font-weight:700':'padding-left:14px'}">${lab}</td>${cells}${multi?`<td class="n" style="font-weight:700">${tot}</td>`:''}<td class="nfnote" title="${esc(String(note||'').replace(/<[^>]+>/g,''))}">${note||''}</td></tr>`;
+  let _rp=0,_ra=0;   /* 2026-12-21: 분기·반기 기간합계 증감(계획 대비) 표시용 행별 누적 */
+  const row=(lab,cells,tot,note,b)=>{
+    let totCell='';
+    if(multi){const dv=_ra-_rp,hv=(tot!==''&&tot!=null)&&(_rp>0||_ra>0);_rp=0;_ra=0;
+      totCell=`<td class="n" style="font-weight:700">${tot}${hv?`<div style="font-size:10px;font-weight:600;${nfCls(dv)}" title="기간합계 계획 대비 증감">계획대비 ${Math.abs(dv)<0.5?'0':nfSg(dv,0)}</div>`:''}</td>`;}
+    return `<tr><td style="${b?'font-weight:700':'padding-left:14px'}">${lab}</td>${cells}${totCell}<td class="nfnote" title="${esc(String(note||'').replace(/<[^>]+>/g,''))}">${note||''}</td></tr>`;
+  };
   const dvC=(dv,dec)=>dv==null?`<td class="n" style="color:#cbd5e1">-</td>`:`<td class="n" style="${nfCls(dv)};font-weight:600">${Math.abs(dv)<(dec===0?0.5:0.05)?'-':nfSg(dv,dec)}</td>`;
-  const tri=(planSub,inpHtml,pv,ev,dec)=>multi
-    ? `<td class="n">${inpHtml}${sub(planSub)}</td>`
-    : `<td class="n" style="color:#1d4ed8;font-size:11px;background:#f8fbff">${String(planSub).replace(/^계획\s*/,'')}</td><td class="n">${inpHtml}</td>${dvC((pv==null||ev==null)?null:(ev-pv),dec==null?0:dec)}`;
+  const tri=(planSub,inpHtml,pv,ev,dec)=>{
+    if(multi){if(pv!=null)_rp+=(+pv||0);if(ev!=null)_ra+=(+ev||0);return `<td class="n">${inpHtml}${sub(planSub)}</td>`;}
+    return `<td class="n" style="color:#1d4ed8;font-size:11px;background:#f8fbff">${String(planSub).replace(/^계획\s*/,'')}</td><td class="n">${inpHtml}</td>${dvC((pv==null||ev==null)?null:(ev-pv),dec==null?0:dec)}`;
+  };
   const triSpan=inner=>multi?`<td class="n">${inner}</td>`:`<td class="n" colspan="3">${inner}</td>`;
   let t=`<table class="bomtbl nfa-t${multi?' multi':''}" style="min-width:auto${multi?'':';font-size:12px'}">${colHead}`;
   // 생산
@@ -49189,6 +49195,30 @@ function nfCtl(){
   if(t!==NF_ST.t){NF_ST.t=t;NF_ST.n=(t==='m')?Math.min(NF_ST.n,12):(t==='q'?Math.ceil(Math.min(NF_ST.n,12)/3):(NF_ST.n>6?2:1));}else NF_ST.n=+document.getElementById('nf_n').value;
   document.getElementById('nf_n').innerHTML=spPeriodOpts(NF_ST.t,NF_ST.n);nfRender();
 }
+/* 2026-12-21: 차월 판매예상 요약 — 판매실적분석 요약표와 동일한 구성(금액 계획/예상/달성율 · 중량 계획/예상/달성율). bomtbl+계획/예상/달성율 머리글 → xlPaint가 자동 색칠(계획 파랑·예상 주황·달성율 신호등) */
+function nfSumTbl(p){
+  const ms=spMonths(p);
+  const th=s=>`<th>${s}</th>`;
+  const lab=(s,a)=>`<td${a||''} style="font-weight:700;background:#f6f8fa">${s}</td>`;
+  const num=v=>`<td class="n">${spN(v)}</td>`;
+  const rate=(a,pl)=>`<td class="n" style="${pl>0?spCls(a-pl):''}">${spR(a,pl)}</td>`;
+  const agg=k=>{let pa=0,aa=0,pw=0,aw=0;ms.forEach(m=>{const pl=spPlan(p.y,m,k),fc=spFc(p.y,m,k);let fa=fc.a||0,fw=fc.w||0;if(k==='dg'){try{const dx=spDgx(p.y,m);if(dx){fa-=dx.a;fw-=dx.w;}}catch(e){}}pa+=pl.a||0;aa+=fa;pw+=pl.w||0;aw+=fw;});return {pa,aa,pw,aw};};
+  let pp=0,pf=0;ms.forEach(m=>{pp+=spProdPlan(p.y,m)||0;const f=spProdFc(p.y,m);pf+=(f&&f.v)||0;});
+  const blk=(o,withW)=>num(o.pa)+num(o.aa)+rate(o.aa,o.pa)+(withW?(num(o.pw)+num(o.aw)+rate(o.aw,o.pw)):'<td colspan="3"></td>');
+  const dg=agg('dg'),po1=agg('po1'),po2=agg('po2'),rt=agg('rt'),rf=agg('rf');
+  const tot={pa:dg.pa+po1.pa+po2.pa+rt.pa,aa:dg.aa+po1.aa+po2.aa+rt.aa,pw:dg.pw+po1.pw+po2.pw+rt.pw,aw:dg.aw+po1.aw+po2.aw+rt.aw};
+  let t=`<table class="bomtbl" style="min-width:auto">`;
+  t+=`<tr><th rowspan="2" colspan="2">구분</th><th colspan="3">금액</th><th colspan="3">중량</th></tr>`;
+  t+=`<tr>${['계획','예상','달성율','계획','예상','달성율'].map(th).join('')}</tr>`;
+  t+=`<tr>${lab('제강생산량(톤)',' colspan="2"')}${num(pp)}${num(pf)}${rate(pf,pp)}<td colspan="3"></td></tr>`;
+  t+=`<tr>${lab('동국제강')}${lab('제강')}${blk(dg,true)}</tr>`;
+  t+=`<tr>${lab('포스코',' rowspan="2"')}${lab('기존')}${blk(po1,true)}</tr>`;
+  t+=`<tr>${lab('신규')}${blk(po2,true)}</tr>`;
+  t+=`<tr>${lab('시중',' colspan="2"')}${blk(rt,true)}</tr>`;
+  t+=`<tr>${lab('축로',' colspan="2"')}${blk(rf,false)}</tr>`;
+  t+=`<tr style="background:#eef2f6;font-weight:800">${lab('합계(축로제외)',' colspan="2"')}${blk(tot,true)}</tr>`;
+  return t+'</table>';
+}
 function nfTbl(p,x,only){
   const nvF=v=>nfaRound()?spN(v):spN1(v),nr1=v=>nfaRound()?Math.round(v):Math.round(v*10)/10,ms=spMonths(p),bg='background:#dbe4f0;font-weight:bold;text-align:center;';
   const th=(s,a)=>x?`<th${a||''} style="${bg}">${s}</th>`:`<th${a||''}>${s}</th>`;
@@ -49285,7 +49315,7 @@ function nfRender(){
     }else{
       box.innerHTML=_tabBar
         +`<div class="nf-card"><div style="font-size:12.5px;line-height:1.6">${P.concl.replace(/^<div[^>]*>/,'').replace(/<\/div>$/,'')}</div></div>`
-        +`<div class="nf-card"><div class="subhead">● 차월 판매예상 요약 <span class="hint">금액·중량 계획 대비 예상 · 단위 백만원·톤</span></div><div class="tablewrap">${nfTbl(p,false,'sum')}</div></div>`
+        +`<div class="nf-card"><div class="subhead">● 차월 판매예상 요약 <span class="hint">금액·중량 계획 대비 예상·달성율 · 단위 백만원·톤 (판매실적분석 요약표와 동일 구성)</span></div><div class="tablewrap">${nfSumTbl(p)}</div></div>`
         +`<div class="nf-card">${nfAutoHtml(p)}</div>`
         +det('detail','📋 월별 입력 · 설비별 · 업체별 · 전월 점검',`<div class="tablewrap">${nfTbl(p,false,'det')}</div>${note}${P.chk}<div class="nf-card" style="margin-top:8px">${P.sum}</div>`+nfVendHtml(p))
         +det('price','💲 단가 변동 효과 분석 · 품목마스터 연결',P.price)
