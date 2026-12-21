@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8180">
+<meta name="app-build" content="2026.12.22-8190">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4126,10 +4126,11 @@ service cloud.firestore {
     </div>
     <div id="pi_form"></div>
     <div class="cards" id="pi_cards"></div>
-    <div class="subhead">월별 요약 <span class="hint">구분(동국제강·포스코·시중)별 입고 중량·금액 — 전체 조회</span></div>
-    <div class="tablewrap"><table class="bomtbl" style="min-width:0"><thead><tr><th>월</th><th class="n">동국제강 중량(kg)</th><th class="n">동국제강 금액(원)</th><th class="n">포스코 중량(kg)</th><th class="n">포스코 금액(원)</th><th class="n">시중 중량(kg)</th><th class="n">시중 금액(원)</th><th class="n">합계 금액(원)</th></tr></thead><tbody id="pi_sum"></tbody></table></div>
-    <div class="subhead">입고 내역 <span class="hint">입력 즉시 저장 · 수정/삭제 가능</span></div>
-    <div class="tablewrap"><table class="bomtbl"><thead><tr><th>입고일</th><th>구분</th><th>분류</th><th>Q코드</th><th>설비</th><th>품명</th><th>업체/납품처</th><th class="n">수량</th><th>단위</th><th class="n">단가(원)</th><th class="n">금액(원)</th><th>비고</th><th style="width:96px">관리</th></tr></thead><tbody id="pi_body"></tbody></table></div>
+    <div class="subhead">월별 요약 <span class="hint">동국제강·포스코·시중 합산 · 중량/금액 × 계획/실적 · 증감(실적−계획)</span></div>
+    <div class="tablewrap"><table class="bomtbl" style="min-width:0"><thead>
+      <tr><th rowspan="2">월</th><th colspan="3" class="n" style="background:#e0f2fe">중량(kg)</th><th colspan="3" class="n" style="background:#fef3c7">금액(원)</th></tr>
+      <tr><th class="n">계획</th><th class="n">실적</th><th class="n">증감</th><th class="n">계획</th><th class="n">실적</th><th class="n">증감</th></tr>
+    </thead><tbody id="pi_sum"></tbody></table></div>
     </div>
     <!-- 2026-12-11: 동국제강 입고량(판매현황 통합) — 내화물 입고량 패널(#isp-inflow)을 연동(이동/복귀) -->
     <div id="pi_dkPanel" class="hidden"></div>
@@ -28175,10 +28176,9 @@ function pipRender(){const p=pipEnsure();if(!p)return;if(!piPer.from)pipPreset('
 function pipXls(){const p=document.getElementById('pi_perPanel');if(!p)return;const t=[...p.querySelectorAll('table')].map(x=>{const c=x.cloneNode(true);c.querySelectorAll('br').forEach(b=>b.replaceWith(' '));return c.outerHTML;}).join('<br>');
   try{downloadXls('포스코시중입고_'+piPer.from+'_'+piPer.to,t);}catch(e){alert('엑셀 저장 오류: '+e.message);}}
 /* 탭 연결 */
-try{const _ptr=piTabsRender;piTabsRender=function(){const r=_ptr.apply(this,arguments);try{const box=document.getElementById('piVendTabs');if(box&&!box.querySelector('[data-per]')){const b=document.createElement('button');b.className='subtab'+(piSt.tab==='__per'?' active':'');b.dataset.per='1';b.textContent='📅 기간별 조회';b.onclick=()=>piTab('__per');box.appendChild(b);}}catch(e){}return r;};}catch(e){}
-try{const _rpi=renderPoscoIn;renderPoscoIn=function(){const per=piSt.tab==='__per';const pp=pipEnsure();
-  if(per){try{poscoImportBuiltinQ();}catch(e){}piTabsRender();['pi_sheetPanel','pi_sumPanel'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('hidden');});if(pp)pp.classList.remove('hidden');pipRender();return;}
-  if(pp)pp.classList.add('hidden');return _rpi.apply(this,arguments);};}catch(e){}
+/* 2026-12-22: 상단 '기간별 조회' 탭 제거 — 동국제강 탭의 기간조회 박스로 통합(중복). 저장된 __per 상태면 동국제강으로 복귀 */
+try{const _ptr=piTabsRender;piTabsRender=function(){try{if(window.piSt&&piSt.tab==='__per')piSt.tab='동국제강';}catch(e){}return _ptr.apply(this,arguments);};}catch(e){}
+try{const _rpi=renderPoscoIn;renderPoscoIn=function(){try{if(piSt.tab==='__per')piSt.tab='동국제강';}catch(e){}const pp=document.getElementById('pi_perPanel');if(pp)pp.classList.add('hidden');return _rpi.apply(this,arguments);};}catch(e){}
 try{const _psr=piSheetRender;piSheetRender=function(){if(piSt.tab==='__per')return;return _psr.apply(this,arguments);};}catch(e){}
 /* ============ 2026-11-26 결재선 「기장」 단계 신설 — 계장(lv4)과 기장(lv5)을 다른 단계로 ============
    결재 단계: 주임 → 계장 → 기장 → 기성 → 사업소장 (+ 관리직 확인) — 사람별로 켜고 끄고 결재자 지정
@@ -33465,12 +33465,21 @@ function renderPoscoInSum(){
   const dkByMonth=Array.from({length:12},(_,i)=>{const d=piDkMonth(yr+'-'+String(i+1).padStart(2,'0'));dkY.kg+=d.kg;dkY.amt+=d.amt;return d;});
   document.getElementById('pi_cards').innerHTML=card('동국제강 입고금액',(dkY.amt/1e6).toFixed(1),'백만원')+card('포스코 입고금액',(P.amt/1e6).toFixed(1),'백만원')+card('시중 입고금액',(S.amt/1e6).toFixed(1),'백만원')+card('합계 입고금액',((dkY.amt+P.amt+S.amt)/1e6).toFixed(1),'백만원');
   const base=piData.filter(r=>String(r.date).slice(0,4)===yr&&(!((document.getElementById('pi_div')||{}).value)||r.div===document.getElementById('pi_div').value));
+  // 2026-12-22: 동국제강+포스코+시중 합산 · 중량/금액 × 계획(사업계획)/실적 + 증감(실적−계획)
+  const yN=+yr;
+  const planOf=(m)=>{let a=0,w=0;try{['dg','po1','po2','rt'].forEach(k=>{const pp=spPlan(yN,m,k);a+=(+pp.a||0);w+=(+pp.w||0);});}catch(e){}return {a:a*1e6,w:w*1000};};   // 백만원·톤 → 원·kg
+  const dvC=(act,pl)=>{if(!pl&&!act)return '-';const d=act-pl,c=d>=0?'#15803d':'#c81e1e';return `<span style="color:${c};font-weight:700">${d>=0?'+':'−'}${Math.round(Math.abs(d)).toLocaleString()}</span>`;};
+  let tP={aw:0,aa:0,pw:0,pa:0};
   document.getElementById('pi_sum').innerHTML=Array.from({length:12},(_,i)=>{const mm=String(i+1).padStart(2,'0'),a=base.filter(r=>String(r.date).slice(5,7)===mm);
-    const p=sum(a,'포스코'),s2=sum(a,'시중'),dk=dkByMonth[i];const tot=p.amt+s2.amt+dk.amt;return `<tr><td><b>${i+1}월</b></td><td class="n">${dk.kg?dk.kg.toLocaleString():'-'}</td><td class="n">${dk.amt?wON(dk.amt):'-'}</td><td class="n">${p.kg?Math.round(p.kg).toLocaleString():'-'}</td><td class="n">${p.amt?wON(p.amt):'-'}</td><td class="n">${s2.kg?Math.round(s2.kg).toLocaleString():'-'}</td><td class="n">${s2.amt?wON(s2.amt):'-'}</td><td class="n"><b>${tot?wON(tot):'-'}</b></td></tr>`;}).join('')
-    +`<tr style="background:#f1f5f9;font-weight:800"><td>${yr}년 합계</td><td class="n">${dkY.kg.toLocaleString()}</td><td class="n">${wON(dkY.amt)}</td><td class="n">${Math.round(sum(base,'포스코').kg).toLocaleString()}</td><td class="n">${wON(sum(base,'포스코').amt)}</td><td class="n">${Math.round(sum(base,'시중').kg).toLocaleString()}</td><td class="n">${wON(sum(base,'시중').amt)}</td><td class="n">${wON(dkY.amt+sum(base,'포스코').amt+sum(base,'시중').amt)}</td></tr>`;
-  document.getElementById('pi_body').innerHTML=rows.map(r=>`<tr><td style="white-space:nowrap">${esc(r.date)}</td><td><span class="tag" style="font-size:10.5px;background:${r.div==='포스코'?'#dbeafe':'#fef3c7'};color:${r.div==='포스코'?'#1d4ed8':'#92400e'}">${esc(r.div)}</span></td><td style="font-size:11.5px">${r.div==='포스코'?(piGrp(r)==='기존'?'기존':'신규'):'-'}</td><td style="font-size:11px;font-family:monospace">${esc(r.code||'')}</td><td>${esc(r.cat||'')}</td><td>${esc(r.name)}</td><td>${esc(r.vendor||'')}</td><td class="n">${(+r.qty||0).toLocaleString()}</td><td>${r.unit==='ea'?'개':'kg'}</td><td class="n">${r.price?wON(r.price):'-'}</td><td class="n"><b>${wON(piAmount(r))}</b></td><td style="font-size:11.5px">${esc(r.note||'')}</td>
-    <td style="white-space:nowrap"><button class="btn sm" onclick="piOpen('${r.id}')">수정</button> <button class="btn sm danger del-rec" onclick="piDel('${r.id}')">삭제</button></td></tr>`).join('')
-    ||'<tr><td colspan="13"><div class="empty">입고 기록이 없습니다. [＋ 입고 추가]로 포스코·시중 입고 실적을 입력하세요.</div></td></tr>';
+    const p=sum(a,'포스코'),s2=sum(a,'시중'),dk=dkByMonth[i];
+    const actW=dk.kg+p.kg+s2.kg, actA=dk.amt+p.amt+s2.amt;
+    const pl=planOf(i+1), plW=pl.w, plA=pl.a;
+    tP.aw+=actW;tP.aa+=actA;tP.pw+=plW;tP.pa+=plA;
+    return `<tr><td><b>${i+1}월</b></td>`+
+      `<td class="n">${plW?Math.round(plW).toLocaleString():'-'}</td><td class="n">${actW?Math.round(actW).toLocaleString():'-'}</td><td class="n">${dvC(actW,plW)}</td>`+
+      `<td class="n">${plA?wON(plA):'-'}</td><td class="n"><b>${actA?wON(actA):'-'}</b></td><td class="n">${dvC(actA,plA)}</td></tr>`;}).join('')
+    +`<tr style="background:#f1f5f9;font-weight:800"><td>${yr}년 합계</td><td class="n">${Math.round(tP.pw).toLocaleString()}</td><td class="n">${Math.round(tP.aw).toLocaleString()}</td><td class="n">${dvC(tP.aw,tP.pw)}</td><td class="n">${wON(tP.pa)}</td><td class="n">${wON(tP.aa)}</td><td class="n">${dvC(tP.aa,tP.pa)}</td></tr>`;
+  const pb=document.getElementById('pi_body');if(pb)pb.innerHTML='';   // 2026-12-22: 하단 상세 입고 내역 목록 제거(상단 월별 요약만 유지)
 }
 
 /* ===== 2026-10-12: 포스코/시중 입고 일별 시트 (제강 [내화물 입고량]과 같은 방식) =====
@@ -33840,12 +33849,12 @@ function dtkBizHtml(){
   }else{
     const p=dtkP(),cm=spCmGet(p),np=spNext(p),iss=spIssues(p);
     const nl=t=>esc(String(t||'')).replace(/\n/g,'<br>')||'<span style="color:#94a3b8">-</span>';
-    const col=(b,title)=>`<td style="vertical-align:top;width:33%;border:1px solid #94a3b8;padding:5px 7px;font-size:10.5px"><div style="font-weight:800;color:#1d4ed8;margin-bottom:3px">${title}</div><b>● 제강 생산량</b><br>${nl(cm[b].prod)}<br><b>● 증가요인</b><br>${nl(cm[b].inc)}<br><b>● 감소요인</b><br>${nl(cm[b].dec)}</td>`;
+    const col=(b,title)=>`<td style="vertical-align:top;width:33%;border:1px solid #94a3b8;padding:5px 9px;font-size:10.5px;text-align:left!important;line-height:1.5"><div style="font-weight:800;color:#1d4ed8;margin-bottom:3px;text-align:center">${title}</div><b>● 제강 생산량</b><br>${nl(cm[b].prod)}<br><b>● 증가요인</b><br>${nl(cm[b].inc)}<br><b>● 감소요인</b><br>${nl(cm[b].dec)}</td>`;
     h=`<div style="font-size:11px;color:#64748b;text-align:right">단위: 금액 백만원 · 중량 톤</div>`+spSumTbl(p,false)
      +`<div style="font-weight:800;margin:10px 0 3px">● COMMENT</div><table style="width:100%;table-layout:fixed"><tr>${col('cur',spLabel(p,true)+' 실적')}${col('fc',spLabel(np,true)+' 예상 실적')}${col('cum',p.y+'년 누적 실적')}</tr></table>`
      +`<div style="font-weight:800;margin:10px 0 3px">● 주요 ISSUE 사항</div><table style="width:100%"><tr><th style="width:70px">구분</th><th style="width:170px">항목</th><th>ISSUE 내용</th></tr>${iss.map(o=>`<tr><td style="text-align:center">${esc(o.g||'')}</td><td>${esc(o.t||'')}</td><td>${nl(o.x)}</td></tr>`).join('')||'<tr><td colspan="3" style="color:#94a3b8;text-align:center">등록된 ISSUE 없음</td></tr>'}</table>`;
   }
-  return `<div class="bps" style="width:1000px;background:#fff;padding:8px;color:#111827"><div style="font-size:20px;font-weight:900;border-bottom:3px solid #c8102e;padding-bottom:5px;margin-bottom:8px">동국알앤에스 포항사업소 · ${esc(dtkLabel(DTK.y,DTK.t,DTK.n,true))} 영업 매출 계획·실적 보고</div>${h}</div>`;
+  return `<div class="bps" style="width:100%;max-width:1400px;margin:0 auto;background:#fff;padding:10px 14px;color:#111827"><div style="font-size:20px;font-weight:900;border-bottom:3px solid #c8102e;padding-bottom:5px;margin-bottom:8px">동국알앤에스 포항사업소 · ${esc(dtkLabel(DTK.y,DTK.t,DTK.n,true))} 영업 매출 계획·실적 보고</div>${h}</div>`;
 }
 function dtkBizRender(){
   const box=document.getElementById('dtkBizPrev');if(!box)return;
