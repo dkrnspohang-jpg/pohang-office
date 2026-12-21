@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.21-8040">
+<meta name="app-build" content="2026.12.21-8050">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1740,8 +1740,8 @@ table thead th:not([style*="text-align:left"]):not([style*="text-align: left"]),
   table.wpxt td.ref .iinp{width:104px}
   .wpx.noref .refc{display:none}
   /* 2026-11-03: 월 칸은 높이를 고정(4줄까지)하고 넘치는 내용은 칸 위에 마우스를 올리면 전체가 보입니다 */
-  table.wpxt td.m .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;word-break:break-word}
-  table.wpxt td.m{height:66px;vertical-align:top}
+  table.wpxt td.m .tx{word-break:break-word;white-space:normal}
+  table.wpxt td.m{min-height:52px;vertical-align:top}
   table.wpxt td.m.hasend{padding-bottom:17px}
   table.wpxt td.m .endb{position:absolute;right:3px;bottom:2px}
   table.wpxt td.m.clip::after{content:'⋯';position:absolute;left:4px;bottom:0;color:#64748b;font-weight:800;line-height:12px}
@@ -35348,6 +35348,8 @@ function wpBoardItems(){
   let cfg=null; try{cfg=JSON.parse(localStorage.getItem('dgrns_tb_cfg')||'null');}catch(e){}
   const lane={}; if(cfg&&cfg.lanes)cfg.lanes.forEach(l=>{lane[l.k]=l.n;});
   const SM={doing:'진행중',done:'완료',todo:'예정',hold:'보류',wait:'예정'};
+  /* 2026-12-21: "진행 → 완료" 같은 상태전환 로그는 업무 내용이 아니므로 히스토리에서 제외 (실제 작업 기록만 보이게) */
+  const isStat=x=>/^[\s\-⇄↔·>→]*((진행중?|예정|보류|중단|완료)\s*[→>\-]+\s*)+(진행중?|예정|보류|중단|완료)[\s.]*$/.test(String(x||''));
   const out=[];
   Object.keys(localStorage).forEach(k=>{
     if(k.indexOf('dgrns_tb_c_')!==0)return;
@@ -35358,9 +35360,9 @@ function wpBoardItems(){
     const st0=(c.s||'').slice(0,7), due=(c.due||'').slice(0,7);
     const yr=+((''+(st0||due||todayStr())).slice(0,4))||2026;
     let st=c.hold?'보류':(SM[c.st]||'진행중');
-    let det=lg.filter(l=>l.s===0&&l.x).map(l=>{const ym=(''+(l.d||'')).slice(0,7);return '['+(ym||(yr+'-01'))+'] - '+(''+l.x).replace(/\n/g,' ').slice(0,200);}).join('\n');
+    let det=lg.filter(l=>l.s===0&&l.x&&!isStat(l.x)).map(l=>{const ym=(''+(l.d||'')).slice(0,7);return '['+(ym||(yr+'-01'))+'] - '+(''+l.x).replace(/\n/g,' ').slice(0,200);}).join('\n');
     if(!det){ /* 완료 등 사용자 로그가 없을 때: 시스템/자동 로그를 제외한 마지막 기록이나 메모로 대체 — 타임라인 '완료 내용 없음' 보완 */
-      const alt=lg.filter(l=>l.x&&!/업무 접수|업무진행현황에서|외근보고서에서|외근보고 자동|자동 등록|가져옴|진행 단계/.test(l.x)).slice(-1)[0];
+      const alt=lg.filter(l=>l.x&&!isStat(l.x)&&!/업무 접수|업무진행현황에서|외근보고서에서|외근보고 자동|자동 등록|가져옴|진행 단계/.test(l.x)).slice(-1)[0];
       if(alt){const ym=(''+(alt.d||'')).slice(0,7);det='['+(ym||(yr+'-01'))+'] - '+(''+alt.x).replace(/\n/g,' ').slice(0,200);}
       else if(c.co){det='['+((st0||due)||(yr+'-01'))+'] - '+(''+c.co).replace(/\n/g,' ').slice(0,200);}
     }
@@ -35830,7 +35832,7 @@ function wpRenderXl(){
   const years=[...new Set(L.map(x=>+x.year))].sort((a,b)=>b-a);
   let h='<div class="wpx-lg"><b>보는 법</b><span>이슈 제목·거래처·구분은 글자를 눌러 바로 수정 · 월 칸을 누르면 진행내용 입력(Ctrl+Enter 저장) · 내용이 있는 첫 달~마지막 달은 상태 색으로 자동 채움 · 마지막 달에 완료/보류/중단 표시</span><span style="display:inline-flex;gap:4px;align-items:center">막대 색 = 상태</span>'
     +`<span class="wpx-hot">기준월 <select class="selbox" onchange="wpSetBase(this.value)" title="이 달(실적)과 다음 달(차월)을 빨간색으로 표시합니다"><option value="auto"${wpBaseSel()==='auto'?' selected':''}>자동(${wpBaseYM().m}월)</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${wpBaseSel()===String(i+1)?' selected':''}>${i+1}월</option>`).join('')}</select> = 실적(빨강) · 차월(빨강)</span>`
-    +Object.keys(WP_ST).map(s=>`<span style="display:inline-flex;gap:3px;align-items:center"><i style="background:${WP_ST[s].c}"></i>${s}</span>`).join('')+`<span style="flex:1"></span></div>`;
+    +Object.keys(WP_ST).map(s=>`<span style="display:inline-flex;gap:3px;align-items:center"><i style="background:${WP_ST[s].c}"></i>${s}</span>`).join('')+`<span style="flex:1"></span><button class="btn sm primary" onclick="wpExportXlsx()" title="이 진행현황을 A3 가로 엑셀(.xlsx)로 내려받습니다 (연도별 시트 · 완료 포함)">📥 엑셀(.xlsx) 내려받기</button></div>`;
   years.forEach(y=>{
     const rows=L.filter(x=>+x.year===y).sort(WP_BYCU),yy=String(y).slice(2);  /* 업무목록과 동일 순서 (2026-12-08) */
     const office=(rows[0]&&rows[0].office)||'포항사업소';
