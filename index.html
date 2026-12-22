@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8240">
+<meta name="app-build" content="2026.12.22-8250">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1865,7 +1865,6 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <div class="side-group">
     <div class="gh">📌 요약 (매일 보는 곳)</div>
     <div class="side-item" data-view="dtkrpt" onclick="nav('salessum')"><span class="ic">📈</span>매출 요약</div>
-    <div class="side-item" data-view="workprog" onclick="nav('workprog')"><span class="ic">🗂️</span>업무진행 요약</div>
   </div>
   <div class="side-group">
     <div class="gh">팀 업무 공유</div>
@@ -10868,29 +10867,35 @@ async function removeSchedule(id){if(!canDelete()){alert('삭제는 관리자만
 function renderHomeCards(){
   const box=document.getElementById('homeCards');if(!box)return;
   box.className='';
-  const _ow=(typeof dlOwner==='function'&&dlOwner());const groups=(typeof TOPNAV!=='undefined'?TOPNAV:[]).filter(g=>g&&g.lb!=='홈'&&!g.right&&Array.isArray(g.it)&&g.it.length&&(_ow||(g.lb!=='인천사업소'&&g.lb!=='관리자')));
-  const out=[];
-  const _PAL=['#dc2626','#2563eb','#16a34a','#f97316','#7c3aed','#0891b2','#db2777','#eab308','#0d9488','#9333ea','#64748b'];let _ci=0;
+  const _ow=(typeof dlOwner==='function'&&dlOwner());
   const _navOk=v=>!/^act:/.test(v)&&!(v==='board'&&document.body.classList.contains('board-off'))&&(typeof viewAllowed!=='function'||viewAllowed(v));
-  groups.forEach(g=>{
-    const target=g.it.find(_navOk)||g.it.find(v=>!/^act:/.test(v)&&!(v==='board'&&document.body.classList.contains('board-off')));
-    if(!target)return;
-    const _c=_PAL[_ci++%_PAL.length];
-    out.push(`<button class="home-launch" onclick="nav('${target}')" title="${esc(g.lb)}" style="border-color:${_c}66;border-left:5px solid ${_c};background:${_c}12"><span class="hl-ic" style="color:${_c}">${esc(g.ic||'•')}</span><span class="hl-lb" style="color:${_c}">${esc(g.lb)}</span></button>`);
-  });
-  // 2026-12-22: 홈 요약 KPI 4칸 (실제 데이터 · 안전 계산, 실패 시 '-')
+  // 홈 요약 카드 4칸 (실제 데이터 · 안전 계산, 실패 시 '-')
   const _ym=todayStr().slice(0,7),_y=+_ym.slice(0,4),_m=+_ym.slice(5,7);
   let _sa='-',_sr='-';try{const _dk=spDkAuto(_y,_m),_pl=spPlan(_y,_m,'dg');_sa=Math.round(_dk.a).toLocaleString()+'백만';if(_pl&&_pl.a)_sr='계획 대비 '+Math.round(_dk.a/_pl.a*100)+'%';}catch(e){}
   let _ap='-';try{_ap=[...leaveData,...otData].filter(d=>canApprove(d)).length;}catch(e){}
   let _sc='-';try{const _t=todayStr();_sc=scheduleData.filter(s=>{const a=s.date||s.start||'';const b=s.end||a;return a&&a<=_t&&_t<=b;}).length;}catch(e){}
-  let _id='-';try{_id=new Set(invInData.filter(r=>(r.ymd||'').slice(0,7)===_ym&&(+r.qty||0)>0).map(r=>r.ymd)).size;}catch(e){}
-  const _kpi=(k,v,s,c)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:5px;background:${c}"></div><div style="font-size:12px;color:var(--muted);font-weight:700">${k}</div><div style="font-size:24px;font-weight:900;margin-top:3px;line-height:1.1">${v}</div><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px">${s}</div></div>`;
-  const _khtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:2px 0 15px">`
-    +_kpi('이번 달 입고매출 (동국제강)',_sa,_sr,'#2563eb')
-    +_kpi('내 결재 대기',_ap+'건',(+_ap>0?'승인/반려 필요':'없음'),'#dc2626')
-    +_kpi('오늘 일정',_sc+'건',esc(todayStr()),'#0369a1')
-    +_kpi('이번 달 입고 입력',_id+'일',esc(_ym),'#16a34a')+`</div>`;
-  box.innerHTML=_khtml+`<div style="font-size:13.5px;font-weight:700;color:#334155;margin:2px 2px 9px">⚡ 바로가기 — 필요한 업무를 눌러 바로 이동</div><div class="home-launch-grid">${out.join('')}</div>`;
+  let _idd='-';try{_idd=new Set(invInData.filter(r=>(r.ymd||'').slice(0,7)===_ym&&(+r.qty||0)>0).map(r=>r.ymd)).size;}catch(e){}
+  const _kc=(k,v,s,c)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:5px;background:${c}"></div><div style="font-size:12px;color:var(--muted);font-weight:700">${k}</div><div style="font-size:24px;font-weight:900;margin-top:3px;line-height:1.1">${v}</div><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px">${s}</div></div>`;
+  const _khtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:2px 0 16px">`
+    +_kc('이번 달 입고매출 (동국제강)',_sa,_sr,'#2563eb')
+    +_kc('내 결재 대기',_ap+'건',(+_ap>0?'승인/반려 필요':'없음'),'#dc2626')
+    +_kc('오늘 일정',_sc+'건',esc(todayStr()),'#0369a1')
+    +_kc('이번 달 입고 입력',_idd+'일',esc(_ym),'#16a34a')+`</div>`;
+  // 3묶음 바로가기 패널 (영업·매출 / 설비·수명 / 운영·행정) · 업무는 '업무 진행' 하나로 통일
+  const _V=(typeof VIEWS!=='undefined')?VIEWS:{};
+  const _OV={workprog:'업무 진행',attend:'근태',approve:'결재함',emp:'직원·권한',poscoin:'거래처 판매현황',salesperf:'판매실적분석',pidbbid:'포스코 입찰',quote:'견적서',dtkrpt:'월말 보고',ladle:'래들·턴디쉬 수명',bom:'축조물량 기준',stockall:'상품 재고',inv:'원단위 입고',nextfc:'차월 예상실적',bizplan:'사업계획',eaf:'전기로 수명',mperf:'월별 실적관리',perf:'설비 현황',safetygear:'안전',icattend:'인천 근태·결재'};
+  const _lab=id=>_OV[id]||(_V[id]?_V[id][0]:id);
+  const _BK=[
+    {ic:'📈',lb:'영업·매출',c:'#1d4ed8',it:['poscoin','salesperf','nextfc','inv','bizplan','dtkrpt','pidbbid','quote']},
+    {ic:'🔥',lb:'설비·수명',c:'#c2410c',it:['ladle','eaf','mperf','bom','stockall','perf']},
+    {ic:'🗂',lb:'운영·행정',c:'#0f766e',it:['workprog','attend','approve','safetygear','emp'].concat(_ow?['icattend']:[])}
+  ];
+  const _panels=_BK.map(bk=>{
+    const tiles=bk.it.filter(_navOk).map(id=>`<button onclick="nav('${id}')" style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700;color:#1e293b;background:#fafbfc;cursor:pointer;text-align:left;width:100%">${esc(_lab(id))}<span style="color:#cbd5e1">›</span></button>`).join('');
+    if(!tiles)return '';
+    return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden"><div style="padding:10px 15px;font-weight:900;font-size:14px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:11px 12px;display:flex;flex-direction:column;gap:7px">${tiles}</div></div>`;
+  }).join('');
+  box.innerHTML=_khtml+`<div style="font-size:13.5px;font-weight:800;color:#334155;margin:2px 2px 10px">바로가기</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${_panels}</div>`;
 }
 function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=>s.who).filter(Boolean)])];
   document.getElementById('schWho').innerHTML=who.map(w=>`<option value="${esc(w)}">`).join('');}
