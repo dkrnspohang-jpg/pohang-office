@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8210">
+<meta name="app-build" content="2026.12.22-8230">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1861,6 +1861,11 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <div class="side-group">
     <div class="gh">포항사업소</div>
     <div class="side-item active" data-view="home" onclick="nav('home')"><span class="ic">🗓️</span>일정 · 스케줄</div>
+  </div>
+  <div class="side-group">
+    <div class="gh">📌 요약 (매일 보는 곳)</div>
+    <div class="side-item" data-view="dtkrpt" onclick="nav('salessum')"><span class="ic">📈</span>매출 요약</div>
+    <div class="side-item" data-view="workprog" onclick="nav('workprog')"><span class="ic">🗂️</span>업무진행 요약</div>
   </div>
   <div class="side-group">
     <div class="gh">팀 업무 공유</div>
@@ -10873,7 +10878,19 @@ function renderHomeCards(){
     const _c=_PAL[_ci++%_PAL.length];
     out.push(`<button class="home-launch" onclick="nav('${target}')" title="${esc(g.lb)}" style="border-color:${_c}66;border-left:5px solid ${_c};background:${_c}12"><span class="hl-ic" style="color:${_c}">${esc(g.ic||'•')}</span><span class="hl-lb" style="color:${_c}">${esc(g.lb)}</span></button>`);
   });
-  box.innerHTML=`<div style="font-size:13.5px;font-weight:700;color:#334155;margin:2px 2px 9px">⚡ 바로가기 — 필요한 업무를 눌러 바로 이동</div><div class="home-launch-grid">${out.join('')}</div>`;
+  // 2026-12-22: 홈 요약 KPI 4칸 (실제 데이터 · 안전 계산, 실패 시 '-')
+  const _ym=todayStr().slice(0,7),_y=+_ym.slice(0,4),_m=+_ym.slice(5,7);
+  let _sa='-',_sr='-';try{const _dk=spDkAuto(_y,_m),_pl=spPlan(_y,_m,'dg');_sa=Math.round(_dk.a).toLocaleString()+'백만';if(_pl&&_pl.a)_sr='계획 대비 '+Math.round(_dk.a/_pl.a*100)+'%';}catch(e){}
+  let _ap='-';try{_ap=[...leaveData,...otData].filter(d=>canApprove(d)).length;}catch(e){}
+  let _sc='-';try{const _t=todayStr();_sc=scheduleData.filter(s=>{const a=s.date||s.start||'';const b=s.end||a;return a&&a<=_t&&_t<=b;}).length;}catch(e){}
+  let _id='-';try{_id=new Set(invInData.filter(r=>(r.ymd||'').slice(0,7)===_ym&&(+r.qty||0)>0).map(r=>r.ymd)).size;}catch(e){}
+  const _kpi=(k,v,s,c)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:5px;background:${c}"></div><div style="font-size:12px;color:var(--muted);font-weight:700">${k}</div><div style="font-size:24px;font-weight:900;margin-top:3px;line-height:1.1">${v}</div><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px">${s}</div></div>`;
+  const _khtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:2px 0 15px">`
+    +_kpi('이번 달 입고매출 (동국제강)',_sa,_sr,'#2563eb')
+    +_kpi('내 결재 대기',_ap+'건',(+_ap>0?'승인/반려 필요':'없음'),'#dc2626')
+    +_kpi('오늘 일정',_sc+'건',esc(todayStr()),'#0369a1')
+    +_kpi('이번 달 입고 입력',_id+'일',esc(_ym),'#16a34a')+`</div>`;
+  box.innerHTML=_khtml+`<div style="font-size:13.5px;font-weight:700;color:#334155;margin:2px 2px 9px">⚡ 바로가기 — 필요한 업무를 눌러 바로 이동</div><div class="home-launch-grid">${out.join('')}</div>`;
 }
 function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=>s.who).filter(Boolean)])];
   document.getElementById('schWho').innerHTML=who.map(w=>`<option value="${esc(w)}">`).join('');}
@@ -12267,6 +12284,7 @@ function nav(v){
   if(v==='__landing'){if(typeof vwAllOn==='function'&&vwAllOn()){vwLanding();return;}v=(typeof defaultView==='function'&&defaultView()!=='__landing')?defaultView():'home';}
   {const L=document.getElementById('vwLanding');if(L)L.hidden=true;}
   if(v==='report'){nav('dtkrpt');try{dtkTab('pu');}catch(e){}return;}   // 2026-10-09: 보고서 자동생성 → 영업판매 > 월말 보고자료 ① 탭
+  if(v==='salessum'){nav('dtkrpt');try{dtkTab('biz');}catch(e){}return;}   // 2026-12-22: 매출 요약 → 월말 보고 ③ 영업 매출 계획·실적(깔끔판)
   if(v==='eafrpt'){nav('eaf');try{eafTab('teardown');etdMode('view');}catch(e){}return;}   // 2026-10-18: 전기로 보수 점검 → 전기로 > 보수 점검 보고서로 통합
   /* 2026-10-20 (rpt101): 포스코는 Q코드 기준 한 곳(정보목록)으로 통합 — 옛 ① 범용B 입찰·품목 종합정보·입찰 준비 / ② 신규 입찰 정보 / ③ 자료 메뉴는 사이드바에서 뺐다(자료는 그대로 보관, 이 화면들이 읽어 옴) */
   {const LEG={salesfw:'fieldwork',posco:'pidbbid',poscoinfo:'poscoidb',poscoprep:'pidbbid',poscononsup:'poscoidb',poscodoc:'poscoidb',poscoset:'poscoidb'};if(LEG[v])v=LEG[v];}
