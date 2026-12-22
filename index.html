@@ -1767,6 +1767,8 @@ table thead th:not([style*="text-align:left"]):not([style*="text-align: left"]),
   td textarea{text-align:left!important}
   /* 긴 텍스트(진행내용·이슈제목 등)는 좌측 — 가운데 강제에서 예외 */
   .wpxt td.ttl,.wpxt td.ttl *,.wpxt td.m,.wpxt td.m .t,.wpxt td.m .tx,.wpxt td.m textarea{text-align:left!important}
+  /* 2026-12-22: 안내·설명 문구 전 화면 숨김 — 화면 간결화(글자 줄이기). 소제목 옆 설명(.hint)·화면 부제(#viewSub)·안내 블록(.ui-note). 로직 무영향 · 되돌리려면 이 규칙 삭제 */
+  .hint,#viewSub,.ui-note{display:none!important}
 </style>
 </head>
 <body>
@@ -2816,9 +2818,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <button class="btn sm" onclick="dlResetMonth()">↺ 이 달 엑셀 원본으로 되돌리기</button>
       <button class="btn sm primary" style="display:none" onclick="dlSave(true)">💾 저장</button>
     </div>
-    <div class="dl-help"><b>참고용 기록표</b>입니다 — 엑셀 해체일지와 같은 양식으로 매일 기록하면 래들·턴디쉬 수명관리에 자동 반영됩니다(래들 10/4·턴디쉬 9/29 이후 입력분부터 · 기존 수명관리 기록·모식도는 바꾸지 않음 · 위 '수명관리 자동 연동'으로 끌 수 있음).
-      칸에는 <b>누적</b> 또는 <b>누적/구간</b>(예: 96/39)을 적고, 보수·교체일에는 <b>신축 · 해체 · 콘보수 · SL보수</b>를 그대로 적습니다. 래들 칸에 <b>+7</b>을 입력하면 위 칸 누적에 7을 더해 줍니다. Enter/↑↓로 아래·위 칸 이동, 입력은 즉시 저장됩니다. <b>칸을 끌거나 Shift+클릭·Shift+방향키</b>로 범위를 잡으면 <b>Delete</b>로 한 번에 지우고, <b>📋 일괄 입력</b>으로 같은 값(대보수 등)을 한 번에 채우거나 <b>🔗 셀 병합</b>·<b>✂ 셀 분할</b>로 가로·세로 범위를 한 칸으로 합치거나 되돌리며, Ctrl+C/V로 복사·붙여넣기(엑셀 표도 칸칸이)할 수 있습니다. <span id="dlSelInfo" style="color:#1d4ed8;font-weight:700"></span>
-      <span class="dl-lg dl-new">신축</span><span class="dl-lg dl-end">해체</span><span class="dl-lg dl-cone">콘보수</span><span class="dl-lg dl-sl">SL보수</span><span class="dl-lg dl-seg">누적/구간</span></div>
+    <div class="dl-help"><span class="dl-lg dl-new">신축</span><span class="dl-lg dl-end">해체</span><span class="dl-lg dl-cone">콘보수</span><span class="dl-lg dl-sl">SL보수</span><span class="dl-lg dl-seg">누적/구간</span> <span id="dlSelInfo" style="color:#1d4ed8;font-weight:700"></span></div>
     <div class="dl-wrap"><table class="dl-tbl" id="dlTbl"></table></div>
     <h3 style="margin:18px 0 6px;font-size:14px">📊 이 달 마감 요약 <span style="font-weight:400;color:var(--muted);font-size:12px">(위 기록표에서 자동 집계 · 전월/전년 동월 비교 · 수명관리 교차점검)</span>
       <button class="btn sm" style="margin-left:8px" onclick="dlCloseCopy()">📋 요약 복사</button></h3>
