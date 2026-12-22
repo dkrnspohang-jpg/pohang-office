@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8410">
+<meta name="app-build" content="2026.12.22-8420">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10972,25 +10972,38 @@ function renderHomeCards(){
   const lbox=document.getElementById('homeLaunch');
   if(lbox)lbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${_panels}</div>`;
 }
-/* 2026-12-22: 매출 현황 카드 — 월별/분기/년간 사업계획 대비 실적 */
+/* 2026-12-22: 매출 현황 카드 — 거래처별 사업계획 대비 실적(금액 백만) · 월별/분기/년간 · 합계(축로제외) */
+const SALES_LBL={dg:'동국제강',po1:'포스코 기존',po2:'포스코 신규',rt:'시중',rf:'축로'};
 function salesAgg(period){
   const t=todayStr(),y=+t.slice(0,4),m=+t.slice(5,7);
   let months=[];
   if(period==='quarter'){const q=Math.floor((m-1)/3);months=[q*3+1,q*3+2,q*3+3];}
   else if(period==='year'){for(let i=1;i<=12;i++)months.push(i);}
   else{months=[m];}
-  let pa=0,aa=0,pw=0,aw=0;
-  months.forEach(mm=>{try{const a=spDkAuto(y,mm);if(a){aa+=a.a||0;aw+=a.w||0;}}catch(e){}try{const p=spPlan(y,mm,'dg');if(p){pa+=p.a||0;pw+=p.w||0;}}catch(e){}});
-  return {pa,aa,pw,aw};
+  const CATS=(typeof SP_CATS!=='undefined'?SP_CATS:[]);
+  const rows=CATS.map(c=>({k:c.k,l:SALES_LBL[c.k]||c.l,pa:0,a:0}));
+  months.forEach(mm=>{rows.forEach(c=>{try{let f=spFc(y,mm,c.k)||{};
+    if(c.k==='dg'){const x=(typeof spDgx==='function')&&spDgx(y,mm);if(x)f=Object.assign({},f,{a:(+f.a||0)-(+x.a||0)});}
+    c.pa+=Math.round(+f.pa||0);c.a+=Math.round(+f.a||0);}catch(e){}});});
+  let tp=0,ta=0;rows.forEach(c=>{if(c.k!=='rf'){tp+=c.pa;ta+=c.a;}});
+  return {rows,tp,ta};
 }
 function salesTblHtml(period){
   const g=salesAgg(period);
   const f=n=>Math.round(n).toLocaleString();
-  const pc=(x,y)=>y>0?Math.round(x/y*100)+'%':'-';
-  const th='padding:7px 8px;font-size:13px;color:#475569;font-weight:800;background:#eef2f7;border:1px solid #e2e8f0;text-align:center';
-  const td='padding:8px;font-size:14px;font-weight:700;border:1px solid #e2e8f0;text-align:center';
-  const tl='padding:8px 10px;font-size:13.5px;font-weight:800;border:1px solid #e2e8f0;text-align:left;background:#fafbfc';
-  return `<table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:28%"><col style="width:24%"><col style="width:24%"><col style="width:24%"></colgroup><tr><th style="${th}">구분</th><th style="${th}">계획</th><th style="${th}">실적</th><th style="${th}">달성</th></tr><tr><td style="${tl}">금액(백만)</td><td style="${td}">${f(g.pa)}</td><td style="${td};color:#1d4ed8">${f(g.aa)}</td><td style="${td};font-weight:900">${pc(g.aa,g.pa)}</td></tr><tr><td style="${tl}">중량(톤)</td><td style="${td}">${f(g.pw)}</td><td style="${td};color:#1d4ed8">${f(g.aw)}</td><td style="${td};font-weight:900">${pc(g.aw,g.pw)}</td></tr></table>`;
+  const th='padding:8px 6px;font-size:13px;color:#475569;font-weight:800;background:#eef2f7;border:1px solid #e2e8f0;text-align:center';
+  const tl='padding:8px 10px;font-size:14px;font-weight:700;border:1px solid #e2e8f0;text-align:left';
+  const cell=(v,bg)=>`padding:8px 6px;font-size:14px;font-weight:700;border:1px solid #e2e8f0;text-align:center;background:${bg}`;
+  const pctCell=(pct)=>{let bg='#f1f5f9',c='#94a3b8';if(pct!=null){if(pct>=100){bg='#dcfce7';c='#15803d';}else if(pct>=90){bg='#fef9c3';c='#a16207';}else{bg='#fee2e2';c='#dc2626';}}
+    return `padding:8px 6px;font-size:14px;font-weight:900;border:1px solid #e2e8f0;text-align:center;background:${bg};color:${c}`;};
+  const rowHtml=(lb,pa,a,strong)=>{
+    const pct=pa>0?Math.round(a/pa*100):(a>0?null:null);
+    const lblBg=strong?'background:#e0ecff;font-weight:900':'background:#fafbfc';
+    return `<tr><td style="${tl};${lblBg}">${lb}</td><td style="${cell(f(pa),strong?'#dbeafe':'#eff4fb')}">${f(pa)}</td><td style="${cell(f(a),strong?'#d1fae5':'#eefbf0')};color:#1d4ed8">${f(a)}</td><td style="${pa>0?pctCell(pct):pctCell(null)}">${pa>0?pct+'%':'-'}</td></tr>`;
+  };
+  let body=g.rows.map(c=>rowHtml(c.l,c.pa,c.a,false)).join('');
+  body+=rowHtml('합계(축로제외)',g.tp,g.ta,true);
+  return `<table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup><tr><th style="${th};text-align:left">거래처</th><th style="${th}">계획</th><th style="${th}">실적</th><th style="${th}">달성율</th></tr>${body}</table><div style="margin-top:8px;font-size:11.5px;color:#94a3b8;font-weight:600">단위 백만원 · 달성율 <span style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:4px;font-weight:800">100%↑</span> <span style="background:#fef9c3;color:#a16207;padding:1px 6px;border-radius:4px;font-weight:800">90~99%</span> <span style="background:#fee2e2;color:#dc2626;padding:1px 6px;border-radius:4px;font-weight:800">90%↓</span></div>`;
 }
 function renderSalesTbl(period){
   window._salesPeriod=period;
