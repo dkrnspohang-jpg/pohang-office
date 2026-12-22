@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8502">
+<meta name="app-build" content="2026.12.22-8510">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,16 +57,13 @@
   body.fsv #stickyHead,body.fsv .sidebar,body.fsv #sidenav,body.fsv #topnav,body.fsv #subnav,body.fsv .pc-menu-dim{display:none!important}
   body.fsv .main{margin-left:0!important;padding-left:0!important;width:100%!important}
   body.fsv .content,body.fsv .content.wide{max-width:none!important;padding:10px 16px 50px}
-  /* 2026-12-22: 전체화면 홈 — 스크롤 없이 한 화면에 전부 맞춤(타일이 높이에 맞춰 자동 축소) */
+  /* 2026-12-22: 전체화면 홈 — 정사각형 타일 자연 크기, 넘치면 스크롤 */
   body.fsv .main{overflow-y:hidden}
   body.fsv .content{height:calc(100vh - 46px);padding:8px 16px 10px;overflow-y:auto}
-  body.fsv #v-home:not(.hidden){height:100%;display:flex;flex-direction:column;min-height:0}
-  body.fsv #v-home>#homeHub{flex:1;min-height:0;display:flex;flex-direction:column}
-  body.fsv #homeHub .sum-band-label,body.fsv #homeHub .launch-label{flex:0 0 auto;margin-bottom:6px}
-  body.fsv #homeHub .home-hero{flex:0 0 auto;min-height:0;margin-bottom:8px}
-  body.fsv #homeHub #homeLaunch{flex:1 1 0;min-height:0}
-  body.fsv #homeHub #homeLaunch>div{height:100%;grid-auto-rows:1fr}
-  body.fsv #homeHub .dash-card,body.fsv #homeHub .sum-cards>*{min-height:0}
+  body.fsv #v-home:not(.hidden){min-height:100%;display:flex;flex-direction:column}
+  body.fsv #v-home>#homeHub{display:flex;flex-direction:column}
+  body.fsv #homeHub .sum-band-label,body.fsv #homeHub .launch-label{margin-bottom:6px}
+  body.fsv #homeHub .home-hero{margin-bottom:10px}
   body.mv #fsBtn{display:none}
   .topbar{position:relative;background:#fff;border-bottom:1px solid var(--line);
     padding:13px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -10914,8 +10911,8 @@ function renderHomeCards(){
   const _ym=todayStr().slice(0,7),_y=+_ym.slice(0,4),_m=+_ym.slice(5,7);
   // === 홈 대시보드 칸: 업무·현장 바로가기 + 포항사업소 일정표 ===
   // 아이콘 타일 공통 렌더러 (카드를 꽉 채우는 그리드용)
-  const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;height:100%;min-height:44px">${it.ic?`<span style="font-size:30px;line-height:1">${it.ic}</span>`:''}<span style="font-size:19px;font-weight:800;color:#1e293b;line-height:1.2">${esc(it.lb)}</span></button>`;
-  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:9px;flex:1;grid-auto-rows:1fr">${html}</div>`;
+  const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1;min-height:0">${it.ic?`<span style="font-size:30px;line-height:1">${it.ic}</span>`:''}<span style="font-size:16px;font-weight:800;color:#1e293b;line-height:1.2">${esc(it.lb)}</span></button>`;
+  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;align-content:center">${html}</div>`;
   const _dmItems=[
     {ic:'📅',lb:'일정표',act:'homeToggleCal()',c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
@@ -10930,9 +10927,9 @@ function renderHomeCards(){
   }).filter(Boolean).join(''));
   // === 요약 2장: 매출 현황 / 업무진행 요약 ===
   const _row=t=>`<div style="font-size:15px;color:#475569;font-weight:600;padding:5px 0;display:flex;gap:8px"><span style="color:#8b5cf6;font-weight:900">·</span><span>${t}</span></div>`;
-  const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
+  const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
   // 매출 현황 카드 (월별/분기/년간 조회 토글 + 사업계획 대비 실적 표)
-  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:24px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:14px 18px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:11px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
+  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:9px 16px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:11px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
   const sbox=document.getElementById('homeSummaryCards');
   if(sbox){sbox.innerHTML=[
     _salesCard,
@@ -10979,7 +10976,7 @@ function renderHomeCards(){
   const _panels=_BK.map(bk=>{
     const tiles=bk.it.map(it=>_tile(it,bk.c)).filter(Boolean).join('');
     if(!tiles)return '';
-    return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><div style="padding:12px 16px;font-weight:900;font-size:24px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:11px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;flex:1;grid-auto-rows:1fr">${tiles}</div></div>`;
+    return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><div style="padding:9px 15px;font-weight:900;font-size:19px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:11px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start">${tiles}</div></div>`;
   }).join('');
   const lbox=document.getElementById('homeLaunch');
   if(lbox)lbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">${_panels}</div>`;
@@ -10994,9 +10991,10 @@ function salesAgg(period){
   else{months=[m];}
   const CATS=(typeof SP_CATS!=='undefined'?SP_CATS:[]);
   const rows=CATS.map(c=>({k:c.k,l:SALES_LBL[c.k]||c.l,pa:0,a:0}));
-  months.forEach(mm=>{rows.forEach(c=>{try{let f=spFc(y,mm,c.k)||{};
-    if(c.k==='dg'){const x=(typeof spDgx==='function')&&spDgx(y,mm);if(x)f=Object.assign({},f,{a:(+f.a||0)-(+x.a||0)});}
-    c.pa+=Math.round(+f.pa||0);c.a+=Math.round(+f.a||0);}catch(e){}});});
+  months.forEach(mm=>{rows.forEach(c=>{try{
+    const pl=(typeof spPlan==='function')?spPlan(y,mm,c.k):{a:0};       // 계획 = 사업계획
+    const ac=(typeof spAct==='function')?spAct(y,mm,c.k):{a:0};          // 실적 = 전산·입고 집계(매일 입력 반영)
+    c.pa+=Math.round(+(pl&&pl.a)||0);c.a+=Math.round(+(ac&&ac.a)||0);}catch(e){}});});
   let tp=0,ta=0;rows.forEach(c=>{if(c.k!=='rf'){tp+=c.pa;ta+=c.a;}});
   return {rows,tp,ta};
 }
@@ -11008,26 +11006,26 @@ function salesTblHtml(period){
     let bg='#fee2e2',c='#dc2626';if(pct>=100){bg='#dcfce7';c='#15803d';}else if(pct>=90){bg='#fef9c3';c='#a16207';}
     return `<span style="display:inline-block;min-width:52px;padding:4px 0;border-radius:20px;font-weight:800;font-size:13.5px;background:${bg};color:${c}">${pct}%</span>`;
   };
-  const hd='padding:6px 8px;text-align:right;font-size:12.5px;color:#94a3b8;font-weight:700;border:none;background:#fff';
+  const hd='padding:4px 8px;text-align:right;font-size:12.5px;color:#94a3b8;font-weight:700;border:none;background:#fff';
   const row=(lb,pa,a,strong)=>{
     const pct=pa>0?Math.round(a/pa*100):null;
     const tr=strong?'border-top:2px solid #cbd5e1;background:#f8fafc':'border-bottom:1px solid #f1f5f9;background:#fff';
     const nm=strong?'font-weight:900':'font-weight:800';
-    return `<tr style="${tr}"><td style="padding:5px 8px 5px 10px;${nm};font-size:14px;color:#1e293b;text-align:left;border:none;white-space:normal">${lb}</td><td style="padding:5px 8px;text-align:right;font-size:14px;color:#64748b;font-weight:600;border:none">${f(pa)}</td><td style="padding:5px 8px;text-align:right;font-size:15px;color:#1d4ed8;font-weight:900;border:none">${f(a)}</td><td style="padding:5px 10px 5px 8px;text-align:center;border:none">${badge(pct,pa)}</td></tr>`;
+    return `<tr style="${tr}"><td style="padding:3px 8px 3px 10px;${nm};font-size:14px;color:#1e293b;text-align:left;border:none;white-space:normal">${lb}</td><td style="padding:3px 8px;text-align:right;font-size:14px;color:#64748b;font-weight:600;border:none">${f(pa)}</td><td style="padding:3px 8px;text-align:right;font-size:15px;color:#1d4ed8;font-weight:900;border:none">${f(a)}</td><td style="padding:3px 10px 3px 8px;text-align:center;border:none">${badge(pct,pa)}</td></tr>`;
   };
   // 상단: 단위 + 3 요약 스탯 카드 (매출 계획 / 실적 / 진도율)
   const prog=g.tp>0?Math.round(g.ta/g.tp*100):0;
-  const topUnit=`<div style="font-size:11.5px;color:#94a3b8;font-weight:700;text-align:right;margin-bottom:6px">단위 : 백만원</div>`;
-  const stat=(ic,icbg,lb,val,col,cbg,cbd)=>`<div style="flex:1;min-width:0;background:${cbg};border:1px solid ${cbd};border-radius:11px;padding:8px 12px;display:flex;align-items:center;gap:11px"><div style="width:32px;height:32px;flex:0 0 auto;border-radius:8px;background:${icbg};display:flex;align-items:center;justify-content:center;font-size:16px">${ic}</div><div style="min-width:0"><div style="font-size:11.5px;color:#64748b;font-weight:600">${lb}</div><div style="font-size:20px;font-weight:900;color:${col};line-height:1.15">${val}</div></div></div>`;
-  const u='<small style="font-size:12px;font-weight:700"> 백만</small>';
-  const stats=`<div style="display:flex;gap:10px;margin-bottom:10px">`
+  const topUnit=`<div style="font-size:11.5px;color:#94a3b8;font-weight:700;text-align:right;margin-bottom:2px">단위 : 백만원</div>`;
+  const stat=(ic,icbg,lb,val,col,cbg,cbd)=>`<div style="flex:1;min-width:0;background:${cbg};border:1px solid ${cbd};border-radius:11px;padding:5px 11px;display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;flex:0 0 auto;border-radius:8px;background:${icbg};display:flex;align-items:center;justify-content:center;font-size:15px">${ic}</div><div style="min-width:0"><div style="font-size:11px;color:#64748b;font-weight:600">${lb}</div><div style="font-size:17px;font-weight:900;color:${col};line-height:1.15">${val}</div></div></div>`;
+  const u='<small style="font-size:11.5px;font-weight:700"> 백만</small>';
+  const stats=`<div style="display:flex;gap:9px;margin-bottom:7px">`
     +stat('🎯','#e2e8f0','매출 계획',f(g.tp)+u,'#0f172a','#f8fafc','#e2e8f0')
     +stat('📊','#dbeafe','매출 실적',f(g.ta)+u,'#1d4ed8','#eff6ff','#dbeafe')
     +stat('📈','#dcfce7','진도율',prog+'%','#15803d','#f0fdf4','#dcfce7')
     +`</div>`;
   let body=g.rows.map(c=>row(c.l,c.pa,c.a,false)).join('');
   body+=row('합계(축로제외)',g.tp,g.ta,true);
-  return topUnit+stats+`<div style="font-size:14px;font-weight:800;color:#334155;margin:2px 2px 7px">거래처별 매출 현황</div><table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:22%"><col style="width:26%"></colgroup><thead><tr style="border-bottom:2px solid #e2e8f0"><th style="${hd};text-align:left">거래처</th><th style="${hd}">계획</th><th style="${hd}">실적</th><th style="${hd};text-align:center">달성율</th></tr></thead><tbody>${body}</tbody></table><div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:600;text-align:right">달성율 <span style="background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-weight:800">100%↑</span> <span style="background:#fef9c3;color:#a16207;padding:2px 7px;border-radius:5px;font-weight:800">90%대</span> <span style="background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:5px;font-weight:800">90%↓</span></div>`;
+  return topUnit+stats+`<div style="font-size:13px;font-weight:800;color:#334155;margin:1px 2px 4px">거래처별 매출 현황</div><table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:22%"><col style="width:26%"></colgroup><thead><tr style="border-bottom:2px solid #e2e8f0"><th style="${hd};text-align:left">거래처</th><th style="${hd}">계획</th><th style="${hd}">실적</th><th style="${hd};text-align:center">달성율</th></tr></thead><tbody>${body}</tbody></table><div style="margin-top:5px;font-size:11.5px;color:#94a3b8;font-weight:600;text-align:right">달성율 <span style="background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-weight:800">100%↑</span> <span style="background:#fef9c3;color:#a16207;padding:2px 7px;border-radius:5px;font-weight:800">90%대</span> <span style="background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:5px;font-weight:800">90%↓</span></div>`;
 }
 function renderSalesTbl(period){
   window._salesPeriod=period;
