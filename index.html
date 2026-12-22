@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8190">
+<meta name="app-build" content="2026.12.22-8200">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33849,12 +33849,12 @@ function dtkBizHtml(){
   }else{
     const p=dtkP(),cm=spCmGet(p),np=spNext(p),iss=spIssues(p);
     const nl=t=>esc(String(t||'')).replace(/\n/g,'<br>')||'<span style="color:#94a3b8">-</span>';
-    const col=(b,title)=>`<td style="vertical-align:top;width:33%;border:1px solid #94a3b8;padding:5px 9px;font-size:10.5px;text-align:left!important;line-height:1.5"><div style="font-weight:800;color:#1d4ed8;margin-bottom:3px;text-align:center">${title}</div><b>● 제강 생산량</b><br>${nl(cm[b].prod)}<br><b>● 증가요인</b><br>${nl(cm[b].inc)}<br><b>● 감소요인</b><br>${nl(cm[b].dec)}</td>`;
+    const col=(b,title)=>`<td style="vertical-align:top;width:33%;border:1px solid #94a3b8;padding:7px 11px;font-size:12px;text-align:left!important;line-height:1.55"><div style="font-weight:800;color:#1d4ed8;margin-bottom:4px;text-align:center;font-size:13px">${title}</div><b>● 제강 생산량</b><br>${nl(cm[b].prod)}<br><b>● 증가요인</b><br>${nl(cm[b].inc)}<br><b>● 감소요인</b><br>${nl(cm[b].dec)}</td>`;
     h=`<div style="font-size:11px;color:#64748b;text-align:right">단위: 금액 백만원 · 중량 톤</div>`+spSumTbl(p,false)
      +`<div style="font-weight:800;margin:10px 0 3px">● COMMENT</div><table style="width:100%;table-layout:fixed"><tr>${col('cur',spLabel(p,true)+' 실적')}${col('fc',spLabel(np,true)+' 예상 실적')}${col('cum',p.y+'년 누적 실적')}</tr></table>`
      +`<div style="font-weight:800;margin:10px 0 3px">● 주요 ISSUE 사항</div><table style="width:100%"><tr><th style="width:70px">구분</th><th style="width:170px">항목</th><th>ISSUE 내용</th></tr>${iss.map(o=>`<tr><td style="text-align:center">${esc(o.g||'')}</td><td>${esc(o.t||'')}</td><td>${nl(o.x)}</td></tr>`).join('')||'<tr><td colspan="3" style="color:#94a3b8;text-align:center">등록된 ISSUE 없음</td></tr>'}</table>`;
   }
-  return `<div class="bps" style="width:100%;max-width:1400px;margin:0 auto;background:#fff;padding:10px 14px;color:#111827"><div style="font-size:20px;font-weight:900;border-bottom:3px solid #c8102e;padding-bottom:5px;margin-bottom:8px">동국알앤에스 포항사업소 · ${esc(dtkLabel(DTK.y,DTK.t,DTK.n,true))} 영업 매출 계획·실적 보고</div>${h}</div>`;
+  return `<div class="bps" style="width:100%;margin:0;background:#fff;padding:10px 16px;color:#111827"><div style="font-size:22px;font-weight:900;border-bottom:3px solid #c8102e;padding-bottom:6px;margin-bottom:10px">동국알앤에스 포항사업소 · ${esc(dtkLabel(DTK.y,DTK.t,DTK.n,true))} 영업 매출 계획·실적 보고</div>${h}</div>`;
 }
 function dtkBizRender(){
   const box=document.getElementById('dtkBizPrev');if(!box)return;
