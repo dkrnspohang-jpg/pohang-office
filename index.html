@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8260">
+<meta name="app-build" content="2026.12.22-8270">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -917,6 +917,16 @@
   .apprBan.mvb{padding:12px 13px;margin:0 0 10px;gap:10px}.apprBan.mvb .abn{font-size:30px}.apprBan.mvb .abg{width:100%;padding:11px}
   @keyframes apprPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.45)}50%{box-shadow:0 0 0 9px rgba(225,29,72,0)}}
   @media (prefers-reduced-motion:reduce){.apprBan{animation:none}}
+  /* 홈 1층 요약 밴드 */
+  .sum-band-label{font-size:14px;font-weight:800;color:#334155;margin:4px 2px 12px}
+  .sum-band-label span{font-weight:600;color:var(--muted);font-size:12.5px}
+  .home-hero{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(290px,1fr);gap:16px;align-items:start;margin-bottom:22px}
+  .dash-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .dash-card-head{background:linear-gradient(120deg,#1e293b,#334155);color:#fff;padding:13px 18px;font-size:16px;font-weight:900}
+  .dash-card-body{padding:16px}
+  .sum-cards{display:flex;flex-direction:column;gap:14px}
+  .launch-label{font-size:14px;font-weight:800;color:#334155;margin:2px 2px 10px}
+  @media(max-width:1100px){.home-hero{grid-template-columns:1fr}}
   /* 일정 달력 */
   .cal-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
   .cal-main{flex:1;min-width:520px}
@@ -2008,19 +2018,24 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <section id="v-home" class="hidden">
     <div id="homeApprBanner"></div>
     <div id="homeAfBanner"></div>
-    <div class="cards" id="homeCards"></div>
-    <div class="cal-wrap">
-      <div class="cal-main">
-        <div class="cal-head">
-          <button class="btn sm" onclick="calMove(-1)">◀</button>
-          <h3 id="calTitle"></h3>
-          <button class="btn sm" onclick="calMove(1)">▶</button>
-          <button class="btn sm" onclick="calToday()">오늘</button>
-          <span class="today" id="calToday"></span>
+    <div class="sum-band-label">📌 매일 보는 요약 <span>· 하루는 여기서 시작</span></div>
+    <div class="home-hero">
+     <div class="dash-card">
+      <div class="dash-card-head">🏠 홈 대시보드</div>
+      <div class="dash-card-body">
+       <div id="homeKpi"></div>
+       <div class="cal-wrap">
+        <div class="cal-main">
+          <div class="cal-head">
+            <button class="btn sm" onclick="calMove(-1)">◀</button>
+            <h3 id="calTitle"></h3>
+            <button class="btn sm" onclick="calMove(1)">▶</button>
+            <button class="btn sm" onclick="calToday()">오늘</button>
+            <span class="today" id="calToday"></span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
         </div>
-        <div class="cal-grid" id="calGrid"></div>
-      </div>
-      <div class="cal-side">
+        <div class="cal-side">
         <div class="formbar" style="margin-bottom:12px">
           <h3 id="schFormTitle">＋ 일정 등록</h3>
           <div style="display:flex;flex-direction:column;gap:8px">
@@ -2039,8 +2054,14 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         </div>
         <div class="sd-day" id="schDayTitle">일정</div>
         <div id="schDayList"></div>
+       </div>
+       </div>
       </div>
+     </div>
+     <div class="sum-cards" id="homeSummaryCards"></div>
     </div>
+    <div class="launch-label">⚡ 바로가기</div>
+    <div id="homeLaunch"></div>
   </section>
 
   <!-- ===== 래들 ===== -->
@@ -10865,23 +10886,31 @@ function editSchedule(id){const r=scheduleData.find(x=>x.id===id);if(!r)return;s
 async function removeSchedule(id){if(!canDelete()){alert('삭제는 관리자만 가능합니다.');return;}if(!confirm('이 일정을 삭제할까요?'))return;
   await delRec('schedule',id);scheduleData=scheduleData.filter(x=>x.id!==id);flashSave();toast('삭제되었습니다');renderHome();}
 function renderHomeCards(){
-  const box=document.getElementById('homeCards');if(!box)return;
-  box.className='';
   const _ow=(typeof dlOwner==='function'&&dlOwner());
   const _navOk=v=>!/^act:/.test(v)&&!(v==='board'&&document.body.classList.contains('board-off'))&&(typeof viewAllowed!=='function'||viewAllowed(v));
-  // 홈 요약 카드 4칸 (실제 데이터 · 안전 계산, 실패 시 '-')
   const _ym=todayStr().slice(0,7),_y=+_ym.slice(0,4),_m=+_ym.slice(5,7);
+  // === 홈 대시보드 칸: 오늘 KPI 4 ===
   let _sa='-',_sr='-';try{const _dk=spDkAuto(_y,_m),_pl=spPlan(_y,_m,'dg');_sa=Math.round(_dk.a).toLocaleString()+'백만';if(_pl&&_pl.a)_sr='계획 대비 '+Math.round(_dk.a/_pl.a*100)+'%';}catch(e){}
   let _ap='-';try{_ap=[...leaveData,...otData].filter(d=>canApprove(d)).length;}catch(e){}
   let _sc='-';try{const _t=todayStr();_sc=scheduleData.filter(s=>{const a=s.date||s.start||'';const b=s.end||a;return a&&a<=_t&&_t<=b;}).length;}catch(e){}
   let _idd='-';try{_idd=new Set(invInData.filter(r=>(r.ymd||'').slice(0,7)===_ym&&(+r.qty||0)>0).map(r=>r.ymd)).size;}catch(e){}
-  const _kc=(k,v,s,c)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:5px;background:${c}"></div><div style="font-size:12px;color:var(--muted);font-weight:700">${k}</div><div style="font-size:24px;font-weight:900;margin-top:3px;line-height:1.1">${v}</div><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:3px">${s}</div></div>`;
-  const _khtml=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:2px 0 16px">`
-    +_kc('이번 달 입고매출 (동국제강)',_sa,_sr,'#2563eb')
+  const _kc=(k,v,s,c)=>`<div style="background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:11px 14px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:5px;background:${c}"></div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${k}</div><div style="font-size:21px;font-weight:900;margin-top:2px;line-height:1.1">${v}</div><div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:2px">${s}</div></div>`;
+  const kbox=document.getElementById('homeKpi');
+  if(kbox)kbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">`
+    +_kc('이번 달 입고매출',_sa,_sr,'#2563eb')
     +_kc('내 결재 대기',_ap+'건',(+_ap>0?'승인/반려 필요':'없음'),'#dc2626')
     +_kc('오늘 일정',_sc+'건',esc(todayStr()),'#0369a1')
     +_kc('이번 달 입고 입력',_idd+'일',esc(_ym),'#16a34a')+`</div>`;
-  // 3묶음 바로가기 패널 (영업·매출 / 설비·수명 / 운영·행정) · 업무는 '업무 진행' 하나로 통일
+  // === 요약 2장: 매출 요약 / 업무진행 요약 ===
+  let _msStat='';try{const _dk=spDkAuto(_y,_m);_msStat='당월 입고매출 '+Math.round(_dk.a).toLocaleString()+'백만 · '+Math.round(_dk.w).toLocaleString()+'톤';}catch(e){}
+  const _row=t=>`<div style="font-size:12.5px;color:#475569;font-weight:600;padding:3px 0;display:flex;gap:7px"><span style="color:#94a3b8">·</span><span>${t}</span></div>`;
+  const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px">${rows.map(_row).join('')}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
+  const sbox=document.getElementById('homeSummaryCards');
+  if(sbox)sbox.innerHTML=[
+    _hub('📈','매출 요약',['당월·누적·차월·직매출','구분별 계획·실적·달성 + 월별 추이','거래처별 실적 + 핵심 코멘트'],'월말 보고도 여기서 인쇄',_msStat,'#1d4ed8','#3b82f6','salessum','dtkrpt'),
+    _hub('🗂','업무진행 요약',['진행·완료·후속·외근 현황','거래처별 업무 현황 + 월별 완료 추이','이달 완료 히스토리 (본사 보고용)'],'','','#6d28d9','#8b5cf6','workprog','workprog')
+  ].filter(Boolean).join('');
+  // === 바로가기 3묶음 (영업·매출 / 설비·수명 / 운영·행정) ===
   const _V=(typeof VIEWS!=='undefined')?VIEWS:{};
   const _OV={workprog:'업무 진행',attend:'근태',approve:'결재함',emp:'직원·권한',poscoin:'거래처 판매현황',salesperf:'판매실적분석',pidbbid:'포스코 입찰',quote:'견적서',dtkrpt:'월말 보고',ladle:'래들·턴디쉬 수명',bom:'축조물량 기준',stockall:'상품 재고',inv:'원단위 입고',nextfc:'차월 예상실적',bizplan:'사업계획',eaf:'전기로 수명',mperf:'월별 실적관리',perf:'설비 현황',safetygear:'안전',icattend:'인천 근태·결재'};
   const _lab=id=>_OV[id]||(_V[id]?_V[id][0]:id);
@@ -10895,15 +10924,8 @@ function renderHomeCards(){
     if(!tiles)return '';
     return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden"><div style="padding:10px 15px;font-weight:900;font-size:14px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:11px 12px;display:flex;flex-direction:column;gap:7px">${tiles}</div></div>`;
   }).join('');
-  // 📌 매일 보는 요약 — 큰 진입 카드 (매출 요약 / 업무진행 요약)
-  const _hub=(ic,lb,desc,stat,c1,c2,view,perm)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.07);width:100%"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:17px;font-weight:900;display:flex;align-items:center;gap:9px">${ic} ${lb}</span><span style="font-size:19px;opacity:.9">→</span></div><div style="background:#fff;padding:13px 18px"><div style="font-size:12.5px;color:#475569;font-weight:600;line-height:1.55">${desc}</div>${stat?`<div style="margin-top:8px;font-size:13px;font-weight:800;color:${c1}">${stat}</div>`:''}</div></button>`;
-  let _msStat='';try{const _dk=spDkAuto(_y,_m);_msStat='당월 입고매출 '+Math.round(_dk.a).toLocaleString()+'백만 · '+Math.round(_dk.w).toLocaleString()+'톤';}catch(e){}
-  const _hubCards=[
-    _hub('📈','매출 요약','당월·누적·차월 매출 · 계획 대비 달성 · 거래처별 실적 · 핵심 코멘트',_msStat,'#1d4ed8','#3b82f6','salessum','dtkrpt'),
-    _hub('🗂','업무진행 요약','영업소별 업무 진행 · 완료·후속 현황 · 외근 · 월별 완료 추이','','#6d28d9','#8b5cf6','workprog','workprog')
-  ].filter(Boolean).join('');
-  const _hubHtml=_hubCards?`<div style="font-size:13.5px;font-weight:800;color:#334155;margin:4px 2px 10px">📌 매일 보는 요약</div><div style="display:grid;grid-template-columns:repeat(${_hubCards.match(/<button/g).length},1fr);gap:14px;margin-bottom:20px">${_hubCards}</div>`:'';
-  box.innerHTML=_khtml+_hubHtml+`<div style="font-size:13.5px;font-weight:800;color:#334155;margin:2px 2px 10px">바로가기</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${_panels}</div>`;
+  const lbox=document.getElementById('homeLaunch');
+  if(lbox)lbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${_panels}</div>`;
 }
 function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=>s.who).filter(Boolean)])];
   document.getElementById('schWho').innerHTML=who.map(w=>`<option value="${esc(w)}">`).join('');}
