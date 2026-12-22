@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8470">
+<meta name="app-build" content="2026.12.22-8480">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,6 +57,15 @@
   body.fsv #stickyHead,body.fsv .sidebar,body.fsv #sidenav,body.fsv #topnav,body.fsv #subnav,body.fsv .pc-menu-dim{display:none!important}
   body.fsv .main{margin-left:0!important;padding-left:0!important;width:100%!important}
   body.fsv .content,body.fsv .content.wide{max-width:none!important;padding:10px 16px 50px}
+  /* 2026-12-22: 전체화면 홈 — 스크롤 없이 한 화면에 전부 맞춤 */
+  body.fsv .main{overflow-y:hidden}
+  body.fsv .content{height:calc(100vh - 46px);padding:10px 16px 12px;overflow-y:auto}
+  body.fsv #v-home:not(.hidden){height:100%;display:flex;flex-direction:column;min-height:0}
+  body.fsv #v-home>#homeHub{flex:1;min-height:0;display:flex;flex-direction:column}
+  body.fsv #homeHub .sum-band-label,body.fsv #homeHub .launch-label{flex:0 0 auto;margin-bottom:8px}
+  body.fsv #homeHub .home-hero{flex:1 1 0;min-height:0;margin-bottom:10px}
+  body.fsv #homeHub #homeLaunch{flex:1.25 1 0;min-height:0}
+  body.fsv #homeHub #homeLaunch>div{height:100%;grid-auto-rows:1fr}
   body.mv #fsBtn{display:none}
   .topbar{position:relative;background:#fff;border-bottom:1px solid var(--line);
     padding:13px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -10904,8 +10913,8 @@ function renderHomeCards(){
   const _ym=todayStr().slice(0,7),_y=+_ym.slice(0,4),_m=+_ym.slice(5,7);
   // === 홈 대시보드 칸: 업무·현장 바로가기 + 포항사업소 일정표 ===
   // 아이콘 타일 공통 렌더러 (카드를 꽉 채우는 그리드용)
-  const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:10px 6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1">${it.ic?`<span style="font-size:30px;line-height:1">${it.ic}</span>`:''}<span style="font-size:27px;font-weight:800;color:#1e293b;line-height:1.2">${esc(it.lb)}</span></button>`;
-  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;flex:1;align-content:start">${html}</div>`;
+  const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:10px 6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;height:100%;min-height:72px">${it.ic?`<span style="font-size:30px;line-height:1">${it.ic}</span>`:''}<span style="font-size:27px;font-weight:800;color:#1e293b;line-height:1.2">${esc(it.lb)}</span></button>`;
+  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;flex:1;grid-auto-rows:1fr">${html}</div>`;
   const _dmItems=[
     {ic:'📅',lb:'일정표',act:'homeToggleCal()',c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
@@ -10969,7 +10978,7 @@ function renderHomeCards(){
   const _panels=_BK.map(bk=>{
     const tiles=bk.it.map(it=>_tile(it,bk.c)).filter(Boolean).join('');
     if(!tiles)return '';
-    return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><div style="padding:12px 16px;font-weight:900;font-size:24px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:13px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;flex:1;align-content:start">${tiles}</div></div>`;
+    return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><div style="padding:12px 16px;font-weight:900;font-size:24px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:13px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;flex:1;grid-auto-rows:1fr">${tiles}</div></div>`;
   }).join('');
   const lbox=document.getElementById('homeLaunch');
   if(lbox)lbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">${_panels}</div>`;
