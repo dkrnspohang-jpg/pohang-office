@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.22-8270">
+<meta name="app-build" content="2026.12.22-8280">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2060,7 +2060,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
      </div>
      <div class="sum-cards" id="homeSummaryCards"></div>
     </div>
-    <div class="launch-label">⚡ 바로가기</div>
+    <div class="launch-label">⚡ 입력 · 일상업무 <span style="font-weight:600;color:var(--muted);font-size:12.5px">· 눌러서 바로 작업 (백데이터)</span></div>
     <div id="homeLaunch"></div>
   </section>
 
@@ -10910,22 +10910,57 @@ function renderHomeCards(){
     _hub('📈','매출 요약',['당월·누적·차월·직매출','구분별 계획·실적·달성 + 월별 추이','거래처별 실적 + 핵심 코멘트'],'월말 보고도 여기서 인쇄',_msStat,'#1d4ed8','#3b82f6','salessum','dtkrpt'),
     _hub('🗂','업무진행 요약',['진행·완료·후속·외근 현황','거래처별 업무 현황 + 월별 완료 추이','이달 완료 히스토리 (본사 보고용)'],'','','#6d28d9','#8b5cf6','workprog','workprog')
   ].filter(Boolean).join('');
-  // === 바로가기 3묶음 (영업·매출 / 설비·수명 / 운영·행정) ===
-  const _V=(typeof VIEWS!=='undefined')?VIEWS:{};
-  const _OV={workprog:'업무 진행',attend:'근태',approve:'결재함',emp:'직원·권한',poscoin:'거래처 판매현황',salesperf:'판매실적분석',pidbbid:'포스코 입찰',quote:'견적서',dtkrpt:'월말 보고',ladle:'래들·턴디쉬 수명',bom:'축조물량 기준',stockall:'상품 재고',inv:'원단위 입고',nextfc:'차월 예상실적',bizplan:'사업계획',eaf:'전기로 수명',mperf:'월별 실적관리',perf:'설비 현황',safetygear:'안전',icattend:'인천 근태·결재'};
-  const _lab=id=>_OV[id]||(_V[id]?_V[id][0]:id);
+  // === 2층 · 백데이터 (입력·일상업무) — 5개 묶음 ===
   const _BK=[
-    {ic:'📈',lb:'영업·매출',c:'#1d4ed8',it:['poscoin','salesperf','nextfc','inv','bizplan','dtkrpt','pidbbid','quote']},
-    {ic:'🔥',lb:'설비·수명',c:'#c2410c',it:['ladle','eaf','mperf','bom','stockall','perf']},
-    {ic:'🗂',lb:'운영·행정',c:'#0f766e',it:['workprog','attend','approve','safetygear','emp'].concat(_ow?['icattend']:[])}
+    {ic:'📈',lb:'영업·매출 입력',c:'#1d4ed8',note:'입력하면 매출 요약에 자동 집계',it:[
+      {lb:'거래처 판매현황 (입고)',view:'poscoin',tag:'매출'},
+      {lb:'내화물 원단위',view:'inv',tag:'매출'},
+      {lb:'사업계획 · 월 실적',view:'bizplan',tag:'매출'},
+      {lb:'차월 예상실적',view:'nextfc',tag:'매출'},
+      {lb:'포스코 입찰 · 품목',view:'pidbbid'},
+      {lb:'견적서 · 거래처 품명단가',view:'quote'}
+    ]},
+    {ic:'🔥',lb:'설비·수명 입력',c:'#c2410c',note:'요약은 홈 카드로 표시',it:[
+      {lb:'래들·턴디쉬 수명',view:'ladle',tag:'홈'},
+      {lb:'전기로 수명',view:'eaf'},
+      {lb:'래들/턴디쉬 사용현황',view:'daylog'},
+      {lb:'축조물량 기준',view:'bom'},
+      {lb:'상품 재고',view:'stockall'}
+    ]},
+    {ic:'🗂',lb:'업무·현장',c:'#4f46e5',note:'본사 보고 히스토리의 원천',it:[
+      {lb:'업무진행현황',view:'workprog',tag:'업무진행'},
+      {lb:'팀 업무 보드',view:'tboard',tag:'업무진행'},
+      {lb:'외근업무',view:'fieldwork',tag:'업무진행'}
+    ]},
+    {ic:'🏢',lb:'운영·행정',c:'#0f766e',note:'근태·안전·직원 일상 업무',it:[
+      {lb:'근태 · 휴가·잔업 신청',view:'attend',tag:'홈'},
+      {lb:'결재함',view:'approve'},
+      {lb:'안전 (교육·운반일지)',view:'safetygear'},
+      {lb:'인천사업소 근태·결재',view:'icattend',own:true},
+      {lb:'직원 관리 · 권한',view:'emp'}
+    ]},
+    {ic:'⚙️',lb:'시스템',c:'#334155',note:'평소 안 쓰는 관리 기능',it:[
+      {lb:'팀 공유 (실시간 동기화)',view:'sync'},
+      {lb:'전체 데이터 백업',act:'exportJSON()'},
+      {lb:'엑셀 최신 반영',act:'reloadSeed()'},
+      {lb:'되돌리기',act:'undoOpen()'},
+      {lb:'관리자 (권한 관리)',view:'permadm'}
+    ]}
   ];
+  const _tile=it=>{
+    if(it.own&&!_ow)return '';
+    if(it.view&&!_navOk(it.view))return '';
+    const on=it.act?it.act:`nav('${it.view}')`;
+    const tag=it.tag?`<span style="font-size:10px;font-weight:800;color:#2563eb;background:#eff6ff;border:1px solid #dbeafe;border-radius:6px;padding:1px 6px;white-space:nowrap">→${it.tag}</span>`:'';
+    return `<button onclick="${on}" style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:12.5px;font-weight:700;color:#1e293b;background:#fafbfc;cursor:pointer;text-align:left;width:100%"><span>${esc(it.lb)}</span>${tag}<span style="color:#cbd5e1;margin-left:auto">›</span></button>`;
+  };
   const _panels=_BK.map(bk=>{
-    const tiles=bk.it.filter(_navOk).map(id=>`<button onclick="nav('${id}')" style="display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700;color:#1e293b;background:#fafbfc;cursor:pointer;text-align:left;width:100%">${esc(_lab(id))}<span style="color:#cbd5e1">›</span></button>`).join('');
+    const tiles=bk.it.map(_tile).filter(Boolean).join('');
     if(!tiles)return '';
-    return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden"><div style="padding:10px 15px;font-weight:900;font-size:14px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:11px 12px;display:flex;flex-direction:column;gap:7px">${tiles}</div></div>`;
+    return `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><div style="padding:10px 15px;font-weight:900;font-size:13.5px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div><div style="padding:11px 12px;display:flex;flex-direction:column;gap:7px;flex:1">${tiles}</div>${bk.note?`<div style="padding:0 14px 11px;font-size:11px;color:#94a3b8;font-weight:600">${bk.note}</div>`:''}</div>`;
   }).join('');
   const lbox=document.getElementById('homeLaunch');
-  if(lbox)lbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${_panels}</div>`;
+  if(lbox)lbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${_panels}</div>`;
 }
 function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=>s.who).filter(Boolean)])];
   document.getElementById('schWho').innerHTML=who.map(w=>`<option value="${esc(w)}">`).join('');}
