@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.23-8530">
+<meta name="app-build" content="2026.12.23-8540">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10911,8 +10911,8 @@ function renderHomeCards(){
   const _ym=todayStr().slice(0,7),_y=+_ym.slice(0,4),_m=+_ym.slice(5,7);
   // === 홈 대시보드 칸: 업무·현장 바로가기 + 포항사업소 일정표 ===
   // 아이콘 타일 공통 렌더러 (카드를 꽉 채우는 그리드용)
-  const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1;min-height:0">${it.ic?`<span style="font-size:30px;line-height:1">${it.ic}</span>`:''}<span style="font-size:15px;font-weight:800;color:#1e293b;line-height:1.22;word-break:keep-all">${esc(it.lb)}</span></button>`;
-  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;align-content:center">${html}</div>`;
+  const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1;min-height:0">${it.ic?`<span style="font-size:clamp(28px,26cqw,58px);line-height:1">${it.ic}</span>`:''}<span style="font-size:clamp(14px,11cqw,20px);font-weight:800;color:#1e293b;line-height:1.22;word-break:keep-all">${esc(it.lb)}</span></button>`;
+  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:center;flex:1">${html}</div>`;
   const _dmItems=[
     {ic:'📅',lb:'일정표',act:'homeToggleCal()',c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
@@ -10929,34 +10929,27 @@ function renderHomeCards(){
   const _row=t=>`<div style="font-size:15px;color:#475569;font-weight:600;padding:5px 0;display:flex;gap:8px"><span style="color:#8b5cf6;font-weight:900">·</span><span>${t}</span></div>`;
   const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
   // 매출 현황 카드 (월별/분기/년간 조회 토글 + 사업계획 대비 실적 표)
-  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:9px 16px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:11px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
+  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:9px 16px;flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px"><div style="display:flex;gap:6px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 13px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div style="display:flex;gap:5px">${[['graph','📊 그래프'],['table','표']].map(([v,l])=>`<button type="button" id="salesView_${v}" onclick="salesSetView('${v}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:800;cursor:pointer;background:#fff;color:#64748b">${l}</button>`).join('')}</div></div><div id="salesTbl"></div></div></div>`;
   // 기준 — 기준·재고 자료 바로가기 (거래처 품명단가 / 설비별 축조물량표 / 상품 재고관리)
   const _refItems=[
     {ic:'🏷️',lb:'거래처 품명단가',view:'prodm'},
     {ic:'🧱',lb:'설비별 축조물량표',view:'bom'},
     {ic:'📦',lb:'상품 재고관리',view:'stockall'}
   ];
-  const _refTile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return `<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;flex-direction:row;align-items:center;gap:14px;border:1px solid var(--line);border-left:5px solid #7c3aed;border-radius:13px;padding:12px 18px;background:#7c3aed0f;cursor:pointer;text-align:left;width:100%;height:100%"><span style="font-size:32px;line-height:1;flex:0 0 auto">${it.ic}</span><span style="font-size:18px;font-weight:800;color:#1e293b;line-height:1.25;word-break:keep-all">${esc(it.lb)}</span></button>`;};
+  const _refTile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#7c3aed',on);};
   const _refTiles=_refItems.map(_refTile).filter(Boolean);
-  const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준</span></div><div style="padding:12px;flex:1;display:grid;grid-template-rows:repeat(${_refTiles.length||1},1fr);gap:11px">${_refTiles.join('')}</div></div>`;
+  const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:11px;align-content:center">${_refTiles.join('')}</div></div>`;
   const sbox=document.getElementById('homeSummaryCards');
   if(sbox){sbox.innerHTML=[_salesCard,_refCard].filter(Boolean).join('');try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}}
   // === 2층 · 입력·일상업무 — 사이드바 전 메뉴 (그룹 접기/펼치기) ===
   const _BK=[
     {key:'sales',ic:'📈',lb:'영업·매출',c:'#1d4ed8',it:[
       {ic:'🚚',lb:'거래처 판매현황',view:'poscoin'},
-      {ic:'📑',lb:'견적검토·견적서',view:'quote'},
+      {ic:'📏',lb:'내화물 원단위',view:'inv'},
+      {ic:'📑',lb:'견적서',view:'quote'},
       {ic:'🗂️',lb:'견적 이력',view:'saleshist'},
       {ic:'🏷️',lb:'포스코 입찰',view:'pidbbid'},
       {ic:'📦',lb:'포스코 품목별 상세',view:'poscoidb'}
-    ]},
-    {key:'internal',ic:'📊',lb:'내부업무',c:'#4338ca',it:[
-      {ic:'📈',lb:'사업계획',view:'bizplan'},
-      {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
-      {ic:'📉',lb:'판매실적분석',view:'salesperf'},
-      {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
-      {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'},
-      {ic:'📏',lb:'내화물 원단위',view:'inv'}
     ]},
     {key:'eq',ic:'🔥',lb:'설비·수명',c:'#c2410c',it:[
       {ic:'📒',lb:'래들/턴디쉬 사용현황',view:'daylog'},
@@ -10964,7 +10957,14 @@ function renderHomeCards(){
       {ic:'🛢️',lb:'턴디쉬',view:'tundish'},
       {ic:'⚡',lb:'전기로',view:'eaf'},
       {ic:'📋',lb:'작업현황판',view:'board'},
-      {ic:'🏭',lb:'동국제강 설비 현황',view:'perf'}
+      {ic:'🏭',lb:'설비 수명 현황',view:'perf'}
+    ]},
+    {key:'internal',ic:'📊',lb:'내부업무',c:'#4338ca',it:[
+      {ic:'📈',lb:'사업계획',view:'bizplan'},
+      {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
+      {ic:'📉',lb:'판매실적분석',view:'salesperf'},
+      {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
+      {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'}
     ]},
     {key:'hr',ic:'🏢',lb:'근태·행정',c:'#0f766e',it:[
       {ic:'🏖️',lb:'휴가·잔업 신청',view:'attend'},
@@ -10975,7 +10975,7 @@ function renderHomeCards(){
     ]},
     {key:'safe',ic:'🦺',lb:'안전',c:'#b45309',it:[
       {ic:'🦺',lb:'안전보호구 발주',view:'safetygear'},
-      {ic:'📋',lb:'하역계 작업 교육',view:'safeedu'},
+      {ic:'📋',lb:'포스코 하역계 작업교육',view:'safeedu'},
       {ic:'🧪',lb:'MSDS',view:'msds'},
       {ic:'🎓',lb:'안전교육 자료',view:'edudoc'}
     ]},
@@ -11013,11 +11013,11 @@ function renderHomeCards(){
   ).join('');
   const lbox=document.getElementById('homeLaunch');
   if(lbox)lbox.innerHTML=
-    (_openCards?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,380px));gap:12px;align-items:start;margin-bottom:11px">${_openCards}</div>`:'')
+    (_openCards?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;align-items:start;margin-bottom:11px">${_openCards}</div>`:'')
     +(_closedChips?`<div style="display:flex;flex-wrap:wrap;gap:9px">${_closedChips}</div>`:'');
 }
 /* 2026-12-22: 홈 2층 입력·일상업무 — 그룹별 접기/펼치기 상태(기본: 영업·매출/내화물 기준·재고/설비·수명 펼침) */
-const HOME_LDEF={sales:1,internal:1,eq:1,hr:0,safe:0,incheon:0,sys:0};
+const HOME_LDEF={sales:1,eq:1,internal:1,hr:1,safe:1,incheon:1,sys:0};
 function homeLopen(){let o;try{o=JSON.parse(localStorage.getItem('dgrns_homeLaunchOpen')||'null');}catch(e){}if(!o||typeof o!=='object')o={};Object.keys(HOME_LDEF).forEach(k=>{if(o[k]==null)o[k]=HOME_LDEF[k];});return o;}
 function homeLaunchToggle(k){const o=homeLopen();o[k]=o[k]?0:1;try{localStorage.setItem('dgrns_homeLaunchOpen',JSON.stringify(o));}catch(e){}try{renderHomeCards();}catch(e){}}
 /* 2026-12-22: 매출 현황 카드 — 거래처별 사업계획 대비 실적(금액 백만) · 월별/분기/년간 · 합계(축로제외) */
@@ -11064,12 +11064,33 @@ function salesTblHtml(period){
     +`</div>`;
   let body=g.rows.map(c=>row(c.l,c.pa,c.a,false)).join('');
   body+=row('합계(축로제외)',g.tp,g.ta,true);
-  return topUnit+stats+`<div style="font-size:13px;font-weight:800;color:#334155;margin:1px 2px 4px">거래처별 매출 현황</div><table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:22%"><col style="width:26%"></colgroup><thead><tr style="border-bottom:2px solid #e2e8f0"><th style="${hd};text-align:left">거래처</th><th style="${hd}">계획</th><th style="${hd}">실적</th><th style="${hd};text-align:center">달성율</th></tr></thead><tbody>${body}</tbody></table><div style="margin-top:5px;font-size:11.5px;color:#94a3b8;font-weight:600;text-align:right">달성율 <span style="background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-weight:800">100%↑</span> <span style="background:#fef9c3;color:#a16207;padding:2px 7px;border-radius:5px;font-weight:800">90%대</span> <span style="background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:5px;font-weight:800">90%↓</span></div>`;
+  const _tbl=`<div style="font-size:13px;font-weight:800;color:#334155;margin:1px 2px 4px">거래처별 매출 현황</div><table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:22%"><col style="width:26%"></colgroup><thead><tr style="border-bottom:2px solid #e2e8f0"><th style="${hd};text-align:left">거래처</th><th style="${hd}">계획</th><th style="${hd}">실적</th><th style="${hd};text-align:center">달성율</th></tr></thead><tbody>${body}</tbody></table><div style="margin-top:5px;font-size:11.5px;color:#94a3b8;font-weight:600;text-align:right">달성율 <span style="background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-weight:800">100%↑</span> <span style="background:#fef9c3;color:#a16207;padding:2px 7px;border-radius:5px;font-weight:800">90%대</span> <span style="background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:5px;font-weight:800">90%↓</span></div>`;
+  const _view=(window._salesView||'graph');
+  return topUnit+stats+(_view==='table'?_tbl:salesChartHtml(g));
+}
+function salesChartHtml(g){
+  const f=n=>Math.round(n).toLocaleString();
+  const max=Math.max(1,...g.rows.map(c=>Math.max(c.pa||0,c.a||0)));
+  const barCol=(pct,pa)=>pa<=0?'#94a3b8':(pct>=100?'#15803d':pct>=90?'#d97706':'#dc2626');
+  const rowH=c=>{
+    const pct=c.pa>0?Math.round(c.a/c.pa*100):null;
+    const pw=Math.max(0,Math.round((c.pa||0)/max*100)),aw=Math.max((c.a>0?2:0),Math.round((c.a||0)/max*100));
+    const col=barCol(pct,c.pa);
+    return `<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;gap:8px"><span style="font-size:12.5px;font-weight:800;color:#1e293b;white-space:nowrap">${c.l}</span><span style="font-size:11.5px;font-weight:700;color:#64748b;white-space:nowrap">실적 <b style="color:#1d4ed8">${f(c.a)}</b> / 계획 ${f(c.pa)}${pct!=null?` · <b style="color:${col}">${pct}%</b>`:' · <span style="color:#cbd5e1">-</span>'}</span></div><div style="position:relative;height:15px;background:#f1f5f9;border-radius:7px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:100%;width:${pw}%;background:#cbd5e1"></div><div style="position:absolute;left:0;top:0;height:100%;width:${aw}%;background:${col};border-radius:7px"></div></div></div>`;
+  };
+  const legend=`<div style="display:flex;gap:14px;justify-content:flex-end;margin-top:2px;font-size:11px;color:#94a3b8;font-weight:700"><span><span style="display:inline-block;width:10px;height:10px;background:#cbd5e1;border-radius:2px;vertical-align:-1px;margin-right:4px"></span>계획</span><span><span style="display:inline-block;width:10px;height:10px;background:#1d4ed8;border-radius:2px;vertical-align:-1px;margin-right:4px"></span>실적</span></div>`;
+  return `<div style="font-size:13px;font-weight:800;color:#334155;margin:1px 2px 7px">거래처별 계획 대비 실적</div>`+g.rows.map(rowH).join('')+legend;
+}
+function salesSetView(v){
+  window._salesView=v;
+  try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}
 }
 function renderSalesTbl(period){
   window._salesPeriod=period;
   const el=document.getElementById('salesTbl');if(el)el.innerHTML=salesTblHtml(period);
   ['month','quarter','year'].forEach(p=>{const b=document.getElementById('salesTab_'+p);if(b){const on=p===period;b.style.background=on?'#1d4ed8':'#fff';b.style.color=on?'#fff':'#1d4ed8';b.style.borderColor=on?'#1d4ed8':'#cbd5e1';}});
+  const _view=(window._salesView||'graph');
+  ['graph','table'].forEach(v=>{const b=document.getElementById('salesView_'+v);if(b){const on=v===_view;b.style.background=on?'#6d28d9':'#fff';b.style.color=on?'#fff':'#64748b';b.style.borderColor=on?'#6d28d9':'#cbd5e1';}});
 }
 /* 2026-12-22: 홈 대시보드 '포항사업소 일정표' 메뉴 → 달력을 전체화면으로 열기/닫기(홈 허브와 교체) */
 function homeToggleCal(){
