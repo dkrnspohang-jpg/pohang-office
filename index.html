@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.23-8560">
+<meta name="app-build" content="2026.12.23-8570">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -925,10 +925,10 @@
   @keyframes apprPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.45)}50%{box-shadow:0 0 0 9px rgba(225,29,72,0)}}
   @media (prefers-reduced-motion:reduce){.apprBan{animation:none}}
   /* 홈 1층 요약 밴드 */
-  .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:4px 2px 12px}
+  .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:22px 2px 12px}
   .sum-band-label span{font-weight:600;color:var(--muted);font-size:12.5px}
-  .home-hero{display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(300px,340px);gap:16px;align-items:stretch;margin-bottom:14px}
-  #homeHub{max-width:1780px;margin-left:auto;margin-right:auto;width:100%}
+  .home-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch;margin-bottom:14px}
+  body.fsv #homeHub{max-width:2040px;margin-left:auto;margin-right:auto;width:100%}
   .dash-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;flex-direction:column}
   .dash-card-head{background:linear-gradient(120deg,#1e293b,#334155);color:#fff;padding:9px 18px;font-size:19px;font-weight:900}
   .dash-card-body{padding:11px;flex:1;display:flex;flex-direction:column}
@@ -10913,7 +10913,7 @@ function renderHomeCards(){
   // === 홈 대시보드 칸: 업무·현장 바로가기 + 포항사업소 일정표 ===
   // 아이콘 타일 공통 렌더러 (카드를 꽉 채우는 그리드용)
   const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1;min-height:0">${it.ic?`<span style="font-size:clamp(28px,26cqw,58px);line-height:1">${it.ic}</span>`:''}<span style="font-size:clamp(14px,11cqw,20px);font-weight:800;color:#1e293b;line-height:1.22;word-break:keep-all">${esc(it.lb)}</span></button>`;
-  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:center;flex:1">${html}</div>`;
+  const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;align-content:center;flex:1">${html}</div>`;
   const _dmItems=[
     {ic:'📅',lb:'일정표',act:'homeToggleCal()',c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
@@ -10931,15 +10931,17 @@ function renderHomeCards(){
   const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
   // 매출 현황 카드 (월별/분기/년간 조회 토글 + 사업계획 대비 실적 표)
   const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:9px 16px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:9px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
-  // 기준 — 기준·재고 자료 바로가기 (거래처 품명단가 / 설비별 축조물량표 / 상품 재고관리)
-  const _refItems=[
+  // 업무 바로가기 — 자주 쓰는 업무 메뉴 6개 (거래처 판매현황·거래처 품명단가·사업계획·견적서·축조물량표·상품재고)
+  const _qItems=[
+    {ic:'🚚',lb:'거래처 판매현황',view:'poscoin'},
     {ic:'🏷️',lb:'거래처 품명단가',view:'prodm'},
+    {ic:'📊',lb:'사업계획·월 실적',view:'bizplan'},
+    {ic:'📑',lb:'견적서',view:'quote'},
     {ic:'🧱',lb:'설비별 축조물량표',view:'bom'},
     {ic:'📦',lb:'상품 재고관리',view:'stockall'}
   ];
-  const _refTile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#7c3aed',on);};
-  const _refTiles=_refItems.map(_refTile).filter(Boolean);
-  const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 업무 기준자료</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:11px;align-content:center">${_refTiles.join('')}</div></div>`;
+  const _qtile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#7c3aed',on);};
+  const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">⚡ 업무 바로가기</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center">${_qItems.map(_qtile).filter(Boolean).join('')}</div></div>`;
   const sbox=document.getElementById('homeSummaryCards');
   if(sbox){sbox.innerHTML=[_salesCard,_refCard].filter(Boolean).join('');try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}}
   // === 2층 · 입력·일상업무 — 사이드바 전 메뉴 (그룹 접기/펼치기) ===
@@ -11018,9 +11020,9 @@ function renderHomeCards(){
     +(_closedChips?`<div style="display:flex;flex-wrap:wrap;gap:9px">${_closedChips}</div>`:'');
 }
 /* 2026-12-22: 홈 2층 입력·일상업무 — 그룹별 접기/펼치기 상태(기본: 영업·매출/내화물 기준·재고/설비·수명 펼침) */
-const HOME_LDEF={sales:1,eq:1,safe:1,internal:1,hr:0,incheon:0,sys:0};
-function homeLopen(){let o;try{o=JSON.parse(localStorage.getItem('dgrns_homeLaunchOpen2')||'null');}catch(e){}if(!o||typeof o!=='object')o={};Object.keys(HOME_LDEF).forEach(k=>{if(o[k]==null)o[k]=HOME_LDEF[k];});return o;}
-function homeLaunchToggle(k){const o=homeLopen();o[k]=o[k]?0:1;try{localStorage.setItem('dgrns_homeLaunchOpen2',JSON.stringify(o));}catch(e){}try{renderHomeCards();}catch(e){}}
+const HOME_LDEF={sales:1,eq:1,safe:1,internal:1,hr:1,incheon:0,sys:0};
+function homeLopen(){let o;try{o=JSON.parse(localStorage.getItem('dgrns_homeLaunchOpen3')||'null');}catch(e){}if(!o||typeof o!=='object')o={};Object.keys(HOME_LDEF).forEach(k=>{if(o[k]==null)o[k]=HOME_LDEF[k];});return o;}
+function homeLaunchToggle(k){const o=homeLopen();o[k]=o[k]?0:1;try{localStorage.setItem('dgrns_homeLaunchOpen3',JSON.stringify(o));}catch(e){}try{renderHomeCards();}catch(e){}}
 /* 2026-12-22: 매출 현황 카드 — 거래처별 사업계획 대비 실적(금액 백만) · 월별/분기/년간 · 합계(축로제외) */
 const SALES_LBL={dg:'동국제강',po1:'포스코 기존',po2:'포스코 신규',rt:'시중',rf:'축로'};
 function salesAgg(period){
@@ -12506,7 +12508,7 @@ function nav(v){
   if(!BOARD_ON&&v==='board'&&appRole()!=='pohang')v=defaultView();
   if(!viewAllowed(v)){toast('이 화면에 접근할 권한이 없습니다');v=defaultView();}
   if(v==='__landing'){vwLanding();return;}
-  {const __pv=curView;curView=v;if(__pv!==v&&document.body.classList.contains('fsv'))fsToggle(false);}
+  {curView=v;}   /* 2026-12-23: 전체화면 유지 — 다른 화면으로 이동해도 전체화면 종료하지 않음 */
   try{window.__roView=viewRo(v);}catch(e){window.__roView=false;}
   openViewTab(v);renderViewTabs();navMark();
   // 2026-09-26: 표 너비가 기본 컨텐츠 폭(1180px)보다 넓어 열이 가로 스크롤 없이는 잘려 보이는 화면들
@@ -12518,6 +12520,7 @@ function nav(v){
   try{topnavMark(v);}catch(e){}
   document.getElementById('viewTitle').textContent=VIEWS[v][0];
   document.getElementById('viewSub').textContent=VIEWS[v][1];
+  try{if(fsOn()){const _ft=document.getElementById('fsTitle'),_vt=document.getElementById('viewTitle');if(_ft&&_vt)_ft.textContent=_vt.textContent;fsSetSh();}}catch(e){}
   if(v==='home')renderHome();
   if(v==='board')renderBoard();
   if(v==='eaf')renderEaf();
