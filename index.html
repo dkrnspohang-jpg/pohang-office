@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.23-8582">
+<meta name="app-build" content="2026.12.23-8591">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -925,10 +925,10 @@
   @keyframes apprPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.45)}50%{box-shadow:0 0 0 9px rgba(225,29,72,0)}}
   @media (prefers-reduced-motion:reduce){.apprBan{animation:none}}
   /* 홈 1층 요약 밴드 */
-  .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:22px 2px 12px}
+  .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:12px 2px 10px}
   .sum-band-label span{font-weight:600;color:var(--muted);font-size:12.5px}
-  .home-hero{display:grid;grid-template-columns:minmax(300px,340px) minmax(0,1fr) minmax(300px,340px);gap:16px;align-items:stretch;margin-bottom:14px}
-  body.fsv #homeHub{max-width:2240px;margin-left:auto;margin-right:auto;width:100%}
+  .home-hero{display:grid;grid-template-columns:minmax(280px,330px) minmax(0,1.5fr) minmax(280px,330px) minmax(0,1.1fr);gap:16px;align-items:stretch;margin-bottom:14px}
+  body.fsv #homeHub{max-width:2000px;margin-left:auto;margin-right:auto;width:100%}
   .dash-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;flex-direction:column}
   .dash-card-head{background:linear-gradient(120deg,#1e293b,#334155);color:#fff;padding:9px 18px;font-size:19px;font-weight:900}
   .dash-card-body{padding:11px;flex:1;display:flex;flex-direction:column}
@@ -10926,14 +10926,17 @@ function renderHomeCards(){
     {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
     {ic:'🧭',lb:'업무진행현황',view:'workprog',c:'#8b5cf6'},
-    {ic:'📋',lb:'외근업무',view:'fieldwork',c:'#f59e0b'}
+    {ic:'📋',lb:'외근업무',view:'fieldwork',c:'#f59e0b'},
+    {ic:'📑',lb:'업무 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",c:'#0891b2'}
   ];
+  // 업무 관리 = 세로 목록(리스트) 형태
+  const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:12px;padding:12px 15px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:40px;height:40px;flex:none;border-radius:11px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1">${it.ic}</span><span style="flex:1;font-size:17px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:20px;font-weight:800">›</span></button>`;
   const dmbox=document.getElementById('homeDashMenu');
-  if(dmbox)dmbox.innerHTML=_icoGrid(_dmItems.map(it=>{
+  if(dmbox)dmbox.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center">${_dmItems.map(it=>{
     if(it.view&&!_navOk(it.view))return '';
     const on=it.act?it.act:`nav('${it.view}')`;
-    return _icoTile(it,it.c,on);
-  }).filter(Boolean).join(''));
+    return _dmRow(it,on);
+  }).filter(Boolean).join('')}</div>`;
   // === 요약 2장: 매출 현황 / 업무진행 요약 ===
   const _row=t=>`<div style="font-size:15px;color:#475569;font-weight:600;padding:5px 0;display:flex;gap:8px"><span style="color:#8b5cf6;font-weight:900">·</span><span>${t}</span></div>`;
   const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
@@ -10947,8 +10950,18 @@ function renderHomeCards(){
   ];
   const _qtile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#7c3aed',on);};
   const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:11px;align-content:center">${_qItems.map(_qtile).filter(Boolean).join('')}</div></div>`;
+  // 내부업무 — 1층으로 올림 (사업계획·월별 실적관리·판매실적분석·차월 예상실적·월말 보고자료)
+  const _intItems=[
+    {ic:'📈',lb:'사업계획',view:'bizplan'},
+    {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
+    {ic:'📉',lb:'판매실적분석',view:'salesperf'},
+    {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
+    {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'}
+  ];
+  const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';return _icoTile(it,'#4338ca',`nav('${it.view}')`);};
+  const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
   const sbox=document.getElementById('homeSummaryCards');
-  if(sbox){sbox.innerHTML=[_salesCard,_refCard].filter(Boolean).join('');try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}}
+  if(sbox){sbox.innerHTML=[_salesCard,_refCard,_intCard].filter(Boolean).join('');try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}}
   // === 2층 · 입력·일상업무 — 사이드바 전 메뉴 (그룹 접기/펼치기) ===
   const _BK=[
     {key:'sales',ic:'📈',lb:'영업·매출',c:'#1d4ed8',it:[
@@ -10971,13 +10984,6 @@ function renderHomeCards(){
       {ic:'📋',lb:'포스코 하역계 작업교육',view:'safeedu'},
       {ic:'🧪',lb:'MSDS',view:'msds'},
       {ic:'🎓',lb:'안전교육 자료',view:'edudoc'}
-    ]},
-    {key:'internal',ic:'📊',lb:'내부업무',c:'#4338ca',it:[
-      {ic:'📈',lb:'사업계획',view:'bizplan'},
-      {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
-      {ic:'📉',lb:'판매실적분석',view:'salesperf'},
-      {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
-      {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'}
     ]},
     {key:'hr',ic:'🏢',lb:'포항사업소 근태행정',c:'#0f766e',it:[
       {ic:'🏖️',lb:'휴가·잔업 신청',view:'attend'},
@@ -11024,9 +11030,9 @@ function renderHomeCards(){
     +(_closedChips?`<div style="display:flex;flex-wrap:wrap;gap:9px">${_closedChips}</div>`:'');
 }
 /* 2026-12-22: 홈 2층 입력·일상업무 — 그룹별 접기/펼치기 상태(기본: 영업·매출/내화물 기준·재고/설비·수명 펼침) */
-const HOME_LDEF={sales:1,eq:1,safe:1,internal:1,hr:1,incheon:0,sys:0};
-function homeLopen(){let o;try{o=JSON.parse(localStorage.getItem('dgrns_homeLaunchOpen3')||'null');}catch(e){}if(!o||typeof o!=='object')o={};Object.keys(HOME_LDEF).forEach(k=>{if(o[k]==null)o[k]=HOME_LDEF[k];});return o;}
-function homeLaunchToggle(k){const o=homeLopen();o[k]=o[k]?0:1;try{localStorage.setItem('dgrns_homeLaunchOpen3',JSON.stringify(o));}catch(e){}try{renderHomeCards();}catch(e){}}
+const HOME_LDEF={sales:1,eq:1,safe:1,hr:1,incheon:0,sys:0};
+function homeLopen(){let o;try{o=JSON.parse(localStorage.getItem('dgrns_homeLaunchOpen4')||'null');}catch(e){}if(!o||typeof o!=='object')o={};Object.keys(HOME_LDEF).forEach(k=>{if(o[k]==null)o[k]=HOME_LDEF[k];});return o;}
+function homeLaunchToggle(k){const o=homeLopen();o[k]=o[k]?0:1;try{localStorage.setItem('dgrns_homeLaunchOpen4',JSON.stringify(o));}catch(e){}try{renderHomeCards();}catch(e){}}
 /* 2026-12-22: 매출 현황 카드 — 거래처별 사업계획 대비 실적(금액 백만) · 월별/분기/년간 · 합계(축로제외) */
 const SALES_LBL={dg:'동국제강',po1:'포스코 기존',po2:'포스코 신규',rt:'시중',rf:'축로'};
 function salesAgg(period){
