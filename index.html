@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.23-8592">
+<meta name="app-build" content="2026.12.24-8593">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -54,12 +54,17 @@
   #fsBar{display:none}
   body.fsv #fsBar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:25;background:#fff;border-bottom:1px solid var(--line);padding:5px 12px;box-shadow:0 1px 4px rgba(15,23,42,.08)}
   body.fsv #fsBar b{font-size:14px}
+  #viewTabsFs{display:none}
+  body.fsv #viewTabsFs{display:flex;align-items:center;gap:5px;position:sticky;top:0;z-index:24;background:#eef2f7;border-bottom:1px solid var(--line);padding:5px 12px;overflow-x:auto}
+  body.fsv #viewTabsFs .vtab{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 7px 6px 12px;font-size:13px}
+  body.fsv #viewTabsFs .vtab.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:800}
+  body.fsv #viewTabsFs .vtab.active .vtab-x{color:#dbeafe}
   body.fsv #stickyHead,body.fsv .sidebar,body.fsv #sidenav,body.fsv #topnav,body.fsv #subnav,body.fsv .pc-menu-dim{display:none!important}
   body.fsv .main{margin-left:0!important;padding-left:0!important;width:100%!important}
   body.fsv .content,body.fsv .content.wide{max-width:none!important;padding:10px 16px 50px}
   /* 2026-12-22: 전체화면 홈 — 정사각형 타일 자연 크기, 넘치면 스크롤 */
   body.fsv .main{overflow-y:hidden}
-  body.fsv .content{height:calc(100vh - 46px);padding:8px 16px 10px;overflow-y:auto}
+  body.fsv .content{height:calc(100vh - var(--fstop, 86px));padding:8px 16px 10px;overflow-y:auto}
   body.fsv #v-home:not(.hidden){min-height:100%;display:flex;flex-direction:column}
   body.fsv #v-home>#homeHub{display:flex;flex-direction:column}
   body.fsv #homeHub .sum-band-label,body.fsv #homeHub .launch-label{margin-bottom:6px}
@@ -927,7 +932,7 @@
   /* 홈 1층 요약 밴드 */
   .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:12px 2px 10px}
   .sum-band-label span{font-weight:600;color:var(--muted);font-size:12.5px}
-  .home-hero{display:grid;grid-template-columns:minmax(280px,330px) minmax(0,1.5fr) minmax(280px,330px) minmax(0,1.1fr);grid-auto-rows:minmax(400px,auto);gap:16px;align-items:stretch;margin-bottom:14px}
+  .home-hero{display:grid;grid-template-columns:minmax(280px,330px) minmax(0,1.5fr) minmax(280px,330px) minmax(0,1.1fr);grid-auto-rows:392px;gap:16px;align-items:stretch;margin-bottom:14px}
   body.fsv #homeHub{max-width:2000px;margin-left:auto;margin-right:auto;width:100%}
   .dash-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;flex-direction:column}
   .dash-card-head{background:linear-gradient(120deg,#1e293b,#334155);color:#fff;padding:9px 18px;font-size:19px;font-weight:900}
@@ -1992,6 +1997,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
 <div class="main">
   <div id="vwBar" hidden>👁 현장 열람 모드 — 조회만 가능합니다. 입력·수정·삭제는 저장되지 않습니다. <button type="button" class="vw-x" onclick="vwExit()">관리자 해제</button></div>
   <div id="fsBar"><button class="btn sm" type="button" onclick="goBack()">◀ 뒤로</button><b id="fsTitle"></b><span style="flex:1"></span><button class="btn sm" type="button" id="fsBrowserBtn" onclick="fsBrowser()" title="브라우저 주소창·탭까지 숨깁니다(F11과 동일)">🖥 브라우저 전체화면</button><button class="btn sm primary" type="button" onclick="fsToggle(false)">✕ 전체화면 종료 (Esc)</button></div>
+  <div class="viewtabs" id="viewTabsFs"></div>
   <div id="stickyHead">
   <div class="topbar">
     <button class="btn pc-menu-btn" type="button" onclick="togglePcMenu()">☰ 전체 메뉴</button>
@@ -11019,7 +11025,7 @@ function renderHomeCards(){
   const _vis=_BK.filter(bk=>!(bk.own&&!_ow)).map(bk=>({bk,tiles:bk.it.map(it=>_tile(it,bk.c)).filter(Boolean)})).filter(o=>o.tiles.length);
   // 펼친 그룹 = 큰 카드 (타일 크게), 접힌 그룹 = 컴팩트 바
   const _openCards=_vis.filter(o=>_lop[o.bk.key]).map(({bk,tiles})=>
-    `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:400px">`
+    `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:392px">`
     +`<div onclick="homeLaunchToggle('${bk.key}')" title="접기" style="padding:9px 15px;font-weight:900;font-size:18px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none"><span style="flex:1;display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</span><span style="font-size:12.5px;opacity:.9;font-weight:800;background:rgba(255,255,255,.22);border-radius:10px;padding:1px 8px">${tiles.length}</span><span style="font-size:13px">▾</span></div>`
     +`<div style="padding:11px;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:center">${tiles.join('')}</div></div>`
   ).join('');
@@ -11070,7 +11076,7 @@ function salesTblHtml(period){
   // 상단: 단위 + 3 요약 스탯 카드 (매출 계획 / 실적 / 진도율)
   const prog=g.tp>0?Math.round(g.ta/g.tp*100):0;
   const topUnit=`<div style="font-size:11.5px;color:#94a3b8;font-weight:700;text-align:right;margin-bottom:2px">단위 : 백만원</div>`;
-  const stat=(ic,icbg,lb,val,col,cbg,cbd)=>`<div style="flex:1;min-width:0;background:${cbg};border:1px solid ${cbd};border-radius:10px;padding:3px 10px;display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;flex:0 0 auto;border-radius:7px;background:${icbg};display:flex;align-items:center;justify-content:center;font-size:13px">${ic}</div><div style="min-width:0"><div style="font-size:10.5px;color:#64748b;font-weight:600">${lb}</div><div style="font-size:15px;font-weight:900;color:${col};line-height:1.15">${val}</div></div></div>`;
+  const stat=(ic,icbg,lb,val,col,cbg,cbd)=>`<div style="flex:1;min-width:0;background:${cbg};border:1px solid ${cbd};border-radius:10px;padding:2px 10px;display:flex;align-items:center;gap:7px"><div style="width:22px;height:22px;flex:0 0 auto;border-radius:7px;background:${icbg};display:flex;align-items:center;justify-content:center;font-size:12px">${ic}</div><div style="min-width:0"><div style="font-size:10px;color:#64748b;font-weight:600">${lb}</div><div style="font-size:14px;font-weight:900;color:${col};line-height:1.15">${val}</div></div></div>`;
   const u='<small style="font-size:11.5px;font-weight:700"> 백만</small>';
   const stats=`<div style="display:flex;gap:9px;margin-bottom:5px">`
     +stat('🎯','#e2e8f0','매출 계획',f(g.tp)+u,'#0f172a','#f8fafc','#e2e8f0')
@@ -12291,12 +12297,13 @@ function openViewTab(v){if(!openTabs.includes(v)){openTabs.push(v);saveOpenTabs(
   try{const h=document.getElementById('stickyHead');if(h&&window.ResizeObserver)new ResizeObserver(f).observe(h);}catch(e){}
   setTimeout(f,300);})();
 function renderViewTabs(){
-  const el=document.getElementById('viewTabs');if(!el)return;
   const list=openTabs.filter(v=>viewAllowed(v)&&VIEWS[v]&&!(v==='board'&&!BOARD_ON&&appRole()!=='pohang'));
-  el.innerHTML=list.map(v=>`<div class="vtab${v===curView?' active':''}" onclick="nav('${v}')" title="${esc(VIEWS[v][1]||'')}">
+  const html=list.map(v=>`<div class="vtab${v===curView?' active':''}" onclick="nav('${v}')" title="${esc(VIEWS[v][1]||'')}">
       <span class="vtab-lbl">${esc(VIEWS[v][0])}</span>
       <button type="button" class="vtab-x" onclick="event.stopPropagation();closeViewTab('${v}')" title="탭 닫기">✕</button>
     </div>`).join('');
+  ['viewTabs','viewTabsFs'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;});
+  try{fsSetSh();}catch(e){}
 }
 function closeViewTab(v){
   const list=openTabs.filter(v=>viewAllowed(v)&&VIEWS[v]&&!(v==='board'&&!BOARD_ON&&appRole()!=='pohang'));
@@ -39591,12 +39598,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
    [⛶ 전체화면] : 좌측/상단 메뉴·제목줄·열린 탭을 숨기고 지금 보는 화면만 넓게 보여줌. 종료 = 상단 [✕ 전체화면 종료] 또는 Esc.
    · 다른 메뉴로 이동하면(링크·뒤로가기 등) 자동으로 종료 · [🖥 브라우저 전체화면]은 브라우저 주소창까지 숨김(F11과 동일) */
 function fsOn(){return document.body.classList.contains('fsv');}
-function fsSetSh(){const b=document.getElementById('fsBar');document.documentElement.style.setProperty('--sh',(fsOn()&&b?b.offsetHeight:((document.getElementById('stickyHead')||{}).offsetHeight||0))+'px');}
+function fsSetSh(){const b=document.getElementById('fsBar');document.documentElement.style.setProperty('--sh',(fsOn()&&b?b.offsetHeight:((document.getElementById('stickyHead')||{}).offsetHeight||0))+'px');
+  try{if(fsOn()){const bb=b?b.offsetHeight:40,tt=(document.getElementById('viewTabsFs')||{}).offsetHeight||0;document.documentElement.style.setProperty('--fstop',(bb+tt)+'px');}else{document.documentElement.style.removeProperty('--fstop');}}catch(e){}}
 function fsToggle(on){
   on=(on===undefined)?!fsOn():!!on;
   document.body.classList.toggle('fsv',on);
   const t=document.getElementById('fsTitle');if(t){const v=document.getElementById('viewTitle');t.textContent=v?v.textContent:'';}
   const b=document.getElementById('fsBtn');if(b)b.textContent=on?'✕ 전체화면 종료':'⛶ 전체화면';
+  try{renderViewTabs();}catch(e){}
   fsSetSh();setTimeout(fsSetSh,60);
   if(!on){try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
   try{window.dispatchEvent(new Event('resize'));}catch(e){}
