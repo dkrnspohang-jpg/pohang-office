@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8600">
+<meta name="app-build" content="2026.12.24-8602">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24865,10 +24865,12 @@ AF.activityLines=function(R,mask,full){
   let lgN=0;cards.forEach(c=>(c.lg||[]).forEach(x=>{if(inR(x.d)&&x.w!=='시스템')lgN++;}));
   const L=[];
   L.push('- 팀 업무 접수 '+cr.length+'건 · 완료 '+dn.length+'건 · 진행 기록 '+lgN+'건 (현재 진행·접수 중 '+op.length+'건)');
-  const _tbRow=c=>{let d='';try{d=c.st==='done'?('완료 '+String(c.dn||'').slice(5).replace('-','/')):('접수 '+String(c.s||'').slice(5).replace('-','/'));}catch(e){}let who='';try{who=tbOwners(c).join(', ');}catch(e){}let stn='';try{stn=tbStOf(c.st).n;}catch(e){stn=c.st||'';}return [stn,c.t||'',who,d];};
-  const _trows=op.slice(0,20).map(_tbRow).concat(dn.slice(0,20).map(_tbRow));
+  /* 2026-12-24: 담당·일자 열 제거, '금주 진행사항' 추가(팀 업무 보드 로그 기준, 없으면 빈칸=미진행 체크) */
+  const _weekLog=c=>{try{const ls=(c.lg||[]).filter(l=>l&&!l.s&&inR(l.d)&&String(l.x||'').trim());return ls.map(l=>String(l.x).trim()).join(' / ');}catch(e){return '';}};
+  const _tbRow=c=>{let stn='';try{stn=tbStOf(c.st).n;}catch(e){stn=c.st||'';}return [stn,c.t||'',_weekLog(c)];};
+  const _trows=op.slice(0,40).map(_tbRow).concat(dn.slice(0,20).map(_tbRow));
   const _teamSec={h:'팀 업무 현황',l:L};
-  if(_trows.length)_teamSec.tbl={cols:['상태','업무','담당','일자'],rows:_trows};
+  if(_trows.length)_teamSec.tbl={cols:['상태','업무','금주 진행사항'],rows:_trows};
   S.push(_teamSec);
   let fs=[];try{fs=FIELD_SEED.filter(r=>inR(r.d)).sort((a,b)=>String(b.d).localeCompare(String(a.d)));}catch(e){}
   if(fs.length){
@@ -24876,47 +24878,23 @@ AF.activityLines=function(R,mask,full){
     const l=['- 외근 보고 '+fs.length+'건 (업체 '+cu.size+'곳)'];
     fs.slice(0,full?8:6).forEach(r=>{const t=toLines(r.sm||r.pu||'',mask).join(' ').replace(/^-\s*/,'');l.push('- '+r.d.slice(5).replace('-','/')+' '+r.t+' — '+(t.length>80?t.slice(0,80)+'…':t));});
     if(fs.length>(full?8:6))l.push('- 외 '+(fs.length-(full?8:6))+'건');
-    S.push({h:'외근 업무',l});
+    S.push({h:R.kind==='week'?'금주 외근 업무':'외근 업무',l});
   }
-  /* 2026-12-24: 일정 — 회의/휴가 등 구분, 주간 리포트는 금주·차주 표로 분리 */
+  /* 2026-12-24: 일정 — 금주/차주 표 분리, 구분은 일정표 색상으로 표시 */
   try{
     const SORD=['회의','휴가','출장','외근','주간보수','회식','기타'];
     const srank=t=>{const i=SORD.indexOf(t);return i<0?9:i;};
     const schHit=(s,f,t)=>{const d=String(s.date||''),e=String(s.end||s.date||'');return d&&d<=t&&e>=f;};
     const schDate=s=>String(s.date||'').slice(5).replace('-','/')+(s.end&&s.end!==s.date?('~'+String(s.end).slice(5).replace('-','/')):'');
     const cnt=arr=>{const by={};arr.forEach(s=>by[s.type||'기타']=(by[s.type||'기타']||0)+1);return Object.keys(by).sort((a,b)=>srank(a)-srank(b)).map(k=>k+' '+by[k]).join('·');};
+    const sclr=t=>{try{return schColor(t);}catch(e){return '#64748b';}};
+    const srt=arr=>arr.slice().sort((a,b)=>(srank(a.type)-srank(b.type))||String(a.date).localeCompare(String(b.date)));
+    const mkrows=arr=>srt(arr).map(s=>[schDate(s),{v:s.type||'기타',bg:sclr(s.type)+'22',color:sclr(s.type),b:true},s.who||'',s.title||'']);
     const SD=(scheduleData||[]);
-    if(R.kind==='week'){
-      const nf=addDays(R.to,1),nt=addDays(R.to,7);
-      const cw=SD.filter(s=>schHit(s,R.from,R.to)),nw=SD.filter(s=>schHit(s,nf,nt));
-      const srt=arr=>arr.slice().sort((a,b)=>(srank(a.type)-srank(b.type))||String(a.date).localeCompare(String(b.date)));
-      const mk=(arr,lab)=>srt(arr).map(s=>[lab,schDate(s),s.type||'',s.who||'',s.title||'']);
-      const rows=mk(cw,'금주').concat(mk(nw,'차주'));
-      if(rows.length){S.push({h:'일정 (금주·차주)',l:['- 금주 '+cw.length+'건'+(cw.length?' ('+cnt(cw)+')':'')+' · 차주 '+nw.length+'건'+(nw.length?' ('+cnt(nw)+')':'')],tbl:{cols:['주차','날짜','구분','담당/대상','내용'],rows}});}
-    } else {
-      const sch=SD.filter(s=>schHit(s,R.from,R.to));
-      if(sch.length){const srt=sch.slice().sort((a,b)=>(srank(a.type)-srank(b.type))||String(a.date).localeCompare(String(b.date)));
-        S.push({h:'일정',l:['- 등록 일정 '+sch.length+'건 ('+cnt(sch)+')'],tbl:{cols:['날짜','구분','담당/대상','내용'],rows:srt.slice(0,60).map(s=>[schDate(s),s.type||'',s.who||'',s.title||''])}});}
-    }
+    const sched=(f,t,heading)=>{const arr=SD.filter(s=>schHit(s,f,t));if(arr.length)S.push({h:heading,l:['- '+arr.length+'건 ('+cnt(arr)+')'],tbl:{cols:['날짜','구분','담당/대상','내용'],rows:mkrows(arr)}});};
+    if(R.kind==='week'){sched(R.from,R.to,'일정 — 금주');sched(addDays(R.to,1),addDays(R.to,7),'일정 — 차주');}
+    else sched(R.from,R.to,'일정');
   }catch(e){}
-  /* 2026-12-24: 매출 현황 — 기간 해당 월 기준 계획/실적/진도율 (금주=당월 누적) */
-  try{
-    const CATS=(typeof SP_CATS!=='undefined'?SP_CATS:[]);
-    if(CATS.length){
-      const rows=CATS.map(c=>({k:c.k,l:(typeof SALES_LBL!=='undefined'&&SALES_LBL[c.k])||c.l,pa:0,a:0}));
-      const MS=R.kind==='week'?[String(R.to).slice(0,7)]:(R.months||[]);
-      MS.forEach(ym=>{const _y=+ym.slice(0,4),_m=+ym.slice(5,7);rows.forEach(c=>{try{const pl=(typeof spPlan==='function')?spPlan(_y,_m,c.k):{},ac=(typeof spAct==='function')?spAct(_y,_m,c.k):{};c.pa+=Math.round(+((pl&&pl.a)||0));c.a+=Math.round(+((ac&&ac.a)||0));}catch(e){}});});
-      let tp=0,ta=0;rows.forEach(c=>{if(c.k!=='rf'){tp+=c.pa;ta+=c.a;}});
-      const fmt=v=>mask?'○○':Math.round(v).toLocaleString(),prog=tp>0?Math.round(ta/tp*100):0;
-      const lab=R.kind==='week'?('('+(+String(R.to).slice(5,7))+'월 누적)'):'';
-      S.push({h:'매출 현황 '+lab,l:['- 매출 계획 '+fmt(tp)+' · 실적 '+fmt(ta)+' 백만원 · 진도율 '+prog+'%'],
-        tbl:{cols:['거래처','계획','실적','달성율'],rows:rows.map(c=>[c.l,fmt(c.pa),fmt(c.a),c.pa>0?Math.round(c.a/c.pa*100)+'%':'-']).concat([['합계(축로제외)',fmt(tp),fmt(ta),tp>0?prog+'%':'-']])}});
-    }
-  }catch(e){}
-  let wh=[];try{wh=JSON.parse(localStorage.getItem('dgrns_workprog_hist')||'[]').filter(x=>inR(x.t)&&!/삭제|del/i.test(String(x.f||'')));}catch(e){}
-  if(wh.length){const _fmap={status:'상태',due:'기한',owner:'담당',progress:'진척'};const _whSec={h:'업무진행현황',l:['- 업무진행현황 항목 변경·갱신 '+wh.length+'건']};
-    _whSec.tbl={cols:['일시','업무','항목','이전 → 이후','작성'],rows:wh.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,40).map(h=>{let _it=null;try{_it=wpGet(h.id);}catch(e){}return [String(h.t||'').replace('T',' '),_it?_it.title:h.id,_fmap[h.f]||h.f,String(h.a||'')+' → '+String(h.b||''),h.w||''];})};
-    S.push(_whSec);}
   return S;
 };
 AF.periodBuild=function(kind,key,mask){
@@ -24938,9 +24916,12 @@ AF.periodBuild=function(kind,key,mask){
   }
   AF.activityLines(R,mask,kind!=='week').forEach(s=>S.push(s));
   const title=(kind==='month'?R.label+' 포항사업소 월말 업무 요약':'포항사업소 '+R.label+' 업무 요약');
-  return {title,S,txt:S.map(s=>s.h+'\n'+s.l.join('\n')+(s.tbl&&s.tbl.rows&&s.tbl.rows.length?('\n'+s.tbl.cols.join('\t')+'\n'+s.tbl.rows.map(r=>r.join('\t')).join('\n')):'')).join('\n\n'),hasData,R};
+  const _cv=c=>(c&&typeof c==='object')?(c.v==null?'':c.v):(c==null?'':c);
+  return {title,S,txt:S.map(s=>s.h+'\n'+s.l.join('\n')+(s.tbl&&s.tbl.rows&&s.tbl.rows.length?('\n'+s.tbl.cols.join('\t')+'\n'+s.tbl.rows.map(r=>r.map(_cv).join('\t')).join('\n')):'')).join('\n\n'),hasData,R};
 };
-AF.tbl=function(t){if(!t||!t.rows||!t.rows.length)return '';var th=t.cols.map(function(c){return '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:3px 7px;text-align:left;white-space:nowrap">'+esc(c)+'</th>';}).join('');var tr=t.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top">'+esc(c==null?'':String(c))+'</td>';}).join('')+'</tr>';}).join('');return '<div style="overflow-x:auto;margin-top:5px"><table style="border-collapse:collapse;font-size:12px;min-width:100%">'+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>';};
+AF.tbl=function(t){if(!t||!t.rows||!t.rows.length)return '';var th=t.cols.map(function(c){return '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:3px 7px;text-align:left;white-space:nowrap">'+esc(c)+'</th>';}).join('');var tr=t.rows.map(function(r){return '<tr>'+r.map(function(c){
+  if(c&&typeof c==='object'){var st='border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top;white-space:nowrap';if(c.bg)st+=';background:'+c.bg;if(c.color)st+=';color:'+c.color;if(c.b)st+=';font-weight:800';return '<td style="'+st+'">'+esc(c.v==null?'':String(c.v))+'</td>';}
+  return '<td style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top">'+esc(c==null?'':String(c))+'</td>';}).join('')+'</tr>';}).join('');return '<div style="overflow-x:auto;margin-top:5px"><table style="border-collapse:collapse;font-size:12px;min-width:100%">'+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>';};
 AF.monthlyOpen=function(kind,key,mask){
   if(kind&&/^\d{4}-\d{2}$/.test(String(kind))){mask=key;key=kind;kind='month';}
   kind=kind||'week';if(!KIND_N[kind])kind='week';
@@ -36017,6 +35998,19 @@ function wpRenderGroup(){
       });
       h+=`</div>`;
     });
+    /* 2026-12-24: 거래처별 외근 보고서 통합 표시 */
+    try{
+      const fr=(typeof fieldRowsOfCompany==='function'?fieldRowsOfCompany(co):[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+      if(fr.length){
+        h+=`<div style="margin:3px 0 4px;border-top:1px dashed var(--line);padding-top:8px"><span style="display:inline-block;background:#f59e0b;color:#fff;font-weight:700;font-size:11.5px;border-radius:6px;padding:2px 9px;margin-bottom:6px">📋 외근 보고 · ${fr.length}건</span>`;
+        fr.slice(0,5).forEach(r=>{const sm=String(r.sm||r.pu||'').replace(/\n+/g,' ').trim();
+          h+=`<div onclick="nav('fieldwork')" title="외근업무에서 보기" style="cursor:pointer;border:1px solid var(--line);border-left:3px solid #f59e0b;border-radius:8px;padding:6px 10px;margin:0 0 6px;background:var(--panel)">`
+            +`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-size:11px;color:#b45309;font-weight:700">${esc(String(r.d||'').slice(5).replace('-','/'))}</span><b style="font-size:12.5px">${esc(r.t||'외근')}</b>${r.iv?`<span style="font-size:10.5px;color:var(--muted)">${esc(r.iv)}</span>`:''}</div>`
+            +(sm?`<div style="margin-top:3px;font-size:11.5px;color:#475569;line-height:1.5">${esc(sm.length>120?sm.slice(0,120)+'…':sm)}</div>`:'')+`</div>`;});
+        if(fr.length>5)h+=`<div style="font-size:11px;color:var(--muted);margin-bottom:4px">외 ${fr.length-5}건 — 외근업무에서 보기</div>`;
+        h+=`</div>`;
+      }
+    }catch(e){}
     h+=`</div></div>`;
   });
   box.innerHTML=h||'<div class="empty">조건에 맞는 업무가 없습니다.</div>';
