@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.23-8591">
+<meta name="app-build" content="2026.12.23-8592">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -927,7 +927,7 @@
   /* 홈 1층 요약 밴드 */
   .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:12px 2px 10px}
   .sum-band-label span{font-weight:600;color:var(--muted);font-size:12.5px}
-  .home-hero{display:grid;grid-template-columns:minmax(280px,330px) minmax(0,1.5fr) minmax(280px,330px) minmax(0,1.1fr);gap:16px;align-items:stretch;margin-bottom:14px}
+  .home-hero{display:grid;grid-template-columns:minmax(280px,330px) minmax(0,1.5fr) minmax(280px,330px) minmax(0,1.1fr);grid-auto-rows:minmax(400px,auto);gap:16px;align-items:stretch;margin-bottom:14px}
   body.fsv #homeHub{max-width:2000px;margin-left:auto;margin-right:auto;width:100%}
   .dash-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;flex-direction:column}
   .dash-card-head{background:linear-gradient(120deg,#1e293b,#334155);color:#fff;padding:9px 18px;font-size:19px;font-weight:900}
@@ -10901,7 +10901,8 @@ async function submitSchedule(){
   await putRec('schedule',rec);flashSave();
   const i=scheduleData.findIndex(x=>x.id===rec.id);if(i>=0)scheduleData[i]=rec;else scheduleData.push(rec);
   selDate=date;const t=new Date(date);calY=t.getFullYear();calM=t.getMonth();
-  toast(schEditId?'수정되었습니다':'일정을 등록했습니다');resetScheduleForm();renderHome();
+  toast(schEditId?'수정되었습니다':'일정을 등록했습니다');resetScheduleForm();
+  if(typeof curView!=='undefined'&&curView==='schedule'){try{renderSchedule();}catch(e){renderHome();}}else renderHome();
 }
 function resetScheduleForm(){schEditId=null;{const e=document.getElementById('sch_end');if(e)e.value='';}['sch_title'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('sch_submit').textContent='등록';document.getElementById('sch_cancel').classList.add('hidden');
@@ -10913,7 +10914,8 @@ function editSchedule(id){const r=scheduleData.find(x=>x.id===id);if(!r)return;s
   document.getElementById('sch_submit').textContent='수정 완료';document.getElementById('sch_cancel').classList.remove('hidden');
   document.getElementById('schFormTitle').textContent='✎ 일정 수정';}
 async function removeSchedule(id){if(!canDelete()){alert('삭제는 관리자만 가능합니다.');return;}if(!confirm('이 일정을 삭제할까요?'))return;
-  await delRec('schedule',id);scheduleData=scheduleData.filter(x=>x.id!==id);flashSave();toast('삭제되었습니다');renderHome();}
+  await delRec('schedule',id);scheduleData=scheduleData.filter(x=>x.id!==id);flashSave();toast('삭제되었습니다');
+  if(typeof curView!=='undefined'&&curView==='schedule'){try{renderSchedule();}catch(e){renderHome();}}else renderHome();}
 function renderHomeCards(){
   const _ow=(typeof dlOwner==='function'&&dlOwner());
   const _navOk=v=>!/^act:/.test(v)&&!(v==='board'&&document.body.classList.contains('board-off'))&&(typeof viewAllowed!=='function'||viewAllowed(v));
@@ -10930,9 +10932,9 @@ function renderHomeCards(){
     {ic:'📑',lb:'업무 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",c:'#0891b2'}
   ];
   // 업무 관리 = 세로 목록(리스트) 형태
-  const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:12px;padding:12px 15px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:40px;height:40px;flex:none;border-radius:11px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1">${it.ic}</span><span style="flex:1;font-size:17px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:20px;font-weight:800">›</span></button>`;
+  const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:11px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:34px;height:34px;flex:none;border-radius:10px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1">${it.ic}</span><span style="flex:1;font-size:16px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:19px;font-weight:800">›</span></button>`;
   const dmbox=document.getElementById('homeDashMenu');
-  if(dmbox)dmbox.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center">${_dmItems.map(it=>{
+  if(dmbox)dmbox.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center">${_dmItems.map(it=>{
     if(it.view&&!_navOk(it.view))return '';
     const on=it.act?it.act:`nav('${it.view}')`;
     return _dmRow(it,on);
@@ -10941,7 +10943,7 @@ function renderHomeCards(){
   const _row=t=>`<div style="font-size:15px;color:#475569;font-weight:600;padding:5px 0;display:flex;gap:8px"><span style="color:#8b5cf6;font-weight:900">·</span><span>${t}</span></div>`;
   const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
   // 매출 현황 카드 (월별/분기/년간 조회 토글 + 사업계획 대비 실적 표)
-  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:9px 16px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:9px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
+  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:7px 16px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:6px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
   // 기준 정보 — 기준·재고 자료 (거래처 품명단가 / 설비별 축조물량표 / 상품 재고관리)
   const _qItems=[
     {ic:'🏷️',lb:'거래처 품명단가',view:'prodm'},
@@ -10959,7 +10961,7 @@ function renderHomeCards(){
     {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'}
   ];
   const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';return _icoTile(it,'#4338ca',`nav('${it.view}')`);};
-  const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
+  const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:center">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
   const sbox=document.getElementById('homeSummaryCards');
   if(sbox){sbox.innerHTML=[_salesCard,_refCard,_intCard].filter(Boolean).join('');try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}}
   // === 2층 · 입력·일상업무 — 사이드바 전 메뉴 (그룹 접기/펼치기) ===
@@ -11017,9 +11019,9 @@ function renderHomeCards(){
   const _vis=_BK.filter(bk=>!(bk.own&&!_ow)).map(bk=>({bk,tiles:bk.it.map(it=>_tile(it,bk.c)).filter(Boolean)})).filter(o=>o.tiles.length);
   // 펼친 그룹 = 큰 카드 (타일 크게), 접힌 그룹 = 컴팩트 바
   const _openCards=_vis.filter(o=>_lop[o.bk.key]).map(({bk,tiles})=>
-    `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;align-self:start">`
+    `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-height:400px">`
     +`<div onclick="homeLaunchToggle('${bk.key}')" title="접기" style="padding:9px 15px;font-weight:900;font-size:18px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none"><span style="flex:1;display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</span><span style="font-size:12.5px;opacity:.9;font-weight:800;background:rgba(255,255,255,.22);border-radius:10px;padding:1px 8px">${tiles.length}</span><span style="font-size:13px">▾</span></div>`
-    +`<div style="padding:11px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start">${tiles.join('')}</div></div>`
+    +`<div style="padding:11px;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:center">${tiles.join('')}</div></div>`
   ).join('');
   const _closedChips=_vis.filter(o=>!_lop[o.bk.key]).map(({bk,tiles})=>
     `<button type="button" onclick="homeLaunchToggle('${bk.key}')" title="펼치기" style="display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:5px solid ${bk.c};border-radius:11px;background:#fff;padding:10px 14px;font-size:15px;font-weight:800;color:#1e293b;cursor:pointer;box-shadow:0 1px 4px rgba(15,23,42,.05)"><span>${bk.ic} ${bk.lb}</span><span style="font-size:12px;font-weight:800;color:#fff;background:${bk.c};border-radius:10px;padding:1px 8px">${tiles.length}</span><span style="color:#94a3b8;font-size:12px;font-weight:700">▸ 펼치기</span></button>`
@@ -11054,31 +11056,31 @@ function salesTblHtml(period){
   const g=salesAgg(period);
   const f=n=>Math.round(n).toLocaleString();
   const badge=(pct,pa)=>{
-    if(pa<=0)return `<span style="display:inline-block;min-width:52px;padding:4px 0;border-radius:20px;font-weight:800;font-size:13.5px;background:#f1f5f9;color:#94a3b8">-</span>`;
+    if(pa<=0)return `<span style="display:inline-block;min-width:52px;padding:2px 0;border-radius:20px;font-weight:800;font-size:13.5px;background:#f1f5f9;color:#94a3b8">-</span>`;
     let bg='#fee2e2',c='#dc2626';if(pct>=100){bg='#dcfce7';c='#15803d';}else if(pct>=90){bg='#fef9c3';c='#a16207';}
-    return `<span style="display:inline-block;min-width:52px;padding:4px 0;border-radius:20px;font-weight:800;font-size:13.5px;background:${bg};color:${c}">${pct}%</span>`;
+    return `<span style="display:inline-block;min-width:52px;padding:2px 0;border-radius:20px;font-weight:800;font-size:13.5px;background:${bg};color:${c}">${pct}%</span>`;
   };
-  const hd='padding:4px 8px;text-align:right;font-size:12.5px;color:#94a3b8;font-weight:700;border:none;background:#fff';
+  const hd='padding:2px 8px;text-align:right;font-size:12px;color:#94a3b8;font-weight:700;border:none;background:#fff';
   const row=(lb,pa,a,strong)=>{
     const pct=pa>0?Math.round(a/pa*100):null;
     const tr=strong?'border-top:2px solid #cbd5e1;background:#f8fafc':'border-bottom:1px solid #f1f5f9;background:#fff';
     const nm=strong?'font-weight:900':'font-weight:800';
-    return `<tr style="${tr}"><td style="padding:3px 8px 3px 10px;${nm};font-size:14px;color:#1e293b;text-align:left;border:none;white-space:normal">${lb}</td><td style="padding:3px 8px;text-align:right;font-size:14px;color:#64748b;font-weight:600;border:none">${f(pa)}</td><td style="padding:3px 8px;text-align:right;font-size:15px;color:#1d4ed8;font-weight:900;border:none">${f(a)}</td><td style="padding:3px 10px 3px 8px;text-align:center;border:none">${badge(pct,pa)}</td></tr>`;
+    return `<tr style="${tr}"><td style="padding:2px 8px 2px 10px;${nm};font-size:14px;color:#1e293b;text-align:left;border:none;white-space:normal">${lb}</td><td style="padding:2px 8px;text-align:right;font-size:14px;color:#64748b;font-weight:600;border:none">${f(pa)}</td><td style="padding:2px 8px;text-align:right;font-size:15px;color:#1d4ed8;font-weight:900;border:none">${f(a)}</td><td style="padding:2px 10px 2px 8px;text-align:center;border:none">${badge(pct,pa)}</td></tr>`;
   };
   // 상단: 단위 + 3 요약 스탯 카드 (매출 계획 / 실적 / 진도율)
   const prog=g.tp>0?Math.round(g.ta/g.tp*100):0;
   const topUnit=`<div style="font-size:11.5px;color:#94a3b8;font-weight:700;text-align:right;margin-bottom:2px">단위 : 백만원</div>`;
-  const stat=(ic,icbg,lb,val,col,cbg,cbd)=>`<div style="flex:1;min-width:0;background:${cbg};border:1px solid ${cbd};border-radius:11px;padding:5px 11px;display:flex;align-items:center;gap:9px"><div style="width:28px;height:28px;flex:0 0 auto;border-radius:8px;background:${icbg};display:flex;align-items:center;justify-content:center;font-size:15px">${ic}</div><div style="min-width:0"><div style="font-size:11px;color:#64748b;font-weight:600">${lb}</div><div style="font-size:17px;font-weight:900;color:${col};line-height:1.15">${val}</div></div></div>`;
+  const stat=(ic,icbg,lb,val,col,cbg,cbd)=>`<div style="flex:1;min-width:0;background:${cbg};border:1px solid ${cbd};border-radius:10px;padding:3px 10px;display:flex;align-items:center;gap:8px"><div style="width:24px;height:24px;flex:0 0 auto;border-radius:7px;background:${icbg};display:flex;align-items:center;justify-content:center;font-size:13px">${ic}</div><div style="min-width:0"><div style="font-size:10.5px;color:#64748b;font-weight:600">${lb}</div><div style="font-size:15px;font-weight:900;color:${col};line-height:1.15">${val}</div></div></div>`;
   const u='<small style="font-size:11.5px;font-weight:700"> 백만</small>';
-  const stats=`<div style="display:flex;gap:9px;margin-bottom:7px">`
+  const stats=`<div style="display:flex;gap:9px;margin-bottom:5px">`
     +stat('🎯','#e2e8f0','매출 계획',f(g.tp)+u,'#0f172a','#f8fafc','#e2e8f0')
     +stat('📊','#dbeafe','매출 실적',f(g.ta)+u,'#1d4ed8','#eff6ff','#dbeafe')
     +stat('📈','#dcfce7','진도율',prog+'%','#15803d','#f0fdf4','#dcfce7')
     +`</div>`;
   let body=g.rows.map(c=>row(c.l,c.pa,c.a,false)).join('');
   body+=row('합계(축로제외)',g.tp,g.ta,true);
-  const _tbl=`<div style="font-size:13px;font-weight:800;color:#334155;margin:1px 2px 4px">거래처별 매출 현황</div><table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:22%"><col style="width:26%"></colgroup><thead><tr style="border-bottom:2px solid #e2e8f0"><th style="${hd};text-align:left">거래처</th><th style="${hd}">계획</th><th style="${hd}">실적</th><th style="${hd};text-align:center">달성율</th></tr></thead><tbody>${body}</tbody></table><div style="margin-top:5px;font-size:11.5px;color:#94a3b8;font-weight:600;text-align:right">달성율 <span style="background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-weight:800">100%↑</span> <span style="background:#fef9c3;color:#a16207;padding:2px 7px;border-radius:5px;font-weight:800">90%대</span> <span style="background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:5px;font-weight:800">90%↓</span></div>`;
-  return topUnit+stats+_tbl;
+  const _tbl=`<div style="display:flex;justify-content:space-between;align-items:baseline;margin:1px 2px 4px"><span style="font-size:13px;font-weight:800;color:#334155">거래처별 매출 현황</span><span style="font-size:11px;color:#94a3b8;font-weight:700">단위 : 백만원</span></div><table style="border-collapse:collapse;width:100%;min-width:0;table-layout:fixed"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:22%"><col style="width:26%"></colgroup><thead><tr style="border-bottom:2px solid #e2e8f0"><th style="${hd};text-align:left">거래처</th><th style="${hd}">계획</th><th style="${hd}">실적</th><th style="${hd};text-align:center">달성율</th></tr></thead><tbody>${body}</tbody></table><div style="margin-top:5px;font-size:11.5px;color:#94a3b8;font-weight:600;text-align:right">달성율 <span style="background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:5px;font-weight:800">100%↑</span> <span style="background:#fef9c3;color:#a16207;padding:2px 7px;border-radius:5px;font-weight:800">90%대</span> <span style="background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:5px;font-weight:800">90%↓</span></div>`;
+  return stats+_tbl;
 }
 function salesChartHtml_unused(g){
   const f=n=>Math.round(n).toLocaleString();
