@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8594">
+<meta name="app-build" content="2026.12.24-8595">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -69,6 +69,7 @@
   body.fsv #v-home>#homeHub{display:flex;flex-direction:column}
   body.fsv #homeHub .sum-band-label,body.fsv #homeHub .launch-label{margin-bottom:6px}
   body.fsv #homeHub .home-hero{margin-bottom:10px}
+  body.fsv #homeCalSec .cal-cell{min-height:142px}
   body.mv #fsBtn{display:none}
   .topbar{position:relative;background:#fff;border-bottom:1px solid var(--line);
     padding:13px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -10830,6 +10831,10 @@ function renderSchedule(){
   try{renderCalendar();renderScheduleDay();syncScheduleWho();}catch(e){}
 }
 const SCH_TYPES={'휴가':'#dc2626','주간보수':'#2563eb','회의':'#16a34a','외근':'#f97316','출장':'#7c3aed','회식':'#eab308','기타':'#64748b'};
+/* 2026-12-24: 일정 표시 순서 통일 — 휴가 > 주간보수 > 회의 > 외근 > 출장 > 회식 > 기타 (등록순 아님) */
+const SCH_ORDER=['휴가','주간보수','회의','외근','출장','회식','기타'];
+function schRank(t){const i=SCH_ORDER.indexOf(t);return i<0?99:i;}
+function schSortEv(a,b){return (schRank(a.type)-schRank(b.type))||((a.seq||0)-(b.seq||0));}
 const TEAM=['강경묵 부장','서승수 과장','정현주 사원'];
 function schColor(t){return SCH_TYPES[t]||'#64748b';}
 function syncSchTypeColor(){const s=document.getElementById('sch_type');if(s)s.style.borderLeft='4px solid '+schColor(s.value);
@@ -10868,7 +10873,7 @@ function renderCalendar(){
   const byDate={};scheduleData.forEach(s=>{schDays(s).forEach(d=>{(byDate[d]=byDate[d]||[]).push(s);});});
   for(let i=0;i<42;i++){const dt=new Date(start);dt.setDate(start.getDate()+i);
     const ds=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-    const out=dt.getMonth()!==calM,dow=dt.getDay(),isToday=ds===todayStr(),sel=ds===selDate,evs=byDate[ds]||[];
+    const out=dt.getMonth()!==calM,dow=dt.getDay(),isToday=ds===todayStr(),sel=ds===selDate,evs=(byDate[ds]||[]).slice().sort(schSortEv);
     const {hol,bok}=holInfo(ds);
     const holHtml=hol?`<div class="cal-hol" title="${esc(hol)}">${esc(hol)}</div>`:'';
     const bokHtml=bok?`<div class="cal-bok" title="${esc(bok)}">🔸${esc(bok)}</div>`:'';
@@ -10888,7 +10893,7 @@ function calToday(){const t=new Date();calY=t.getFullYear();calM=t.getMonth();se
 function selectDay(ds){selDate=ds;document.getElementById('sch_date').value=ds;renderCalendar();renderScheduleDay();}
 function renderScheduleDay(){const ds=selDate||todayStr();
   document.getElementById('schDayTitle').textContent=`${ds} 일정`;
-  const evs=scheduleData.filter(s=>schHas(s,ds)).sort((a,b)=>(a.seq||0)-(b.seq||0));
+  const evs=scheduleData.filter(s=>schHas(s,ds)).sort(schSortEv);
   const box=document.getElementById('schDayList');
   if(!evs.length){box.innerHTML=schLegend()+`<div class="empty" style="padding:18px">등록된 일정이 없습니다.</div>`;return;}
   box.innerHTML=schLegend()+evs.map(e=>{const c=schColor(e.type);return `<div class="sd-item" style="border-left:4px solid ${c};padding-left:10px"><div style="display:flex;justify-content:space-between;gap:8px">
@@ -10940,10 +10945,10 @@ function renderHomeCards(){
   // 업무 관리 = 세로 목록(리스트) 형태
   const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:11px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:34px;height:34px;flex:none;border-radius:10px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1">${it.ic}</span><span style="flex:1;font-size:16px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:19px;font-weight:800">›</span></button>`;
   const dmbox=document.getElementById('homeDashMenu');
-  if(dmbox)dmbox.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center">${_dmItems.map(it=>{
+  if(dmbox)dmbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_dmItems.map(it=>{
     if(it.view&&!_navOk(it.view))return '';
     const on=it.act?it.act:`nav('${it.view}')`;
-    return _dmRow(it,on);
+    return _icoTile(it,it.c,on);
   }).filter(Boolean).join('')}</div>`;
   // === 요약 2장: 매출 현황 / 업무진행 요약 ===
   const _row=t=>`<div style="font-size:15px;color:#475569;font-weight:600;padding:5px 0;display:flex;gap:8px"><span style="color:#8b5cf6;font-weight:900">·</span><span>${t}</span></div>`;
@@ -10957,7 +10962,7 @@ function renderHomeCards(){
     {ic:'📦',lb:'상품 재고관리',view:'stockall'}
   ];
   const _qtile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#7c3aed',on);};
-  const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:center">${_qItems.map(_qtile).filter(Boolean).join('')}</div></div>`;
+  const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_qItems.map(_qtile).filter(Boolean).join('')}</div></div>`;
   // 내부업무 — 1층으로 올림 (사업계획·월별 실적관리·판매실적분석·차월 예상실적·월말 보고자료)
   const _intItems=[
     {ic:'📈',lb:'사업계획',view:'bizplan'},
@@ -10967,7 +10972,7 @@ function renderHomeCards(){
     {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'}
   ];
   const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';return _icoTile(it,'#4338ca',`nav('${it.view}')`);};
-  const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:center">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
+  const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
   const sbox=document.getElementById('homeSummaryCards');
   if(sbox){sbox.innerHTML=[_salesCard,_refCard,_intCard].filter(Boolean).join('');try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}}
   // === 2층 · 입력·일상업무 — 사이드바 전 메뉴 (그룹 접기/펼치기) ===
@@ -10976,8 +10981,7 @@ function renderHomeCards(){
       {ic:'🚚',lb:'거래처 판매현황',view:'poscoin'},
       {ic:'📏',lb:'내화물 원단위',view:'inv'},
       {ic:'📑',lb:'견적서·이력',view:'quote'},
-      {ic:'🏷️',lb:'포스코 입찰',view:'pidbbid'},
-      {ic:'📦',lb:'포스코 품목별 상세',view:'poscoidb'}
+      {ic:'🏭',lb:'포스코',view:'poscoidb'}
     ]},
     {key:'eq',ic:'🔥',lb:'설비·수명',c:'#c2410c',it:[
       {ic:'📒',lb:'래들/턴디쉬 사용현황',view:'daylog'},
@@ -10989,9 +10993,9 @@ function renderHomeCards(){
     ]},
     {key:'safe',ic:'🦺',lb:'안전',c:'#b45309',it:[
       {ic:'🦺',lb:'안전보호구 발주',view:'safetygear'},
-      {ic:'📋',lb:'포스코 하역계 작업교육',view:'safeedu'},
+      {ic:'🎓',lb:'안전교육 자료',view:'edudoc'},
       {ic:'🧪',lb:'MSDS',view:'msds'},
-      {ic:'🎓',lb:'안전교육 자료',view:'edudoc'}
+      {ic:'📋',lb:'포스코 하역계 작업교육',view:'safeedu'}
     ]},
     {key:'hr',ic:'🏢',lb:'포항사업소 근태행정',c:'#0f766e',it:[
       {ic:'🏖️',lb:'휴가·잔업 신청',view:'attend'},
