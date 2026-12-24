@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8602">
+<meta name="app-build" content="2026.12.24-8603">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3401,6 +3401,7 @@ service cloud.firestore {
       <button class="subtab active" data-sp="board" onclick="wpTab('board')">🗂️ 업무 보드</button>
       <button class="subtab" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
       <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 업체·설비별</button>
+      <button class="subtab" data-sp="field" onclick="wpTab('field')">📋 외근업무</button>
     </div>
     <div class="subpanel active" id="wsp-board">
       <div class="toolrow" id="tbTools" style="display:none">
@@ -3435,6 +3436,7 @@ service cloud.firestore {
     <div class="subpanel" id="wsp-list"><div class="tablewrap"><table class="bomtbl" style="min-width:1180px">
       <thead><tr><th>거래처</th><th>설비</th><th>주요 이슈사항</th><th>시작</th><th>기한</th><th>상태</th><th>1~12월</th><th>최근 진행내용</th><th>관리</th></tr></thead><tbody id="wpBody"></tbody></table></div></div>
     <div class="subpanel" id="wsp-group"><div id="wpGroup"></div></div>
+    <div class="subpanel" id="wsp-field"></div>
   </section>
   <section id="v-salesfw" class="hidden"><div id="sl_fw_root"></div></section>
   <section id="v-salesq" class="hidden"><div id="sl_q_root"></div></section>
@@ -10930,7 +10932,6 @@ function renderHomeCards(){
   const _dmItems=[
     {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
-    {ic:'📋',lb:'외근업무',view:'fieldwork',c:'#f59e0b'},
     {ic:'📑',lb:'업무 요약',act:"try{AF.monthlyOpen()}catch(e){}",c:'#0891b2'}
   ];
   // 업무 관리 = 세로 목록(리스트) 형태
@@ -10956,11 +10957,11 @@ function renderHomeCards(){
   const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_qItems.map(_qtile).filter(Boolean).join('')}</div></div>`;
   // 내부업무 — 1층으로 올림 (사업계획·월별 실적관리·판매실적분석·차월 예상실적·월말 보고자료)
   const _intItems=[
-    {ic:'📈',lb:'사업계획',view:'bizplan'},
-    {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
     {ic:'📉',lb:'판매실적분석',view:'salesperf'},
     {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
-    {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'}
+    {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
+    {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'},
+    {ic:'📈',lb:'사업계획',view:'bizplan'}
   ];
   const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';return _icoTile(it,'#4338ca',`nav('${it.view}')`);};
   const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
@@ -12517,6 +12518,7 @@ function nav(v){
   if(v==='eafrpt'){nav('eaf');try{eafTab('teardown');etdMode('view');}catch(e){}return;}   // 2026-10-18: 전기로 보수 점검 → 전기로 > 보수 점검 보고서로 통합
   /* 2026-10-20 (rpt101): 포스코는 Q코드 기준 한 곳(정보목록)으로 통합 — 옛 ① 범용B 입찰·품목 종합정보·입찰 준비 / ② 신규 입찰 정보 / ③ 자료 메뉴는 사이드바에서 뺐다(자료는 그대로 보관, 이 화면들이 읽어 옴) */
   {const LEG={salesfw:'fieldwork',posco:'pidbbid',poscoinfo:'poscoidb',poscoprep:'pidbbid',poscononsup:'poscoidb',poscodoc:'poscoidb',poscoset:'poscoidb',tboard:'workprog'};if(LEG[v])v=LEG[v];}
+  if(v==='fieldwork'){v='workprog';wpWant='field';}   /* 2026-12-24: 외근업무는 팀 업무 보드 외근 탭으로 */
   if(v==='poscoset'){pnSub='set';v='poscononsup';}   // 2026-10-18: 포스코 SET 단가는 신규 입찰 정보(입찰용 정보) 안의 탭으로 이동
   if(v==='planperf')v='salesperf'; // 2026-10-05: 실적관리(사업계획대비)는 판매실적분석으로 통합
 
@@ -12529,7 +12531,7 @@ function nav(v){
   // 2026-09-26: 표 너비가 기본 컨텐츠 폭(1180px)보다 넓어 열이 가로 스크롤 없이는 잘려 보이는 화면들
   // (품목마스터의 등록/사용/물량 등)을 wide 컨텐츠(1560px)로 전환해 한 화면에 다 보이게 함.
   document.querySelector('.content').classList.toggle('wide',['dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','schedule','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','stockall','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
-  {const vs=x=>x==='schedule'?'home':((typeof PIDB_VMAP!=='undefined'&&PIDB_VMAP[x])?'poscoidb':x);   // 포스코 정보목록 4개 메뉴는 같은 화면(v-poscoidb)의 탭 / 일정표(schedule)는 홈 화면(v-home) 안에서 달력 표시
+  {const vs=x=>x==='schedule'?'home':x==='fieldwork'?'workprog':((typeof PIDB_VMAP!=='undefined'&&PIDB_VMAP[x])?'poscoidb':x);   // 포스코 정보목록 4개 메뉴는 같은 화면(v-poscoidb)의 탭 / 일정표(schedule)는 홈 화면(v-home) 안에서 달력 표시 / 외근업무(fieldwork)는 팀 업무 보드(v-workprog) 안의 탭
    ALL_VIEWS.forEach(x=>{const e=document.getElementById('v-'+vs(x));if(e)e.classList.toggle('hidden',vs(x)!==vs(v));});}
   sbQ('.side-item[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
   try{topnavMark(v);}catch(e){}
@@ -24865,12 +24867,13 @@ AF.activityLines=function(R,mask,full){
   let lgN=0;cards.forEach(c=>(c.lg||[]).forEach(x=>{if(inR(x.d)&&x.w!=='시스템')lgN++;}));
   const L=[];
   L.push('- 팀 업무 접수 '+cr.length+'건 · 완료 '+dn.length+'건 · 진행 기록 '+lgN+'건 (현재 진행·접수 중 '+op.length+'건)');
-  /* 2026-12-24: 담당·일자 열 제거, '금주 진행사항' 추가(팀 업무 보드 로그 기준, 없으면 빈칸=미진행 체크) */
+  /* 2026-12-24: 업무 / 진행사항(최근 로그 1줄) / 금주 진행사항 3열 — 금주 활동 없어도 최신 진행내용(날짜·내용) 표시 */
   const _weekLog=c=>{try{const ls=(c.lg||[]).filter(l=>l&&!l.s&&inR(l.d)&&String(l.x||'').trim());return ls.map(l=>String(l.x).trim()).join(' / ');}catch(e){return '';}};
-  const _tbRow=c=>{let stn='';try{stn=tbStOf(c.st).n;}catch(e){stn=c.st||'';}return [stn,c.t||'',_weekLog(c)];};
+  const _lastLog=c=>{try{const ls=(c.lg||[]).filter(l=>l&&!l.s&&String(l.x||'').trim()).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));if(!ls.length)return '';const l=ls[0];const d=String(l.d||'').slice(5,10).replace('-','/');return (d?d+' ':'')+String(l.x).trim();}catch(e){return '';}};
+  const _tbRow=c=>{let stn='';try{stn=tbStOf(c.st).n;}catch(e){stn=c.st||'';}return [stn,c.t||'',_lastLog(c),_weekLog(c)];};
   const _trows=op.slice(0,40).map(_tbRow).concat(dn.slice(0,20).map(_tbRow));
   const _teamSec={h:'팀 업무 현황',l:L};
-  if(_trows.length)_teamSec.tbl={cols:['상태','업무','금주 진행사항'],rows:_trows};
+  if(_trows.length)_teamSec.tbl={cols:['상태','업무','진행사항','금주 진행사항'],rows:_trows};
   S.push(_teamSec);
   let fs=[];try{fs=FIELD_SEED.filter(r=>inR(r.d)).sort((a,b)=>String(b.d).localeCompare(String(a.d)));}catch(e){}
   if(fs.length){
@@ -25244,7 +25247,7 @@ async function obsAllRun(forceZip,forcePick){
     finally{FF.busy=false;paint();}
   }
   FF.scan=scan;
-  function rerender(){try{if(curView==='fieldwork'){renderFieldIssue();if(fieldSub==='hist')renderFieldHist();else if(fieldSub==='company')renderFieldCompanies();else if(fieldSub==='staff')renderFieldStaff();}}catch(e){}}
+  function rerender(){try{if(curView==='fieldwork'||(curView==='workprog'&&typeof wpSub!=='undefined'&&wpSub==='field')){renderFieldIssue();if(fieldSub==='hist')renderFieldHist();else if(fieldSub==='company')renderFieldCompanies();else if(fieldSub==='staff')renderFieldStaff();}}catch(e){}}
   window.fieldFolderPick=async function(){
     if(!canUse()){say('폴더 연결은 사업소장·관리직만 할 수 있습니다');return;}
     if(!window.showDirectoryPicker){alert('이 브라우저는 폴더 연결을 지원하지 않습니다.\nPC의 Chrome 또는 Edge에서 열어 주세요.');return;}
@@ -35829,27 +35832,37 @@ function wpInit(){
   const cu=[...new Set(WORKPROG_SEED.map(s=>s.cu))].sort();
   el('wp_cust').innerHTML='<option value="">전체 거래처</option>'+cu.map(c=>`<option>${esc(c)}</option>`).join('');
   el('wp_cust').value=wpUi.cust||'';el('wp_q').value=wpUi.q||'';
-  wpTab(wpSub||'board');
+  wpTab(wpWant||wpSub||'board');wpWant='';
 }
 function wpFilterChange(){
   const el=id=>document.getElementById(id);
   wpUi={year:el('wp_year').value,status:el('wp_status').value,cust:el('wp_cust').value,q:el('wp_q').value};wpSaveUi();wpRender();
 }
 function wpTab(sp){
-  if(sp!=='board'&&sp!=='list'&&sp!=='group')sp='board';
+  if(sp!=='board'&&sp!=='list'&&sp!=='group'&&sp!=='field')sp='board';
   wpSub=sp;document.querySelectorAll('#wpSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));
-  document.querySelectorAll('#v-workprog .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+sp));
-  const wt=document.getElementById('wpTools');if(wt)wt.style.display=(sp==='board')?'none':'';
+  if(sp==='field'){try{wpFieldHost();}catch(e){}}
+  document.querySelectorAll('#v-workprog > .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+sp));
+  const wt=document.getElementById('wpTools');if(wt)wt.style.display=(sp==='board'||sp==='field')?'none':'';
   try{localStorage.setItem('dgrns_wpsub',sp);}catch(e){}
   if(sp==='board'){try{tbInit();}catch(e){}}
+  else if(sp==='field'){try{initField();}catch(e){}}
   else wpRender();
+}
+/* 2026-12-24: 외근업무를 팀 업무 보드 서브탭으로 통합 — #v-fieldwork 콘텐츠를 보드 패널로 1회 이동 */
+let wpFieldMoved=false,wpWant='';
+function wpFieldHost(){
+  if(wpFieldMoved)return;
+  const f=document.getElementById('v-fieldwork'),host=document.getElementById('wsp-field');
+  if(f&&host){f.classList.remove('hidden');host.appendChild(f);wpFieldMoved=true;}
 }
 function wpRender(){
   if(wpSub==='board'){try{tbRender();}catch(e){}return;}
+  if(wpSub==='field'){try{wpFieldHost();initField();}catch(e){}return;}
   if(!document.getElementById('wp_year'))return;
   /* 활성 서브탭·패널을 wpSub와 항상 일치시킴 — 로드/새로고침 시 패널 안 열리는 문제 방지 (2026-12-09) */
   try{document.querySelectorAll('#wpSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===wpSub));
-      document.querySelectorAll('#v-workprog .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+wpSub));}catch(e){}
+      document.querySelectorAll('#v-workprog > .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+wpSub));}catch(e){}
   const wt=document.getElementById('wpTools');if(wt)wt.style.display='';
   wpCards();
   if(wpSub==='group')wpRenderGroup();else wpRenderList();
