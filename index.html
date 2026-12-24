@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8596">
+<meta name="app-build" content="2026.12.24-8597">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39764,7 +39764,7 @@ function stkhRun(){
   (curRoot()||c).querySelectorAll('table').forEach(t=>{
     const hd=t.tHead;if(!hd||!hd.rows.length||!t.offsetWidth||t.closest('[data-nostk],.nostk,.dtk-prev'))return;
     let mode='page',skip=false;
-    for(let el=t.parentElement;el&&el!==mn&&el!==document.body;el=el.parentElement){
+    for(let el=t.parentElement;el&&el!==mn&&el!==c&&el!==document.body;el=el.parentElement){
       const cs=getComputedStyle(el);
       if(cs.position==='fixed'){mode='in';break;}
       if(cs.transform!=='none'&&/matrix|scale/.test(cs.transform)){skip=true;break;}
