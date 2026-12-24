@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8597">
+<meta name="app-build" content="2026.12.24-8598">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,10 +61,10 @@
   body.fsv #viewTabsFs .vtab.active .vtab-x{color:#dbeafe}
   body.fsv #stickyHead,body.fsv .sidebar,body.fsv #sidenav,body.fsv #topnav,body.fsv #subnav,body.fsv .pc-menu-dim{display:none!important}
   body.fsv .main{margin-left:0!important;padding-left:0!important;width:100%!important}
-  body.fsv .content,body.fsv .content.wide{max-width:none!important;padding:10px 16px 50px}
+  body.fsv .content,body.fsv .content.wide{max-width:none!important;padding:0 16px 50px}
   /* 2026-12-22: 전체화면 홈 — 정사각형 타일 자연 크기, 넘치면 스크롤 */
   body.fsv .main{overflow-y:hidden}
-  body.fsv .content{height:calc(100vh - var(--fstop, 86px));padding:8px 16px 10px;overflow-y:auto}
+  body.fsv .content{height:calc(100vh - var(--fstop, 86px));padding:0 16px 10px;overflow-y:auto}
   body.fsv #v-home:not(.hidden){min-height:100%;display:flex;flex-direction:column}
   body.fsv #v-home>#homeHub{display:flex;flex-direction:column}
   body.fsv #homeHub .sum-band-label,body.fsv #homeHub .launch-label{margin-bottom:6px}
@@ -39753,7 +39753,11 @@ function stkhUndo(){const R=curRoot()||document;
   R.querySelectorAll('[data-stkh-o]').forEach(el=>{let o={};try{o=JSON.parse(el.getAttribute('data-stkh-o'))||{};}catch(e){}
     el.style.overflowX=o.x||'';el.style.overflowY=o.y||'';el.style.maxHeight=o.m||'';el.style.display=o.d||'';el.removeAttribute('data-stkh-o');});
   R.querySelectorAll('table[data-stkh]').forEach(t=>{t.removeAttribute('data-stkh');
-    t.querySelectorAll('thead th,thead td').forEach(h=>{h.style.top='';if(h.hasAttribute('data-stkh-bg')){h.style.backgroundColor='';h.removeAttribute('data-stkh-bg');}});});
+    t.querySelectorAll('thead th,thead td').forEach(h=>{h.style.top='';
+      if(h.hasAttribute('data-stkh-bg')){h.style.backgroundColor='';h.removeAttribute('data-stkh-bg');}
+      if(h.hasAttribute('data-stkh-pos')){h.style.position='';h.removeAttribute('data-stkh-pos');}
+      if(h.hasAttribute('data-stkh-z')){h.style.zIndex='';h.removeAttribute('data-stkh-z');}
+      if(h.hasAttribute('data-stkh-sh')){h.style.boxShadow='';h.removeAttribute('data-stkh-sh');}});});
 }
 function stkhBase(){let s=0;['fsBar','viewTabsFs','stickyHead'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const cs=getComputedStyle(e);if(cs.display==='none')return;if(cs.position==='sticky'||cs.position==='fixed')s+=e.getBoundingClientRect().height;});return Math.round(s);}
 function stkhZoom(el){let z=1;for(let e=el;e&&e.nodeType===1;e=e.parentElement){const v=parseFloat(getComputedStyle(e).zoom);if(v&&v!==1)z*=v;}return z||1;}
@@ -39783,13 +39787,16 @@ function stkhRun(){
     }
     if(skip)return;
     t.setAttribute('data-stkh',mode);
-    const z=stkhZoom(t),b0=(mode==='page'?base:0);let off=0;
+    const z=stkhZoom(t),b0=(fsOn()?0:(mode==='page'?base:0));let off=0,ri=0;
     for(const tr of hd.rows){
       const h=tr.getBoundingClientRect().height;
       for(const cell of tr.cells){cell.style.top=((b0+off)/z)+'px';
-        const bg=getComputedStyle(cell).backgroundColor;
-        if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'){cell.style.backgroundColor=getComputedStyle(document.documentElement).getPropertyValue('--head').trim()||'#eef2f6';cell.setAttribute('data-stkh-bg','1');}}
-      off+=h;}
+        if(getComputedStyle(cell).position!=='sticky'){cell.style.position='sticky';cell.setAttribute('data-stkh-pos','1');}
+        const prevZ=parseInt(getComputedStyle(cell).zIndex);cell.style.zIndex=String(Math.max(isFinite(prevZ)?prevZ:0,30)-ri);cell.setAttribute('data-stkh-z','1');
+        const bg=getComputedStyle(cell).backgroundColor;const a=bg.match(/rgba?\([^)]*?,\s*([\d.]+)\s*\)/);
+        if(bg==='rgba(0, 0, 0, 0)'||bg==='transparent'||(a&&parseFloat(a[1])<1)){cell.style.backgroundColor=getComputedStyle(document.documentElement).getPropertyValue('--head').trim()||'#eef2f6';cell.setAttribute('data-stkh-bg','1');}
+        if(ri===hd.rows.length-1){cell.style.boxShadow='0 2px 4px rgba(15,23,42,.12)';cell.setAttribute('data-stkh-sh','1');}}
+      off+=h;ri++;}
   });
   mn.scrollTop=st;
 }
