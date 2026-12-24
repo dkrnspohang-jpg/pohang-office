@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8599">
+<meta name="app-build" content="2026.12.24-8600">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10931,7 +10931,7 @@ function renderHomeCards(){
     {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
     {ic:'📋',lb:'외근업무',view:'fieldwork',c:'#f59e0b'},
-    {ic:'📑',lb:'업무 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",c:'#0891b2'}
+    {ic:'📑',lb:'업무 요약',act:"try{AF.monthlyOpen()}catch(e){}",c:'#0891b2'}
   ];
   // 업무 관리 = 세로 목록(리스트) 형태
   const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:11px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:34px;height:34px;flex:none;border-radius:10px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1">${it.ic}</span><span style="flex:1;font-size:16px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:19px;font-weight:800">›</span></button>`;
@@ -24819,7 +24819,7 @@ AF.monthlyBuild=function(ym,mask){
   st.push('- 단가·계획·품목정보 변경 '+ml.length+'건'+(ml.length?' ('+Object.keys(by).map(k=>k+' '+by[k]+'건').join(' · ')+')':''));
   let cmN=0;try{cmN=Object.keys(pidbOv.cm||{}).length+Object.keys(AF.cmt()).length+Object.keys(pidbOv.q||{}).filter(q=>(pidbOv.q[q]||{}).cm).length;}catch(e){}
   st.push('- 등록 코멘트 '+cmN+'건');
-  if(!mask)add('점검·변경 현황',st);   // 고객사 제출용은 내부 전용 항목(점검·변경 현황) 제외
+  /* 2026-12-24: 점검·변경 현황 제거(요청) */
   const txt=S.map(s=>s.h+'\n'+s.l.join('\n')).join('\n\n');
   return {title:'26'.slice(0,0)+y+'. '+m+'월 포항사업소 월말 업무 요약',S,txt,hasData:!!(cur.prod||cur.inc||cur.dec)};
 };
@@ -24878,12 +24878,41 @@ AF.activityLines=function(R,mask,full){
     if(fs.length>(full?8:6))l.push('- 외 '+(fs.length-(full?8:6))+'건');
     S.push({h:'외근 업무',l});
   }
-  let sch=[];try{sch=(scheduleData||[]).filter(s=>inR(s.date)||(s.end&&s.end>=R.from&&s.date<=R.to&&s.date<R.from)).filter(s=>!/대보수/.test(s.title||'')||true);}catch(e){}
-  if(sch.length){const by={};sch.forEach(s=>by[s.type||'기타']=(by[s.type||'기타']||0)+1);
-    const _srt=sch.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-    const _schSec={h:'일정',l:['- 등록 일정 '+sch.length+'건 ('+Object.keys(by).sort((a,b)=>by[b]-by[a]).map(k=>k+' '+by[k]+'건').join(' · ')+')']};
-    _schSec.tbl={cols:['날짜','구분','담당/대상','내용'],rows:_srt.slice(0,40).map(s=>[String(s.date||'').slice(5).replace('-','/')+(s.end&&s.end!==s.date?('~'+String(s.end).slice(5).replace('-','/')):''),s.type||'',s.who||'',s.title||''])};
-    S.push(_schSec);}
+  /* 2026-12-24: 일정 — 회의/휴가 등 구분, 주간 리포트는 금주·차주 표로 분리 */
+  try{
+    const SORD=['회의','휴가','출장','외근','주간보수','회식','기타'];
+    const srank=t=>{const i=SORD.indexOf(t);return i<0?9:i;};
+    const schHit=(s,f,t)=>{const d=String(s.date||''),e=String(s.end||s.date||'');return d&&d<=t&&e>=f;};
+    const schDate=s=>String(s.date||'').slice(5).replace('-','/')+(s.end&&s.end!==s.date?('~'+String(s.end).slice(5).replace('-','/')):'');
+    const cnt=arr=>{const by={};arr.forEach(s=>by[s.type||'기타']=(by[s.type||'기타']||0)+1);return Object.keys(by).sort((a,b)=>srank(a)-srank(b)).map(k=>k+' '+by[k]).join('·');};
+    const SD=(scheduleData||[]);
+    if(R.kind==='week'){
+      const nf=addDays(R.to,1),nt=addDays(R.to,7);
+      const cw=SD.filter(s=>schHit(s,R.from,R.to)),nw=SD.filter(s=>schHit(s,nf,nt));
+      const srt=arr=>arr.slice().sort((a,b)=>(srank(a.type)-srank(b.type))||String(a.date).localeCompare(String(b.date)));
+      const mk=(arr,lab)=>srt(arr).map(s=>[lab,schDate(s),s.type||'',s.who||'',s.title||'']);
+      const rows=mk(cw,'금주').concat(mk(nw,'차주'));
+      if(rows.length){S.push({h:'일정 (금주·차주)',l:['- 금주 '+cw.length+'건'+(cw.length?' ('+cnt(cw)+')':'')+' · 차주 '+nw.length+'건'+(nw.length?' ('+cnt(nw)+')':'')],tbl:{cols:['주차','날짜','구분','담당/대상','내용'],rows}});}
+    } else {
+      const sch=SD.filter(s=>schHit(s,R.from,R.to));
+      if(sch.length){const srt=sch.slice().sort((a,b)=>(srank(a.type)-srank(b.type))||String(a.date).localeCompare(String(b.date)));
+        S.push({h:'일정',l:['- 등록 일정 '+sch.length+'건 ('+cnt(sch)+')'],tbl:{cols:['날짜','구분','담당/대상','내용'],rows:srt.slice(0,60).map(s=>[schDate(s),s.type||'',s.who||'',s.title||''])}});}
+    }
+  }catch(e){}
+  /* 2026-12-24: 매출 현황 — 기간 해당 월 기준 계획/실적/진도율 (금주=당월 누적) */
+  try{
+    const CATS=(typeof SP_CATS!=='undefined'?SP_CATS:[]);
+    if(CATS.length){
+      const rows=CATS.map(c=>({k:c.k,l:(typeof SALES_LBL!=='undefined'&&SALES_LBL[c.k])||c.l,pa:0,a:0}));
+      const MS=R.kind==='week'?[String(R.to).slice(0,7)]:(R.months||[]);
+      MS.forEach(ym=>{const _y=+ym.slice(0,4),_m=+ym.slice(5,7);rows.forEach(c=>{try{const pl=(typeof spPlan==='function')?spPlan(_y,_m,c.k):{},ac=(typeof spAct==='function')?spAct(_y,_m,c.k):{};c.pa+=Math.round(+((pl&&pl.a)||0));c.a+=Math.round(+((ac&&ac.a)||0));}catch(e){}});});
+      let tp=0,ta=0;rows.forEach(c=>{if(c.k!=='rf'){tp+=c.pa;ta+=c.a;}});
+      const fmt=v=>mask?'○○':Math.round(v).toLocaleString(),prog=tp>0?Math.round(ta/tp*100):0;
+      const lab=R.kind==='week'?('('+(+String(R.to).slice(5,7))+'월 누적)'):'';
+      S.push({h:'매출 현황 '+lab,l:['- 매출 계획 '+fmt(tp)+' · 실적 '+fmt(ta)+' 백만원 · 진도율 '+prog+'%'],
+        tbl:{cols:['거래처','계획','실적','달성율'],rows:rows.map(c=>[c.l,fmt(c.pa),fmt(c.a),c.pa>0?Math.round(c.a/c.pa*100)+'%':'-']).concat([['합계(축로제외)',fmt(tp),fmt(ta),tp>0?prog+'%':'-']])}});
+    }
+  }catch(e){}
   let wh=[];try{wh=JSON.parse(localStorage.getItem('dgrns_workprog_hist')||'[]').filter(x=>inR(x.t)&&!/삭제|del/i.test(String(x.f||'')));}catch(e){}
   if(wh.length){const _fmap={status:'상태',due:'기한',owner:'담당',progress:'진척'};const _whSec={h:'업무진행현황',l:['- 업무진행현황 항목 변경·갱신 '+wh.length+'건']};
     _whSec.tbl={cols:['일시','업무','항목','이전 → 이후','작성'],rows:wh.slice().sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,40).map(h=>{let _it=null;try{_it=wpGet(h.id);}catch(e){}return [String(h.t||'').replace('T',' '),_it?_it.title:h.id,_fmap[h.f]||h.f,String(h.a||'')+' → '+String(h.b||''),h.w||''];})};
@@ -24908,19 +24937,13 @@ AF.periodBuild=function(kind,key,mask){
     }
   }
   AF.activityLines(R,mask,kind!=='week').forEach(s=>S.push(s));
-  if(!mask){
-    let log=[];try{log=JSON.parse(localStorage.getItem('dgrns_chglog')||'[]');}catch(e){}
-    const ml=log.filter(x=>String(x.t).slice(0,10)>=R.from&&String(x.t).slice(0,10)<=R.to),by={};ml.forEach(x=>by[x.k]=(by[x.k]||0)+1);
-    const C=AF.runChecks(),bad=C.filter(c=>c.n>0),tot=C.reduce((s,c)=>s+c.n,0);
-    add('점검·변경 현황',['- 자동 점검 확인 필요 '+tot+'건(현재 기준)'+(bad.length?' ('+bad.map(c=>c.label+' '+c.n+'건').join(' · ')+')':' · 이상 없음'),'- 단가·계획·품목정보 변경 '+ml.length+'건'+(ml.length?' ('+Object.keys(by).map(k=>k+' '+by[k]+'건').join(' · ')+')':'')]);
-  }
   const title=(kind==='month'?R.label+' 포항사업소 월말 업무 요약':'포항사업소 '+R.label+' 업무 요약');
   return {title,S,txt:S.map(s=>s.h+'\n'+s.l.join('\n')+(s.tbl&&s.tbl.rows&&s.tbl.rows.length?('\n'+s.tbl.cols.join('\t')+'\n'+s.tbl.rows.map(r=>r.join('\t')).join('\n')):'')).join('\n\n'),hasData,R};
 };
 AF.tbl=function(t){if(!t||!t.rows||!t.rows.length)return '';var th=t.cols.map(function(c){return '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:3px 7px;text-align:left;white-space:nowrap">'+esc(c)+'</th>';}).join('');var tr=t.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top">'+esc(c==null?'':String(c))+'</td>';}).join('')+'</tr>';}).join('');return '<div style="overflow-x:auto;margin-top:5px"><table style="border-collapse:collapse;font-size:12px;min-width:100%">'+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>';};
 AF.monthlyOpen=function(kind,key,mask){
   if(kind&&/^\d{4}-\d{2}$/.test(String(kind))){mask=key;key=kind;kind='month';}
-  kind=kind||'month';if(!KIND_N[kind])kind='month';
+  kind=kind||'week';if(!KIND_N[kind])kind='week';
   key=key||AF.periodDefault(kind);mask=!!mask;AF.mm={kind,key,mask};
   const B=AF.periodBuild(kind,key,mask),keys=AF.periodKeys(kind);
   if(!keys.some(k=>k[0]===key))keys.unshift([key,key]);
