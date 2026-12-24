@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8595">
+<meta name="app-build" content="2026.12.24-8596">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12545,6 +12545,7 @@ function nav(v){
   document.getElementById('viewTitle').textContent=VIEWS[v][0];
   document.getElementById('viewSub').textContent=VIEWS[v][1];
   try{if(fsOn()){const _ft=document.getElementById('fsTitle'),_vt=document.getElementById('viewTitle');if(_ft&&_vt)_ft.textContent=_vt.textContent;fsSetSh();}}catch(e){}
+  try{if(fsOn()){const _c=document.querySelector('.content');if(_c)_c.scrollTop=0;stkhSoon();}}catch(e){}
   if(v==='home')renderHome();
   if(v==='schedule')renderSchedule();
   if(v==='board')renderBoard();
@@ -39754,7 +39755,7 @@ function stkhUndo(){const R=curRoot()||document;
   R.querySelectorAll('table[data-stkh]').forEach(t=>{t.removeAttribute('data-stkh');
     t.querySelectorAll('thead th,thead td').forEach(h=>{h.style.top='';if(h.hasAttribute('data-stkh-bg')){h.style.backgroundColor='';h.removeAttribute('data-stkh-bg');}});});
 }
-function stkhBase(){let s=0;['fsBar','stickyHead'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const cs=getComputedStyle(e);if(cs.display==='none')return;if(cs.position==='sticky'||cs.position==='fixed')s+=e.getBoundingClientRect().height;});return Math.round(s);}
+function stkhBase(){let s=0;['fsBar','viewTabsFs','stickyHead'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const cs=getComputedStyle(e);if(cs.display==='none')return;if(cs.position==='sticky'||cs.position==='fixed')s+=e.getBoundingClientRect().height;});return Math.round(s);}
 function stkhZoom(el){let z=1;for(let e=el;e&&e.nodeType===1;e=e.parentElement){const v=parseFloat(getComputedStyle(e).zoom);if(v&&v!==1)z*=v;}return z||1;}
 function stkhRun(){
   const c=document.querySelector('.content'),mn=document.querySelector('.main');if(!c||!mn)return;
@@ -39775,7 +39776,7 @@ function stkhRun(){
       if((ox==='auto'||ox==='scroll')&&el.scrollWidth>el.clientWidth+3){      /* 가로로 넘침 — 표 상자 안에서 세로 스크롤 */
         if(small){skip=true;break;}
         if(!el.hasAttribute('data-stkh-o'))el.setAttribute('data-stkh-o',JSON.stringify({x:el.style.overflowX,y:el.style.overflowY,m:el.style.maxHeight,d:el.style.display}));
-        el.style.overflowY='auto';el.style.maxHeight='calc(100vh - '+(base+(document.body.classList.contains('nav-top')?60:24))+'px)';mode='in';break;}
+        el.style.overflowY='auto';el.style.maxHeight=Math.max(240,window.innerHeight-Math.round(el.getBoundingClientRect().top)-12)+'px';mode='in';break;}
       /* 가로로 안 넘침 — clip으로 바꿔 sticky가 화면 기준으로 동작 */
       el.setAttribute('data-stkh-o',JSON.stringify({x:el.style.overflowX,y:el.style.overflowY,m:el.style.maxHeight,d:el.style.display}));
       el.style.overflowX='clip';el.style.overflowY='clip';if(cs.display==='block')el.style.display='flow-root';
