@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8598">
+<meta name="app-build" content="2026.12.24-8599">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1985,7 +1985,6 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <div class="side-group">
     <div class="gh">영업판매 계획·실적</div>
     <div class="side-item" data-view="bizplan" onclick="nav('bizplan')"><span class="ic">📈</span>사업계획</div>
-    <div class="side-item" data-view="workprog" onclick="nav('workprog')"><span class="ic">🧭</span>업무진행현황</div>
     <div class="side-item" data-view="salesperf" onclick="nav('salesperf')"><span class="ic">📊</span>판매실적분석</div>
     <div class="side-item" data-view="nextfc" onclick="nav('nextfc')"><span class="ic">🔮</span>차월 예상실적</div>
     <div class="side-item" data-view="dtkrpt" onclick="nav('dtkrpt')"><span class="ic">📑</span>월말 보고자료</div>
@@ -3394,55 +3393,48 @@ service cloud.firestore {
   </div>
     </div><!-- /esp-teardown -->
   </section>
-  <!-- 2026-10-14(rpt42): 팀원이 업무 진행사항을 공유하고 서로 점검하는 '팀 업무 보드' 신설 -->
-  <section id="v-tboard" class="hidden">
-    <div class="toolrow" style="display:none">
-      <button class="btn primary" onclick="tbNew()">＋ 새 업무</button>
-      <input class="search" id="tb_q" placeholder="업무·담당 검색" oninput="tbFilter()">
-      <select class="selbox" id="tb_ow" onchange="tbFilter()"></select>
-      <select class="selbox" id="tb_donem" onchange="tbFilter()" title="완료 업무 조회 월"></select>
-      <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="tb_mine" onchange="tbFilter()"> 내 업무만</label>
-      <span class="spacer"></span>
-      <span style="font-size:12.5px;color:var(--muted);font-weight:700">작성자 <select class="selbox" id="tb_who" onchange="tbWhoSet()"></select></span>
-      <!-- 📥 업무진행현황 가져오기: A안(보드=입력 원천)으로 전환되어 제거 — 중복 방지 (2026-12-07) -->
-      <button class="btn" onclick="tbExport()">📥 엑셀</button>
-      <button class="btn" onclick="undoOpen()">↶ 되돌리기</button>
-    </div>
-    <div class="tb-kpis" id="tbKpis"></div>
-    <div class="tb-lanes" id="tbLanes"></div>
-    <div class="subtabs" id="tbSubtabs">
-      <button class="subtab active" data-sp="board" onclick="tbTab('board')">🗂️ 업무 보드</button>
-      <button class="subtab" data-sp="people" onclick="tbTab('people')" style="display:none">👤 담당자별</button>
-      <button class="subtab" data-sp="list" onclick="tbTab('list')">📋 전체 목록</button>
-      <button class="subtab" data-sp="feed" onclick="tbTab('feed')">🕘 활동 기록</button>
-    </div>
-    <div id="tbBody"></div>
-  </section>
+  <!-- 2026-12-24: 팀 업무 보드는 v-workprog(통합 화면)로 이동 — nav('tboard')는 workprog로 리다이렉트 -->
+  <section id="v-tboard" class="hidden"></section>
+  <!-- 2026-12-24: 팀 업무 보드 + 업무진행현황 통합 — 한 화면 3탭(업무 보드 / 업무 목록 / 업체·설비별) -->
   <section id="v-workprog" class="hidden">
-    <div class="toolrow">
-      <select class="selbox" id="wp_year" onchange="wpFilterChange()"></select>
-      <select class="selbox" id="wp_status" onchange="wpFilterChange()"></select>
-      <select class="selbox" id="wp_cust" onchange="wpFilterChange()"></select>
-      <input class="search" id="wp_q" placeholder="업무명·내용·담당 검색" oninput="wpFilterChange()">
-      <button class="btn" onclick="wpAdd()">＋ 업무 추가</button>
-      <button class="btn" onclick="wpExportXlsx()" title="원본 엑셀(영업소별 주요업무 진행현황) 양식 그대로 .xlsx — 연도별 시트, 시작·기한·상태는 참고 열">📥 엑셀(.xlsx)</button>
-      <button class="btn" onclick="undoOpen()">↶ 되돌리기</button>
-      <span class="spacer"></span><span style="font-size:12px;color:var(--muted)" id="wp_count"></span>
-    </div>
-    <div class="costgrid" id="wpCards"></div>
-    <div style="font-size:11.5px;color:var(--accent);margin:2px 2px 8px">※ 원본(26년도 포항영업소 업무진행현황 261001)의 47개 업무를 불러왔습니다. 원본에는 상태·담당·기간 열이 없어 '추정' 표시 항목은 확인 후 상태를 바꿔 저장해 주세요. [엑셀 양식] 탭은 원본 엑셀과 같은 구성이며 이슈·월별 진행내용을 칸에서 바로 수정·추가할 수 있습니다(시작·기한은 오른쪽 참고 열).</div>
     <div class="subtabs" id="wpSubtabs">
-      <button class="subtab active" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
+      <button class="subtab active" data-sp="board" onclick="wpTab('board')">🗂️ 업무 보드</button>
+      <button class="subtab" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
       <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 업체·설비별</button>
-      <button class="subtab" data-sp="xl" onclick="wpTab('xl')">📑 엑셀 양식</button>
-      <button class="subtab" data-sp="series" onclick="wpTab('series')">🔗 연속성·변경이력</button>
     </div>
-    <div class="subpanel" id="wsp-xl"><div id="wpXlBox"></div></div>
-    <div class="subpanel active" id="wsp-list"><div class="tablewrap"><table class="bomtbl" style="min-width:1180px">
+    <div class="subpanel active" id="wsp-board">
+      <div class="toolrow" id="tbTools" style="display:none">
+        <button class="btn primary" onclick="tbNew()">＋ 새 업무</button>
+        <input class="search" id="tb_q" placeholder="업무·담당 검색" oninput="tbFilter()">
+        <select class="selbox" id="tb_ow" onchange="tbFilter()"></select>
+        <select class="selbox" id="tb_donem" onchange="tbFilter()" title="완료 업무 조회 월"></select>
+        <label style="font-size:12.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="tb_mine" onchange="tbFilter()"> 내 업무만</label>
+        <span class="spacer"></span>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:700">작성자 <select class="selbox" id="tb_who" onchange="tbWhoSet()"></select></span>
+        <button class="btn" onclick="tbExport()">📥 엑셀</button>
+        <button class="btn" onclick="undoOpen()">↶ 되돌리기</button>
+      </div>
+      <div class="tb-kpis" id="tbKpis"></div>
+      <div class="tb-lanes" id="tbLanes"></div>
+      <div id="tbBody"></div>
+    </div>
+    <div id="wpTools" style="display:none">
+      <div class="toolrow">
+        <select class="selbox" id="wp_year" onchange="wpFilterChange()"></select>
+        <select class="selbox" id="wp_status" onchange="wpFilterChange()"></select>
+        <select class="selbox" id="wp_cust" onchange="wpFilterChange()"></select>
+        <input class="search" id="wp_q" placeholder="업무명·내용·담당 검색" oninput="wpFilterChange()">
+        <button class="btn" onclick="wpAdd()">＋ 업무 추가</button>
+        <button class="btn" onclick="wpExportXlsx()" title="원본 엑셀(영업소별 주요업무 진행현황) 양식 그대로 .xlsx — 연도별 시트, 시작·기한·상태는 참고 열">📥 엑셀(.xlsx)</button>
+        <button class="btn" onclick="undoOpen()">↶ 되돌리기</button>
+        <span class="spacer"></span><span style="font-size:12px;color:var(--muted)" id="wp_count"></span>
+      </div>
+      <div class="costgrid" id="wpCards"></div>
+      <div style="font-size:11.5px;color:var(--accent);margin:2px 2px 8px">※ 원본(26년도 포항영업소 업무진행현황 261001)의 47개 업무를 불러왔습니다. '추정' 표시 항목은 확인 후 상태를 바꿔 저장해 주세요. 칸에서 이슈·월별 진행내용을 바로 수정·추가할 수 있습니다(시작·기한은 오른쪽 참고 열).</div>
+    </div>
+    <div class="subpanel" id="wsp-list"><div class="tablewrap"><table class="bomtbl" style="min-width:1180px">
       <thead><tr><th>거래처</th><th>설비</th><th>주요 이슈사항</th><th>시작</th><th>기한</th><th>상태</th><th>1~12월</th><th>최근 진행내용</th><th>관리</th></tr></thead><tbody id="wpBody"></tbody></table></div></div>
     <div class="subpanel" id="wsp-group"><div id="wpGroup"></div></div>
-    <div class="subpanel" id="wsp-tl"><div class="tablewrap"><table class="bomtbl" id="wpTlTbl" style="min-width:980px"></table></div><div id="wpTt"></div></div>
-    <div class="subpanel" id="wsp-series"><div style="font-weight:800;font-size:13px;margin:4px 0 6px">연속 업무 (연도별 상태)</div><div class="tablewrap" id="wpSeries"></div><div style="font-weight:800;font-size:13px;margin:14px 0 6px">변경 이력 (상태·기한·담당·진척)</div><div class="tablewrap" id="wpHist"></div></div>
   </section>
   <section id="v-salesfw" class="hidden"><div id="sl_fw_root"></div></section>
   <section id="v-salesq" class="hidden"><div id="sl_q_root"></div></section>
@@ -10938,7 +10930,6 @@ function renderHomeCards(){
   const _dmItems=[
     {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9'},
     {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'},
-    {ic:'🧭',lb:'업무진행현황',view:'workprog',c:'#8b5cf6'},
     {ic:'📋',lb:'외근업무',view:'fieldwork',c:'#f59e0b'},
     {ic:'📑',lb:'업무 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",c:'#0891b2'}
   ];
@@ -12156,7 +12147,7 @@ const VIEWS={home:['홈화면','일정·스케줄 관리 (향후 팀원별 연�
   salesq:['견적서 제출','견적서 작성(단가 직접 입력) → 제출 처리 → 수주/실주 · 인쇄(PDF)·엑셀 · 처리 이력 자동 기록'],
   saleshist:['견적 이력','업체별 · 제품별 견적 이력 조회 (제품별 견적단가 변동 포함) · 외근 기록은 팀 업무 > 외근업무'],
   tboard:['팀 업무 보드','접수 → 진행 → 완료 · 분류별(동국제강 설비 · 포스코 · 시중 · 현장 · 내부) 줄에서 "＋ 업무 추가"로 바로 등록 · 접수일/경과일 표시'],
-  workprog:['업무진행현황','영업소별 주요업무 진행 · 연도별 상태 · 월별 타임테이블'],
+  workprog:['팀 업무 보드','접수→진행→완료 보드 · 업무 목록(엑셀) · 업체·설비별'],
   prodm:['내화물 기본정보','래들·턴디쉬·전기로 내화물 제품(제품명·배합·규격·단중·단가) 통합 관리 · 분기별 단가'],
   bom:['내화물 축조물량표','래들·턴디쉬·전기로 설비별 축조·보수 기준물량표 · 기본정보 연동'],
   sync:['팀 공유 · 실시간 동기화','여러 PC에서 실시간으로 함께 보고 수정 (Firebase 연동)'],
@@ -12326,7 +12317,7 @@ function closeViewTab(v){
    it 배열: 화면 id 또는 'act:동작'. 사이드바에 있으나 여기 없는 항목은 ⚙ 데이터 아래쪽에 자동 추가. */
 const TOPNAV=[
  {ic:'🏠',lb:'홈',it:['home']},
- {ic:'🤝',lb:'포항사업소 업무',it:['tboard','workprog','fieldwork']},
+ {ic:'🤝',lb:'포항사업소 업무',it:['tboard','fieldwork']},
  {ic:'🔥',lb:'동국제강 설비 수명 현황',it:['board','daylog','ladle','tundish','eaf','mperf']},
  {ic:'🧱',lb:'내화물 기준·재고',it:['prodm','bom','stockall']},
  {ic:'💰',lb:'매출·실적',it:['salesperf','poscoin','nextfc','inv','perf']},
@@ -12525,7 +12516,7 @@ function nav(v){
   if(v==='salessum'){nav('dtkrpt');try{dtkTab('biz');}catch(e){}return;}   // 2026-12-22: 매출 요약 → 월말 보고 ③ 영업 매출 계획·실적(깔끔판)
   if(v==='eafrpt'){nav('eaf');try{eafTab('teardown');etdMode('view');}catch(e){}return;}   // 2026-10-18: 전기로 보수 점검 → 전기로 > 보수 점검 보고서로 통합
   /* 2026-10-20 (rpt101): 포스코는 Q코드 기준 한 곳(정보목록)으로 통합 — 옛 ① 범용B 입찰·품목 종합정보·입찰 준비 / ② 신규 입찰 정보 / ③ 자료 메뉴는 사이드바에서 뺐다(자료는 그대로 보관, 이 화면들이 읽어 옴) */
-  {const LEG={salesfw:'fieldwork',posco:'pidbbid',poscoinfo:'poscoidb',poscoprep:'pidbbid',poscononsup:'poscoidb',poscodoc:'poscoidb',poscoset:'poscoidb'};if(LEG[v])v=LEG[v];}
+  {const LEG={salesfw:'fieldwork',posco:'pidbbid',poscoinfo:'poscoidb',poscoprep:'pidbbid',poscononsup:'poscoidb',poscodoc:'poscoidb',poscoset:'poscoidb',tboard:'workprog'};if(LEG[v])v=LEG[v];}
   if(v==='poscoset'){pnSub='set';v='poscononsup';}   // 2026-10-18: 포스코 SET 단가는 신규 입찰 정보(입찰용 정보) 안의 탭으로 이동
   if(v==='planperf')v='salesperf'; // 2026-10-05: 실적관리(사업계획대비)는 판매실적분석으로 통합
 
@@ -35665,7 +35656,7 @@ function wpLoad(){try{const s=JSON.parse(localStorage.getItem('dgrns_workprog')|
 let wpS=wpLoad();
 let wpHist=(()=>{try{return JSON.parse(localStorage.getItem('dgrns_workprog_hist')||'[]');}catch(e){return [];}})();
 let wpUi=(()=>{try{return JSON.parse(localStorage.getItem('dgrns_workprog_ui')||'{}');}catch(e){return {};}})();
-let wpSub='list';let wpXlRef=(function(){try{return localStorage.getItem('dgrns_wpxref')==='1';}catch(e){return false;}})();
+let wpSub=(function(){try{const s=localStorage.getItem('dgrns_wpsub');return (s==='board'||s==='list'||s==='group')?s:'board';}catch(e){return 'board';}})();let wpXlRef=(function(){try{return localStorage.getItem('dgrns_wpxref')==='1';}catch(e){return false;}})();
 function wpXlRefToggle(){wpXlRef=!wpXlRef;try{localStorage.setItem('dgrns_wpxref',wpXlRef?'1':'0');}catch(e){}wpRenderXl();}
 function wpSave(){try{localStorage.setItem('dgrns_workprog',JSON.stringify(wpS));}catch(e){}flashSave();}
 function wpSaveHist(){if(wpHist.length>300)wpHist=wpHist.slice(-300);try{localStorage.setItem('dgrns_workprog_hist',JSON.stringify(wpHist));}catch(e){}}
@@ -35834,24 +35825,30 @@ function wpInit(){
   const cu=[...new Set(WORKPROG_SEED.map(s=>s.cu))].sort();
   el('wp_cust').innerHTML='<option value="">전체 거래처</option>'+cu.map(c=>`<option>${esc(c)}</option>`).join('');
   el('wp_cust').value=wpUi.cust||'';el('wp_q').value=wpUi.q||'';
-  wpRender();
+  wpTab(wpSub||'board');
 }
 function wpFilterChange(){
   const el=id=>document.getElementById(id);
   wpUi={year:el('wp_year').value,status:el('wp_status').value,cust:el('wp_cust').value,q:el('wp_q').value};wpSaveUi();wpRender();
 }
 function wpTab(sp){
+  if(sp!=='board'&&sp!=='list'&&sp!=='group')sp='board';
   wpSub=sp;document.querySelectorAll('#wpSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));
-  document.querySelectorAll('#v-workprog .subpanel').forEach(p=>p.classList.remove('active'));
-  document.getElementById('wsp-'+sp).classList.add('active');wpRender();
+  document.querySelectorAll('#v-workprog .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+sp));
+  const wt=document.getElementById('wpTools');if(wt)wt.style.display=(sp==='board')?'none':'';
+  try{localStorage.setItem('dgrns_wpsub',sp);}catch(e){}
+  if(sp==='board'){try{tbInit();}catch(e){}}
+  else wpRender();
 }
 function wpRender(){
+  if(wpSub==='board'){try{tbRender();}catch(e){}return;}
   if(!document.getElementById('wp_year'))return;
   /* 활성 서브탭·패널을 wpSub와 항상 일치시킴 — 로드/새로고침 시 패널 안 열리는 문제 방지 (2026-12-09) */
   try{document.querySelectorAll('#wpSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===wpSub));
       document.querySelectorAll('#v-workprog .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+wpSub));}catch(e){}
+  const wt=document.getElementById('wpTools');if(wt)wt.style.display='';
   wpCards();
-  if(wpSub==='xl')wpRenderXl();else if(wpSub==='list')wpRenderList();else if(wpSub==='group')wpRenderGroup();else if(wpSub==='tl')wpRenderTimeline();else wpRenderSeries();
+  if(wpSub==='group')wpRenderGroup();else wpRenderList();
 }
 function wpCards(){
   const all=wpItems().filter(x=>(wpUi.year||'2026')==='all'||String(x.year)===String(wpUi.year||'2026'));
