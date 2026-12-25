@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.25-8613">
+<meta name="app-build" content="2026.12.25-8614">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10960,7 +10960,8 @@ function renderHomeCards(){
     {ic:'📦',lb:'상품 재고관리',view:'stockall'}
   ];
   const _qtile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#7c3aed',on);};
-  const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_qItems.map(_qtile).filter(Boolean).join('')}</div></div>`;
+  const _qTiles=_qItems.map(_qtile).filter(Boolean);
+  const _refCard=_qTiles.length?`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_qTiles.join('')}</div></div>`:'';
   // 내부업무 — 1층으로 올림 (사업계획·월별 실적관리·판매실적분석·차월 예상실적·월말 보고자료)
   const _intItems=[
     {ic:'📑',lb:'매출 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",gate:'dtkrpt'},
@@ -10971,7 +10972,8 @@ function renderHomeCards(){
     {ic:'📈',lb:'사업계획',view:'bizplan'}
   ];
   const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';if(it.gate&&!_navOk(it.gate))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#4338ca',on);};
-  const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
+  const _intTiles=_intItems.map(_intTile).filter(Boolean);
+  const _intCard=_intTiles.length?`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_intTiles.join('')}</div></div>`:'';
   const sbox=document.getElementById('homeSummaryCards');
   // === 홈 1·2층 카드 (배치는 함수 끝에서 _grpCard 정의 후 조립) ===
   const _BK=[
@@ -11038,7 +11040,9 @@ function renderHomeCards(){
   // 2층 4칸 = 매출현황 / 내부업무 / 안전 / 기준정보
   const _row2=[_salesCard,_intCard,_grpCard('safe'),_refCard].filter(Boolean).join('');
   // 인천·시스템은 접힘 칩(펼치면 카드)
-  const _ex=['incheon','sys'].map(k=>{const bk=_grp(k);if(!bk||(bk.own&&!_ow))return null;const tiles=bk.it.map(it=>_tile(it,bk.c)).filter(Boolean);if(!tiles.length)return null;return {bk,tiles,open:!!_lop[k]};}).filter(Boolean);
+  /* 2026-12-25: 시스템은 관리자(서승수)만 — 다른 역할엔 숨김(실수 방지) */
+  const _isAdm=(function(){try{return isAdmin();}catch(e){return false;}})();
+  const _ex=['incheon','sys'].map(k=>{const bk=_grp(k);if(!bk||(bk.own&&!_ow))return null;if(k==='sys'&&!_isAdm)return null;const tiles=bk.it.map(it=>_tile(it,bk.c)).filter(Boolean);if(!tiles.length)return null;return {bk,tiles,open:!!_lop[k]};}).filter(Boolean);
   const _exOpen=_ex.filter(o=>o.open).map(({bk,tiles})=>
     `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><div onclick="homeLaunchToggle('${bk.key}')" title="접기" style="padding:9px 15px;font-weight:900;font-size:17px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px;cursor:pointer"><span style="flex:1">${bk.ic} ${bk.lb}</span><span style="font-size:13px">▾</span></div><div style="padding:13px;display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px">${tiles.join('')}</div></div>`).join('');
   const _exChip=_ex.filter(o=>!o.open).map(({bk,tiles})=>
