@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8611">
+<meta name="app-build" content="2026.12.25-8612">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3838,6 +3838,7 @@ service cloud.firestore {
       <input class="search" id="pidb_q" placeholder="제품명·Q코드·규격·사용처·사용부위 검색" oninput="pidbUiSet()" style="min-width:240px">
       <select class="selbox" id="pidb_grp" data-t="item spec dw qa" onchange="pidbUiSet()"><option value="">구분 전체</option><option value="B">범용B</option><option value="S">SET</option></select>
       <select class="selbox" id="pidb_canbid" data-t="item" onchange="pidbUiSet()"><option value="">입찰가능 전체</option><option value="O">당사 입찰가능 O</option><option value="X">입찰 불가 X</option></select>
+      <label data-t="item" style="font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;background:#fef3c7;border:1px solid #fde68a;border-radius:7px;padding:3px 9px" title="비개방(개방 無) 규격서 759종을 함께 봅니다. 기본은 공개 139종만 표시해 빠르게 — 검색 시에는 비개방도 자동 포함">​<input type="checkbox" id="pidb_showx" onchange="pidbUiSet()"> 비개방 규격서 759종 포함</label>
       <select class="selbox" id="pidb_ty" data-t="item spec dw qa" onchange="pidbUiSet()"><option value="">형태 전체</option><option>정형</option><option>부정형</option><option>기능성</option><option value="미지정">미지정</option></select>
       <select class="selbox" id="pidb_site" data-t="item qa" onchange="pidbUiSet()"><option value="">제철소 전체</option><option value="포항제철소">포항제철소</option><option value="광양제철소">광양제철소</option><option value="미정">미정(미입력)</option></select>
       <select class="selbox" id="pidb_eq" data-t="item qa" onchange="pidbUiSet()"><option value="">상세사용 전체</option></select>
@@ -23127,9 +23128,10 @@ function pidbRows(){
     const filt=U.bid||U.dw||U.site||U.eq||SEQ;
     if(qs.length||(!filt&&!p.qs.length&&(!q||nameHit)))out.push({p,qs,sp,qhit:!!q&&!nameHit});
   });
-  /* 2026-12-24: 비개방 규격서(PIDB.X) — Q코드 없는 규격서도 포스코 품목 상세/스펙에 함께 표시해 전품목(898종)을 한 화면에 */
+  /* 2026-12-24: 비개방 규격서(PIDB.X) — Q코드 없는 규격서도 포스코 품목 상세/스펙에 함께 표시. 기본은 숨겨 빠르게, [비개방 포함] 체크나 검색 시 표시 */
   try{
-    if(pidbTab!=='bid'&&pidbTab!=='dw'){
+    const _showX=(function(){try{const cb=document.getElementById('pidb_showx');return (cb&&cb.checked)||!!q||U.sp==='무'||pidbTab==='spec';}catch(e){return false;}})();
+    if(_showX&&pidbTab!=='bid'&&pidbTab!=='dw'){
       const seen=new Set(out.map(o=>o.p.k));
       (PIDB.X||[]).forEach(x=>{
         if(!x||!x.k||pidbP(x.k)||seen.has(x.k))return;
