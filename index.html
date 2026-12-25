@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.24-8610">
+<meta name="app-build" content="2026.12.24-8611">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23127,6 +23127,24 @@ function pidbRows(){
     const filt=U.bid||U.dw||U.site||U.eq||SEQ;
     if(qs.length||(!filt&&!p.qs.length&&(!q||nameHit)))out.push({p,qs,sp,qhit:!!q&&!nameHit});
   });
+  /* 2026-12-24: 비개방 규격서(PIDB.X) — Q코드 없는 규격서도 포스코 품목 상세/스펙에 함께 표시해 전품목(898종)을 한 화면에 */
+  try{
+    if(pidbTab!=='bid'&&pidbTab!=='dw'){
+      const seen=new Set(out.map(o=>o.p.k));
+      (PIDB.X||[]).forEach(x=>{
+        if(!x||!x.k||pidbP(x.k)||seen.has(x.k))return;
+        const p={k:x.k,n:x.n||x.k,raw:x.raw||[x.n||x.k],t:x.t||'',t0:x.t0||'',sp:x.sp||[],fb:null,qs:[],cust:0,cat:x.cat,fromX:1};
+        const sp=(p.sp&&p.sp.length)?p.sp:null;
+        if(U.sp==='유'&&!sp)return;if(U.sp==='무'&&sp)return;
+        if(U.ty){const t=p.t||'';if(U.ty==='미지정'?t!=='':t!==U.ty)return;}
+        if(U.grp)return;            /* 구분(범용B/SET/범용A/핵심)은 입찰 기준 — 비개방은 제외 */
+        if(U.canbid==='O')return;   /* 입찰가능만 보기면 제외 */
+        if(U.bid||U.dw||U.site||U.eq||U.perf)return;  /* Q코드 기반 필터면 제외 */
+        if(q){const hay=((p.n||'')+' '+(p.raw||[]).join(' ')+' '+(p.cat||'')).toUpperCase();if(!hay.includes(q)&&!(qk&&p.k.includes(qk)))return;}
+        seen.add(x.k);out.push({p,qs:[],sp,qhit:false});
+      });
+    }
+  }catch(e){}
   return out;
 }
 /* ---- 표 ---- */
@@ -23614,7 +23632,8 @@ function pidbCards(){
   if(pidbTab==='bid')return card('입찰 참여(범용B) 유',y,'개 Q코드','무 '+n)+card('범용B 입찰결과',effN,'종','25·26년 입찰결과가 있는 제품')+card('우리 공급 순위',rk['1순위']||0,'종 1순위','2순위 '+(rk['2순위']||0)+' · 참여 '+(rk['참여(순위 외)']||0)+' · 미참여 '+(rk['미참여']||0))+card('납품 실적',delN,'종','최신 납품실적이 있는 제품')+card('SET 내화물',g.S,'종','범용B '+g.B+' · 범용A '+g.A+' · 핵심 '+g.K);
   if(pidbTab==='spec'){const noSp=PIDB.P.length-sp;return card('스펙 확인',sp,'/'+PIDB.P.length+'종','미확인 '+noSp+'종 — 직접 입력 가능')+card('규격서 출처',PIDB.P.filter(p=>(p.sp||[]).length).length,'종','MJ·PJ·KJ 규격서 · 수기 입력 '+Object.keys(pidbOv.sp||{}).length+'종')+card('형태',ty['정형']+ty['부정형']+ty['기능성'],'종 지정','정형 '+ty['정형']+' · 부정형 '+ty['부정형']+' · 기능성 '+ty['기능성']+(ty['']?' · 미지정 '+ty['']:''));}
   if(pidbTab==='dw')return card('도면 연동',dw,'/'+nq,'규격 일치 '+dw+' · 규격 불일치 '+dwp+' · PDF 저장 '+pidbReg.size+'/'+pidbD().length)+card('도면 없는 Q코드',nq-dw-dwp,'개','업로드 대상(제품 도면 자체가 없음)')+card('도면 파일',pidbD().length,'건','제품 연결 '+pidbD().filter((d,i)=>pidbDwPk(i)).length+' · 미연결 '+pidbD().filter((d,i)=>!pidbDwPk(i)).length);
-  return card('제품',PIDB.P.length,'종','정형 '+ty['정형']+' · 부정형 '+ty['부정형']+' · 기능성 '+ty['기능성']+(ty['']?' · 미지정 '+ty['']:''))+card('구분(제품 수)',g.B,'종 범용B','범용A '+g.A+' · 핵심 '+g.K+' · SET '+g.S)+card('Q코드',nq,'개','제철소 입력 '+us+' · 미입력 '+(nq-us));
+  const xN=(PIDB.X||[]).filter(x=>x&&x.k&&!pidbP(x.k)).length;
+  return card('제품(규격서 전체)',PIDB.P.length+xN,'종',(xN?'공개 '+PIDB.P.length+' · 비개방 규격서 '+xN+'종':'정형 '+ty['정형']+' · 부정형 '+ty['부정형']+' · 기능성 '+ty['기능성']+(ty['']?' · 미지정 '+ty['']:'')))+card('구분(제품 수)',g.B,'종 범용B','범용A '+g.A+' · 핵심 '+g.K+' · SET '+g.S)+card('Q코드',nq,'개','제철소 입력 '+us+' · 미입력 '+(nq-us));
 }
 function pidbInit(){
   pidbSync();pidbCpApply();
