@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.25-8612">
+<meta name="app-build" content="2026.12.25-8613">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10963,14 +10963,14 @@ function renderHomeCards(){
   const _refCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_qItems.map(_qtile).filter(Boolean).join('')}</div></div>`;
   // 내부업무 — 1층으로 올림 (사업계획·월별 실적관리·판매실적분석·차월 예상실적·월말 보고자료)
   const _intItems=[
-    {ic:'📑',lb:'매출 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}"},
+    {ic:'📑',lb:'매출 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",gate:'dtkrpt'},
     {ic:'📉',lb:'판매실적분석',view:'salesperf'},
     {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
     {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
     {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'},
     {ic:'📈',lb:'사업계획',view:'bizplan'}
   ];
-  const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#4338ca',on);};
+  const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';if(it.gate&&!_navOk(it.gate))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#4338ca',on);};
   const _intCard=`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_intItems.map(_intTile).filter(Boolean).join('')}</div></div>`;
   const sbox=document.getElementById('homeSummaryCards');
   // === 홈 1·2층 카드 (배치는 함수 끝에서 _grpCard 정의 후 조립) ===
@@ -10979,6 +10979,7 @@ function renderHomeCards(){
       {ic:'🚚',lb:'거래처 판매현황',view:'poscoin'},
       {ic:'📏',lb:'내화물 원단위',view:'inv'},
       {ic:'📑',lb:'견적서·이력',view:'quote'},
+      {ic:'🗂️',lb:'견적 이력',view:'saleshist'},
       {ic:'🏭',lb:'포스코',view:'poscoidb'}
     ]},
     {key:'eq',ic:'🔥',lb:'설비·수명',c:'#c2410c',it:[
@@ -46632,11 +46633,11 @@ const ROLE_VIEWS={
   // 2026-09-21: 현장직원(현장기성·SN반·축로반·안전관리담당자)은 근태관리(휴가·잔업 신청)만 접근,
   // 그 외 화면은 전부 숨김 처리 — 사업소장·관리직만 기존처럼 전체 권한 유지
   // 2026-09-30: 4조 3교대 근무표(shift4)는 본인 근무일정 조회용이라 현장 역할도 열람 가능하도록 함께 허용
-  foreman:['attend','shift4','mypay','safetygear','msds','edudoc'],   // 2026-10-08: 현장기성은 안전 폴더(안전보호구 발주)·MSDS·교육 자료까지 확대
-  sn:['attend','shift4','mypay'],
-  furnace:['attend','shift4','mypay'],
+  foreman:['home','attend','shift4','mypay','safetygear','msds','edudoc'],   // 2026-10-08: 현장기성은 안전 폴더(안전보호구 발주)·MSDS·교육 자료까지 확대 / 2026-12-25: 전체화면 홈 접근
+  sn:['home','attend','shift4','mypay'],
+  furnace:['home','attend','shift4','mypay'],
   // 2026-10-01: 안전관리담당자는 근태 화면 외에 신설된 '안전보호구 발주 관리' 화면도 열람·입력 가능
-  safety:['attend','shift4','safetygear','mypay','msds','edudoc']   // 안전 폴더(사이드바)의 모든 화면 — 2026-10-06 삭제까지 포함해 전체 권한 부여
+  safety:['home','attend','shift4','safetygear','mypay','msds','edudoc']   // 안전 폴더(사이드바)의 모든 화면 — 2026-10-06 삭제까지 포함해 전체 권한 부여 / 2026-12-25: 전체화면 홈 접근
 };
 const FIELD_ROLES=['foreman','sn','furnace','pohang'];
 const FIELD_VIEWS=['board','attend','ladle','tundish','eaf','handover'];
@@ -46726,9 +46727,9 @@ async function doLogin(){
   try{snOpenSet=new Set();snOpenSave();}catch(e){}   // rpt43: 로그인 시 사이드바 대메뉴를 모두 접는다
   setRole(rr);try{sidenavBuild();}catch(e){}updateMeChip();renderModePanel();
   if(document.body.classList.contains('mv'))mvHome();
-  // 2026-09-30: 사업소장·관리직 로그인 시 일정·스케줄(home) 화면이 가장 먼저 뜨도록
+  // 2026-09-30: 로그인 시 홈(전체화면) 화면이 가장 먼저 뜨도록
   else if(isICUser())nav('icattend');
-  else if(rr==='admin'||rr==='office')nav('home');
+  else nav('home');   // 2026-12-25: 모든 역할 로그인 시 전체화면 홈으로 (관리직만이 아니라 전원)
   // 2026-12-22: 로그인 시 전체화면 자동 진입(데스크톱, 인앱 전체화면)
   try{if(!document.body.classList.contains('mv'))fsToggle(true);}catch(e){}
   toast(ROLE_LABEL[rr]+' 모드'+(emp?' · '+emp.name+(emp.rank?' '+emp.rank:''):'')+'로 로그인되었습니다');
