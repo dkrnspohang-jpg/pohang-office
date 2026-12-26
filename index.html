@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.26-8619">
+<meta name="app-build" content="2026.12.26-8620">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3410,7 +3410,7 @@ service cloud.firestore {
     <div class="subtabs" id="wpSubtabs">
       <button class="subtab active" data-sp="board" onclick="wpTab('board')">🗂️ 포항사업소 업무보드</button>
       <button class="subtab" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
-      <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 업체·설비별</button>
+      <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 거래처별</button>
       <button class="subtab" data-sp="field" onclick="wpTab('field')">👥 거래처별 담당자 현황</button>
     </div>
     <div class="subpanel active" id="wsp-board">
@@ -36019,13 +36019,13 @@ function wpRenderList(){
   if(DONE.includes(_wst)){doneL=L.filter(it=>DONE.includes(it.status)).sort(bycu);}
   else{const _wy=wpUi.year||'2026',_wcu=wpUi.cust||'',_wq=(wpUi.q||'').toLowerCase();
     doneL=wpItems().filter(x=>(_wy==='all'||String(x.year)===String(_wy))&&(!_wcu||x.customer===_wcu)&&(!_wq||((x.title||'')+(x.detail||'')+(x.customer||'')+(x.owner||'')).toLowerCase().includes(_wq))&&DONE.includes(x.status)).sort(bycu);}
-  const rowOf=(it,cuCell)=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);const bd=it.seed==='board';
+  const rowOf=(it,cuCell,eqCell)=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);const bd=it.seed==='board';
     const last=(it.detail||'').split('\n').filter(Boolean).slice(-1)[0]||'';
     const lastT=last.replace(/^\[\d{4}-\d{2}\]\s*[-:]?\s*/,'');
     return `<tr${over?' style="background:#fff7f7"':''}>
       ${cuCell!=null?cuCell:('<td style="min-width:104px">'+wpCuSel(it)+'</td>')}
-      <td style="min-width:96px">${wpCaSel(it)}</td>
-      <td style="min-width:210px"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${bd?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${wpProjChips('wl',it.id,it.title)}${(it.seed&&!it.confirmed)?` <span title="상태·기간 추정값" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
+      ${eqCell!=null?eqCell:('<td style="min-width:96px">'+wpCaSel(it)+'</td>')}
+      <td style="min-width:210px;text-align:left"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${bd?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${wpProjChips('wl',it.id,it.title)}${(it.seed&&!it.confirmed)?` <span title="상태·기간 추정값" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
       <td><input type="month" class="iinp" style="width:118px" value="${esc(it.start||'')}" onchange="wpEdit('${it.id}','start',this.value)"></td>
       <td><input type="month" class="iinp" style="width:118px;${over?'border-color:#dc2626':''}" value="${esc(it.due||'')}" onchange="wpEdit('${it.id}','due',this.value)"></td>
       <td><select class="selbox" style="color:${st.c};background:${st.bg};font-weight:700;min-width:70px" onchange="wpEdit('${it.id}','status',this.value)">${Object.keys(WP_ST).map(s=>`<option${s===it.status?' selected':''}>${s}</option>`).join('')}</select></td>
@@ -36034,15 +36034,20 @@ function wpRenderList(){
       <td><div class="acts">${bd?'':(it.confirmed?`<span class="btn sm" style="color:#94a3b8;border-color:#e2e8f0;background:#f8fafc;cursor:default" title="엑셀양식(월별)에 확정 반영됨">✓ 확정됨</span>`:`<button class="btn sm" style="color:#b45309;font-weight:700;border-color:#fcd34d;background:#fffbeb" onclick="wpConfirmMonth('${it.id}')" title="이번 기준월 최근 진행내용을 엑셀양식(월별)에 확정 반영합니다">확정 ↵</button>`)}<button class="btn sm" onclick="wpOpenDetail('${it.id}')" title="월별 진척(엑셀양식) 상세">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button><button class="btn sm" onclick="wpDel('${it.id}')" title="삭제${bd?' (보드 카드)':''}">🗑</button></div></td></tr>`;};
   /* 2026-12-26: 동일 거래처는 한 칸으로 병합(rowspan) — 설비로 구분. 완료 목록도 동일 */
   const _cuName=it=>(typeof wpCanonCo==='function'?wpCanonCo(it.customer||''):(it.customer||''))||'(미지정)';
+  const _eqName=it=>((it.category||'').trim())||'(미지정)';
   const _cuCell=(it,n)=>`<td rowspan="${n}" style="min-width:100px;vertical-align:middle;background:#f8fafc;border-right:1px solid #e2e8f0;text-align:center"><div style="font-weight:800;font-size:12.5px;color:#1e293b">${esc(_cuName(it))}</div></td>`;
+  const _eqCell=(it,m)=>`<td rowspan="${m}" style="min-width:80px;vertical-align:middle;text-align:center;border-right:1px solid #eef2f7"><div style="font-weight:700;font-size:11.5px;color:${(typeof WP_EQC!=='undefined'&&WP_EQC[_eqName(it)])||'#475569'}">${esc(_eqName(it))}</div></td>`;
   const _renderMerged=(list,isDone)=>{let out='',lg=-1;
     for(let i=0;i<list.length;i++){const it=list[i],g=grank(it);let hdr=false;
       if(g!==lg){lg=g;hdr=true;out+=isDone?`<tr><td colspan="11" style="background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;padding:3px 10px">· ${GN[g]}</td></tr>`:`<tr><td colspan="11" style="background:${g===0?'#2563eb':g===1?'#7c3aed':'#64748b'};color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">■ ${GN[g]} (진행)</td></tr>`;}
       const prev=list[i-1];
-      const startRun=hdr||!prev||_cuName(prev)!==_cuName(it)||grank(prev)!==g;
+      const startCu=hdr||!prev||_cuName(prev)!==_cuName(it)||grank(prev)!==g;
       let cuCell='';
-      if(startRun){let n=1;for(let j=i+1;j<list.length;j++){if(_cuName(list[j])===_cuName(it)&&grank(list[j])===g)n++;else break;}cuCell=_cuCell(it,n);}
-      out+=rowOf(it,cuCell);
+      if(startCu){let n=1;for(let j=i+1;j<list.length;j++){if(_cuName(list[j])===_cuName(it)&&grank(list[j])===g)n++;else break;}cuCell=_cuCell(it,n);}
+      const startEq=startCu||_eqName(prev)!==_eqName(it);
+      let eqCell='';
+      if(startEq){let m=1;for(let j=i+1;j<list.length;j++){if(_cuName(list[j])===_cuName(it)&&_eqName(list[j])===_eqName(it)&&grank(list[j])===g)m++;else break;}eqCell=_eqCell(it,m);}
+      out+=rowOf(it,cuCell,eqCell);
     }
     return out;};
   let rows=_renderMerged(openL,false);
@@ -36086,10 +36091,10 @@ function wpConfirmMonth(id){
 const WP_COC={'동국제강':'#2563eb','포스코':'#7c3aed','현대제철':'#0891b2','포스코퓨처엠':'#db2777','이비덴그라파이트코리아':'#ca8a04','시중':'#16a34a'};
 const WP_EQC={'전기로':'#d9480f','래들':'#2563eb','턴디쉬':'#0891b2','연주':'#7c3aed','안전':'#dc2626','현장':'#ea580c','내부':'#475569','기타':'#64748b'};
 /* 2026-12-24: 업체·설비별 = 거래처 폴더 뷰. 폴더 클릭 → 상세(업무·외근 보고·이슈·담당자). 최근 외근 업데이트는 배지 표시 */
-let wpFolderOpen=new Set();
-function wpFolderToggle(enc){const co=decodeURIComponent(enc);if(wpFolderOpen.has(co))wpFolderOpen.delete(co);else wpFolderOpen.add(co);try{wpRenderGroup();}catch(e){}}
+let wpFolderSel='';   /* 2026-12-26: 상단 칩은 고정, 선택한 거래처만 아래 상세로 표시 */
+function wpFolderPick(enc){const co=decodeURIComponent(enc);wpFolderSel=(wpFolderSel===co?'':co);try{wpRenderGroup();}catch(e){}}
 /* 2026-12-26: 포스코 중복 통합 — ㈜포스코·(주)포스코·포스코 → '포스코' 한 폴더(포스코퓨처엠 등 '퓨처'는 별도) */
-function wpCanonCo(c){c=(c||'').trim();if(!c)return c;if(/퓨처/.test(c))return '포스코퓨처엠';if(/포스코/.test(c))return '포스코';return c;}
+function wpCanonCo(c){c=(c||'').trim();if(!c)return c;if(/퓨처/.test(c))return '포스코퓨처엠';if(/포스코/.test(c))return '포스코';if(/현대제철/.test(c))return '현대제철';return c;}
 const CI_LOGOS={'동국제강':'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAAsADkDASIAAhEBAxEB/8QAHAAAAgMAAwEAAAAAAAAAAAAAAAgFBgcBAwQC/8QAKRAAAQMDBAEDBQEBAAAAAAAAAQIDBAUGEQAHEiExE0FxIjJRYYEIYv/EABgBAQADAQAAAAAAAAAAAAAAAAMAAQIE/8QAJBEAAQQBBAEFAQAAAAAAAAAAAQACAxESITFBUQQTFCJhsTL/2gAMAwEAAhEDEQA/AGf0aNRlzKWm26spqWIbghPlMlRIDB9NWFkjscfPXfWrChUnrzz58Wlw3ps6Q1GjMp5uOuq4pQPyTpUm0br0e1nb6ou46K/S4C8PFiY66kcSOWW3kAKAyM/o6tNzXHVdzrNotzVedHo9otsqXU/ROVplNr4KQEntalHHpjwORz40ksLmC268JfBbHPLhM7Bu5J6HX30t6olx0i5GXH6PUY89ppXBa2DySlWM4z+caktKztsm7t2Ll40Oo1K1LKpZDRZgSFN4T54ch97y/Klnxn4GmjZaSw0hpBUUoSEjkoqOAMdk9k/s6p8ZZQcdUbnsc4mK8eL3X3o0aNGqRqLuqG/ULXrEOK2XJEiDIZaQCByWptQA7/JI1W733cotiV6BQ50KoSZk9hUhkR/SSniCQQVOLSAejrm191addVXFLjUqoR3S2tzk89FUMJGcYbdUrP8ANbDHAZUsFzf5S8Q9vN5KfZj9qy2GaJbKlmRMdlPsobSOiorWklZT9I+kecauG18CoXQYlqUlCXbIprS2KgZbX01AuHktRHkOKPaADlsAEnPnSaluUh+G8mo7Z3m9EQCtwP01lTeE95ILmOsZ11xd3bYpm3ce8oFAqjVCdeWhSYkRtJYIVxK1pCgACrABGc5GllMslaUL47XT4c/j+PG+25PIoE7Ac6d/izqg7cbi7M3+8/aNOfuG2ZJBdZ9dtBcaz9qgpQw6j2UOj/SAxbLhdaQ4W1tlSQooWMKTkeDj3Gs6qu+lBotQi0+oUiuR5UlmM8GnGUBTYfcLaAoc+jkZPno69d47vwLFVJXWbbuZuGw8GBNRFQWHVHxwUXATn269tVJnIRY1/VyNxZdHRX3Rqp2/uVRLjuyr2tHD7FSpXEuIkcU+rkZPpjkSeORnrrI1bNCWkbpAQdlhv+gUPPVumwnkzo9OmRVtu1B9RMCP2cpKUMrWFqGO8pH2/gkQ2x9PTAvNumQEyKjAiRHFJqUAqENBUCPSc9VlKyTnI4rPeP3hiwSPBI+NBJPkk/J0wmpmFIzF8skuVd2YvFcqPPaplLjwIiXFy4CLknOianGeJKhyT1n7fOdd7FFq12bDxLbtOznKYqtTHQ609JWWoKG3AorUp08/r4AAAYyT/WG0HvySfnU9wdL4U9IJR7zo1WevSJMet2qQJUlmluy2HOb3B4SSHMKBUAn6cgAgAHwNXrcVLcTddxVTQ3TobKUy4dUrzcqoRFPHGUsMoUG2yn/rJyM+41vwJHQJHwdAJHgkfB1fuNtFPS+1jOyaBU7zu2uvUtEl2StvjX2WXWY8zP3JabdHJGPcpJBx8a2bQST5JPzo0T3ZG1traFL/2Q==','포스코':'data:image/jpeg;base64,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','현대제철':'data:image/jpeg;base64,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'};  /* 2026-12-26: 외근보고서 폴더의 업체 CI(로고) 임베드 */
 function wpCoVariants(canon){const s=new Set([canon]);try{const names=new Set();Object.keys(fieldContacts||{}).forEach(n=>names.add(n));if(typeof fieldCompanies==='function')fieldCompanies().forEach(c=>names.add(c.name));wpItems().forEach(x=>names.add(x.customer));names.forEach(n=>{if(n&&wpCanonCo(n)===canon)s.add(n);});}catch(e){}return [...s].filter(Boolean);}
 function wpFieldRowsCo(canon){let o=[];wpCoVariants(canon).forEach(n=>{try{o=o.concat(fieldRowsOfCompany(n)||[]);}catch(e){}});return o;}
@@ -36159,31 +36164,34 @@ function wpRenderGroup(){
   try{if(typeof fieldCompanies==='function')fieldCompanies().forEach(c=>coSet.add(wpCanonCo(c.name)));}catch(e){}
   try{Object.keys(fieldContacts||{}).forEach(k=>{if((fieldContacts[k]||[]).length)coSet.add(wpCanonCo(k));});}catch(e){}
   const cos=[...coSet].sort((a,b)=>{let ai=COO.indexOf(a),bi=COO.indexOf(b);ai=ai<0?99:ai;bi=bi<0?99:bi;return ai-bi||a.localeCompare(b,'ko');});
+  if(wpFolderSel&&cos.indexOf(wpFolderSel)<0)wpFolderSel='';
   const today=todayStr();const _days=d=>{try{return Math.floor((new Date(today+'T00:00:00')-new Date(String(d).slice(0,10)+'T00:00:00'))/86400000);}catch(e){return 999;}};
-  let h=`<div style="font-size:11.5px;color:var(--muted);margin:0 0 8px">📁 거래처 폴더를 누르면 해당 거래처의 업무·외근 보고·이슈·담당자가 펼쳐집니다. 최근 7일 내 외근 보고가 있으면 🔔 업데이트 배지가 표시됩니다.</div>`;
-  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start">';
+  const _badge=(co,c)=>CI_LOGOS[co]?`<span style="display:inline-flex;align-items:center;height:22px;padding:2px 5px;flex:0 0 auto;border-radius:5px;background:#fff;border:1px solid #eef2f7;box-shadow:0 1px 2px rgba(0,0,0,.08)"><img src="${CI_LOGOS[co]}" alt="${esc(co)}" style="height:16px;display:block"></span>`:`<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 auto;border-radius:6px;background:#fff;color:${c};font-weight:900;font-size:12px;box-shadow:0 1px 2px rgba(0,0,0,.1)" title="${esc(co)}">${esc((co||'?').trim().charAt(0)||'?')}</span>`;
+  let h=`<div style="font-size:11.5px;color:var(--muted);margin:0 0 9px">📁 거래처를 누르면 아래에 업무·외근 보고·이슈·담당자가 펼쳐집니다. 상단 거래처 목록은 고정됩니다. 최근 7일 내 외근 보고가 있으면 🔔 표시.</div>`;
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;align-items:stretch">';
   cos.forEach(co=>{
     const cc=WP_COC[co]||'#64748b';
     const byEq=g[co]||{};const items=[];Object.keys(byEq).forEach(e=>items.push.apply(items,byEq[e]));
     const openN=items.filter(x=>WP_OPEN.includes(x.status)).length;
     const doneN=items.filter(x=>['완료','중단'].includes(x.status)).length;
     let fr=[];try{fr=wpFieldRowsCo(co)||[];}catch(e){}
-    let iss=[];try{iss=(wpIssuesCo(co)||[]).filter(i=>{try{return fieldIssueStatus(i)!=='done';}catch(e){return true;}});}catch(e){}
-    let ct=[];try{ct=wpContactsCo(co)||[];}catch(e){}
     let lastF='';fr.forEach(r=>{if(String(r.d||'')>lastF)lastF=String(r.d||'');});
     const recent=lastF&&_days(lastF)<=7;
-    const isOpen=wpFolderOpen.has(co);
-    h+=`<div style="border:1px solid var(--line);border-left:5px solid ${cc};border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 5px rgba(15,23,42,.05);${isOpen?'grid-column:1/-1':''}">`
-      +`<div onclick="wpFolderToggle('${encodeURIComponent(co)}')" style="cursor:pointer;background:${cc};color:#fff;padding:9px 13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">`
-      +(CI_LOGOS[co]?`<span style="display:inline-flex;align-items:center;height:23px;padding:2px 6px;flex:0 0 auto;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)"><img src="${CI_LOGOS[co]}" alt="${esc(co)}" style="height:18px;display:block"></span>`:`<span style="display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:0 0 auto;border-radius:6px;background:#fff;color:${cc};font-weight:900;font-size:12.5px;box-shadow:0 1px 2px rgba(0,0,0,.12)" title="${esc(co)}">${esc((co||'?').trim().charAt(0)||'?')}</span>`)
-      +`<span style="font-size:15px;font-weight:800">${esc(co)}</span>`
-      +(recent?`<span style="font-size:10.5px;font-weight:800;background:#fde68a;color:#92400e;border-radius:8px;padding:1px 8px">🔔 ${esc(lastF.slice(5).replace('-','/'))} 외근 업데이트</span>`:'')
-      +`<span style="margin-left:auto;font-size:11px;opacity:.95">진행 ${openN}·완료 ${doneN}·외근 ${fr.length}</span>`
-      +`<span style="font-size:12px">${isOpen?'▾':'▸'}</span></div>`;
-    if(isOpen)h+=`<div style="padding:11px 13px">${wpFolderDetail(co,byEq)}</div>`;
-    h+=`</div>`;
+    const sel=wpFolderSel===co;
+    h+=`<button type="button" onclick="wpFolderPick('${encodeURIComponent(co)}')" style="display:flex;flex-direction:column;gap:5px;text-align:left;border:1.5px solid ${sel?cc:'var(--line)'};border-left:5px solid ${cc};border-radius:11px;background:${sel?cc+'12':'#fff'};padding:8px 11px;cursor:pointer;box-shadow:0 1px 4px rgba(15,23,42,.05)">`
+      +`<div style="display:flex;align-items:center;gap:7px;width:100%">${_badge(co,cc)}<span style="font-size:14px;font-weight:800;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(co)}</span>${recent?`<span title="최근 외근 보고" style="font-size:9.5px;font-weight:800;background:#fde68a;color:#92400e;border-radius:7px;padding:0 5px;flex:0 0 auto">🔔</span>`:''}<span style="margin-left:auto;font-size:12px;color:${cc}">${sel?'▾':'▸'}</span></div>`
+      +`<div style="font-size:11px;color:#64748b;font-weight:700">진행 <b style="color:${cc}">${openN}</b> · 완료 ${doneN} · 외근 ${fr.length}</div>`
+      +`</button>`;
   });
   h+='</div>';
+  if(wpFolderSel){
+    const cc=WP_COC[wpFolderSel]||'#64748b';
+    h+=`<div style="margin-top:14px;border:1px solid var(--line);border-top:3px solid ${cc};border-radius:12px;background:#fff;box-shadow:0 1px 6px rgba(15,23,42,.06);overflow:hidden">`
+      +`<div style="background:${cc};color:#fff;padding:9px 14px;display:flex;align-items:center;gap:8px">${_badge(wpFolderSel,cc)}<span style="font-size:15px;font-weight:800">${esc(wpFolderSel)}</span><button type="button" onclick="wpFolderPick('${encodeURIComponent(wpFolderSel)}')" style="margin-left:auto;background:rgba(255,255,255,.22);border:none;color:#fff;border-radius:6px;padding:3px 11px;font-size:12px;font-weight:700;cursor:pointer">✕ 닫기</button></div>`
+      +`<div style="padding:13px 15px">${wpFolderDetail(wpFolderSel,g[wpFolderSel]||{})}</div></div>`;
+  }else{
+    h+=`<div style="margin-top:14px;text-align:center;color:var(--muted);font-size:12.5px;padding:22px 0;border:1px dashed var(--line);border-radius:12px">위에서 거래처를 선택하면 상세 내용이 여기에 표시됩니다.</div>`;
+  }
   box.innerHTML=cos.length?h:'<div class="empty">표시할 거래처가 없습니다.</div>';
 }
 function wpRenderTimeline(){
@@ -37201,46 +37209,53 @@ function tbCard(c){
       const ows=tbOwners(c).filter(n=>n&&!/^포항사업소/.test(n));
       const av=ows.length?('<span style="display:inline-flex;padding-right:4px">'+ows.map(n=>tbAv(n)).join('')+'</span><span style="font-size:11.5px;font-weight:700">'+esc(ows.join(', '))+'</span>'):'';
       const lk=(c.fi&&c.fi.length)?`<span class="tb-m" style="margin:0">🔗${c.fi.length}</span>`:'';
-      return (av||lk)?`<div class="tb-r">${av}${lk}</div>`:'';})()}
+      const _l2=tbLane(c.ln)||{};const eqN=((c.eq||'').trim())||(_l2.g?_l2.n:'');
+      const eqc=(typeof WP_EQC!=='undefined'&&WP_EQC[eqN])||_l2.c||'#64748b';
+      const eqB=eqN?`<span class="tb-m" style="margin:0;background:${eqc}1a;color:${eqc};border-radius:5px;padding:1px 7px;font-size:10.5px;font-weight:700">${esc(eqN)}</span>`:'';
+      return (av||eqB||lk)?`<div class="tb-r">${eqB}${av}${lk}</div>`:'';})()}
     ${tbLkLine(c)}
     ${last?`<div class="tb-last" title="${esc(last.x)}">${esc(last.d.slice(5,10).replace('-','/'))} ${esc(last.w)}: ${esc(last.x)}</div>`:''}
   </div>`;
 }
-function tbQaForm(ln){
+function tbQaForm(key){
   const pp=tbPeople(),me=tbWho();
+  let eqSel='';
+  if(String(key).indexOf('g:')===0){const gp=tbGroupList().find(x=>x.g===key.slice(2));const lanes=(gp?gp.ks:[]).map(k=>tbLane(k)).filter(Boolean);
+    if(lanes.length>1)eqSel=`<label>설비<select id="tbqa_eq">${lanes.map(l=>`<option value="${l.k}">${esc(l.n)}</option>`).join('')}</select></label>`;}
   return `<div class="tb-qa" onclick="event.stopPropagation()">
-    <input id="tbqa_t" placeholder="업무 내용을 쓰고 Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();tbQaSave('${ln}');}else if(event.key==='Escape'){tbQaCancel();}">
-    <div class="tb-qa2"><label>담당<select id="tbqa_ow"><option value="">미지정</option>${pp.map(n=>`<option ${n===me?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+    <input id="tbqa_t" placeholder="업무 내용을 쓰고 Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();tbQaSave('${key}');}else if(event.key==='Escape'){tbQaCancel();}">
+    <div class="tb-qa2">${eqSel}<label>담당<select id="tbqa_ow"><option value="">미지정</option>${pp.map(n=>`<option ${n===me?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
       <label>접수일<input type="date" id="tbqa_s" value="${todayStr()}"></label>
       <label>기한(선택)<input type="date" id="tbqa_due"></label></div>
-    <div class="tb-qa3"><button class="btn sm primary" onclick="tbQaSave('${ln}')">등록</button><button class="btn sm" onclick="tbQaCancel()">취소</button></div>
+    <div class="tb-qa3"><button class="btn sm primary" onclick="tbQaSave('${key}')">등록</button><button class="btn sm" onclick="tbQaCancel()">취소</button></div>
   </div>`;
 }
-function tbQaOpen(ln){if(tbRo()){toast('열람 전용 화면입니다');return;}tbQa=ln;tbRender();}
+function tbQaOpen(key){if(tbRo()){toast('열람 전용 화면입니다');return;}tbQa=key;tbRender();}
 function tbQaCancel(){tbQa=null;tbRender();}
-function tbQaSave(ln){
+function tbQaSave(key){
   const t=(document.getElementById('tbqa_t').value||'').trim();if(!t){toast('업무 내용을 입력해 주세요');return;}
-  const c={id:'t'+uid(),t:t,ln:ln,st:'wait',pr:0,cu:'',eq:'',ow:document.getElementById('tbqa_ow').value||'',co:'',s:document.getElementById('tbqa_s').value||todayStr(),due:document.getElementById('tbqa_due').value||'',rp:[],rs:{},hold:0,hr:'',lg:[],cr:new Date().toISOString(),dn:''};
+  let ln=key;
+  if(String(key).indexOf('g:')===0){const eqEl=document.getElementById('tbqa_eq');
+    if(eqEl&&eqEl.value)ln=eqEl.value;else{const gp=tbGroupList().find(x=>x.g===key.slice(2));ln=(gp&&gp.ks[0])||'etc';}}
+  const _l=tbLane(ln)||{};const eqName=_l.g?_l.n:'';   /* 동국제강 설비는 카드에 표기, 그 외는 공란 */
+  const c={id:'t'+uid(),t:t,ln:ln,st:'wait',pr:0,cu:'',eq:eqName,ow:document.getElementById('tbqa_ow').value||'',co:'',s:document.getElementById('tbqa_s').value||todayStr(),due:document.getElementById('tbqa_due').value||'',rp:[],rs:{},hold:0,hr:'',lg:[],cr:new Date().toISOString(),dn:''};
   tbLog(c,'업무 접수',1);
   if(tbCommit(c)){tbQa=null;tbRender();toast('접수했습니다');}
 }
 function tbRenderBoard(){
   const V=tbVisible(),t=todayStr();
   let h='<div class="tb-wrap"><div class="tb-board"><div></div>'+TB_ST.map(s=>`<div class="tb-h" style="background:${s.bg};color:${s.c}">${s.ic} ${s.n}<em>${V.filter(c=>c.st===s.k&&(s.k!=='done'||!c.dn||tbDays(t,c.dn.slice(0,10))<=14)).length}</em></div>`).join('');
-  let pg=null;
-  tbLanes().forEach(l=>{
-    if(tbUi.lane&&tbUi.lane!==l.k)return;
-    if(tbUi.grp&&tbGroupOf(l)!==tbUi.grp)return;
-    const lv=V.filter(c=>c.ln===l.k);
-    if(l.g&&l.g!==pg){h+=`<div class="tb-grp">${esc(l.g)}<small>설비별 이슈 · 테스트 현황 정리</small></div>`;}
-    pg=l.g||null;
-    const nw=lv.filter(c=>c.st==='wait').length,nd=lv.filter(c=>c.st==='doing').length;
-    h+=`<div class="tb-lane" style="background:${l.c}"><span>${l.ic} ${esc(l.n)}</span><small>접수 ${nw} · 진행 ${nd}</small></div>`;
+  tbGroupList().forEach(gp=>{
+    if(tbUi.grp&&tbUi.grp!==gp.g)return;
+    const gv=V.filter(c=>gp.ks.indexOf(c.ln)>=0);
+    const nw=gv.filter(c=>c.st==='wait').length,nd=gv.filter(c=>c.st==='doing').length;
+    const logo=CI_LOGOS[gp.g]?`<img src="${CI_LOGOS[gp.g]}" alt="${esc(gp.g)}" style="height:15px;vertical-align:-2px;background:#fff;border-radius:3px;padding:1px 3px;margin-right:3px">`:(gp.ic+' ');
+    h+=`<div class="tb-lane" style="background:${gp.c}"><span>${logo}${esc(gp.g)}</span><small>접수 ${nw} · 진행 ${nd}</small></div>`;
     TB_ST.forEach(s=>{
-      let cs=lv.filter(c=>c.st===s.k).sort(tbSort),more=0;
+      let cs=gv.filter(c=>c.st===s.k).sort(tbSort),more=0;
       if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=14);more=cs.length-rec.length;cs=rec;}
-      const qa=(s.k==='wait'&&tbQa===l.k);
-      h+=`<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'${l.k}','${s.k}')">${qa?tbQaForm(l.k):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}${(s.k==='wait'&&!qa&&!tbRo())?`<button class="tb-add" onclick="tbQaOpen('${l.k}')">＋ 업무 추가</button>`:''}</div>`;
+      const gkey='g:'+gp.g;const qa=(s.k==='wait'&&tbQa===gkey);
+      h+=`<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'','${s.k}')">${qa?tbQaForm(gkey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}${(s.k==='wait'&&!qa&&!tbRo())?`<button class="tb-add" onclick="tbQaOpen('${gkey.replace(/'/g,"\\'")}')">＋ 업무 추가</button>`:''}</div>`;
     });
   });
   h+='</div></div><div class="tb-note"><b>등록</b>: 줄의 [접수] 칸에서 <b>＋ 업무 추가</b> → 내용 입력 후 Enter (접수일은 오늘로 자동). <b>진행·완료</b>: 카드를 끌어서 옮기거나 카드에 마우스를 올려 ◀ ▶ 로 넘깁니다. 완료한 업무는 완료 칸에 14일간 남고 이후 전체 목록에서 조회됩니다. 카드를 누르면 담당·기한·진행사항을 기록합니다.</div>';
@@ -37289,7 +37304,7 @@ function tbDragStart(e,id){tbDrag=id;try{e.dataTransfer.setData('text/plain',id)
 function tbDrop(e,ln,st){
   e.preventDefault();const cell=e.currentTarget;if(cell)cell.classList.remove('over');
   const c=tbGet(tbDrag||'');tbDrag=null;if(!c)return;
-  if(c.ln!==ln){tbLog(c,'↔ 분류: '+tbLane(c.ln).n+' → '+tbLane(ln).n,1);c.ln=ln;}
+  if(ln&&c.ln!==ln){tbLog(c,'↔ 분류: '+tbLane(c.ln).n+' → '+tbLane(ln).n,1);c.ln=ln;}   /* 2026-12-26: ln=''이면 설비(분류) 유지, 상태만 변경(거래처 줄 보드) */
   if(!tbSetSt(c,st)){tbRender();return;}
   tbCommit(c);tbRender();
 }
