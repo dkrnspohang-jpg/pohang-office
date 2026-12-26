@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.26-8627">
+<meta name="app-build" content="2026.12.26-8629">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -959,15 +959,16 @@
   .cal-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
   .cal-head h3{font-size:18px}
   .cal-head .today{font-size:12px;color:var(--muted)}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .cal-dow{background:var(--head);text-align:center;font-size:13px;font-weight:700;color:#3a4552;padding:10px 0}
-  .cal-dow.sun{color:#c81e1e}.cal-dow.sat{color:#1d4ed8}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#b4bdc8;border:2px solid #94a3b8;border-radius:10px;overflow:hidden}
+  .cal-dow{background:var(--head);text-align:center;font-size:13px;font-weight:700;color:#3a4552;padding:10px 0;border-bottom:2px solid #94a3b8}
+  .cal-dow.sun{color:#dc2626;background:#fef2f2;font-weight:800}.cal-dow.sat{color:#1d4ed8;background:#eff6ff;font-weight:800}
   .cal-cell{background:#fff;min-height:122px;padding:7px 8px;cursor:pointer;position:relative}
   .cal-cell:hover{background:#f7f9fb}
   .cal-cell.out{background:#fafbfc;color:#c5ccd3}
   .cal-cell.sel{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
   .cal-cell .dn{font-size:14px;font-weight:700}
-  .cal-cell .dn.sun{color:#c81e1e}.cal-cell .dn.sat{color:#1d4ed8}
+  .cal-cell .dn.sun{color:#dc2626;font-weight:800}.cal-cell .dn.sat{color:#1d4ed8;font-weight:800}
+  .cal-ev b.ev-type{font-weight:800}
   .cal-cell.hol .dn{color:#c81e1e}
   .cal-cell.today0 .dn{background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
   .cal-hol{font-size:11px;font-weight:700;color:#c81e1e;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1802,6 +1803,7 @@ table thead th:not([style*="text-align:left"]):not([style*="text-align: left"]),
   td input:not([type=checkbox]):not([type=radio]),td select{text-align:center!important}
   td textarea{text-align:left!important}
   #wpBody td.wp-issue,#wpBody td.wp-issue b{text-align:left!important}   /* 2026-12-26: 업무목록 주요이슈사항은 좌측 정렬 */
+  #wpBody td{word-break:keep-all;overflow-wrap:anywhere}   /* 2026-12-26: 2줄 넘어갈 때 단어 단위로 끊어 읽기 쉽게 */
   /* 긴 텍스트(진행내용·이슈제목 등)는 좌측 — 가운데 강제에서 예외 */
   .wpxt td.ttl,.wpxt td.ttl *,.wpxt td.m,.wpxt td.m .t,.wpxt td.m .tx,.wpxt td.m textarea{text-align:left!important}
   /* 2026-12-22: 안내·설명 문구 전 화면 숨김 — 화면 간결화(글자 줄이기). 소제목 옆 설명(.hint)·화면 부제(#viewSub)·안내 블록(.ui-note). 로직 무영향 · 되돌리려면 이 규칙 삭제 */
@@ -1905,7 +1907,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   </div>
   <div class="side-group">
     <div class="gh">팀 업무 공유</div>
-    <div class="side-item" data-view="tboard" onclick="nav('tboard')"><span class="ic">🤝</span>팀 업무 보드</div>
+    <div class="side-item" data-view="tboard" onclick="nav('tboard')"><span class="ic">🤝</span>포항사업소 업무보드</div>
   </div>
   <div class="side-group">
     <div class="gh" id="ghBoard">작업현황판</div>
@@ -2011,8 +2013,8 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     <button class="btn pc-menu-btn" type="button" onclick="togglePcMenu()">☰ 전체 메뉴</button>
     <button class="btn" id="navBackBtn" type="button" onclick="goBack()" title="이전 화면으로 돌아갑니다 (Alt+← · 마우스 뒤로 버튼 · 브라우저 뒤로가기도 동일)" disabled>◀ 뒤로</button>
     <button class="btn" id="fsBtn" type="button" onclick="fsToggle()" title="지금 보는 화면만 크게 봅니다 (종료: 상단 버튼 또는 Esc)">⛶ 전체화면</button>
-    <button class="btn" id="fitBtn" type="button" onclick="fitwToggle()" title="표·화면이 가로로 잘리면 화면 폭에 맞춰 자동으로 줄여 한 화면에 모두 보여 줍니다">↔ 한 화면 맞춤</button>
-    <button class="btn" id="sideCollapseBtn" type="button" onclick="toggleSidebarCollapse()" title="좌측 메뉴를 숨기거나 다시 표시합니다 (이 PC에 저장됨)"></button>
+    <button class="btn" id="fitBtn" type="button" onclick="fitwToggle()" title="표·화면이 가로로 잘리면 화면 폭에 맞춰 자동으로 줄여 한 화면에 모두 보여 줍니다" style="display:none">↔ 한 화면 맞춤</button>
+    <button class="btn" id="sideCollapseBtn" type="button" onclick="toggleSidebarCollapse()" title="좌측 메뉴를 숨기거나 다시 표시합니다 (이 PC에 저장됨)" style="display:none"></button>
     <div>
       <h2 id="viewTitle">래들 수명관리</h2>
       <div class="sub" id="viewSub">신축~해체 수명 · 일일/누적 · 대수리·영구장 누적</div>
@@ -2021,15 +2023,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     <select id="skinSel" class="skinsel" onchange="setSkin(this.value)" title="화면 스킨 변경">
       <option value="basic">🗂 기본 (그룹웨어)</option>
       <option value="navy">🏢 네이비 (사무용)</option>
-      <option value="emerald">🌿 에메랄드</option>
-      <option value="graphite">⬛ 그래파이트</option>
-      <option value="industrial">🏭 산업 오렌지</option>
-      <option value="rose">🌹 로즈</option>
-      <option value="light">🌤 밝은색상</option>
-      <option value="season">🌸 계절 (자동)</option>
-      <option value="contrast">🔆 고대비 (현장 추천)</option>
-      <option value="dark">🌙 다크모드</option>
-      <option value="midnight">🌑 미드나잇 (야간)</option>
+      <option value="contrast">🔆 고대비 (현장·표 추천)</option>
     </select>
     <span id="syncChip" class="rolechip" onclick="nav('sync')" title="팀 공유(실시간) 연결 상태">⚪ 팀 공유</span>
     <span id="meChip" class="rolechip" onclick="openMeDlg()" title="이 PC 사용자(신청·결재자) 지정">🙍 미지정</span>
@@ -2118,7 +2112,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     </table></div>
     <div class="subhead">래들번호별 현황 <span class="hint">영구장 교체 이후 누적수명·신축횟수</span> <button class="btn sm" onclick="shellHistOpen('ld')" title="래들번호별 철피 세대(철피신규~폐기)별 누적 기록 조회" style="margin-left:6px">📜 철피 이력</button></div>
     <div class="tablewrap"><table class="mini">
-      <thead><tr><th>래들번호</th><th>상태</th><th>현재수명</th><th>영구장 수리일</th><th>영구장 누적수명</th><th>신축횟수<br><span style="font-weight:400;font-size:10px">(영구장 이후)</span></th><th>대수리</th><th>최근 해체수명</th><th>최근 SL보수</th></tr></thead>
+      <thead><tr><th>래들번호</th><th>상태</th><th>현재수명</th><th>영구장 수리일</th><th>철피 입고일</th><th>영구장 누적수명</th><th>신축횟수<br><span style="font-weight:400;font-size:10px">(영구장 이후)</span></th><th>대수리</th><th>최근 해체수명</th><th>최근 SL보수</th><th>저판 수리일</th></tr></thead>
       <tbody id="ladleSummary"></tbody>
     </table></div>
     <div class="formbar">
@@ -2132,7 +2126,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         <div class="field w-sel"><label>구분</label>
           <select id="l_type" onchange="onLadleTypeChange()">
             <option>사용</option><option>1차콘교체</option><option>2차콘교체</option>
-            <option>3차콘교체</option><option>콘보수</option><option>SL보수</option>
+            <option>3차콘교체</option><option>콘보수</option><option>SL보수</option><option>저판수리</option>
             <option>대수리(영구장)</option><option>철피신규</option><option>철피폐기</option><option>해체</option><option>폐기</option>
           </select>
         </div>
@@ -3102,7 +3096,7 @@ service cloud.firestore {
     <div class="tablewrap"><table class="mini" id="tundishMonthKind"></table></div>
     <div class="subhead">호수별 누적수명 <span class="hint">(상단 고정 — 참고용) 사용차수 · 최고CH · 영구장누적 · 최근 사용일자·CH</span> <button class="btn sm" onclick="shellHistOpen('td')" title="호수별 철피 세대(철피신규~폐기)별 누적 기록 — 신규 철피 입고 시 지난 기록 조회" style="margin-left:6px">📜 철피 이력</button></div>
     <div class="tablewrap"><table class="mini">
-      <thead><tr><th>호수</th><th>종류</th><th>상태</th><th>차수</th><th>최고CH</th><th>영구장누적</th><th>영구장 수리일</th><th>최근 사용일자</th><th>최근 사용CH</th></tr></thead>
+      <thead><tr><th>호수</th><th>종류</th><th>상태</th><th>차수</th><th>최고CH</th><th>영구장누적</th><th>영구장 수리일</th><th>철피 입고일</th><th>최근 사용일자</th><th>최근 사용CH</th></tr></thead>
       <tbody id="tundishSummary"></tbody>
     </table></div>
     <div class="formbar">
@@ -3236,7 +3230,7 @@ service cloud.firestore {
   <section id="v-eaf" class="hidden">
     <div class="subtabs" id="eafSubtabs">
       <button class="subtab active" data-sp="life" onclick="eafTab('life')">🔥 전기로 수명관리</button>
-      <button class="subtab" data-sp="prod" onclick="eafTab('prod')">📊 일일 생산량</button>
+      <button class="subtab" data-sp="prod" onclick="eafTab('prod')">📊 일일 조업 CH</button>
       <button class="subtab" data-sp="cost" onclick="eafTab('cost')">💰 전기로 원가관리</button>
       <button class="subtab" data-sp="teardown" onclick="eafTab('teardown')">🧱 보수 점검 보고서</button>
     </div>
@@ -3302,10 +3296,9 @@ service cloud.firestore {
           <div class="field w-ch"><label>🔵 A로 CH</label><input type="number" id="ep_a" min="0" step="1" placeholder="예:15" oninput="eafProdCalc()"></div>
           <div class="field w-ch"><label>🔴 B로 CH</label><input type="number" id="ep_b" min="0" step="1" placeholder="예:15" oninput="eafProdCalc()"></div>
           <div class="field w-ch"><label>합계 CH</label><input type="text" id="ep_tot" readonly style="background:#f1f5f9;font-weight:700"></div>
-          <div class="field w-ch"><label>일일 합계 생산량(TON)</label><input type="text" id="ep_ton" readonly style="background:#f1f5f9;font-weight:700;color:var(--accent)"></div>
           <div class="field"><label>&nbsp;</label><button class="btn primary" onclick="eafProdSave()">💾 저장</button></div>
         </div>
-        <div style="font-size:11.5px;color:var(--accent);margin-top:8px">※ A로·B로 <b>CH만 입력</b>하면 합계 CH와 일일 합계 생산량(1CH = 145톤)이 자동 계산됩니다. 같은 날짜를 다시 저장하면 <b>덮어써서</b> 중복 등록되지 않으며, 저장한 CH는 로·부위별 수명 누적에 그대로 반영됩니다. 보수·교체 이력은 '전기로 수명관리' 탭에서 등록하세요.</div>
+        <div style="font-size:11.5px;color:var(--accent);margin-top:8px">※ A로·B로 <b>CH만 입력</b>하면 합계 CH가 자동 계산됩니다. 같은 날짜를 다시 저장하면 <b>덮어써서</b> 중복 등록되지 않으며, 저장한 CH는 로·부위별 수명 누적에 그대로 반영됩니다. 보수·교체 이력은 '전기로 수명관리' 탭에서 등록하세요.</div>
       </div>
       <div class="toolrow">
         <span style="font-size:13px;font-weight:700;color:#516170">📅 월 선택</span>
@@ -3314,7 +3307,7 @@ service cloud.firestore {
         <span class="spacer"></span><span style="font-size:12px;color:var(--muted)" id="ep_count"></span>
       </div>
       <div class="cards" id="ep_cards" style="margin-bottom:10px"></div>
-      <div class="tablewrap"><table style="min-width:640px"><thead><tr><th>일자</th><th class="n">🔵 A로 CH</th><th class="n">🔴 B로 CH</th><th class="n">합계 CH</th><th class="n">일일 합계 생산량(TON)</th><th style="width:120px">관리</th></tr></thead><tbody id="ep_body"></tbody></table></div>
+      <div class="tablewrap"><table style="min-width:520px"><thead><tr><th>일자</th><th class="n">🔵 A로 CH</th><th class="n">🔴 B로 CH</th><th class="n">합계 CH</th><th style="width:120px">관리</th></tr></thead><tbody id="ep_body"></tbody></table></div>
     </div><!-- /esp-prod -->
     <div class="subpanel" id="esp-cost">
       <div class="toolrow">
@@ -3491,7 +3484,7 @@ service cloud.firestore {
       <datalist id="fieldCompanyNames"></datalist>
       <div id="fieldStaffFormWrap"></div>
       <div class="tablewrap"><table class="mini" id="fieldStaffTbl">
-        <thead><tr><th>업체</th><th>직급</th><th>이름</th><th>부서</th><th>📱 휴대폰</th><th>담당업무</th><th style="width:150px">✉️ 이메일</th><th style="width:150px">📝 특이사항</th><th style="width:96px">관리</th></tr></thead>
+        <thead><tr><th style="width:120px">업체</th><th style="width:52px">직급</th><th style="width:64px">이름</th><th style="width:64px">부서</th><th style="width:110px">📱 휴대폰</th><th style="width:110px">담당업무</th><th style="width:140px">✉️ 이메일</th><th style="width:260px">📝 특이사항</th><th style="width:88px">관리</th></tr></thead>
         <tbody id="fieldStaffBody"></tbody>
       </table></div>
     </div>
@@ -3828,10 +3821,6 @@ service cloud.firestore {
     <div class="subpanel" id="ppp-sum"><div class="tablewrap" id="prepSum"></div></div>
   </section>
   <section id="v-poscoidb" class="hidden">
-    <div id="pidb_banner" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.7;margin-bottom:10px">
-      <b>포스코 정보목록 (Q코드 기준 통합)</b> — 사이드바의 <b>품목 → 입찰 → 스펙 → 도면 → Q코드 전체</b> 순서로 이어집니다. <b>품목</b>에 포스코 모든 품목(스펙·도면·사용처·사용물량)을 모아 두고, <b>입찰</b>(범용B / SET 구분)·<b>스펙</b>·<b>도면</b>은 같은 제품·Q코드에서 파생됩니다. 필요한 품목은 체크(☐)해 두고 [체크한 것만 보기]로 고정해서 볼 수 있습니다.
-      <span style="color:#166534">입력·수정한 값은 그대로 보관되며 자료 갱신 때 덮어쓰지 않습니다. 도면 PDF는 한 번 저장되면 원본 폴더를 지워도 유지되고, 이후에는 없는 도면만 추가합니다.</span>
-    </div>
     <div id="pidb_tabs" class="pidb-tabs"></div>
     <div class="cards" id="pidb_cards" style="margin-bottom:10px"></div>
     <div class="pidb-gchips" id="pidb_gchips" style="display:none"></div>
@@ -3839,7 +3828,7 @@ service cloud.firestore {
       <input class="search" id="pidb_q" placeholder="제품명·Q코드·규격·사용처·사용부위 검색" oninput="pidbUiSet()" style="min-width:240px">
       <select class="selbox" id="pidb_grp" data-t="item spec dw qa" onchange="pidbUiSet()"><option value="">구분 전체</option><option value="B">범용B</option><option value="S">SET</option></select>
       <select class="selbox" id="pidb_canbid" data-t="item" onchange="pidbUiSet()"><option value="">입찰가능 전체</option><option value="O">당사 입찰가능 O</option><option value="X">입찰 불가 X</option></select>
-      <label data-t="item" style="font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;background:#fef3c7;border:1px solid #fde68a;border-radius:7px;padding:3px 9px" title="비개방(개방 無) 규격서 759종을 함께 봅니다. 기본은 공개 139종만 표시해 빠르게 — 검색 시에는 비개방도 자동 포함">​<input type="checkbox" id="pidb_showx" onchange="pidbUiSet()"> 비개방 규격서 759종 포함</label>
+      <label data-t="item" style="font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;background:#fef3c7;border:1px solid #fde68a;border-radius:7px;padding:3px 9px" title="기본은 전체(공개 139종 + 비개방 759종)를 모두 표시합니다. 체크를 해제하면 공개 139종만 빠르게 봅니다">​<input type="checkbox" id="pidb_showx" onchange="pidbUiSet()" checked> 비개방 포함 전체 표시</label>
       <select class="selbox" id="pidb_ty" data-t="item spec dw qa" onchange="pidbUiSet()"><option value="">형태 전체</option><option>정형</option><option>부정형</option><option>기능성</option><option value="미지정">미지정</option></select>
       <select class="selbox" id="pidb_site" data-t="item qa" onchange="pidbUiSet()"><option value="">제철소 전체</option><option value="포항제철소">포항제철소</option><option value="광양제철소">광양제철소</option><option value="미정">미정(미입력)</option></select>
       <select class="selbox" id="pidb_eq" data-t="item qa" onchange="pidbUiSet()"><option value="">상세사용 전체</option></select>
@@ -4397,7 +4386,7 @@ service cloud.firestore {
   </section>
 
   <section id="v-quote" class="hidden">
-    <div class="subtabs" id="quoteSubtabs"><button class="subtab active" data-sp="make" onclick="qTab('make')">📝 견적검토·견적서</button><button class="subtab" data-sp="submit" onclick="qTab('submit')">📤 견적서 제출</button></div>
+    <div class="subtabs" id="quoteSubtabs"><button class="subtab active" data-sp="make" onclick="qTab('make')">📝 견적검토·견적서</button><button class="subtab" data-sp="submit" onclick="qTab('submit')">📤 견적서 제출</button><button class="subtab" onclick="nav('saleshist')" title="업체별·제품별 견적 이력 조회">🗂️ 견적 이력(업체·제품별)</button></div>
     <div id="q_makePanel">
     <div class="formbar">
       <h3>견적 기본정보 <span style="font-weight:500;color:var(--muted);font-size:11.5px">(견적검토서·견적서 양식은 업로드된 엑셀 양식 그대로 출력)</span></h3>
@@ -5021,7 +5010,7 @@ let editId={ladle:null,tundish:null};
 const RESET_CAMP=['신축','대수리(영구장)','철피신규'];
 const END_EVT=['해체','폐기','철피폐기'];   // 철피폐기 = 턴디쉬 철피를 폐기(2026-10-09 신설)
 function tdKindNorm(k){k=String(k==null?'':k).trim();if(/^(250각|300각|B\/L|BL|B\.L)$/i.test(k))return 'B/L';return k;}   // 250각·300각 = BL
-const NON_ACCUM=['SL보수','콘보수','1차콘교체','2차콘교체','3차콘교체'];  // 별도 수명(누적 미포함)
+const NON_ACCUM=['SL보수','콘보수','1차콘교체','2차콘교체','3차콘교체','저판수리'];  // 별도 수명(누적 미포함) · 저판수리=관리 포인트(비누적)
 
 function openDB(){return new Promise((res,rej)=>{const rq=indexedDB.open(DB_NAME,DB_VER);
   rq.onupgradeneeded=e=>{const d=e.target.result;
@@ -5182,7 +5171,7 @@ function ladleUse(r){
 function ladleIsOpen(r){return !ladleData.some(x=>x.no===r.no&&END_EVT.includes(x.type)&&x.date>=r.date);}
 function fmtMD(d){if(!d)return '';const p=String(d).split('-');return p.length>=3?(p[1].replace(/^0/,'')+'/'+p[2].replace(/^0/,'')):d;}
 function fmtYMD(d){if(!d)return '';const p=String(d).split('-');return p.length>=3?(p[0].slice(2)+'.'+p[1].replace(/^0/,'')+'.'+p[2].replace(/^0/,'')):d;}
-function ltClass(t){return{'사용':'t-use','신축':'t-new','1차콘교체':'t-cone2','2차콘교체':'t-cone2','3차콘교체':'t-cone2','콘보수':'t-cone2','SL보수':'t-slg','대수리(영구장)':'t-perm','철피신규':'t-perm','철피폐기':'t-out','해체':'t-tear','폐기':'t-tear'}[t]||'t-use';}
+function ltClass(t){return{'사용':'t-use','신축':'t-new','1차콘교체':'t-cone2','2차콘교체':'t-cone2','3차콘교체':'t-cone2','콘보수':'t-cone2','SL보수':'t-slg','저판수리':'t-slg','대수리(영구장)':'t-perm','철피신규':'t-perm','철피폐기':'t-out','해체':'t-tear','폐기':'t-tear'}[t]||'t-use';}
 function ttClass(t){return{'사용':'t-use','신축':'t-new','B.O':'t-out','대수리(영구장)':'t-big','철피신규':'t-big','철피폐기':'t-out','해체':'t-out'}[t]||'t-use';}
 /* 업체별 색상 */
 const VENDOR_COLORS={'DK':['#e4edf9','#1f5fa8'],'KR':['#e7f5ec','#1f8a4c'],'원진':['#f3ecfb','#7a3fb0'],'미지정':['#eef1f4','#66707c']};
@@ -5991,7 +5980,7 @@ function lstatSet(no,v){lifeStatSet('dgrns_ladlestat',no,v);}
 function renderLadleSummary(){
   const g={};ladleData.forEach(r=>{(g[r.no]=g[r.no]||[]).push(r);});
   const nos=Object.keys(g).sort(cmpNo);const tb=document.getElementById('ladleSummary');
-  if(!nos.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty">데이터 없음</div></td></tr>`;return;}
+  if(!nos.length){tb.innerHTML=`<tr><td colspan="11"><div class="empty">데이터 없음</div></td></tr>`;return;}
   tb.innerHTML=nos.map(no=>{
     const list=withCum(g[no]);
     const listR=list.filter(r=>!NON_ACCUM.includes(r.type));   // 누적 반영 기록만
@@ -6011,14 +6000,19 @@ function renderLadleSummary(){
     const newCnt=list.filter(r=>END_EVT.includes(r.type)&&(!rd||r.date>=rd)).length+(done?0:1);
     const curStat=lifeStatGet('dgrns_ladlestat',no)||(done?'해체':'사용중');
     const statSel=lifeStatSel('dgrns_ladlestat',no,curStat,'renderLadleSummary()');
+    const bp=[...list].reverse().find(r=>r.type==='저판수리');
+    const nos2=String(no).replace(/'/g,"\\'");
+    const bpCell=bp?`<input type="date" value="${esc(bp.date)}" title="저판 수리일(최근) — 날짜 수정 가능" onchange="lifeSetEvtDate('ladle','${nos2}','저판수리',this.value)" style="font-size:11px;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:#fff">`:'<span style="color:#c5ccd3">미등록</span>';
     return `<tr><td><strong>${esc(noLabel(no))}</strong></td><td>${statSel}</td>
       <td>${curLife!=null?`<span class="ch-cum">${curLife}</span>`:'-'}</td>
       <td>${lastRepair?`<span class="tag t-perm">${esc(lastRepair.date)}</span>`:'<span style="color:#c5ccd3">미등록</span>'}</td>
+      <td>${shellInDateCell('ladle',no,list)}</td>
       <td><span class="ch-shell" style="font-weight:700">${shell?shell._shell:0}</span></td>
       <td>${newCnt}회</td>
       <td>${cntBig?`<span class="tag t-perm">${cntBig}</span>`:'-'}</td>
       <td>${teardown?`<span class="ch-num">${teardown.daily}</span>`:'-'}</td>
-      <td>${lastSL?`<span class="ch-num" style="color:#15803d">${lastSL.daily}</span>`:'-'}</td></tr>`;
+      <td>${lastSL?`<span class="ch-num" style="color:#15803d">${lastSL.daily}</span>`:'-'}</td>
+      <td>${bpCell}</td></tr>`;
   }).join('');
 }
 /* 철피신규 등록은 상단 [래들 기록 등록] 폼의 '구분' 항목(철피신규)으로 통합 등록합니다. */
@@ -9769,7 +9763,7 @@ function renderTundish(){
 function renderTundishSummary(){
   const g={};tundishData.forEach(r=>{(g[r.no]=g[r.no]||[]).push(r);});
   const nos=Object.keys(g).sort(cmpNo);const tb=document.getElementById('tundishSummary');
-  if(!nos.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty">데이터 없음</div></td></tr>`;return;}
+  if(!nos.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty">데이터 없음</div></td></tr>`;return;}
   tb.innerHTML=nos.map(no=>{
     const list=withCum(g[no]);const last=list[list.length-1];
     const camps=list.filter(r=>END_EVT.includes(r.type)).length + (END_EVT.includes(last.type)?0:1);
@@ -9786,8 +9780,28 @@ function renderTundishSummary(){
     return `<tr><td><strong>${esc(no)}</strong></td><td>${tdKindSelCell(no,tdKindOfRec(no,last.kind))}</td><td>${statSel}</td>
       <td>${camps}</td><td><span class="ch-num">${maxCH}</span></td><td><span class="ch-shell">${last._shell}</span></td>
       <td>${lastRepair?`<span class="tag t-big">${esc(lastRepair.date)}</span>`:'-'}</td>
+      <td>${shellInDateCell('tundish',no,list)}</td>
       <td>${lu?esc(lu.date):'-'}</td><td>${lu?`<span class="ch-cum">${luCH}</span>`:'-'}</td></tr>`;
   }).join('');
+}
+/* 2026-12-26: 철피 입고일 / 저판 수리일 — 요약표에서 직접 날짜 수정 (해당 종류의 최근 기록 날짜 변경, 없으면 안내) */
+function lifeSetEvtDate(store,no,type,date){
+  if(!date)return;
+  const data=store==='ladle'?ladleData:tundishData;
+  const recs=data.filter(r=>r.no===no&&r.type===type).sort((a,b)=>String(a.date).localeCompare(String(b.date))||((a.seq||0)-(b.seq||0)));
+  const r=recs[recs.length-1];
+  if(!r){try{toast(type+' 기록이 없습니다 — 위 [기록 등록]에서 종류를 '+type+'로 등록한 뒤 날짜를 수정하세요');}catch(e){}return;}
+  r.date=date;
+  putRec(store,r).then(()=>{try{store==='ladle'?refreshLadle():refreshTundish();}catch(e){}});
+  try{flashSave();}catch(e){}
+}
+/* 철피 입고일 셀 — 최근 '철피신규' 기록이 있으면 수정 가능한 날짜칸, 없으면 최초(신축) 일자를 1차 철피로 표시 */
+function shellInDateCell(store,no,list){
+  const rec=[...list].reverse().find(r=>r.type==='철피신규');
+  const nos=String(no).replace(/'/g,"\\'");
+  if(rec)return `<input type="date" value="${esc(rec.date)}" title="철피 입고일(최근 철피신규) — 날짜 수정 가능" onchange="lifeSetEvtDate('${store}','${nos}','철피신규',this.value)" style="font-size:11px;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:#fff">`;
+  const f=list[0]?list[0].date:'';
+  return `<span style="color:#94a3b8;font-size:11.5px" title="최초 철피(신축 시 입고)">${esc(f)||'-'} <small>(1차)</small></span>`;
 }
 /* 2026-12-26: 철피 이력 — 호수별로 철피 세대(철피신규~철피폐기)를 묶어 입고일·폐기일·사용차수·최고CH·영구장누적을 보관·조회. 신규 철피 입고(철피신규) 시 누적은 초기화되지만 지난 철피 기록은 여기서 확인 */
 function shellHistOpen(which){
@@ -10919,7 +10933,7 @@ function renderCalendar(){
     const holHtml=hol?`<div class="cal-hol" title="${esc(hol)}">${esc(hol)}</div>`:'';
     const bokHtml=bok?`<div class="cal-bok" title="${esc(bok)}">🔸${esc(bok)}</div>`:'';
     const cap=hol?2:3;
-    const evHtml=evs.slice(0,cap).map(e=>{const c=schColor(e.type);return `<div class="cal-ev" title="${esc((e.type?'['+e.type+'] ':'')+(schCommon(e.who)?'':e.who+' · ')+e.title+(e.memo?' — '+e.memo:''))}" style="background:${c}1a;color:${c};border-left:3px solid ${c}">${esc(schLabel(e))}${e.memo?`<span class="cal-memo">${esc(e.memo)}</span>`:''}</div>`;}).join('')+(evs.length>cap?`<div class="cal-ev" style="background:#eef2f6;color:#66707c">+${evs.length-cap}</div>`:'');
+    const evHtml=evs.slice(0,cap).map(e=>{const c=schColor(e.type);const pfx=e.type?`<b class="ev-type">[${esc(e.type)}]</b> `:'';const body=schLabel(e).replace(/^\[[^\]]*\]\s*/,'');return `<div class="cal-ev" title="${esc((e.type?'['+e.type+'] ':'')+(schCommon(e.who)?'':e.who+' · ')+e.title+(e.memo?' — '+e.memo:''))}" style="background:${c}1a;color:${c};border-left:3px solid ${c}">${pfx}${esc(body)}${e.memo?`<span class="cal-memo">${esc(e.memo)}</span>`:''}</div>`;}).join('')+(evs.length>cap?`<div class="cal-ev" style="background:#eef2f6;color:#66707c">+${evs.length-cap}</div>`:'');
     html+=`<div class="cal-cell ${out?'out':''} ${sel?'sel':''} ${isToday?'today0':''} ${hol?'hol':''}" onclick="selectDay('${ds}')">
       <span class="dn ${dow===0||hol?'sun':dow===6?'sat':''}">${dt.getDate()}</span>${holHtml}${bokHtml}${evHtml}</div>`;}
   document.getElementById('calGrid').innerHTML=html;
@@ -10978,7 +10992,7 @@ function renderHomeCards(){
   const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:center;flex:1">${html}</div>`;
   const _dmItems=[
     {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9'},
-    {ic:'🤝',lb:'팀 업무 보드',view:'tboard',c:'#6366f1'}
+    {ic:'🤝',lb:'포항사업소 업무보드',view:'tboard',c:'#6366f1'}
   ];
   // 업무 관리 = 세로 목록(리스트) 형태
   const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:11px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:34px;height:34px;flex:none;border-radius:10px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1">${it.ic}</span><span style="flex:1;font-size:16px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:19px;font-weight:800">›</span></button>`;
@@ -11007,7 +11021,7 @@ function renderHomeCards(){
     {ic:'📑',lb:'매출 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",gate:'dtkrpt'},
     {ic:'📉',lb:'판매실적분석',view:'salesperf'},
     {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
-    {ic:'🗓️',lb:'월별 실적관리',view:'mperf'},
+    {ic:'📊',lb:'원단위 월별 실적',view:'perf'},
     {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'},
     {ic:'📈',lb:'사업계획',view:'bizplan'}
   ];
@@ -11021,7 +11035,6 @@ function renderHomeCards(){
       {ic:'🚚',lb:'거래처 판매현황',view:'poscoin'},
       {ic:'📏',lb:'내화물 원단위',view:'inv'},
       {ic:'📑',lb:'견적 검토·작성',view:'quote'},
-      {ic:'🗂️',lb:'견적 이력(업체·제품별)',view:'saleshist'},
       {ic:'🏭',lb:'포스코',view:'poscoidb'}
     ]},
     {key:'eq',ic:'🔥',lb:'설비·수명',c:'#c2410c',it:[
@@ -11030,7 +11043,7 @@ function renderHomeCards(){
       {ic:'🛢️',lb:'턴디쉬',view:'tundish'},
       {ic:'⚡',lb:'전기로',view:'eaf'},
       {ic:'📋',lb:'작업현황판',view:'board'},
-      {ic:'📊',lb:'설비별 내화물 실적',view:'perf'}
+      {ic:'🗓️',lb:'내화물 사용 수명 실적 관리',view:'mperf'}
     ]},
     {key:'safe',ic:'🦺',lb:'안전',c:'#b45309',it:[
       {ic:'🦺',lb:'안전보호구 발주',view:'safetygear'},
@@ -11131,7 +11144,9 @@ function salesTblHtml(period){
   };
   // 상단: 단위 + 3 요약 스탯 카드 (매출 계획 / 실적 / 진도율)
   const prog=g.tp>0?Math.round(g.ta/g.tp*100):0;
-  const topUnit=`<div style="font-size:11.5px;color:#94a3b8;font-weight:700;text-align:right;margin-bottom:2px">단위 : 백만원</div>`;
+  const _tn=new Date(),_tm=_tn.getMonth()+1,_tq=Math.ceil(_tm/3);
+  const _plab=period==='month'?`${_tn.getFullYear()}년 ${_tm}월`:period==='quarter'?`${_tn.getFullYear()}년 ${_tq}분기`:`${_tn.getFullYear()}년`;
+  const topUnit=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><span style="font-size:12.5px;font-weight:900;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:1px 9px">📅 ${_plab} 기준</span><span style="font-size:11.5px;color:#94a3b8;font-weight:700">단위 : 백만원</span></div>`;
   const stat=(ic,icbg,lb,val,col,cbg,cbd)=>`<div style="flex:1;min-width:0;background:${cbg};border:1px solid ${cbd};border-radius:10px;padding:2px 10px;display:flex;align-items:center;gap:7px"><div style="width:22px;height:22px;flex:0 0 auto;border-radius:7px;background:${icbg};display:flex;align-items:center;justify-content:center;font-size:12px">${ic}</div><div style="min-width:0"><div style="font-size:10px;color:#64748b;font-weight:600">${lb}</div><div style="font-size:14px;font-weight:900;color:${col};line-height:1.15">${val}</div></div></div>`;
   const u='<small style="font-size:11.5px;font-weight:700"> 백만</small>';
   const stats=`<div style="display:flex;gap:9px;margin-bottom:5px">`
@@ -12202,14 +12217,14 @@ const VIEWS={home:['홈화면','일정·스케줄 관리 (향후 팀원별 연�
   qitems:['견적 품목·제조원가','품목별 최신 제조원가 보관 · 경과일 표시 · 생산파트 "동일 확인"으로 재문의 최소화'],
   posco:['포스코 입찰','범용B 내화물 입찰결과 · 동국 입찰순위 및 경쟁현황'],
   inv:['내화물 원단위','동국제강 내화물 월별 재고·사용량 → 원단위(원/톤)'],
-  perf:['내화물 실적현황','동국제강 설비별(전기로·래들·연주) 사용실적·원단위 자동 집계'],
+  perf:['원단위 월별 실적','동국제강 설비별(전기로·래들·연주) 사용실적·원단위 자동 집계'],
   news:['업계 뉴스','국내 제철·제강사 · 경쟁 내화물사 · 내화물 기술·시장 (매일 자동 업데이트)'],
   fieldwork:['외근업무','업체별 주요이슈·담당자 확인 · 외근 히스토리 / 이슈·후속사항 진행 체크'],
   salesfw:['외근일지','방문 업체·면담자·논의 제품·후속 조치를 기록 · 후속 기한 관리 · 영업 이력(업체별·제품별)에 자동 연결'],
   salesq:['견적서 제출','견적서 작성(단가 직접 입력) → 제출 처리 → 수주/실주 · 인쇄(PDF)·엑셀 · 처리 이력 자동 기록'],
   saleshist:['견적 이력','업체별 · 제품별 견적 이력 조회 (제품별 견적단가 변동 포함) · 외근 기록은 팀 업무 > 외근업무'],
-  tboard:['팀 업무 보드','접수 → 진행 → 완료 · 분류별(동국제강 설비 · 포스코 · 시중 · 현장 · 내부) 줄에서 "＋ 업무 추가"로 바로 등록 · 접수일/경과일 표시'],
-  workprog:['팀 업무 보드','접수→진행→완료 보드 · 업무 목록(엑셀) · 업체·설비별'],
+  tboard:['포항사업소 업무보드','접수 → 진행 → 완료 · 분류별(동국제강 설비 · 포스코 · 시중 · 현장 · 내부) 줄에서 "＋ 업무 추가"로 바로 등록 · 접수일/경과일 표시'],
+  workprog:['포항사업소 업무보드','접수→진행→완료 보드 · 업무 목록(엑셀) · 거래처별'],
   prodm:['내화물 기본정보','래들·턴디쉬·전기로 내화물 제품(제품명·배합·규격·단중·단가) 통합 관리 · 분기별 단가'],
   bom:['내화물 축조물량표','래들·턴디쉬·전기로 설비별 축조·보수 기준물량표 · 기본정보 연동'],
   sync:['팀 공유 · 실시간 동기화','여러 PC에서 실시간으로 함께 보고 수정 (Firebase 연동)'],
@@ -12222,7 +12237,7 @@ const VIEWS={home:['홈화면','일정·스케줄 관리 (향후 팀원별 연�
   edudoc:['교육 자료','안전·작업 교육 자료 모음 · 링크는 팀 공유로 함께 보이고, 올린 파일은 이 PC에 보관됩니다'],
   mypay:['내 급여 계산','근무표 합계(시간·일수)와 기본시급을 넣으면 참고용 예상 급여가 계산됩니다 · 입력값은 이 기기에만 저장'],
   poscoin:['거래처 판매 현황','동국제강·포스코·시중 거래처별 납품(입고) 실적을 입력하고 월별로 집계·분석합니다'],
-  mperf:['월별 실적관리','전기로·래들·턴디쉬 월별 사용실적 (2026년 내화물 사용현황 양식 기준 자동 집계)'],
+  mperf:['내화물 사용 수명 실적 관리','전기로·래들·턴디쉬 월별 사용실적 (2026년 내화물 사용현황 양식 기준 자동 집계)'],
   planperf:['판매실적분석','사업계획 대비 판매실적 분석 (판매실적분석 화면으로 통합)'],
   salesperf:['판매실적분석','월·분기·반기 사업계획 대비 판매실적 · 동국제강=원단위 입고 자동연동 · 포스코/시중/축로 직접입력 · 보수 계획 vs 실적 · 분기/반기 비교 · 엑셀(포항영업소 양식)'],
   eafrpt:['전기로 보수 점검','엑셀 양식 그대로 A4 3쪽 · 기간 조회 · 보고서 선택 · PDF 바로 보기/저장 · 누적 관리'],
@@ -21018,15 +21033,21 @@ function renderFieldStaff(){
   document.getElementById('fieldStaffFormWrap').innerHTML=fieldContactFormHtmlForStaff();
   const b=document.getElementById('fieldStaffBody');
   if(!rows.length){b.innerHTML=`<tr><td colspan="9"><div class="empty">등록된 담당자가 없습니다. 위 [＋ 담당자 추가]로 등록하세요.</div></td></tr>`;return;}
-  b.innerHTML=rows.map(c=>{const co=esc(c.company).replace(/'/g,"\\'");return `<tr>
-      <td><b>${esc(c.company)}</b></td>
+  /* 2026-12-26: 거래처별 색 구분 — 업체 묶음마다 색을 번갈아 주고 업체 셀에 색 띠 */
+  const _pal=[['#eff6ff','#1d4ed8'],['#f0fdf4','#15803d'],['#fef2f2','#dc2626'],['#fefce8','#a16207'],['#faf5ff','#7c3aed'],['#f0fdfa','#0f766e'],['#fff7ed','#c2410c']];
+  const _coIdx={};let _ci=0;
+  b.innerHTML=rows.map((c,i)=>{const co=esc(c.company).replace(/'/g,"\\'");
+      if(!(c.company in _coIdx)){_coIdx[c.company]=_ci++;}
+      const pc=_pal[_coIdx[c.company]%_pal.length];const first=i===0||rows[i-1].company!==c.company;
+      return `<tr style="background:${pc[0]}">
+      <td style="border-left:4px solid ${pc[1]}">${first?`<b style="color:${pc[1]}">${esc(c.company)}</b>`:''}</td>
       <td>${esc(c.rank||'-')}</td>
-      <td>${esc(c.name)}</td>
+      <td><b>${esc(c.name)}</b></td>
       <td>${esc(c.dept||'-')}</td>
       <td>${c.phone?esc(c.phone):'-'}</td>
       <td>${esc(c.role||'-')}</td>
-      <td><input class="binp" type="email" value="${esc(c.email||'')}" placeholder="이메일" style="width:100%;border:1px solid var(--line);font-size:11px" onchange="editFieldContactEmail('${co}','${c.id}',this.value)"></td>
-      <td><input class="binp" value="${esc(c.note||'')}" placeholder="부서이동·특이사항" style="width:100%;border:1px solid var(--line);font-size:11px" onchange="editFieldContactNote('${co}','${c.id}',this.value)"></td>
+      <td><input class="binp" type="email" value="${esc(c.email||'')}" placeholder="이메일" style="width:100%;border:1px solid var(--line);font-size:11px;background:#fff" onchange="editFieldContactEmail('${co}','${c.id}',this.value)"></td>
+      <td><input class="binp" value="${esc(c.note||'')}" placeholder="부서이동·특이사항·메모" style="width:100%;border:1px solid var(--line);font-size:11.5px;background:#fff" onchange="editFieldContactNote('${co}','${c.id}',this.value)"></td>
       <td><div class="acts"><button class="btn sm" onclick="openFieldContactForm('${co}','${c.id}')">수정</button>
         <button class="btn sm danger" onclick="removeFieldContact('${co}','${c.id}')">삭제</button></div></td></tr>`;}).join('');
 }
@@ -25061,11 +25082,10 @@ window.afMonthlyPrint=function(){
 
 /* ---------- 상단 버튼 ---------- */
 function addButtons(){
-  const bk=document.getElementById('navBackBtn');if(!bk||document.getElementById('afBtnSearch'))return;
-  const b1=document.createElement('button');b1.className='btn';b1.id='afBtnSearch';b1.type='button';b1.textContent='🔎 검색';b1.title='품목·Q코드·코멘트·일정·화면 통합 검색 (Ctrl+K)';b1.onclick=()=>afSearchOpen();
-  const b4=document.createElement('button');b4.className='btn';b4.id='afBtnMon';b4.type='button';b4.textContent='📑 요약보고';b4.title='주간·월말·분기·반기·년간 업무 요약 (회사정보 문체)';b4.onclick=()=>AF.monthlyOpen();
+  const bk=document.getElementById('navBackBtn');if(!bk||document.getElementById('afBtnObs'))return;
+  /* 2026-12-26: '요약보고'·'검색' 상단 버튼 제거 — 검색은 포스코 품목 화면에서, 요약은 내부업무 매출요약이 대체 */
   const b5=document.createElement('button');b5.className='btn';b5.id='afBtnObs';b5.type='button';b5.textContent='📝 옵시디언(포스코)';b5.title='스펙 화면의 포스코 전 품목을 옵시디언 노트로 저장합니다 (누적 저장 · 품목 노트의 「내 메모」는 보존 · 보관함 폴더는 처음 한 번만 선택 · Shift+클릭: 폴더 다시 선택 · Ctrl+클릭: zip 내려받기)';b5.onclick=(ev)=>obsAllRun(ev.ctrlKey||ev.metaKey,ev.shiftKey);
-  bk.parentNode.insertBefore(b1,bk.nextSibling);bk.parentNode.insertBefore(b4,b1.nextSibling);bk.parentNode.insertBefore(b5,b4.nextSibling);
+  bk.parentNode.insertBefore(b5,bk.nextSibling);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons);else addButtons();
 })();
@@ -31154,10 +31174,10 @@ function renderSgOrder(){
     const cells=arr.map((c,i)=>{
       const amt=sgOrderAmt(c,item,sgOrderYear,i);
       const autoP=sgLatestPrice(item,sgOrderYear,i);
-      return `<td class="n" style="min-width:56px">
-        <input class="binp sg-qty" style="width:48px;text-align:right;border:1px solid var(--line);padding:2px 3px;font-size:12px" value="${c.q===''?'':c.q}" placeholder="" title="수량" oninput="editSgOrder('${esc(item)}',${i},'q',this.value)">
-        <input class="binp sg-price" style="width:48px;text-align:right;border:1px solid transparent;padding:1px 3px;font-size:9.5px;color:var(--muted);margin-top:1px" value="${c.p===''?'':c.p}" placeholder="${autoP===''?'단가':Number(autoP).toLocaleString()}" title="이 달 실제 단가(비우면 최신단가 자동 적용)" oninput="editSgOrder('${esc(item)}',${i},'p',this.value)">
-        <div id="${sgOrderAmtCellId(item,i)}" style="font-size:9.5px;color:#94a3b8;text-align:right;margin-top:1px">${amt===''?'':wON(amt)}</div>
+      return `<td class="n" style="min-width:66px;padding:2px 3px">
+        <input class="binp sg-qty" style="width:58px;text-align:right;border:1.5px solid #bfdbfe;background:#fff;border-radius:4px;padding:2px 4px;font-size:13.5px;font-weight:800;color:#0f172a" value="${c.q===''?'':c.q}" placeholder="수량" title="수량(입력)" oninput="editSgOrder('${esc(item)}',${i},'q',this.value)">
+        <input class="binp sg-price" style="width:58px;text-align:right;border:1px solid #e2e8f0;background:#f8fafc;border-radius:4px;padding:1px 4px;font-size:10.5px;color:#64748b;margin-top:2px" value="${c.p===''?'':c.p}" placeholder="${autoP===''?'단가':Number(autoP).toLocaleString()}" title="이 달 실제 단가(비우면 최신단가 자동 적용)" oninput="editSgOrder('${esc(item)}',${i},'p',this.value)">
+        <div id="${sgOrderAmtCellId(item,i)}" style="font-size:11px;font-weight:700;color:#1d4ed8;text-align:right;margin-top:2px">${amt===''?'':wON(amt)}</div>
       </td>`;
     }).join('');
     return `<tr><td>${esc(item)}</td><td style="text-align:center;color:var(--muted);font-size:11px">${esc(unit)}</td>${cells}<td class="n" style="font-weight:800;background:#eef4fb;min-width:86px"><span id="${sgOrderKey(item)}_q" style="font-size:14px;color:#1d4ed8">${qTotal.toLocaleString()}</span><div style="font-size:11.5px;color:#334155;font-weight:700" id="${sgOrderKey(item)}_a">${wON(aTotal)}</div></td></tr>`;
@@ -35828,7 +35848,9 @@ function wpItems(){
     if(!(k in keep)){keep[k]=it;pos[k]=out.length;out.push(it);}
     else if(rank(it)>rank(keep[k])){out[pos[k]]=it;keep[k]=it;}});
   out.forEach(it=>{if(!it.owner||!String(it.owner).trim())it.owner='포항사업소';if(it.status==='완료'&&(it.progress==null))it.progress=100;});
-  return out;
+  /* 2026-12-26: 빈 플레이스홀더(제목 '새 업무'·거래처·내용 모두 비어있는 수기 행) 숨김 — 실제 업무는 보드에서 등록·자동연동 */
+  const _ph=it=>it.seed===false&&!String(it.customer||'').trim()&&!String(it.detail||'').trim()&&!String(it.note||'').trim()&&(()=>{const t=String(it.title||'').trim();return t===''||t==='새 업무';})();
+  return out.filter(it=>!_ph(it));
 }
 function wpGet(id){return wpItems().find(x=>x.id===id);}
 function wpWho(){try{const e=empData.find(x=>x.id===myEmpId());return e?e.name:'';}catch(e){return '';}}
@@ -36071,7 +36093,7 @@ function wpRenderList(){
   const _cuName=it=>(typeof wpCanonCo==='function'?wpCanonCo(it.customer||''):(it.customer||''))||'(미지정)';
   const _eqName=it=>((it.category||'').trim())||'(미지정)';
   const _cuCell=(it,n)=>`<td rowspan="${n}" style="min-width:100px;vertical-align:middle;background:#f8fafc;border-right:1px solid #e2e8f0;text-align:center"><div style="font-weight:800;font-size:12.5px;color:#1e293b">${esc(_cuName(it))}</div></td>`;
-  const _eqCell=(it,m)=>`<td rowspan="${m}" style="min-width:80px;vertical-align:middle;text-align:center;border-right:1px solid #eef2f7"><div style="font-weight:700;font-size:11.5px;color:${(typeof WP_EQC!=='undefined'&&WP_EQC[_eqName(it)])||'#475569'}">${esc(_eqName(it))}</div></td>`;
+  const _eqCell=(it,m)=>{const ec=(typeof WP_EQC!=='undefined'&&WP_EQC[_eqName(it)])||'#475569';return `<td rowspan="${m}" style="min-width:84px;vertical-align:middle;text-align:center;background:#f8fafc;border-right:2px solid #cbd5e1;border-top:2px solid #e2e8f0"><span style="display:inline-block;font-weight:800;font-size:11.5px;color:${ec};background:${ec}14;border:1px solid ${ec}55;border-radius:6px;padding:2px 8px;white-space:nowrap">${esc(_eqName(it))}</span></td>`;};
   const _renderMerged=(list,isDone)=>{let out='',lg=-1;
     for(let i=0;i<list.length;i++){const it=list[i],g=grank(it);let hdr=false;
       if(g!==lg){lg=g;hdr=true;out+=isDone?`<tr><td colspan="11" style="background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;padding:3px 10px">· ${GN[g]}</td></tr>`:`<tr><td colspan="11" style="background:${g===0?'#2563eb':g===1?'#7c3aed':'#64748b'};color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">■ ${GN[g]} (진행)</td></tr>`;}
@@ -46426,7 +46448,7 @@ function eafProdLoad(){
 function eafProdCalc(){
   const a=num(document.getElementById('ep_a').value)||0,b=num(document.getElementById('ep_b').value)||0,t=a+b;
   document.getElementById('ep_tot').value=t?t.toLocaleString()+' CH':'';
-  document.getElementById('ep_ton').value=t?(t*TON_PER_CH).toLocaleString()+' TON':'';
+  var _et=document.getElementById('ep_ton');if(_et)_et.value=t?(t*TON_PER_CH).toLocaleString()+' TON':'';
 }
 async function eafProdSave(){
   const date=(document.getElementById('ep_date')||{}).value;if(!date){toast('일자를 입력하세요');return;}
@@ -46459,12 +46481,12 @@ function eafProdRender(){
   const rows=eafProdRows(ym);
   const sa=rows.reduce((s,r)=>s+r.A,0),sb=rows.reduce((s,r)=>s+r.B,0),st=sa+sb;
   document.getElementById('ep_count').textContent=rows.length+'일 · '+ym.replace('-','년 ')+'월';
-  document.getElementById('ep_cards').innerHTML=[['🔵 A로 CH',sa,'CH'],['🔴 B로 CH',sb,'CH'],['합계 CH',st,'CH'],['월 합계 생산량',st*TON_PER_CH,'TON']]
+  document.getElementById('ep_cards').innerHTML=[['🔵 A로 CH',sa,'CH'],['🔴 B로 CH',sb,'CH'],['합계 CH',st,'CH']]
     .map(c=>`<div class="card"><div class="l">${c[0]}</div><div class="v">${Math.round(c[1]).toLocaleString()}<small> ${c[2]}</small></div></div>`).join('');
-  b.innerHTML=rows.length?rows.map(r=>{const t=r.A+r.B;return `<tr><td style="white-space:nowrap;font-weight:700">${r.date}</td><td class="n">${r.A||'-'}</td><td class="n">${r.B||'-'}</td><td class="n"><b>${t}</b></td><td class="n" style="color:var(--accent);font-weight:700">${(t*TON_PER_CH).toLocaleString()}</td>
+  b.innerHTML=rows.length?rows.map(r=>{const t=r.A+r.B;return `<tr><td style="white-space:nowrap;font-weight:700">${r.date}</td><td class="n">${r.A||'-'}</td><td class="n">${r.B||'-'}</td><td class="n"><b>${t}</b></td>
       <td><button class="btn sm" onclick="document.getElementById('ep_date').value='${r.date}';eafProdLoad();window.scrollTo&&document.querySelector('.main')&&document.querySelector('.main').scrollTo({top:0,behavior:'smooth'})">수정</button> <button class="btn sm danger del-rec" onclick="eafProdDel('${r.date}')">삭제</button></td></tr>`;}).join('')
-      +`<tr style="background:#f1f5f9;font-weight:800"><td>${ym.slice(5)}월 합계</td><td class="n">${sa}</td><td class="n">${sb}</td><td class="n">${st}</td><td class="n" style="color:var(--accent)">${(st*TON_PER_CH).toLocaleString()}</td><td></td></tr>`
-    :'<tr><td colspan="6"><div class="empty">이 달에 입력된 조업 CH가 없습니다. 위에서 일자와 A·B로 CH를 입력하세요.</div></td></tr>';
+      +`<tr style="background:#f1f5f9;font-weight:800"><td>${ym.slice(5)}월 합계</td><td class="n">${sa}</td><td class="n">${sb}</td><td class="n">${st}</td><td></td></tr>`
+    :'<tr><td colspan="5"><div class="empty">이 달에 입력된 조업 CH가 없습니다. 위에서 일자와 A·B로 CH를 입력하세요.</div></td></tr>';
 }
 async function eafProdDel(date){
   if(!canDelete()){alert('삭제는 관리자·관리직만 가능합니다.');return;}
