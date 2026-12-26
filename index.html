@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.26-8629">
+<meta name="app-build" content="2026.12.26-8630">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11022,7 +11022,6 @@ function renderHomeCards(){
     {ic:'📉',lb:'판매실적분석',view:'salesperf'},
     {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
     {ic:'📊',lb:'원단위 월별 실적',view:'perf'},
-    {ic:'📋',lb:'월말 보고자료',view:'dtkrpt'},
     {ic:'📈',lb:'사업계획',view:'bizplan'}
   ];
   const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';if(it.gate&&!_navOk(it.gate))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#4338ca',on);};
@@ -11038,12 +11037,12 @@ function renderHomeCards(){
       {ic:'🏭',lb:'포스코',view:'poscoidb'}
     ]},
     {key:'eq',ic:'🔥',lb:'설비·수명',c:'#c2410c',it:[
-      {ic:'📒',lb:'래들/턴디쉬 사용현황',view:'daylog'},
+      {ic:'⚡',lb:'전기로',view:'eaf'},
       {ic:'🪣',lb:'래들',view:'ladle'},
       {ic:'🛢️',lb:'턴디쉬',view:'tundish'},
-      {ic:'⚡',lb:'전기로',view:'eaf'},
-      {ic:'📋',lb:'작업현황판',view:'board'},
-      {ic:'🗓️',lb:'내화물 사용 수명 실적 관리',view:'mperf'}
+      {ic:'📒',lb:'래들/턴디쉬 사용현황',view:'daylog'},
+      {ic:'🗓️',lb:'내화물 사용 수명 실적 관리',view:'mperf'},
+      {ic:'📋',lb:'작업현황판',view:'board'}
     ]},
     {key:'safe',ic:'🦺',lb:'안전',c:'#b45309',it:[
       {ic:'🦺',lb:'안전보호구 발주',view:'safetygear'},
@@ -12662,6 +12661,14 @@ function nav(v){
   if(v==='bizplan')initBizplan();
   if(v==='permadm')permRender();
   try{subInstall();subEnsure(v);}catch(e){}
+  /* 2026-12-26: 홈에서 들어온 주요 화면은 항상 '첫 탭'으로 — 마지막 보던 탭 기억으로 2번째 시트가 열리던 혼동 제거 (명시적 이동은 nav 뒤에서 다시 지정하므로 유지됨) */
+  try{
+    const FIRST_RESET=['inv','eaf','ladle','tundish','mperf','safetygear'];
+    if(FIRST_RESET.includes(v)&&typeof SUB_REG!=='undefined'){
+      const R=SUB_REG[v];
+      if(R&&typeof window[R.fn]==='function'){const bs=subBtns(v);if(bs.length&&subCur(v)!==bs[0].k)window[R.fn](bs[0].k);}
+    }
+  }catch(e){}
   updateRoleChip();applyRoleLock();
   try{SaveMgr.paint();}catch(e){}
 }
@@ -20011,8 +20018,7 @@ function renderInflowCore(){
   const cb=(l,v,u,hl,sub)=>`<div style="background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px;position:relative;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:5px;background:${hl?'#1d4ed8':'#94a3b8'}"></div><div style="font-size:11.5px;color:var(--muted);font-weight:700">${l}</div><div style="font-size:22px;font-weight:900;margin-top:3px;line-height:1.1;color:#0f172a">${v}<small style="font-size:12px;font-weight:700"> ${u}</small></div>${sub?`<div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px">${sub}</div>`:''}</div>`;
   const mn=(+ym.slice(5))+'월',M=x=>(x/1e6).toFixed(1);
   const __ic=
-    cb(d+' 입고금액 (동국R&S 마감)',M(sD+S.rhf.d),'백만원',true,`형강 ${M(S.rhf.d)} 포함 · 미포함(타사) ${M(S.out.d)}`)
-    +cb(mn+' 누적 동국R&S 마감금액',M(sM+S.rhf.m),'백만원',false,`매출합계(일반+형강) ${M(S.main.m+S.rhf.m)} + 직매출 ${M(S.direct.m)}`)
+    cb(mn+' 누적 동국R&S 마감금액 (매출 마감 기준)',M(sM+S.rhf.m),'백만원',true,`매출합계(일반+형강) ${M(S.main.m+S.rhf.m)} + 직매출 ${M(S.direct.m)}`)
     +cb(mn+' 누적 미포함(타사)',M(S.out.m),'백만원',false,Object.keys(OC).filter(c=>OC[c].m).map(c=>c+' '+M(OC[c].m)).join(' · ')||'-')
     +cb(mn+' 누적 전체(원단위 기준)',M(tM),'백만원',false,'형강가열로 제외')
     +cb(mn+' 누적 형강가열로',M(S.rhf.m),'백만원',false,'매출합계에 포함 · 원단위 제외')
@@ -23609,7 +23615,7 @@ function pidbQaPage(mode){
 /* ① 품목에서 제품을 눌렀을 때 — 스펙·도면·입찰이 한 줄 요약으로 연동되어 보임 */
 function pidbLinkRow(x,sp,nc){
   const p=x.p,pk=esc(p.k);
-  const kv=(o,keys,cls)=>keys.filter(k=>o[k]!=null&&o[k]!=='').map(k=>`<span class="pidb-kv ${cls||''}"><i>${esc(k)}</i>${pidbBr(o[k])}</span>`).join('');
+  const kv=(o,keys,cls)=>(o?keys:[]).filter(k=>o[k]!=null&&o[k]!=='').map(k=>`<span class="pidb-kv ${cls||''}"><i>${esc(k)}</i>${pidbBr(o[k])}</span>`).join('');
   let spec;
   if(!sp)spec=`<span class="pidb-none">스펙 미확인</span>${x.ed?` · <a href="#" class="pidb-lk" onclick="pidbSpecEdit('${pk}');return false">직접 입력</a>`:''}`;
   else spec=`<span class="s">${esc(sp.src)}${sp.more?' 외 '+sp.more+'건':''}</span> ${kv(sp.p,PIDB_PH.map(z=>z[0]))}${kv(sp.c,PIDB_CH,'ch')}${pidbChemOther(sp)||pidbOther(sp)?`<span class="pidb-kv oth"><i>기타</i>${esc([pidbChemOther(sp),pidbOther(sp)].filter(Boolean).join(' · '))}</span>`:''}`;
@@ -24926,8 +24932,11 @@ AF.monthlyBuild=function(ym,mask){
       let desc=x.replace(/[+\-]?\d[\d,\.]*\s*톤/g,'').replace(/[+\-]?\d[\d,\.]*\s*백만원/g,'').replace(/\s*(증가|감소)\s*$/,'').replace(/[·∙,\s]+$/,'').replace(/\s*[·∙]\s*/g,' · ').trim();
       return [desc, mask?(t?'○○':''):(t?t+'톤':''), mask?(w?'○○':''):(w?w+'백만원':'')];});
     const _ir=_facTbl(cur.inc),_dr=_facTbl(cur.dec);
-    if(_ir.length)S.push({h:'매출 증가 요인',l:['- 증가 '+_ir.length+'건'],tbl:{cols:['증가 요인','수량','금액'],rows:_ir.map(r=>[{v:r[0]},{v:r[1],color:'#15803d',b:true},{v:r[2],color:'#15803d',b:true}])}});
-    if(_dr.length)S.push({h:'매출 감소 요인',l:['- 감소 '+_dr.length+'건'],tbl:{cols:['감소 요인','수량','금액'],rows:_dr.map(r=>[{v:r[0]},{v:r[1],color:'#b91c1c',b:true},{v:r[2],color:'#b91c1c',b:true}])}});}
+    /* 2026-12-26: 증가·감소를 한 표로 통합 — 구분 열로 구분, 한눈에 비교 */
+    const _comb=[].concat(
+      _ir.map(r=>[{v:'▲ 증가',color:'#15803d',b:true},{v:r[0]},{v:r[1],color:'#15803d',b:true},{v:r[2],color:'#15803d',b:true}]),
+      _dr.map(r=>[{v:'▼ 감소',color:'#b91c1c',b:true},{v:r[0]},{v:r[1],color:'#b91c1c',b:true},{v:r[2],color:'#b91c1c',b:true}]));
+    if(_comb.length)S.push({h:'매출 증감 요인',l:['- 증가 '+_ir.length+'건 · 감소 '+_dr.length+'건'],tbl:{cols:['구분','요인','수량','금액'],rows:_comb}});}
   const iss=[];(rec.issues||[]).forEach(x=>{const t=String(x.t||'').replace(/\s*\(.*\)\s*$/,'');toLines(x.x,false).forEach(l=>iss.push(l+' ['+t+']'));});
   add('주요 이슈',iss.slice(0,14));
   add('차월 예상',toLines(fc.prod,mask).slice(0,6));
@@ -26844,10 +26853,10 @@ function bpxEnsureWrap(){const sec=document.getElementById('v-bizplan');if(!sec)
   if(!w){w=document.createElement('div');w.id='bpxWrap';sec.insertBefore(w,sec.firstChild);
     const sw=document.createElement('div');sw.id='bpxModeSw';sw.style.cssText='display:flex;gap:6px;margin-bottom:8px';sec.insertBefore(sw,sec.firstChild);}
   return w;}
-function bpxMode(){try{return localStorage.getItem('rnsBpxMode')||'x';}catch(e){return 'x';}}
+function bpxMode(){return 'x';}   /* 2026-12-26: 예전 사업계획 화면 제거 — 항상 3안(V-1/V2/V3) 고정 */
 function bpxSetMode(m){try{localStorage.setItem('rnsBpxMode',m);}catch(e){}bpxApplyMode();if(m!=='x'){try{bizplanTab(bizplanCurTab||'drive');}catch(e){}}}
 function bpxApplyMode(){const sec=document.getElementById('v-bizplan');if(!sec)return;bpxCss();const w=bpxEnsureWrap(),sw=document.getElementById('bpxModeSw'),x=bpxMode()==='x';
-  sw.innerHTML=`<button class="btn sm${x?' primary':''}" onclick="bpxSetMode('x')">📒 사업계획 (3안 · V-1/V2/V3)</button><button class="btn sm${x?'':' primary'}" onclick="bpxSetMode('o')">⚙ 예전 사업계획 화면</button>`;
+  sw.innerHTML='';   /* 2026-12-26: 예전/3안 전환 버튼 제거 — 3안 화면만 사용 */
   [...sec.children].forEach(el=>{if(el.id==='bpxModeSw'||el.id==='bpxWrap')return;if(el.dataset.bpxHide==null)el.dataset.bpxHide=el.style.display||'';el.style.display=x?'none':el.dataset.bpxHide;});
   w.style.display=x?'':'none';
   if(x){if(!BPX)BPX=bpxLoad();bpxRender();}}
@@ -29708,7 +29717,7 @@ function pidbBidXls(){
 function pidbBSumm(r,L){
   const p=pidbP(pidbNk(r.item));if(!p)return '';
   const sp=pidbSpecOf(p),pk=esc(p.k);
-  const kv=(o,keys,cls)=>keys.filter(k=>o[k]!=null&&o[k]!=='').map(k=>`<span class="pidb-kv ${cls||''}"><i>${esc(k)}</i>${pidbBr(o[k])}</span>`).join('');
+  const kv=(o,keys,cls)=>(o?keys:[]).filter(k=>o[k]!=null&&o[k]!=='').map(k=>`<span class="pidb-kv ${cls||''}"><i>${esc(k)}</i>${pidbBr(o[k])}</span>`).join('');
   const spec=sp?`<span class="s">${esc(sp.src)}</span> ${kv(sp.p,PIDB_PH.map(z=>z[0]))}${kv(sp.c,PIDB_CH,'ch')} <a href="#" class="pidb-lk" onclick="pidbSpecModal('${pk}');return false">상세</a>`:'<span class="pidb-none">스펙 미확인</span>';
   const eq=pidbEqLines(p),dwN=(pidbIndex().byP[p.k]||[]).length;
   return `<div class="bo-sum"><div><b>📑 스펙</b> ${spec}</div><div><b>🏭 사용처</b> ${eq.length?eq.map(esc).join(' &nbsp;|&nbsp; '):'<span class="pidb-none">미정</span>'}</div><div><b>📐 도면</b> ${dwN?`<a href="#" class="pidb-lk" onclick="pidbDwModal('${pk}');return false">${dwN}건</a>`:'<span class="pidb-none">없음</span>'} <span class="s">· 품목 구분 ${pidbGrpChips(pidbGroups(p,L))}</span></div></div>`;
