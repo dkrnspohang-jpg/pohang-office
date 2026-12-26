@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.26-8622">
+<meta name="app-build" content="2026.12.26-8623">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1801,6 +1801,7 @@ table thead th:not([style*="text-align:left"]):not([style*="text-align: left"]),
   td,th{text-align:center!important;vertical-align:middle}
   td input:not([type=checkbox]):not([type=radio]),td select{text-align:center!important}
   td textarea{text-align:left!important}
+  #wpBody td.wp-issue,#wpBody td.wp-issue b{text-align:left!important}   /* 2026-12-26: 업무목록 주요이슈사항은 좌측 정렬 */
   /* 긴 텍스트(진행내용·이슈제목 등)는 좌측 — 가운데 강제에서 예외 */
   .wpxt td.ttl,.wpxt td.ttl *,.wpxt td.m,.wpxt td.m .t,.wpxt td.m .tx,.wpxt td.m textarea{text-align:left!important}
   /* 2026-12-22: 안내·설명 문구 전 화면 숨김 — 화면 간결화(글자 줄이기). 소제목 옆 설명(.hint)·화면 부제(#viewSub)·안내 블록(.ui-note). 로직 무영향 · 되돌리려면 이 규칙 삭제 */
@@ -35935,7 +35936,7 @@ function wpTab(sp){
   if(sp==='field'){try{wpFieldHost();}catch(e){}}
   document.querySelectorAll('#v-workprog > .subpanel').forEach(p=>p.classList.toggle('active',p.id==='wsp-'+sp));
   const wt=document.getElementById('wpTools');if(wt)wt.style.display=(sp==='board'||sp==='field')?'none':'';
-  const ab=document.getElementById('wpAddBtn');if(ab)ab.style.display=(sp==='group')?'none':'';   /* 2026-12-26: 거래처별(조회)엔 업무 추가 숨김 — 보드·목록에서 추가 */
+  const ab=document.getElementById('wpAddBtn');if(ab)ab.style.display='none';   /* 2026-12-26: 업무 추가는 보드에서만 — 목록·거래처별엔 숨김(팀보드에서 모두 들고옴) */
   try{localStorage.setItem('dgrns_wpsub',sp);}catch(e){}
   if(sp==='board'){try{tbInit();}catch(e){}}
   else if(sp==='field'){try{initField();}catch(e){}}
@@ -36026,7 +36027,7 @@ function wpRenderList(){
     return `<tr${over?' style="background:#fff7f7"':''}>
       ${cuCell!=null?cuCell:('<td style="min-width:104px">'+wpCuSel(it)+'</td>')}
       ${eqCell!=null?eqCell:('<td style="min-width:96px">'+wpCaSel(it)+'</td>')}
-      <td style="min-width:210px;text-align:left"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${bd?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${wpProjChips('wl',it.id,it.title)}${(it.seed&&!it.confirmed)?` <span title="상태·기간 추정값" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
+      <td class="wp-issue" style="min-width:210px;text-align:left"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${bd?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${wpProjChips('wl',it.id,it.title)}${(it.seed&&!it.confirmed)?` <span title="상태·기간 추정값" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
       <td><input type="month" class="iinp" style="width:118px" value="${esc(it.start||'')}" onchange="wpEdit('${it.id}','start',this.value)"></td>
       <td><input type="month" class="iinp" style="width:118px;${over?'border-color:#dc2626':''}" value="${esc(it.due||'')}" onchange="wpEdit('${it.id}','due',this.value)"></td>
       <td><select class="selbox" style="color:${st.c};background:${st.bg};font-weight:700;min-width:70px" onchange="wpEdit('${it.id}','status',this.value)">${Object.keys(WP_ST).map(s=>`<option${s===it.status?' selected':''}>${s}</option>`).join('')}</select></td>
@@ -37272,12 +37273,13 @@ function tbRenderBoard(){
       const gv=V.filter(c=>gp.ks.indexOf(c.ln)>=0);
       const nw=gv.filter(c=>c.st==='wait').length,nd=gv.filter(c=>c.st==='doing').length;
       const logo=CI_LOGOS[gp.g]?`<img src="${CI_LOGOS[gp.g]}" alt="${esc(gp.g)}" style="height:15px;vertical-align:-2px;background:#fff;border-radius:3px;padding:1px 3px;margin-right:3px">`:(gp.ic+' ');
-      h+=`<div class="tb-lane" style="background:${gp.c}"><span>${logo}${esc(gp.g)}</span><small>접수 ${nw} · 진행 ${nd}</small></div>`;
+      const gkey='g:'+gp.g;
+      h+=`<div class="tb-lane" style="background:${gp.c}"><span>${logo}${esc(gp.g)}</span><small>접수 ${nw} · 진행 ${nd}</small>${!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가" style="margin-top:7px;width:100%;background:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.65);color:#fff;border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무 추가</button>`:''}</div>`;
       TB_ST.forEach(s=>{
         let cs=gv.filter(c=>c.st===s.k).sort(tbSort),more=0;
         if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=14);more=cs.length-rec.length;cs=rec;}
-        const gkey='g:'+gp.g;const qa=(s.k==='wait'&&tbQa===gkey);
-        h+=`<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'','${s.k}')">${qa?tbQaForm(gkey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}${(s.k==='wait'&&!qa&&!tbRo())?`<button class="tb-add" onclick="tbQaOpen('${gkey.replace(/'/g,"\\'")}')">＋ 업무 추가</button>`:''}</div>`;
+        const qa=(s.k==='wait'&&tbQa===gkey);
+        h+=`<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'','${s.k}')">${qa?tbQaForm(gkey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
       });
     });
   });
