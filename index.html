@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.25-8615">
+<meta name="app-build" content="2026.12.25-8616">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11043,9 +11043,9 @@ function renderHomeCards(){
   // 2층 4칸 = 매출현황 / 내부업무 / 안전 / 기준정보
   const _row2=[_salesCard,_intCard,_grpCard('safe'),_refCard].filter(Boolean).join('');
   // 인천·시스템은 접힘 칩(펼치면 카드)
-  /* 2026-12-25: 시스템은 관리자(서승수)만 — 다른 역할엔 숨김(실수 방지) */
-  const _isAdm=(function(){try{return isAdmin();}catch(e){return false;}})();
-  const _ex=['incheon','sys'].map(k=>{const bk=_grp(k);if(!bk||(bk.own&&!_ow))return null;if(k==='sys'&&!_isAdm)return null;const tiles=bk.it.map(it=>_tile(it,bk.c)).filter(Boolean);if(!tiles.length)return null;return {bk,tiles,open:!!_lop[k]};}).filter(Boolean);
+  /* 2026-12-25: 시스템 폴더(백업·불러오기·권한)는 서승수만 — 다른 관리직·admin 포함 전부 숨김(실수 방지) */
+  const _isSys=(function(){try{const pr=personRule();return !!(pr&&pr.sysMaster);}catch(e){return false;}})();
+  const _ex=['incheon','sys'].map(k=>{const bk=_grp(k);if(!bk||(bk.own&&!_ow))return null;if(k==='sys'&&!_isSys)return null;const tiles=bk.it.map(it=>_tile(it,bk.c)).filter(Boolean);if(!tiles.length)return null;return {bk,tiles,open:!!_lop[k]};}).filter(Boolean);
   const _exOpen=_ex.filter(o=>o.open).map(({bk,tiles})=>
     `<div style="background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><div onclick="homeLaunchToggle('${bk.key}')" title="접기" style="padding:9px 15px;font-weight:900;font-size:17px;color:#fff;background:${bk.c};display:flex;align-items:center;gap:8px;cursor:pointer"><span style="flex:1">${bk.ic} ${bk.lb}</span><span style="font-size:13px">▾</span></div><div style="padding:13px;display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px">${tiles.join('')}</div></div>`).join('');
   const _exChip=_ex.filter(o=>!o.open).map(({bk,tiles})=>
@@ -46782,7 +46782,7 @@ function renderModePanel(){
    · 강경묵(사업소장)·서승수(관리직): 모든 권한 · 정현주: 삭제 불가, 1차로 래들·턴디쉬·전기로 수명관리(+사용현황)와 제강 원가 관리 폴더만 */
 const PERSON_RULES={
   '강경묵':{full:true},
-  '서승수':{full:true,seeProgress:true},   // 2026-10-09: 결재 진행중 문서는 서승수(관리자)만 전체 열람
+  '서승수':{full:true,seeProgress:true,sysMaster:true},   // 2026-10-09: 결재 진행중 문서는 서승수(관리자)만 전체 열람 / 2026-12-25: 시스템 폴더(백업·불러오기·권한)는 서승수만
   // 2026-11-19: 관리직 3명(강경묵·서승수·정현주) 동일 권한 — 정현주 삭제 불가 해제(이전: 2026-10-09 noDelete)
   '정현주':{full:true}
 };
