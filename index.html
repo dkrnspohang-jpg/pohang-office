@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.25-8616">
+<meta name="app-build" content="2026.12.26-8619">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -65,8 +65,8 @@
   body.nosb:not(.mv) .sidebar,body.nosb:not(.mv) #sidenav,body.nosb:not(.mv) #topnav,body.nosb:not(.mv) #subnav{display:none!important}
   body.nosb:not(.mv) .main{margin-left:0!important;padding-left:0!important;width:100%!important;flex:1 1 100%!important}
   body.fsv .content,body.fsv .content.wide{max-width:none!important;padding:0 16px 50px}
-  /* 2026-12-22: 전체화면 홈 — 정사각형 타일 자연 크기, 넘치면 스크롤 */
-  body.fsv .main{overflow-y:hidden}
+  /* 2026-12-26: 전체화면도 넘치면 자연 스크롤(네이버·엑셀처럼) — 잘림 방지. 화면이 크면 카드가 커져 한 눈에, 작으면 작아지고 넘치면 스크롤 */
+  body.fsv .main{overflow-y:auto}
   body.fsv .content{height:calc(100vh - var(--fstop, 86px));padding:0 16px 10px;overflow-y:auto}
   body.fsv #v-home:not(.hidden){min-height:100%;display:flex;flex-direction:column}
   body.fsv #v-home>#homeHub{display:flex;flex-direction:column}
@@ -310,7 +310,7 @@
   /* 2026-12-09: 휴가 관리·근태 현황·월별 잔업·현장 인력 표도 센터 정렬 */
   #vacTbl thead th,#vacTbl tbody td,#attStatTbl thead th,#attStatTbl tbody td,#otMonthTbl thead th,#otMonthTbl tbody td,#fieldStaffTbl thead th,#fieldStaffTbl tbody td{vertical-align:middle;text-align:center}
   #attStatTbl tbody td:last-child{text-align:left}   /* 근태현황 비고 */
-  #fieldStaffTbl tbody td:nth-child(6),#fieldStaffTbl tbody td:nth-child(7){text-align:left}  /* 담당업무·메모 */
+  #fieldStaffTbl tbody td:nth-child(6),#fieldStaffTbl tbody td:nth-child(7),#fieldStaffTbl tbody td:nth-child(8){text-align:left}  /* 담당업무·이메일·특이사항 */
   /* 2026-12-09: 월별 실적관리 래들·턴디쉬 사용실적 표 센터 정렬 */
   #mpLadleTbl th,#mpLadleTbl td,#mpLadleRepTbl th,#mpLadleRepTbl td,#mpTdTbl th,#mpTdTbl td{vertical-align:middle;text-align:center}
   /* 2026-09-30: 재고관리(신동내화·베수비우스) 표의 삭제(✕) 열도 같은 이유로 고정 */
@@ -938,8 +938,9 @@
   /* 홈 1층 요약 밴드 */
   .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:12px 2px 10px}
   .sum-band-label span{font-weight:600;color:var(--muted);font-size:12.5px}
-  .home-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:404px;gap:22px;align-items:stretch;margin-bottom:22px}
-  .home-row2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:404px;gap:22px;align-items:stretch}
+  /* 2026-12-26: 카드 높이를 화면 높이에 맞춰 자동 조절(모니터·노트북 상관없이) — 고정 404px 폐지. clamp(최소,화면비율,최대) */
+  .home-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(210px,38vh,430px);gap:clamp(12px,1.6vw,22px);align-items:stretch;margin-bottom:clamp(12px,2vh,22px)}
+  .home-row2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(210px,38vh,430px);gap:clamp(12px,1.6vw,22px);align-items:stretch}
   body.fsv #homeHub{max-width:2000px;margin-left:auto;margin-right:auto;width:100%}
   .dash-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;flex-direction:column}
   .dash-card-head{background:linear-gradient(120deg,#1e293b,#334155);color:#fff;padding:9px 18px;font-size:19px;font-weight:900}
@@ -3407,7 +3408,7 @@ service cloud.firestore {
   <!-- 2026-12-24: 팀 업무 보드 + 업무진행현황 통합 — 한 화면 3탭(업무 보드 / 업무 목록 / 업체·설비별) -->
   <section id="v-workprog" class="hidden">
     <div class="subtabs" id="wpSubtabs">
-      <button class="subtab active" data-sp="board" onclick="wpTab('board')">🗂️ 업무 보드</button>
+      <button class="subtab active" data-sp="board" onclick="wpTab('board')">🗂️ 포항사업소 업무보드</button>
       <button class="subtab" data-sp="list" onclick="wpTab('list')">📋 업무 목록</button>
       <button class="subtab" data-sp="group" onclick="wpTab('group')">🏢 업체·설비별</button>
       <button class="subtab" data-sp="field" onclick="wpTab('field')">👥 거래처별 담당자 현황</button>
@@ -3493,7 +3494,7 @@ service cloud.firestore {
       <datalist id="fieldCompanyNames"></datalist>
       <div id="fieldStaffFormWrap"></div>
       <div class="tablewrap"><table class="mini" id="fieldStaffTbl">
-        <thead><tr><th>업체</th><th>직급</th><th>이름</th><th>부서</th><th>업무 연락처</th><th>담당업무</th><th style="width:180px">메모</th><th style="width:96px">관리</th></tr></thead>
+        <thead><tr><th>업체</th><th>직급</th><th>이름</th><th>부서</th><th>📱 휴대폰</th><th>담당업무</th><th style="width:150px">✉️ 이메일</th><th style="width:150px">📝 특이사항</th><th style="width:96px">관리</th></tr></thead>
         <tbody id="fieldStaffBody"></tbody>
       </table></div>
     </div>
@@ -20804,8 +20805,8 @@ function openFieldContactForm(company,cid){
   fieldContactForm={company:company||'',id:cid||null,photo:c?(c.photo||null):null,freeCompany:!company};
   refreshFieldContactViews(company);
   setTimeout(()=>{
-    const n=document.getElementById('fcf_name'),rk=document.getElementById('fcf_rank'),ph=document.getElementById('fcf_phone'),rl=document.getElementById('fcf_role'),dp=document.getElementById('fcf_dept'),nt=document.getElementById('fcf_note');
-    if(c&&n){n.value=c.name||'';rk.value=c.rank||'';ph.value=c.phone||'';rl.value=c.role||'';if(dp)dp.value=c.dept||'';if(nt)nt.value=c.note||'';}
+    const n=document.getElementById('fcf_name'),rk=document.getElementById('fcf_rank'),ph=document.getElementById('fcf_phone'),rl=document.getElementById('fcf_role'),dp=document.getElementById('fcf_dept'),nt=document.getElementById('fcf_note'),em=document.getElementById('fcf_email');
+    if(c&&n){n.value=c.name||'';rk.value=c.rank||'';ph.value=c.phone||'';rl.value=c.role||'';if(dp)dp.value=c.dept||'';if(nt)nt.value=c.note||'';if(em)em.value=c.email||'';}
     if(n)n.focus();
   },0);
 }
@@ -20824,6 +20825,7 @@ function saveFieldContactFormSubmit(){
   const role=(document.getElementById('fcf_role').value||'').trim();
   const deptEl=document.getElementById('fcf_dept');const dept=deptEl?(deptEl.value||'').trim():'';
   const noteEl=document.getElementById('fcf_note');const note=noteEl?(noteEl.value||'').trim():'';
+  const emailEl=document.getElementById('fcf_email');const email=emailEl?(emailEl.value||'').trim():'';
   const list=fieldContacts[company]=fieldContacts[company]||[];
   if(id){
     const c=list.find(x=>x.id===id);
@@ -20833,13 +20835,14 @@ function saveFieldContactFormSubmit(){
       if((c.phone||'')!==phone)changes.push('연락처 수정');
       if((c.dept||'')!==dept)changes.push('부서 수정');
       if((c.role||'')!==role)changes.push('담당업무 수정');
-      if((c.note||'')!==note)changes.push('메모 수정');
+      if((c.note||'')!==note)changes.push('특이사항 수정');
+      if((c.email||'')!==email)changes.push('이메일 수정');
       if((c.photo||null)!==(photo||null))changes.push(photo?'명함사진 등록/변경':'명함사진 삭제');
-      c.name=name;c.rank=rank;c.phone=phone;c.role=role;c.dept=dept;c.note=note;c.photo=photo;
+      c.name=name;c.rank=rank;c.phone=phone;c.role=role;c.dept=dept;c.note=note;c.email=email;c.photo=photo;
       if(changes.length)logFieldCompany(company,name+' 정보 수정: '+changes.join(', '));
     }
   }else{
-    list.push({id:'c'+Date.now(),name,rank,phone,role,dept,note,photo,history:[]});
+    list.push({id:'c'+Date.now(),name,rank,phone,role,dept,note,email,photo,history:[]});
     logFieldCompany(company,'담당자 추가: '+name+(rank?' ('+rank+')':''));
   }
   saveFieldContacts();fieldContactForm=null;refreshFieldContactViews(company);toast(name+' 담당자 정보가 저장되었습니다');
@@ -20848,6 +20851,10 @@ function saveFieldContactFormSubmit(){
 function editFieldContactNote(company,cid,val){
   const list=fieldContacts[company]||[];const c=list.find(x=>x.id===cid);if(!c)return;
   c.note=val;saveFieldContacts();
+}
+function editFieldContactEmail(company,cid,val){   /* 2026-12-26: 담당자 이메일 */
+  const list=fieldContacts[company]||[];const c=list.find(x=>x.id===cid);if(!c)return;
+  c.email=(val||'').trim();saveFieldContacts();
 }
 function removeFieldContact(company,cid){
   if(!confirm('이 담당자를 삭제할까요?'))return;
@@ -20881,9 +20888,10 @@ function fieldContactFormBody(){
         <input id="fcf_name" class="binp" placeholder="이름 *" style="width:100%;border:1px solid #cbd5e1;background:#fff">
         <input id="fcf_rank" class="binp" placeholder="직급 (예: 과장)" style="width:100%;border:1px solid #cbd5e1;background:#fff">
         <input id="fcf_dept" class="binp" placeholder="부서 (예: 구매팀)" style="width:100%;border:1px solid #cbd5e1;background:#fff">
-        <input id="fcf_phone" class="binp" placeholder="업무 연락처 (예: 010-1234-5678)" style="width:100%;border:1px solid #cbd5e1;background:#fff">
+        <input id="fcf_phone" class="binp" placeholder="📱 휴대폰 (예: 010-1234-5678)" style="width:100%;border:1px solid #cbd5e1;background:#fff">
         <input id="fcf_role" class="binp" placeholder="담당업무 (예: 구매·계약 담당)" style="width:100%;border:1px solid #cbd5e1;background:#fff">
-        <textarea id="fcf_note" class="binp" placeholder="메모 (자유롭게 기록)" style="width:100%;min-height:52px;resize:vertical;border:1px solid #cbd5e1;background:#fff"></textarea>
+        <input id="fcf_email" class="binp" type="email" placeholder="✉️ 이메일" style="width:100%;border:1px solid #cbd5e1;background:#fff">
+        <textarea id="fcf_note" class="binp" placeholder="📝 특이사항 (부서이동 등 고객 관리 메모)" style="width:100%;min-height:52px;resize:vertical;border:1px solid #cbd5e1;background:#fff"></textarea>
       </div>
     </div>
     <div style="font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5">※ 2026-09-30부터 명함 사진은 따로 저장하지 않습니다(깨진 이미지로 표시되는 문제가 있었음). 명함을 채팅으로 보내주시면 이름·직급·부서·연락처 등을 읽어 위 항목에 텍스트로 정리해드립니다.</div>
@@ -20973,7 +20981,7 @@ function renderFieldStaff(){
   document.getElementById('fs_count').textContent=rows.length+'명';
   document.getElementById('fieldStaffFormWrap').innerHTML=fieldContactFormHtmlForStaff();
   const b=document.getElementById('fieldStaffBody');
-  if(!rows.length){b.innerHTML=`<tr><td colspan="8"><div class="empty">등록된 담당자가 없습니다. 위 [＋ 담당자 추가]로 등록하세요.</div></td></tr>`;return;}
+  if(!rows.length){b.innerHTML=`<tr><td colspan="9"><div class="empty">등록된 담당자가 없습니다. 위 [＋ 담당자 추가]로 등록하세요.</div></td></tr>`;return;}
   b.innerHTML=rows.map(c=>{const co=esc(c.company).replace(/'/g,"\\'");return `<tr>
       <td><b>${esc(c.company)}</b></td>
       <td>${esc(c.rank||'-')}</td>
@@ -20981,7 +20989,8 @@ function renderFieldStaff(){
       <td>${esc(c.dept||'-')}</td>
       <td>${c.phone?esc(c.phone):'-'}</td>
       <td>${esc(c.role||'-')}</td>
-      <td><input class="binp" value="${esc(c.note||'')}" placeholder="메모 입력" style="width:100%;border:1px solid var(--line)" onchange="editFieldContactNote('${co}','${c.id}',this.value)"></td>
+      <td><input class="binp" type="email" value="${esc(c.email||'')}" placeholder="이메일" style="width:100%;border:1px solid var(--line);font-size:11px" onchange="editFieldContactEmail('${co}','${c.id}',this.value)"></td>
+      <td><input class="binp" value="${esc(c.note||'')}" placeholder="부서이동·특이사항" style="width:100%;border:1px solid var(--line);font-size:11px" onchange="editFieldContactNote('${co}','${c.id}',this.value)"></td>
       <td><div class="acts"><button class="btn sm" onclick="openFieldContactForm('${co}','${c.id}')">수정</button>
         <button class="btn sm danger" onclick="removeFieldContact('${co}','${c.id}')">삭제</button></div></td></tr>`;}).join('');
 }
@@ -35904,6 +35913,18 @@ function wpInit(){
   el('wp_cust').value=wpUi.cust||'';el('wp_q').value=wpUi.q||'';
   wpTab(wpWant||'board');wpWant='';   /* 2026-12-24: 팀 업무 보드는 항상 '업무 보드'로 열림(외근업무 링크는 예외) */
 }
+/* 2026-12-26: 팀 동기화 수신 시 탭을 유지하며 조용히 갱신(자동으로 '업무 보드'로 튕기던 문제 수정). 입력 중이면 재그리기 건너뜀 */
+function wpSyncRefresh(){
+  try{wpReload();}catch(e){}
+  try{const ae=document.activeElement,host=document.getElementById('v-workprog');
+    if(ae&&host&&host.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return;}catch(e){}
+  try{
+    if(wpSub==='board'){tbRender();return;}
+    if(wpSub==='field'){if(typeof renderFieldStaff==='function'&&(typeof fieldSub==='undefined'||fieldSub==='staff'))renderFieldStaff();
+      if(typeof renderFieldIssue==='function')renderFieldIssue();return;}
+    wpCards();if(wpSub==='group')wpRenderGroup();else wpRenderList();
+  }catch(e){}
+}
 function wpFilterChange(){
   const el=id=>document.getElementById(id);
   wpUi={year:el('wp_year').value,status:el('wp_status').value,cust:el('wp_cust').value,q:el('wp_q').value};wpSaveUi();wpRender();
@@ -35998,11 +36019,11 @@ function wpRenderList(){
   if(DONE.includes(_wst)){doneL=L.filter(it=>DONE.includes(it.status)).sort(bycu);}
   else{const _wy=wpUi.year||'2026',_wcu=wpUi.cust||'',_wq=(wpUi.q||'').toLowerCase();
     doneL=wpItems().filter(x=>(_wy==='all'||String(x.year)===String(_wy))&&(!_wcu||x.customer===_wcu)&&(!_wq||((x.title||'')+(x.detail||'')+(x.customer||'')+(x.owner||'')).toLowerCase().includes(_wq))&&DONE.includes(x.status)).sort(bycu);}
-  const rowOf=it=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);const bd=it.seed==='board';
+  const rowOf=(it,cuCell)=>{const st=WP_ST[it.status]||WP_ST['예정'];const over=wpMonthOver(it);const bd=it.seed==='board';
     const last=(it.detail||'').split('\n').filter(Boolean).slice(-1)[0]||'';
     const lastT=last.replace(/^\[\d{4}-\d{2}\]\s*[-:]?\s*/,'');
     return `<tr${over?' style="background:#fff7f7"':''}>
-      <td style="min-width:104px">${wpCuSel(it)}</td>
+      ${cuCell!=null?cuCell:('<td style="min-width:104px">'+wpCuSel(it)+'</td>')}
       <td style="min-width:96px">${wpCaSel(it)}</td>
       <td style="min-width:210px"><b style="cursor:pointer" onclick="wpOpenDetail('${it.id}')">${esc(it.title)}</b>${bd?' <span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:3px;padding:0 4px">보드</span>':''}${wpProjChips('wl',it.id,it.title)}${(it.seed&&!it.confirmed)?` <span title="상태·기간 추정값" style="font-size:9.5px;color:#b45309;background:#fef3c7;border-radius:3px;padding:0 4px">추정</span>`:''}</td>
       <td><input type="month" class="iinp" style="width:118px" value="${esc(it.start||'')}" onchange="wpEdit('${it.id}','start',this.value)"></td>
@@ -36011,9 +36032,21 @@ function wpRenderList(){
       <td>${wpMiniBars(it)}</td>
       <td style="min-width:240px">${bd?`<span style="font-size:11px;color:${/적색|최신/.test(it.note||'')?'#c81e1e':'inherit'}" title="${esc(it.detail||'')}">${esc(lastT.slice(0,60))}</span>`:`<input class="iinp" style="width:250px;text-align:left;font-size:11px" value="${esc(lastT)}" placeholder="＋ 최근 진행내용" title="수정하면 최근 진행내용이 갱신됩니다" onchange="wpSetLastProgress('${it.id}',this.value)">`}</td>
       <td><div class="acts">${bd?'':(it.confirmed?`<span class="btn sm" style="color:#94a3b8;border-color:#e2e8f0;background:#f8fafc;cursor:default" title="엑셀양식(월별)에 확정 반영됨">✓ 확정됨</span>`:`<button class="btn sm" style="color:#b45309;font-weight:700;border-color:#fcd34d;background:#fffbeb" onclick="wpConfirmMonth('${it.id}')" title="이번 기준월 최근 진행내용을 엑셀양식(월별)에 확정 반영합니다">확정 ↵</button>`)}<button class="btn sm" onclick="wpOpenDetail('${it.id}')" title="월별 진척(엑셀양식) 상세">상세</button><button class="btn sm" onclick="wpToSchedule('${it.id}')" title="기한(월말)을 홈 일정에 등록">📅</button><button class="btn sm" onclick="wpDel('${it.id}')" title="삭제${bd?' (보드 카드)':''}">🗑</button></div></td></tr>`;};
-  let rows='',lastG=-1;
-  openL.forEach(it=>{const g=grank(it);if(g!==lastG){lastG=g;rows+=`<tr><td colspan="11" style="background:${g===0?'#2563eb':g===1?'#7c3aed':'#64748b'};color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">■ ${GN[g]} (진행)</td></tr>`;}rows+=rowOf(it);});
-  if(doneL.length){rows+=`<tr><td colspan="11" style="background:#15803d;color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`;let lg=-1;doneL.forEach(it=>{const g=grank(it);if(g!==lg){lg=g;rows+=`<tr><td colspan="11" style="background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;padding:3px 10px">· ${GN[g]}</td></tr>`;}rows+=rowOf(it);});}
+  /* 2026-12-26: 동일 거래처는 한 칸으로 병합(rowspan) — 설비로 구분. 완료 목록도 동일 */
+  const _cuName=it=>(typeof wpCanonCo==='function'?wpCanonCo(it.customer||''):(it.customer||''))||'(미지정)';
+  const _cuCell=(it,n)=>`<td rowspan="${n}" style="min-width:100px;vertical-align:middle;background:#f8fafc;border-right:1px solid #e2e8f0;text-align:center"><div style="font-weight:800;font-size:12.5px;color:#1e293b">${esc(_cuName(it))}</div></td>`;
+  const _renderMerged=(list,isDone)=>{let out='',lg=-1;
+    for(let i=0;i<list.length;i++){const it=list[i],g=grank(it);let hdr=false;
+      if(g!==lg){lg=g;hdr=true;out+=isDone?`<tr><td colspan="11" style="background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;padding:3px 10px">· ${GN[g]}</td></tr>`:`<tr><td colspan="11" style="background:${g===0?'#2563eb':g===1?'#7c3aed':'#64748b'};color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">■ ${GN[g]} (진행)</td></tr>`;}
+      const prev=list[i-1];
+      const startRun=hdr||!prev||_cuName(prev)!==_cuName(it)||grank(prev)!==g;
+      let cuCell='';
+      if(startRun){let n=1;for(let j=i+1;j<list.length;j++){if(_cuName(list[j])===_cuName(it)&&grank(list[j])===g)n++;else break;}cuCell=_cuCell(it,n);}
+      out+=rowOf(it,cuCell);
+    }
+    return out;};
+  let rows=_renderMerged(openL,false);
+  if(doneL.length){rows+=`<tr><td colspan="11" style="background:#15803d;color:#fff;font-weight:800;font-size:11.5px;padding:5px 10px">✅ 완료·종료 ${doneL.length}건</td></tr>`;rows+=_renderMerged(doneL,true);}
   document.getElementById('wpBody').innerHTML=rows||'<tr><td colspan="10"><div class="empty">조건에 맞는 업무가 없습니다.</div></td></tr>';
   if(!document.getElementById('wpcudl')){const mk=(id,arr)=>{const d=document.createElement('datalist');d.id=id;d.innerHTML=arr.map(o=>`<option value="${esc(o)}">`).join('');document.body.appendChild(d);};mk('wpcudl',WP_CU_OPTS);mk('wpcadl',WP_CA_OPTS);}
   document.getElementById('wp_count').textContent=L.length+'건';
@@ -36055,9 +36088,16 @@ const WP_EQC={'전기로':'#d9480f','래들':'#2563eb','턴디쉬':'#0891b2','�
 /* 2026-12-24: 업체·설비별 = 거래처 폴더 뷰. 폴더 클릭 → 상세(업무·외근 보고·이슈·담당자). 최근 외근 업데이트는 배지 표시 */
 let wpFolderOpen=new Set();
 function wpFolderToggle(enc){const co=decodeURIComponent(enc);if(wpFolderOpen.has(co))wpFolderOpen.delete(co);else wpFolderOpen.add(co);try{wpRenderGroup();}catch(e){}}
+/* 2026-12-26: 포스코 중복 통합 — ㈜포스코·(주)포스코·포스코 → '포스코' 한 폴더(포스코퓨처엠 등 '퓨처'는 별도) */
+function wpCanonCo(c){c=(c||'').trim();if(!c)return c;if(/퓨처/.test(c))return '포스코퓨처엠';if(/포스코/.test(c))return '포스코';return c;}
+const CI_LOGOS={'동국제강':'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAAsADkDASIAAhEBAxEB/8QAHAAAAgMAAwEAAAAAAAAAAAAAAAgFBgcBAwQC/8QAKRAAAQMDBAEDBQEBAAAAAAAAAQIDBAUGEQAHEiExE0FxIjJRYYEIYv/EABgBAQADAQAAAAAAAAAAAAAAAAMAAQIE/8QAJBEAAQQBBAEFAQAAAAAAAAAAAQACAxESITFBUQQTFCJhsTL/2gAMAwEAAhEDEQA/AGf0aNRlzKWm26spqWIbghPlMlRIDB9NWFkjscfPXfWrChUnrzz58Wlw3ps6Q1GjMp5uOuq4pQPyTpUm0br0e1nb6ou46K/S4C8PFiY66kcSOWW3kAKAyM/o6tNzXHVdzrNotzVedHo9otsqXU/ROVplNr4KQEntalHHpjwORz40ksLmC268JfBbHPLhM7Bu5J6HX30t6olx0i5GXH6PUY89ppXBa2DySlWM4z+caktKztsm7t2Ll40Oo1K1LKpZDRZgSFN4T54ch97y/Klnxn4GmjZaSw0hpBUUoSEjkoqOAMdk9k/s6p8ZZQcdUbnsc4mK8eL3X3o0aNGqRqLuqG/ULXrEOK2XJEiDIZaQCByWptQA7/JI1W733cotiV6BQ50KoSZk9hUhkR/SSniCQQVOLSAejrm191addVXFLjUqoR3S2tzk89FUMJGcYbdUrP8ANbDHAZUsFzf5S8Q9vN5KfZj9qy2GaJbKlmRMdlPsobSOiorWklZT9I+kecauG18CoXQYlqUlCXbIprS2KgZbX01AuHktRHkOKPaADlsAEnPnSaluUh+G8mo7Z3m9EQCtwP01lTeE95ILmOsZ11xd3bYpm3ce8oFAqjVCdeWhSYkRtJYIVxK1pCgACrABGc5GllMslaUL47XT4c/j+PG+25PIoE7Ac6d/izqg7cbi7M3+8/aNOfuG2ZJBdZ9dtBcaz9qgpQw6j2UOj/SAxbLhdaQ4W1tlSQooWMKTkeDj3Gs6qu+lBotQi0+oUiuR5UlmM8GnGUBTYfcLaAoc+jkZPno69d47vwLFVJXWbbuZuGw8GBNRFQWHVHxwUXATn269tVJnIRY1/VyNxZdHRX3Rqp2/uVRLjuyr2tHD7FSpXEuIkcU+rkZPpjkSeORnrrI1bNCWkbpAQdlhv+gUPPVumwnkzo9OmRVtu1B9RMCP2cpKUMrWFqGO8pH2/gkQ2x9PTAvNumQEyKjAiRHFJqUAqENBUCPSc9VlKyTnI4rPeP3hiwSPBI+NBJPkk/J0wmpmFIzF8skuVd2YvFcqPPaplLjwIiXFy4CLknOianGeJKhyT1n7fOdd7FFq12bDxLbtOznKYqtTHQ609JWWoKG3AorUp08/r4AAAYyT/WG0HvySfnU9wdL4U9IJR7zo1WevSJMet2qQJUlmluy2HOb3B4SSHMKBUAn6cgAgAHwNXrcVLcTddxVTQ3TobKUy4dUrzcqoRFPHGUsMoUG2yn/rJyM+41vwJHQJHwdAJHgkfB1fuNtFPS+1jOyaBU7zu2uvUtEl2StvjX2WXWY8zP3JabdHJGPcpJBx8a2bQST5JPzo0T3ZG1traFL/2Q==','포스코':'data:image/jpeg;base64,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','현대제철':'data:image/jpeg;base64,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'};  /* 2026-12-26: 외근보고서 폴더의 업체 CI(로고) 임베드 */
+function wpCoVariants(canon){const s=new Set([canon]);try{const names=new Set();Object.keys(fieldContacts||{}).forEach(n=>names.add(n));if(typeof fieldCompanies==='function')fieldCompanies().forEach(c=>names.add(c.name));wpItems().forEach(x=>names.add(x.customer));names.forEach(n=>{if(n&&wpCanonCo(n)===canon)s.add(n);});}catch(e){}return [...s].filter(Boolean);}
+function wpFieldRowsCo(canon){let o=[];wpCoVariants(canon).forEach(n=>{try{o=o.concat(fieldRowsOfCompany(n)||[]);}catch(e){}});return o;}
+function wpContactsCo(canon){let o=[],seen=new Set();wpCoVariants(canon).forEach(n=>{try{(tbxContacts(n)||[]).forEach(p=>{const k=(p.name||'')+'|'+(p.label||p.role||'');if(!seen.has(k)){seen.add(k);o.push(p);}});}catch(e){}});return o;}
+function wpIssuesCo(canon){let o=[],seen=new Set();wpCoVariants(canon).forEach(n=>{try{(tbxIssues(n)||[]).forEach(i=>{if(!seen.has(i.id)){seen.add(i.id);o.push(i);}});}catch(e){}});return o;}
 function wpGroupData(){
   const L=wpFiltered();const g={};
-  L.forEach(it=>{const co=((it.customer||'').trim())||'(미지정)';const eq=((it.category||'').trim())||'(미지정)';(g[co]=g[co]||{});(g[co][eq]=g[co][eq]||[]).push(it);});
+  L.forEach(it=>{const co=wpCanonCo(((it.customer||'').trim()))||'(미지정)';const eq=((it.category||'').trim())||'(미지정)';(g[co]=g[co]||{});(g[co][eq]=g[co][eq]||[]).push(it);});
   return g;
 }
 function wpFolderDetail(co,byEq){
@@ -36079,11 +36119,11 @@ function wpFolderDetail(co,byEq){
     h+=`</div>`;
   });
   /* 담당자 */
-  try{const ct=(typeof tbxContacts==='function'?tbxContacts(co):[]);
+  try{const ct=wpContactsCo(co);
     if(ct.length)h+=`<div style="margin:3px 0 4px;border-top:1px dashed var(--line);padding-top:8px"><span style="font-size:11px;color:var(--muted);font-weight:700">👥 담당자</span> ${ct.slice(0,10).map(p=>`<span style="display:inline-block;font-size:11px;background:#f1f5f9;border-radius:10px;padding:1px 8px;margin:2px 3px 0 0">${esc(p.label||p.name)}</span>`).join('')}${ct.length>10?`<span style="font-size:10.5px;color:var(--muted)"> 외 ${ct.length-10}명</span>`:''}</div>`;
   }catch(e){}
   /* 외근 보고 히스토리 */
-  try{const fr=(typeof fieldRowsOfCompany==='function'?fieldRowsOfCompany(co):[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  try{const fr=wpFieldRowsCo(co).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d)));
     if(fr.length){
       h+=`<div style="margin:3px 0 4px;border-top:1px dashed var(--line);padding-top:8px"><span style="display:inline-block;background:#f59e0b;color:#fff;font-weight:700;font-size:11.5px;border-radius:6px;padding:2px 9px;margin-bottom:6px">📋 외근 보고 · ${fr.length}건</span>`;
       fr.slice(0,8).forEach(r=>{const sm=String(r.sm||r.pu||'').replace(/\n+/g,' ').trim();
@@ -36095,7 +36135,7 @@ function wpFolderDetail(co,byEq){
     }
   }catch(e){}
   /* 외근 이슈·후속사항 */
-  try{const iss=(typeof tbxIssues==='function'?tbxIssues(co):[]);const open=iss.filter(i=>{try{return fieldIssueStatus(i)!=='done';}catch(e){return true;}});
+  try{const iss=wpIssuesCo(co);const open=iss.filter(i=>{try{return fieldIssueStatus(i)!=='done';}catch(e){return true;}});
     if(open.length){
       h+=`<div style="margin:3px 0 4px;border-top:1px dashed var(--line);padding-top:8px"><span style="display:inline-block;background:#dc2626;color:#fff;font-weight:700;font-size:11.5px;border-radius:6px;padding:2px 9px;margin-bottom:6px">⚠ 외근 이슈·후속사항 · ${open.length}건</span>`;
       open.slice(0,8).forEach(i=>{let linked=[];try{linked=fieldIssueLinked(i.id);}catch(e){}const q=String(i.id).replace(/'/g,"\\'");
@@ -36116,8 +36156,8 @@ function wpRenderGroup(){
   const COO=['동국제강','포스코','현대제철','포스코퓨처엠','이비덴그라파이트코리아','시중'];
   const g=wpGroupData();
   const coSet=new Set(Object.keys(g));
-  try{if(typeof fieldCompanies==='function')fieldCompanies().forEach(c=>coSet.add(c.name));}catch(e){}
-  try{Object.keys(fieldContacts||{}).forEach(k=>{if((fieldContacts[k]||[]).length)coSet.add(k);});}catch(e){}
+  try{if(typeof fieldCompanies==='function')fieldCompanies().forEach(c=>coSet.add(wpCanonCo(c.name)));}catch(e){}
+  try{Object.keys(fieldContacts||{}).forEach(k=>{if((fieldContacts[k]||[]).length)coSet.add(wpCanonCo(k));});}catch(e){}
   const cos=[...coSet].sort((a,b)=>{let ai=COO.indexOf(a),bi=COO.indexOf(b);ai=ai<0?99:ai;bi=bi<0?99:bi;return ai-bi||a.localeCompare(b,'ko');});
   const today=todayStr();const _days=d=>{try{return Math.floor((new Date(today+'T00:00:00')-new Date(String(d).slice(0,10)+'T00:00:00'))/86400000);}catch(e){return 999;}};
   let h=`<div style="font-size:11.5px;color:var(--muted);margin:0 0 8px">📁 거래처 폴더를 누르면 해당 거래처의 업무·외근 보고·이슈·담당자가 펼쳐집니다. 최근 7일 내 외근 보고가 있으면 🔔 업데이트 배지가 표시됩니다.</div>`;
@@ -36126,17 +36166,19 @@ function wpRenderGroup(){
     const cc=WP_COC[co]||'#64748b';
     const byEq=g[co]||{};const items=[];Object.keys(byEq).forEach(e=>items.push.apply(items,byEq[e]));
     const openN=items.filter(x=>WP_OPEN.includes(x.status)).length;
-    let fr=[];try{fr=(typeof fieldRowsOfCompany==='function'?fieldRowsOfCompany(co):[])||[];}catch(e){}
-    let iss=[];try{iss=((typeof tbxIssues==='function'?tbxIssues(co):[])||[]).filter(i=>{try{return fieldIssueStatus(i)!=='done';}catch(e){return true;}});}catch(e){}
-    let ct=[];try{ct=(typeof tbxContacts==='function'?tbxContacts(co):[])||[];}catch(e){}
+    const doneN=items.filter(x=>['완료','중단'].includes(x.status)).length;
+    let fr=[];try{fr=wpFieldRowsCo(co)||[];}catch(e){}
+    let iss=[];try{iss=(wpIssuesCo(co)||[]).filter(i=>{try{return fieldIssueStatus(i)!=='done';}catch(e){return true;}});}catch(e){}
+    let ct=[];try{ct=wpContactsCo(co)||[];}catch(e){}
     let lastF='';fr.forEach(r=>{if(String(r.d||'')>lastF)lastF=String(r.d||'');});
     const recent=lastF&&_days(lastF)<=7;
     const isOpen=wpFolderOpen.has(co);
     h+=`<div style="border:1px solid var(--line);border-left:5px solid ${cc};border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 5px rgba(15,23,42,.05);${isOpen?'grid-column:1/-1':''}">`
       +`<div onclick="wpFolderToggle('${encodeURIComponent(co)}')" style="cursor:pointer;background:${cc};color:#fff;padding:9px 13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">`
-      +`<span style="font-size:15px;font-weight:800">📁 ${esc(co)}</span>`
+      +(CI_LOGOS[co]?`<span style="display:inline-flex;align-items:center;height:23px;padding:2px 6px;flex:0 0 auto;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)"><img src="${CI_LOGOS[co]}" alt="${esc(co)}" style="height:18px;display:block"></span>`:`<span style="display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;flex:0 0 auto;border-radius:6px;background:#fff;color:${cc};font-weight:900;font-size:12.5px;box-shadow:0 1px 2px rgba(0,0,0,.12)" title="${esc(co)}">${esc((co||'?').trim().charAt(0)||'?')}</span>`)
+      +`<span style="font-size:15px;font-weight:800">${esc(co)}</span>`
       +(recent?`<span style="font-size:10.5px;font-weight:800;background:#fde68a;color:#92400e;border-radius:8px;padding:1px 8px">🔔 ${esc(lastF.slice(5).replace('-','/'))} 외근 업데이트</span>`:'')
-      +`<span style="margin-left:auto;font-size:11px;opacity:.95">업무 ${items.length}·외근 ${fr.length}·이슈 ${iss.length}·담당 ${ct.length}</span>`
+      +`<span style="margin-left:auto;font-size:11px;opacity:.95">진행 ${openN}·완료 ${doneN}·외근 ${fr.length}</span>`
       +`<span style="font-size:12px">${isOpen?'▾':'▸'}</span></div>`;
     if(isOpen)h+=`<div style="padding:11px 13px">${wpFolderDetail(co,byEq)}</div>`;
     h+=`</div>`;
@@ -37083,6 +37125,7 @@ function tbVisible(){
   const t=todayStr();
   return tbCards.filter(c=>{
     if(ln&&c.ln!==ln)return false;
+    if(tbUi.grp){const _lg=tbLane(c.ln)||{};if((_lg.g||_lg.n)!==tbUi.grp)return false;}
     if(q&&!((c.t||'')+(c.cu||'')+(c.eq||'')+(c.ow||'')+(c.co||'')+((c.lg||[]).slice(-3).map(l=>l.x).join(' '))).toLowerCase().includes(q))return false;
     if(ow&&tbOwners(c).indexOf(ow)<0)return false;
     if(mine&&(!me||tbOwners(c).indexOf(me)<0))return false;
@@ -37112,6 +37155,12 @@ function tbWhoSet(){tbUi.who=document.getElementById('tb_who').value;tbSaveUi();
 function tbKpiSet(k){tbUi.kpi=(tbUi.kpi===k?'':k);tbSaveUi();tbRender();}
 function tbLaneAll(){tbUi.lane='';tbSaveUi();tbRender();}
 function tbLaneSet(k){tbUi.lane=(tbUi.lane===k?'':k);tbSaveUi();tbRender();}
+/* 2026-12-26: 상단 분류를 거래처 단위로 묶음(동국제강/포스코/시중/현장/내부) — 설비는 보드 줄에서 구분 (업무 목록과 통일) */
+const TB_GRP_C={'동국제강':'#2563eb','포스코':'#7c3aed','시중':'#16a34a','현장':'#ea580c','내부 업무':'#475569'};
+function tbGroupOf(l){return (l&&(l.g||l.n))||'';}
+function tbGroupList(){const gs=[];tbLanes().forEach(l=>{const g=tbGroupOf(l);if(!g)return;let e=gs.find(x=>x.g===g);if(!e){e={g:g,ic:l.g?'🏭':l.ic,c:TB_GRP_C[g]||l.c,ks:[]};gs.push(e);}e.ks.push(l.k);});return gs;}
+function tbGrpAll(){tbUi.grp='';tbUi.lane='';tbSaveUi();tbRender();}
+function tbGrpSet(g){tbUi.grp=(tbUi.grp===g?'':g);tbUi.lane='';tbSaveUi();tbRender();}
 function tbTab(sp){tbUi.tab=sp;tbSaveUi();tbRender();}
 let tbQa=null;
 function tbRender(){
@@ -37120,7 +37169,8 @@ function tbRender(){
     ['done','✅ 완료 조회(월선택)',all.filter(c=>c.st==='done'&&(c.dn||'').slice(0,7)===t.slice(0,7)).length,'ok']];
   document.getElementById('tbKpis').innerHTML=kp.map(([k,n,v,cl])=>`<button class="tb-kpi ${cl} ${tbUi.kpi===k?'on':''}" onclick="tbKpiSet('${k}')"><small>${n}</small><b>${v}</b></button>`).join('');
   const lc={};all.forEach(c=>{if(c.st!=='done')lc[c.ln]=(lc[c.ln]||0)+1;});
-  document.getElementById('tbLanes').innerHTML='<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">분류 보기</span><button class="tb-lchip '+(!tbUi.lane?'on':'')+'" style="'+(!tbUi.lane?'background:#1f3a5f':'')+'" title="모든 분류의 업무를 한 화면에 표시" onclick="tbLaneAll()">📋 전체 보기<i>'+all.filter(c=>c.st!=='done').length+'</i></button>'+tbLanes().map(l=>`<button class="tb-lchip ${tbUi.lane===l.k?'on':''}" style="${tbUi.lane===l.k?'background:'+l.c:''}" onclick="tbLaneSet('${l.k}')">${l.ic} ${l.g?esc(l.g)+' · ':''}${esc(l.n)}<i>${lc[l.k]||0}</i></button>`).join('')+'<button class="tb-lchip" onclick="tbLaneAdd()">＋ 분류 추가</button>';
+  const _gall=!tbUi.grp&&!tbUi.lane;
+  document.getElementById('tbLanes').innerHTML='<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">거래처 보기</span><button class="tb-lchip '+(_gall?'on':'')+'" style="'+(_gall?'background:#1f3a5f':'')+'" title="모든 거래처의 업무를 한 화면에 표시" onclick="tbGrpAll()">📋 전체 보기<i>'+all.filter(c=>c.st!=='done').length+'</i></button>'+tbGroupList().map(gp=>{const cnt=all.filter(c=>c.st!=='done'&&gp.ks.indexOf(c.ln)>=0).length;const on=tbUi.grp===gp.g;return `<button class="tb-lchip ${on?'on':''}" style="${on?'background:'+gp.c:''}" title="${esc(gp.g)} 업무만 보기" onclick="tbGrpSet('${gp.g.replace(/'/g,"\\'")}')">${gp.ic} ${esc(gp.g)}<i>${cnt}</i></button>`;}).join('')+'<button class="tb-lchip" onclick="tbLaneAdd()">＋ 분류 추가</button>';
   let sp=tbUi.tab||'board';if(sp==='report')sp='board';
   document.querySelectorAll('#tbSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));
   const body=document.getElementById('tbBody');
@@ -37147,7 +37197,11 @@ function tbCard(c){
     <div class="tb-mv">${i>0?`<button title="이전 단계" onclick="event.stopPropagation();tbMove('${c.id}',-1)">◀</button>`:''}${i<2?`<button title="다음 단계로 넘기기" onclick="event.stopPropagation();tbMove('${c.id}',1)">▶</button>`:''}</div>
     <div class="tb-t">${esc(c.t)}</div>
     <div class="tb-dts">${tbDates(c)}${bd.join('')}</div>
-    <div class="tb-r">${tbAvatars(c)}${(c.cu||c.cc||c.eq)?`<span class="tb-m" style="margin:0">${esc([c.cu,c.cc,c.eq].filter(Boolean).join(' · '))}${(c.fi&&c.fi.length)?' 🔗'+c.fi.length:''}</span>`:''}</div>
+    ${(function(){/* 2026-12-26: 거래처·설비는 왼쪽 줄에서 이미 구분 → 카드 중복 표기 제거. 담당자는 실제 인원만(포항사업소 생략) */
+      const ows=tbOwners(c).filter(n=>n&&!/^포항사업소/.test(n));
+      const av=ows.length?('<span style="display:inline-flex;padding-right:4px">'+ows.map(n=>tbAv(n)).join('')+'</span><span style="font-size:11.5px;font-weight:700">'+esc(ows.join(', '))+'</span>'):'';
+      const lk=(c.fi&&c.fi.length)?`<span class="tb-m" style="margin:0">🔗${c.fi.length}</span>`:'';
+      return (av||lk)?`<div class="tb-r">${av}${lk}</div>`:'';})()}
     ${tbLkLine(c)}
     ${last?`<div class="tb-last" title="${esc(last.x)}">${esc(last.d.slice(5,10).replace('-','/'))} ${esc(last.w)}: ${esc(last.x)}</div>`:''}
   </div>`;
@@ -37176,6 +37230,7 @@ function tbRenderBoard(){
   let pg=null;
   tbLanes().forEach(l=>{
     if(tbUi.lane&&tbUi.lane!==l.k)return;
+    if(tbUi.grp&&tbGroupOf(l)!==tbUi.grp)return;
     const lv=V.filter(c=>c.ln===l.k);
     if(l.g&&l.g!==pg){h+=`<div class="tb-grp">${esc(l.g)}<small>설비별 이슈 · 테스트 현황 정리</small></div>`;}
     pg=l.g||null;
@@ -42449,7 +42504,7 @@ function fbRerender(){try{applyRoleLock();if(curView==='permadm')permRender();}c
   else if(curView==='board')renderBoard();
   else if(curView==='home')renderHome();
   else if(curView==='inv')initInv();
-  else if(curView==='workprog')wpInit();
+  else if(curView==='workprog')wpSyncRefresh();   /* 2026-12-26: 동기화 시 탭 유지(업무 보드로 튕김 방지) */
   else if(curView==='tboard'&&!tbW)tbInit();
   else if(curView==='salesfw'||curView==='salesq'||curView==='saleshist')slInit(curView);
   else if(curView==='poscononsup')pnRender();
