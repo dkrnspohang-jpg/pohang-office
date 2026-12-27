@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8633">
+<meta name="app-build" content="2026.12.27-8634">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -5016,7 +5016,7 @@ let editId={ladle:null,tundish:null};
 const RESET_CAMP=['신축','대수리(영구장)','철피신규'];
 const END_EVT=['해체','폐기','철피폐기'];   // 철피폐기 = 턴디쉬 철피를 폐기(2026-10-09 신설)
 function tdKindNorm(k){k=String(k==null?'':k).trim();if(/^(250각|300각|B\/L|BL|B\.L)$/i.test(k))return 'B/L';return k;}   // 250각·300각 = BL
-const NON_ACCUM=['SL보수','콘보수','1차콘교체','2차콘교체','3차콘교체','저판수리'];  // 별도 수명(누적 미포함) · 저판수리=관리 포인트(비누적)
+const NON_ACCUM=['SL보수','콘보수','1차콘교체','2차콘교체','3차콘교체','저판수리','저판반출'];  // 별도 수명(누적 미포함) · 저판수리·저판반출=관리 포인트(비누적)
 
 function openDB(){return new Promise((res,rej)=>{const rq=indexedDB.open(DB_NAME,DB_VER);
   rq.onupgradeneeded=e=>{const d=e.target.result;
@@ -5177,7 +5177,7 @@ function ladleUse(r){
 function ladleIsOpen(r){return !ladleData.some(x=>x.no===r.no&&END_EVT.includes(x.type)&&x.date>=r.date);}
 function fmtMD(d){if(!d)return '';const p=String(d).split('-');return p.length>=3?(p[1].replace(/^0/,'')+'/'+p[2].replace(/^0/,'')):d;}
 function fmtYMD(d){if(!d)return '';const p=String(d).split('-');return p.length>=3?(p[0].slice(2)+'.'+p[1].replace(/^0/,'')+'.'+p[2].replace(/^0/,'')):d;}
-function ltClass(t){return{'사용':'t-use','신축':'t-new','1차콘교체':'t-cone2','2차콘교체':'t-cone2','3차콘교체':'t-cone2','콘보수':'t-cone2','SL보수':'t-slg','저판수리':'t-slg','대수리(영구장)':'t-perm','철피신규':'t-perm','철피폐기':'t-out','해체':'t-tear','폐기':'t-tear'}[t]||'t-use';}
+function ltClass(t){return{'사용':'t-use','신축':'t-new','1차콘교체':'t-cone2','2차콘교체':'t-cone2','3차콘교체':'t-cone2','콘보수':'t-cone2','SL보수':'t-slg','저판수리':'t-slg','저판반출':'t-out','대수리(영구장)':'t-perm','철피신규':'t-perm','철피폐기':'t-out','해체':'t-tear','폐기':'t-tear'}[t]||'t-use';}
 function ttClass(t){return{'사용':'t-use','신축':'t-new','B.O':'t-out','대수리(영구장)':'t-big','철피신규':'t-big','철피폐기':'t-out','해체':'t-out'}[t]||'t-use';}
 /* 업체별 색상 */
 const VENDOR_COLORS={'DK':['#e4edf9','#1f5fa8'],'KR':['#e7f5ec','#1f8a4c'],'원진':['#f3ecfb','#7a3fb0'],'미지정':['#eef1f4','#66707c']};
@@ -5960,26 +5960,33 @@ function renderLadleVendorSummary(){
       <td>${slAll.length}건</td><td>${slTotAvg!=null?`<span style="color:#0f766e">${slTotAvg}</span> CH`:'-'}</td></tr>`;
   tb.innerHTML=rows;
 }
-const LD_STATUS=['사용중','해체','철피폐기','신규','폐기','반출'];
-function lifeStatColor(v){return v==='철피폐기'?'#dc2626':v==='폐기'?'#b91c1c':v==='반출'?'#9333ea':v==='해체'?'#b45309':v==='신규'?'#2563eb':'#15803d';}
-function lifeStatSel(store,no,cur,onDone){const sc=lifeStatColor(cur);
-  return `<select class="selbox" style="padding:3px 7px;font-weight:700;min-width:84px;color:${sc}" title="'신규' 선택 시 신규 철피 투입으로 등록되어 영구장누적·차수가 초기화됩니다" onchange="lifeStatOnChange('${store}','${esc(no)}',this.value,function(){${onDone}})">${LD_STATUS.map(x=>`<option${x===cur?' selected':''}>${x}</option>`).join('')}</select>`;}
+/* 2026-12-27: 상태 메뉴 간소화 — 턴디쉬=사용중·철피신규·철피폐기·대수리 / 래들=+저판수리·저판반출.
+   철피신규·대수리 = 영구장누적 초기화 · 선택 시 오늘 날짜로 기록 1건 추가(날짜는 요약표에서 수정) · 당일 같은 종류 중복 방지 */
+const LD_STATUS_TD=['사용중','철피신규','철피폐기','대수리'];
+const LD_STATUS_LD=['사용중','철피신규','철피폐기','대수리','저판수리','저판반출'];
+function lifeStatList(store){return store==='dgrns_tdstat'?LD_STATUS_TD:LD_STATUS_LD;}
+function lifeStatColor(v){return v==='철피폐기'||v==='폐기'?'#dc2626':v==='저판반출'||v==='반출'?'#9333ea':v==='대수리'?'#b45309':v==='해체'?'#b45309':v==='저판수리'?'#0f766e':v==='철피신규'||v==='신규'?'#2563eb':'#15803d';}
+const LIFE_STAT_EVT={'철피신규':{type:'철피신규',reset:1,msg:'신규 철피 투입 — 영구장누적·차수 0으로 초기화'},'철피폐기':{type:'철피폐기',reset:0,msg:'철피 폐기 등록'},'대수리':{type:'대수리(영구장)',reset:1,msg:'대수리(영구장) — 영구장누적 0으로 초기화'},'저판수리':{type:'저판수리',reset:0,msg:'저판 수리 등록'},'저판반출':{type:'저판반출',reset:0,msg:'저판 반출 등록'}};
+function lifeStatSel(store,no,cur,onDone){const sc=lifeStatColor(cur);const opts=lifeStatList(store);const all=opts.indexOf(cur)>=0||!cur?opts:[cur].concat(opts);
+  return `<select class="selbox" style="padding:3px 7px;font-weight:700;min-width:84px;color:${sc}" title="철피신규·대수리 선택 시 영구장누적·차수가 초기화됩니다 · 날짜는 요약표 칸에서 수정" onchange="lifeStatOnChange('${store}','${esc(no)}',this.value,function(){${onDone}})">${all.map(x=>`<option${x===cur?' selected':''}>${x}</option>`).join('')}</select>`;}
 function lifeStatGet(store,no){try{return (JSON.parse(localStorage.getItem(store)||'{}'))[no]||'';}catch(e){return '';}}
 function lifeStatSet(store,no,v){try{const o=JSON.parse(localStorage.getItem(store)||'{}');if(v)o[no]=v;else delete o[no];localStorage.setItem(store,JSON.stringify(o));}catch(e){}try{flashSave();}catch(e){}}
-/* 2026-12-21: 상태 '신규' 선택 = 신규 철피 투입 → 영구장누적·차수 초기화(철피신규 1건 등록). 래들·턴디쉬 공통 */
 function lifeStatOnChange(store,no,v,done){
-  if(v==='신규'){lifeNewShell(store,no,done);return;}
+  if(v==='사용중'){lifeStatSet(store,no,'사용중');try{done&&done();}catch(e){}return;}
+  const m=LIFE_STAT_EVT[v];
+  if(m){lifeAddStatEvt(store,no,m,done);return;}
   lifeStatSet(store,no,v);try{done&&done();}catch(e){}
 }
-async function lifeNewShell(store,no,done){
-  const isTd=store==='dgrns_tdstat';
-  if(!confirm(noLabel(no)+' — 신규 철피 투입으로 등록할까요?\n\n· 영구장누적·차수가 0으로 초기화되고 새 차수가 시작됩니다.\n· 기존 기록은 지우지 않고, 오늘 날짜 이후부터 새로 누적합니다.')){try{done&&done();}catch(e){}return;}
-  const rec={id:uid(),date:todayStr(),no:String(no),type:'철피신규',daily:0,note:'신규 철피(초기화)',seq:Date.now(),src:'status'};
-  if(isTd){const lastTd=tundishData.filter(r=>String(r.no)===String(no)).sort((a,b)=>b.date.localeCompare(a.date))[0];if(lastTd&&lastTd.kind)rec.kind=lastTd.kind;}
-  try{await putRec(isTd?'tundish':'ladle',rec);(isTd?tundishData:ladleData).push(rec);}catch(e){console.warn('철피신규',e);}
-  lifeStatSet(store,no,'사용중');
+async function lifeAddStatEvt(store,no,m,done){
+  const isTd=store==='dgrns_tdstat';const data=isTd?tundishData:ladleData;
+  if(!confirm(noLabel(no)+' — '+m.msg+'\n\n오늘 날짜로 기록 1건을 추가합니다. (날짜는 아래 요약표 칸에서 수정 가능)\n계속할까요?')){try{done&&done();}catch(e){}return;}
+  if(data.some(r=>String(r.no)===String(no)&&r.type===m.type&&r.date===todayStr())){try{toast('오늘 '+m.type+' 기록이 이미 있습니다');}catch(e){}lifeStatSet(store,no,'');try{if(isTd)refreshTundish();else refreshLadle();}catch(e){}try{done&&done();}catch(e){}return;}
+  const rec={id:uid(),date:todayStr(),no:String(no),type:m.type,daily:0,note:m.msg,seq:Date.now(),src:'status'};
+  if(isTd){const lastTd=data.filter(r=>String(r.no)===String(no)).sort((a,b)=>b.date.localeCompare(a.date))[0];if(lastTd&&lastTd.kind)rec.kind=lastTd.kind;}
+  try{await putRec(isTd?'tundish':'ladle',rec);data.push(rec);}catch(e){console.warn('상태기록',e);}
+  lifeStatSet(store,no,'');   /* 자동 상태(철피폐기/사용중)로 복귀 */
   try{if(isTd)refreshTundish();else refreshLadle();}catch(e){}
-  try{toast(noLabel(no)+' 신규 철피 초기화 완료 — 새 차수 시작');}catch(e){}
+  try{toast(noLabel(no)+' '+m.type+' 등록'+(m.reset?' · 영구장누적 초기화':''));}catch(e){}
 }
 function lstatGet(no){return lifeStatGet('dgrns_ladlestat',no);}
 function lstatSet(no,v){lifeStatSet('dgrns_ladlestat',no,v);}
@@ -9816,7 +9823,11 @@ function shellHistOpen(which){
   const nos=Object.keys(g).sort(cmpNo);let rows='';
   nos.forEach(no=>{
     const list=withCum(g[no]);let gens=[],cur=[];
-    list.forEach(r=>{if(r.type==='철피신규'&&cur.length){gens.push(cur);cur=[];}cur.push(r);});
+    /* 2026-12-27: 같은 날 중복 철피신규 등으로 '철피신규만 있는 빈 세대'는 세대로 치지 않고 다음 철피신규로 흡수 — 2호 중복 세대 방지 */
+    list.forEach(r=>{if(r.type==='철피신규'&&cur.length){
+        if(cur.length===1&&cur[0].type==='철피신규'){cur=[];}   // 직전이 '철피신규 1건뿐인' 빈 세대면 버리고 새 세대로
+        else{gens.push(cur);cur=[];}
+      }cur.push(r);});
     if(cur.length)gens.push(cur);
     gens.forEach((gen,gi)=>{
       const start=gen[0].date,scrap=gen.find(r=>r.type==='철피폐기'),last=gen[gen.length-1];
@@ -16977,9 +16988,9 @@ function stkBanner(ym){
       return `<details open style="font-size:12px;margin:0 0 6px"><summary style="cursor:pointer;color:#6d28d9;font-weight:800">⚙ 합계 중량 조정 ${ks.length}건 (보라 칸) — 월말재고에 조정값이 반영됩니다</summary><div style="margin-top:4px"><table class="bomtbl" style="font-size:11.5px"><thead><tr><th>칸</th><th>연결 원단위 품목</th><th class="n">원래 합계</th><th>조정</th><th class="n">조정 후</th><th>사유</th><th></th></tr></thead><tbody>${ks.map(r=>{const a=ad[r],b=M0.V(r),af=a.mode==='set'?+a.v:b+(+a.v);const nm=(LKR[r]||[]).map(x=>x.n).join(', ');return `<tr><td>${r}</td><td>${esc(nm)||'-'}</td><td class="n">${stkFmt(b)}</td><td>${a.mode==='set'?'직접 지정':'가감 '+((+a.v>0?'+':'')+stkFmt(+a.v))}</td><td class="n"><b>${stkFmt(af)}</b> (${(af-b>0?'+':'')+stkFmt(af-b)})</td><td>${esc(a.memo||'')}</td><td>${locked?'':`<button class="btn sm" onclick="stkAdjOpen('${r}')">수정</button> <button class="btn sm" onclick="stkAdjDel('${r}')">해제</button>`}</td></tr>`;}).join('')}</tbody></table></div></details>`;})()}
     ${(()=>{const gt=stkGrpTotals(ym);if(!gt.length)return '';const f=v=>Math.round(v).toLocaleString();
       return `<details style="font-size:12px;margin:0 0 6px"><summary style="cursor:pointer;color:#1d4ed8;font-weight:800">📊 묶음별 합계 ${gt.length}건 — 시트에 계 줄이 없는 묶음 · 마스터 연동이 없는 행도 포함</summary><div style="margin-top:4px;max-height:300px;overflow:auto"><table class="bomtbl" style="font-size:11.5px"><thead><tr><th>묶음</th><th class="n">행</th><th>단위</th><th class="n">연동 행 합</th><th class="n">미연동 행 합</th><th class="n">합계</th><th>미연동 행</th></tr></thead><tbody>${gt.map(o=>`<tr><td>${esc(o.n)}</td><td class="n">${o.rows}</td><td>${o.units.size>1?'혼합':[...o.units][0]}</td><td class="n">${f(o.vl)}</td><td class="n" style="${o.un?'color:#b45309;font-weight:700':''}">${o.un?f(o.vu):'-'}</td><td class="n"><b>${f(o.vl+o.vu)}</b></td><td style="color:#b45309">${esc(o.unl.join(', '))}</td></tr>`).join('')}</tbody></table></div>${(()=>{const u=stkUnlinkedAll(ym);if(!u.list.length)return '';return `<div style="margin-top:5px;color:#b45309"><b>마스터 연동이 없는 시트 행 ${u.list.length}개</b> — EA 합 <b>${f(u.ea)}</b> · kg 합 <b>${f(u.kg)}</b><br><span style="color:var(--muted)">${esc(u.list.map(x=>x.n+' '+f(x.v)+' '+x.u).join(' · '))}</span></div>`;})()}<div style="color:var(--muted);margin-top:3px">중량 칸이 비어 있던 품목은 품목마스터 단위로 채웠습니다 — EA 품목은 수량 그대로, KG 품목은 수량×단중. 합계는 시트에서만 보이며 원단위로는 넘어가지 않습니다.</div></details>`;})()}
-    ${(()=>{const au=stkSumAudit(ym);if(!au.length)return '<div style="font-size:12px;color:#166534;margin:0 0 6px">✔ 합계(계) 점검: 모든 계 칸이 표시된 항목의 합과 일치합니다(가감 조정 칸 제외)</div>';
+    ${(()=>{const au=stkSumAudit(ym);if(!au.length)return '';
        return `<details open style="font-size:12px;margin:0 0 6px"><summary style="cursor:pointer;color:#b45309;font-weight:800">⚠ 합계(계) 점검 ${au.length}건 — 표시된 항목 합과 다릅니다</summary><div style="margin-top:4px"><table class="bomtbl" style="font-size:11.5px"><thead><tr><th>칸</th><th>품목</th><th class="n">계 값</th><th class="n">표시 항목 합</th><th class="n">차이</th><th>사유</th></tr></thead><tbody>${au.map(x=>`<tr><td>${x.ref}</td><td>${esc(x.name)}</td><td class="n">${stkFmt(x.val)}</td><td class="n">${stkFmt(x.vis)}</td><td class="n" style="color:#b91c1c;font-weight:700">${(x.d>0?'+':'')+stkFmt(x.d)}</td><td>${esc(x.hint)}</td></tr>`).join('')}</tbody></table></div></details>`;})()}
-     <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">노란 칸이 입력 칸입니다. <b>계산된 중량 칸(합계·품목별 모두)을 누르면 합계를 가감(±)하거나 직접 지정</b>할 수 있습니다(보라 칸). 수량 칸에 <b>=192*2+161</b> 처럼 엑셀 수식도 입력할 수 있고(칸을 누르면 수식이 보입니다), <b>↑ ↓ ← → · Enter</b> 로 칸을 이동합니다. 주황 칸은 소계 수식을 수기로 고친 칸입니다(엑셀의 −10000 같은 조정).</div>`;
+     <details style="font-size:11.5px;color:var(--muted);margin-bottom:6px"><summary style="cursor:pointer">ℹ 입력 도움말 (노란 칸·수식·셀 이동)</summary><div style="margin-top:3px">노란 칸이 입력 칸입니다. 계산된 중량 칸을 누르면 합계를 가감(±)하거나 직접 지정할 수 있습니다(보라 칸). 수량 칸에 <b>=192*2+161</b> 처럼 엑셀 수식도 입력할 수 있고, <b>↑ ↓ ← → · Enter</b> 로 칸을 이동합니다. 주황 칸은 소계 수식을 수기로 고친 칸입니다.</div></details>`;
   if(info)info.textContent=nOv?`기본 양식과 다른 칸 ${nOv}개`:'';
 }
 async function stkToggleOn(on){
