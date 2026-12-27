@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8643">
+<meta name="app-build" content="2026.12.27-8646">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11729,20 +11729,26 @@ function dlxLadleEvents(){
   months.forEach(ym=>{Object.keys(DAYLOG_SEED.cells[ym]||{}).concat(Object.keys(dlStore.cells[ym]||{})).forEach(n=>{if(/^NO\.\d+$/.test(n))nos.add(n);});});
   const out=[];
   [...nos].sort((a,b)=>dlNum(a)-dlNum(b)).forEach(no=>{
-    let last=null,prev=0,lastSL=null,started=false;
+    let last=null,prev=0,lastSL=null,started=false,campV='DK',campEvents=[],campNew=null;
+    /* 2026-12-27: 사용현황에서 원진·KR로 표기한 호수는 그 캠페인(신축~해체)의 보수까지 같은 업체로,
+       나머지는 동국(DK)으로 자동 연동. 신축 바로 밑 칸에 업체만 적어도(원진/KR/동국) 캠페인 전체에 적용.
+       업체 표기가 해체 라인에만 있어도 그 캠페인 보수에 역채움. */
     months.forEach(ym=>{dlxDayKeys(ym,no).forEach(d=>{
       const v=String(dlGet(ym,no,d)||'').trim();if(!v)return;
       const date=ym+'-'+String(d).padStart(2,'0'),nm=dlxNums(v);
       if(nm){last=nm;return;}
-      const note=dlGetNote(ym,d)||'';
-      if(v==='신축'||v==='신규래들 입고'||/축조$/.test(v)){if(date>=dlNewEndFrom()&&last)out.push({no,date,type:'END',cum:last[0],seg:last[0],vendor:dlxVendorOf(v),txt:'신축(해체 미기록)',viaNew:1});out.push({no,date,type:'NEW',cum:0,seg:0,vendor:dlxVendorOf(v),txt:v});last=null;prev=0;lastSL=null;started=true;return;}
-      if(DLX_END_TXT.includes(v)||/해체$/.test(v)){const c=last?last[0]:null;
-        if(c!=null)out.push({no,date,type:'END',cum:c,seg:c,vendor:dlxVendorOf(v),txt:v});   // 수명 숫자 없이 반복 표기된 해체(원진해체→해체 등)는 건너뜀
-        last=null;prev=0;lastSL=null;started=false;return;}
+      const note=dlGetNote(ym,d)||'';const tv=dlxVendorOf(v);
+      if(/^(원진|KR|DK|동국(\s*R\s*&?\s*S)?|동국알앤에스)$/i.test(v)){   // 업체만 있는 칸 → 캠페인 업체 지정(신축 밑에 적는 방식)
+        const pv=/원진/.test(v)?'원진':/KR/i.test(v)?'KR':'DK';campV=pv;if(campNew)campNew.vendor=pv;campEvents.forEach(ev=>ev.vendor=pv);return;}
+      if(/신축|축조/.test(v)||v==='신규래들 입고'){if(date>=dlNewEndFrom()&&last)out.push({no,date,type:'END',cum:last[0],seg:last[0],vendor:tv,txt:'신축(해체 미기록)',viaNew:1});campNew={no,date,type:'NEW',cum:0,seg:0,vendor:tv,txt:v};out.push(campNew);last=null;prev=0;lastSL=null;started=true;campV=tv;campEvents=[];return;}
+      if(DLX_END_TXT.includes(v)||/해체$/.test(v)){const c=last?last[0]:null;const fv=tv!=='DK'?tv:campV;
+        if(c!=null)out.push({no,date,type:'END',cum:c,seg:c,vendor:fv,txt:v});   // 수명 숫자 없이 반복 표기된 해체(원진해체→해체 등)는 건너뜀
+        if(tv!=='DK'){campEvents.forEach(ev=>ev.vendor=tv);if(campNew)campNew.vendor=tv;}   // 해체 라인 업체로 캠페인(신축·보수) 역채움
+        last=null;prev=0;lastSL=null;started=false;campV='DK';campEvents=[];campNew=null;return;}
       if(v==='콘보수'||v==='SL보수'){const c=last?last[0]:null,sl=v==='SL보수';
-        const seg=(c!=null&&c>prev)?c-prev:null;
-        const e={no,date,type:sl?'SL':'CONE',cum:c,seg,recy:sl&&LADLE_RECY_RE.test(note),vendor:'DK',txt:v,open:!started};
-        out.push(e);if(sl)lastSL=e;if(c!=null&&c>prev)prev=c;return;}
+        if(tv!=='DK')campV=tv;const seg=(c!=null&&c>prev)?c-prev:null;
+        const e={no,date,type:sl?'SL':'CONE',cum:c,seg,recy:sl&&LADLE_RECY_RE.test(note),vendor:campV,txt:v,open:!started};
+        out.push(e);campEvents.push(e);if(sl)lastSL=e;if(c!=null&&c>prev)prev=c;return;}
       if(/콘재사용|콘 재사용|콘재활용/.test(v)&&lastSL){lastSL.recy=true;return;}
     });});
   });
