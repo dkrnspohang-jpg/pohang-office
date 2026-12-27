@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8646">
+<meta name="app-build" content="2026.12.27-8648">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36312,7 +36312,7 @@ function wpFolderDetail(co,byEq){
     const dls=_dKept.slice(-4).map(l=>{const m=l.match(/^\[(\d{4}-\d{2})\]/);const ym=m?m[1].slice(2).replace('-','.'):'';const txt=l.replace(/^\[(\d{4}-\d{2})\][\s\-:]*/,'');return `<div style="font-size:11.5px;line-height:1.55;padding:1px 0;text-align:left"><span style="color:${st.c};font-weight:700">${ym?ym+' ':''}</span>${esc(txt)}</div>`;}).join('');
     const per=[it.start,it.due].filter(Boolean).join(' ~ ');
     /* 2026-12-27: 각 업무에 외근보고 자동 매칭(제목 키워드 ↔ 외근 제목·품목·내용) — 보드와 동일하게 거래처별에도 인라인 연동 */
-    const _fld=(()=>{try{const rows=wpFieldRowsCo(co)||[];const toks=String(it.title||'').split(/[\s·.\-_/()\[\]]+/).map(x=>tbNorm(x)).filter(x=>x.length>=2);if(!toks.length)return null;const m=rows.filter(r=>{const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));return toks.some(tk=>body.indexOf(tk)>=0);}).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));return m[0]||null;}catch(e){return null;}})();
+    const _fld=(()=>{try{const rows=wpFieldRowsCo(co)||[];if(!rows.length||typeof tbFieldScore!=='function')return null;const m=rows.map(r=>({r,s:tbFieldScore(it.title,tbNorm((r.t||'')+(r.pu||'')+(r.sm||'')))})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||String(b.r.d||'').localeCompare(String(a.r.d||'')));return m.length?m[0].r:null;}catch(e){return null;}})();
     const fldHtml=_fld?(()=>{const body=String(_fld.sm||_fld.pu||_fld.t||'').replace(/\s+/g,' ').trim();const dd=String(_fld.d||'').slice(5).replace('-','/');return `<div style="margin-top:4px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:5px;padding:2px 7px;font-size:11px;color:#9a3412;line-height:1.5"><b>📋 ${esc(dd)} 외근</b> ${esc(body.slice(0,70))}${body.length>70?'…':''}</div>`;})():'';
     return `<div onclick="wpOpenDetail('${it.id}')" style="cursor:pointer;border:1px solid var(--line);border-left:3px solid ${st.c};border-radius:8px;padding:7px 10px;margin:0 0 6px;background:var(--panel);text-align:left">`
       +`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="background:${st.bg};color:${st.c};font-weight:800;font-size:10.5px;border-radius:5px;padding:1px 7px">${esc(it.status)}</span><b style="font-size:13px;text-align:left">${esc(it.title)}</b>${it.seed==='board'?'<span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:4px;padding:0 5px">보드</span>':''}<span style="margin-left:auto;font-size:11px;color:var(--muted)">${esc(it.owner||'')}${per?' · '+esc(per):''}</span></div>`
@@ -37418,13 +37418,28 @@ function tbDates(c){
 function tbUpd(c){try{const t=todayStr();const up=(c.up||'').slice(0,10);if(up&&tbDays(t,up)>=0&&tbDays(t,up)<=7)return true;const cr=(c.cr||'').slice(0,10);if(cr&&tbDays(t,cr)>=0&&tbDays(t,cr)<=7)return true;return false;}catch(e){return false;}}   /* 2026-12-27: 내용 업데이트 배지 7일(주말 포함) 유지 */
 /* 2026-12-27: 외근보고 자동 반영 — 카드의 거래처·제목(제품) 키워드로 외근보고(FIELD_SEED)를 매칭해 카드에 최신 외근 내용 표시 */
 function tbNorm(s){return String(s||'').replace(/[\s·.\-_/()\[\]]/g,'').toUpperCase();}
+/* 2026-12-27: 외근 매칭 정확도 — 제품·코드 같은 '구별력 있는 토큰'이 외근 내용에 있어야 매칭.
+   일반 단어(제품·검토·개선·보수 등)만 겹치는 건 매칭 안 함. 한 외근은 같은 거래처 카드 중 점수 최고 1장에만 부착(중복 방지). */
+const TB_FLD_STOP=new Set(['제품','소개','소개서','검토','개선','테스트','관리','진행','대응','확인','보수','수명','사용','현황','품질','안정화','적용','예정','요청','문의','자료','내용','업무','공급','납품','전환','일정','방문','회신','대기','교체','점검','작업','처리','관련','기준','비교','분석','정리','신규','기존','검증','문제','협의','내화물','입찰','계약','물량','단가','발령','인사','분장','당사','구매팀','구매','상담','대상','추진','완료','접수'].map(x=>tbNorm(x)));
+function tbFieldScore(title,body){
+  const toks=String(title||'').split(/[\s·.\-_/()\[\]]+/).map(x=>tbNorm(x)).filter(x=>x.length>=2);
+  if(!toks.length)return 0;
+  const dist=toks.filter(t=>t.length>=3&&!TB_FLD_STOP.has(t));   // 구별력 토큰(제품명·코드·영문)
+  const dm=dist.filter(t=>body.indexOf(t)>=0).length;
+  const am=toks.filter(t=>body.indexOf(t)>=0).length;
+  const ok=dist.length?dm>=1:am>=2;   // 구별 토큰 있으면 1개↑, 없으면 일반 2개↑
+  return ok?dm*10+am:0;
+}
 function tbFieldForCard(c){
   try{const ln=tbLane(c.ln)||{};const co=ln.g||ln.n||'';if(!co||!(typeof wpFieldRowsCo==='function'))return [];
     const rows=wpFieldRowsCo(co)||[];if(!rows.length)return [];
-    const toks=String(c.t||'').split(/[\s·.\-_/()\[\]]+/).map(x=>tbNorm(x)).filter(x=>x.length>=2);
-    if(!toks.length)return [];
-    return rows.filter(r=>{const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));return toks.some(tk=>body.indexOf(tk)>=0);})
-      .sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
+    const others=(typeof tbCards!=='undefined'?tbCards:[]).filter(x=>x&&x.id!==c.id&&(((tbLane(x.ln)||{}).g||(tbLane(x.ln)||{}).n||'')===co));
+    const out=[];
+    rows.forEach(r=>{const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));
+      const s=tbFieldScore(c.t,body);if(s<=0)return;
+      if(others.some(o=>tbFieldScore(o.t,body)>s))return;   // 더 잘 맞는 카드가 있으면 그쪽 소속 → 제외
+      out.push({r,s});});
+    return out.sort((a,b)=>b.s-a.s||String(b.r.d||'').localeCompare(String(a.r.d||''))).map(x=>x.r);
   }catch(e){return [];}
 }
 /* 외근보고 1건 → 진행사항 한 줄로 자동 요약 (면담자 + 핵심 내용) */
@@ -37490,6 +37505,7 @@ function tbRenderBoard(){
     if(tbUi.grp&&tbUi.grp!==sup.g)return;
     const supKs=sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
     const sv=V.filter(c=>supKs.indexOf(c.ln)>=0);
+    if(!sv.length)return;   /* 2026-12-27: 카드 없는 슈퍼그룹(현장·내부 0건 등)은 숨겨 보드 정리 */
     h+=`<div style="grid-column:1/-1;background:${sup.c};color:#fff;font-weight:900;font-size:13.5px;padding:7px 14px;border-radius:7px;margin:9px 0 3px;display:flex;align-items:center;gap:9px">${sup.ic} ${esc(sup.g)}<span style="font-size:11px;font-weight:700;opacity:.92">· 진행 ${sv.filter(c=>c.st!=='done').length}건</span></div>`;
     /* 상태 3칸(접수·진행·완료)을 가로로 — lv=이 줄의 카드, dropLn='' 이면 설비 유지, laneKey=빠른등록 대상 */
     const cellsOf=(lv,dropLn,laneKey)=>TB_ST.map(s=>{
@@ -37506,12 +37522,11 @@ function tbRenderBoard(){
       const gkey='g:'+gp.g;
       const multiEq=gp.ks.length>1;   /* 동국제강: 설비(전기로·래들·턴디쉬) 레인이 여럿 → 설비별 가로 행으로 분리 */
       if(multiEq){
-        /* 거래처 머리줄(전체 폭) */
-        h+=`<div style="grid-column:1/-1;background:${gp.c};color:#fff;font-weight:800;font-size:12.5px;padding:5px 13px;border-radius:7px;margin:5px 0 2px;display:flex;align-items:center;gap:8px">${logo}${esc(gp.g)}<span style="font-size:11px;font-weight:700;opacity:.9">· 접수 ${nw} · 진행 ${nd}</span></div>`;
-        /* 설비별 가로 행 — 카드 있는 설비 + 핵심 설비(전기로·래들·턴디쉬)는 비어도 표시 */
-        const withCards=gp.ks.filter(k=>gv.some(c=>c.ln===k));
-        const core=gp.ks.slice(0,3);
-        const shown=gp.ks.filter(k=>withCards.indexOf(k)>=0||core.indexOf(k)>=0);
+        /* 거래처 머리줄(전체 폭) — ＋업무 버튼 포함(빈 설비도 여기서 추가) */
+        const gAdd=!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가(설비 선택)" style="margin-left:auto;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:6px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무</button>`:'';
+        h+=`<div style="grid-column:1/-1;background:${gp.c};color:#fff;font-weight:800;font-size:12.5px;padding:5px 13px;border-radius:7px;margin:5px 0 2px;display:flex;align-items:center;gap:8px">${logo}${esc(gp.g)}<span style="font-size:11px;font-weight:700;opacity:.9">· 접수 ${nw} · 진행 ${nd}</span>${gAdd}</div>`;
+        /* 설비별 가로 행 — 2026-12-27: 카드 있는 설비만 표시(빈 설비줄 숨김). 빈 설비는 머리줄 ＋업무로 추가 */
+        const shown=gp.ks.filter(k=>gv.some(c=>c.ln===k));
         shown.forEach(k=>{const ln=tbLane(k),lv=gv.filter(c=>c.ln===k);
           const lnw=lv.filter(c=>c.st==='wait').length,lnd=lv.filter(c=>c.st==='doing').length;
           h+=`<div class="tb-lane tb-eqlane" style="background:${ln.c}"><span>${ln.ic} ${esc(ln.n)}</span><small>접수 ${lnw} · 진행 ${lnd}</small>${addBtn(k,true)}</div>`+cellsOf(lv,k,k);
