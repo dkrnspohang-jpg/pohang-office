@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8641">
+<meta name="app-build" content="2026.12.27-8643">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26899,20 +26899,20 @@ function bpxRender(){const w=document.getElementById('bpxWrap');if(!w)return;if(
     <div style="padding:30px;text-align:center;border:1px dashed #cbd5e1;border-radius:10px;background:#fff">
     <div style="font-size:15px;font-weight:800;color:#17375E;margin-bottom:6px">엑셀 사업계획을 불러와 기존 · V1 · V2 세 버전을 만듭니다</div>
     <div class="hint" style="line-height:1.8">V1 = 엑셀 원본(단가 −4.96%) · 기존 = 품목마스터 26년 4분기 현재 단가 · V2 = 기존 단가 −4%<br>엑셀 파일은 이 PC에서만 읽고, 결과는 팀 저장소에 저장됩니다(마스터 PC 전용).</div>
-    <button class="btn primary" style="margin-top:12px${ed?'':';opacity:.75'}" onclick="bpxPick()">📥 엑셀 불러오기 (2027년 사업계획 V1 파일)</button>${ed?'':`<div class="hint" style="margin-top:6px;color:#b45309">⚠ ${esc((bpxWhy()||{t:'마스터 PC(서승수 로그인)에서 불러와 주세요.'}).t)}<br>버튼을 누르면 해결 방법을 안내합니다. 마스터 PC에서 불러오면 팀 저장소를 거쳐 이 화면에도 자동으로 나타납니다.</div>`}</div>`;__bpxEd=ed;return;}
+    <button class="btn primary" style="margin-top:12px${ed?'':';opacity:.75'}" onclick="bpxPick()">📥 엑셀 불러오기 (2027년 사업계획 V1 파일)</button>${ed?`<button class="btn" style="margin:12px 0 0 8px;background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:700" onclick="bpxPickERP()">📥 ERP 년판매계획 확정 불러오기</button>`:`<div class="hint" style="margin-top:6px;color:#b45309">⚠ ${esc((bpxWhy()||{t:'마스터 PC(서승수 로그인)에서 불러와 주세요.'}).t)}<br>버튼을 누르면 해결 방법을 안내합니다. 마스터 PC에서 불러오면 팀 저장소를 거쳐 이 화면에도 자동으로 나타납니다.</div>`}</div>`;__bpxEd=ed;return;}
   __bpxEd=ed;
   if(!BPX.vers[BPX.cur])BPX.cur=vs[0];
   const chips=vs.map(n=>{const v=BPX.vers[n],t=bpxTot(v);return `<button class="bx-chip${n===BPX.cur?' on':''}" onclick="bpxSel('${esc(n)}')"><b>${esc(n)}</b> <span style="font-size:11px">${v.cut?'단가 −'+v.cut+'%':'현재 단가'}</span><small>제강 ${bpxN1(t.dkA/1e6)}백만 · 계 ${bpxN1((t.dkA+t.exA)/1e6)}백만</small></button>`;}).join('');
   const tabs=BPX_TABS.map(([k,l])=>`<div class="bx-tab${BPXT===k?' on':''}" onclick="bpxTab('${k}')">${l}</div>`).join('');
   w.innerHTML=`<div class="bx-bar"><b style="color:#17375E;margin-right:4px">📒 2027 사업계획</b>${chips}<span style="flex:1"></span>
-    ${ed?`<button class="btn sm" onclick="bpxCopy()">＋ 버전 복사</button><button class="btn sm" onclick="bpxRename()">✏ 이름·인하율</button><button class="btn sm" onclick="bpxCutApply()">💲 단가 인하율 적용</button><button class="btn sm" onclick="bpxDel()">🗑 버전 삭제</button><button class="btn sm" onclick="bpxPick(true)" title="V4처럼 따로 작성한 엑셀 파일 하나를 새 버전으로 추가">📥 엑셀을 새 버전으로</button><button class="btn sm" onclick="bpxPick()" title="V1 엑셀로 기존·V1·V2를 다시 만듦">📥 기존·V1·V2 다시 만들기</button><button class="btn sm" onclick="bpfAttachPick()" title="엑셀의 수량 산식(가동일수·생산량·CH·래들 축조·턴디쉬)을 지금 버전에 연결 — 숫자는 그대로">🔗 엑셀 산식 연결</button>`:'<span class="hint">🔒 보기 전용 — 수정은 마스터 PC(서승수 로그인)에서</span>'}
+    ${ed?`<button class="btn sm" onclick="bpxCopy()">＋ 버전 복사</button><button class="btn sm" onclick="bpxRename()">✏ 이름·인하율</button><button class="btn sm" onclick="bpxCutApply()">💲 단가 인하율 적용</button><button class="btn sm" onclick="bpxDel()">🗑 버전 삭제</button><button class="btn sm" onclick="bpxPick(true)" title="V4처럼 따로 작성한 엑셀 파일 하나를 새 버전으로 추가">📥 엑셀을 새 버전으로</button><button class="btn sm" onclick="bpxPick()" title="V1 엑셀로 기존·V1·V2를 다시 만듦">📥 기존·V1·V2 다시 만들기</button><button class="btn sm" onclick="bpfAttachPick()" title="엑셀의 수량 산식(가동일수·생산량·CH·래들 축조·턴디쉬)을 지금 버전에 연결 — 숫자는 그대로">🔗 엑셀 산식 연결</button><button class="btn sm" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857;font-weight:700" onclick="bpxPickERP()" title="ERP 년판매계획 확정 엑셀을 불러와 제강·포스코·시중 월별 금액을 「ERP확정」 버전으로 채웁니다">📥 ERP 년판매계획</button>`:'<span class="hint">🔒 보기 전용 — 수정은 마스터 PC(서승수 로그인)에서</span>'}
     <button class="btn sm" onclick="bpxXls()">📤 이 시트 엑셀</button></div>
     <div class="bx-tabs">${tabs}</div><div id="bpxBody"></div>`;
   bpxBody();}
 function bpxSel(n){BPX.cur=n;bpxRender();}
 function bpxTab(t){BPXT=t;bpxRender();}
 function bpxBody(){const b=document.getElementById('bpxBody');if(!b)return;const v=bpxV();if(!v)return;try{bpfCalc(v);}catch(e){console.warn(e);}
-  const f={sum:bpxSum,mon:bpxMon,gd:bpxGd,rep:bpxRep,dk:bpxDk,uw:bpxUw,po:()=>bpxExt('posco'),mk:()=>bpxExt('mk'),fc:bpxFc,cmp:bpxCmp}[BPXT]||bpxSum;
+  const f={sum:bpxSum,mon:bpxMon,gd:bpxGd,rep:bpxRep,dk:bpxDk,uw:bpxUwTab,po:()=>bpxExt('posco'),mk:()=>bpxExt('mk'),fc:bpxFc,cmp:bpxCmp}[BPXT]||bpxSum;
   try{b.innerHTML=f(v);}catch(e){b.innerHTML='<div class="hint">표시 오류: '+esc(e.message)+'</div>';console.error(e);}}
 function bpxRO(){return bpxCanEdit()?'':' readonly';}
 /* 입력 저장 공통: path는 v 기준 경로 */
@@ -27070,7 +27070,8 @@ function bpxDk(v){const base=bpxCmpBase(),bv=base?BPX.vers[base]:null,bmap={};if
 /* 2026-12-26: 원단위 비교 시트 — 품목별 원단위(중량 kg/톤 또는 금액 원/톤) = 품목 연간합 ÷ 제강 생산량.
    올해(기준 버전) vs 내년(현재 버전) 비교. 예상 판매량(품목 수량)은 [제강 사업계획] 탭에서 입력하면 자동 갱신. */
 let __bpxUwMode='w';   // 'w' = kg/톤(중량), 'a' = 원/톤(금액)
-function bpxUw(v){
+/* 2026-12-27: 원단위 비교 탭 렌더 — 금액계산용 bpxUw(r,k)와 이름 충돌 제거 위해 bpxUwTab으로 변경 */
+function bpxUwTab(v){
   const base=bpxCmpBase(),bv=base?BPX.vers[base]:null,bmap={};if(bv)(bv.dk||[]).forEach(r=>bmap[r.rid]=r);
   const prodC=bpxM.reduce((s,m)=>s+bpxProd(v,m),0);
   const prodB=bv?bpxM.reduce((s,m)=>s+bpxProd(bv,m),0):prodC;
@@ -27177,6 +27178,56 @@ function bpxDel(){if(BPX.order.filter(x=>BPX.vers[x]).length<=1){alert('마지�
   delete BPX.vers[BPX.cur];BPX.order=BPX.order.filter(x=>x!==BPX.cur);BPX.cur=BPX.order[0];bpxPersist();bpxRender();}
 function bpxXls(){const tw=document.querySelector('#bpxBody');if(!tw)return;const tbls=[...tw.querySelectorAll('table')].map(t=>{const c=t.cloneNode(true);c.querySelectorAll('input').forEach(i=>{const s=document.createElement('span');s.textContent=i.value;i.replaceWith(s);});c.querySelectorAll('button,select').forEach(b=>b.remove());return c.outerHTML;}).join('<br>');
   const tl=(BPX_TABS.find(x=>x[0]===BPXT)||['',''])[1];try{downloadXls('2027사업계획_'+BPX.cur+'_'+tl,tbls);}catch(e){alert('엑셀 저장 오류: '+e.message);}}
+/* ---- 2026-12-27: ERP 년판매계획 확정 엑셀 불러오기 → 제강·포스코·시중 금액 채우기 ----
+   형식: 한 품목 = 6행(수량/중량/단가/증감(%)/환율/금액), 열 = No·거래처·품명/규격·구분·합계·01~12월 */
+async function bxParseERP(f){
+  const wb=await xlsxOpenWorkbook(f);const sheet=wb.sheets[0];if(!sheet)throw new Error('시트를 찾지 못했습니다.');
+  const g=await xlsxParseSheetGrid(wb,sheet.path);const rowNums=Object.keys(g).map(Number).sort((a,b)=>a-b);
+  const items=[];
+  for(let idx=0;idx<rowNums.length;idx++){const r=rowNums[idx],row=g[r]||{};if(bxS(row[4])!=='수량')continue;
+    const blk={};for(let j=0;j<6&&idx+j<rowNums.length;j++){const rr=g[rowNums[idx+j]]||{};const kd=bxS(rr[4]);if(kd&&!blk[kd])blk[kd]=rr;}
+    const qR=blk['수량'],wR=blk['중량'],upR=blk['단가'],amR=blk['금액'],zgR=blk['증감(%)'];if(!qR)continue;
+    const code=bxS(qR[3]),spec=wR?bxS(wR[3]):'',cust=zgR?bxS(zgR[2]):'',price=upR?bxNum(upR[5]):0;
+    const q=[],w=[],a=[];for(let m=0;m<12;m++){q.push(qR?bxNum(qR[6+m]):0);w.push(wR?bxNum(wR[6+m]):0);a.push(amR?bxNum(amR[6+m]):0);}
+    if(bpxS(q)===0&&bpxS(w)===0&&bpxS(a)===0)continue;   // 전부 0인 품목은 제외
+    items.push({code,spec,cust,price,q,w,a});}
+  return items;
+}
+function bpxErpRow(it){   // bpxRow(q×uw×price 또는 q×price)가 ERP 금액을 재현하도록 basis·uw 결정
+  const Q=bpxS(it.q),W=bpxS(it.w),A=bpxS(it.a),price=+it.price||0;let q=it.q.slice(),uw=0,basis='qty';
+  if(Q>0){uw=W>0?W/Q:0;basis=Math.abs(A-Q*price)<=Math.abs(A-W*price)?'qty':'wt';}
+  else if(W>0){q=it.w.slice();uw=1;basis='wt';}
+  else if(price>0&&A!==0){q=it.a.map(x=>x/price);basis='qty';}
+  return {q,uw:Math.round((uw||0)*1e6)/1e6,basis,price};
+}
+function bpxErpEq(spec){const s=String(spec||'').toUpperCase();
+  if(/래들|LADLE|콘|CONE|\bSL\b|영구장|필러/.test(s))return '래들';
+  if(/턴디|TUNDISH|150각|B\.?L|\bBB\b|노즐|SEN|\bSN\b|IMPACT|COVER/.test(s))return '턴디쉬';
+  if(/전기로|EAF|EBT|발코니|로저|전극|MAGRAM|ANKER|SPRAY|천정|작업구|마모장|올리빈/.test(s))return '전기로';
+  return '기타';}
+function bpxPickERP(){if(!bpxCanEdit()){bpxWhyAct();return;}
+  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,.xls';inp.onchange=async e=>{const f=e.target.files&&e.target.files[0];if(f)await bpxImportERP(f);};inp.click();}
+async function bpxImportERP(f){
+  if(!bpxCanEdit()){bpxWhyAct();return;}
+  let items;try{items=await bxParseERP(f);}catch(e){alert('ERP 엑셀을 읽지 못했습니다: '+e.message);return;}
+  if(!items.length){alert('ERP 판매계획 데이터(6행 블록)를 찾지 못했습니다.');return;}
+  const dk=[],posco=[],mk=[];
+  items.forEach(it=>{const rb=bpxErpRow(it);const cust=String(it.cust||'');
+    const base={rid:bpxRid(),name:it.spec||it.code||'',spec:it.spec||'',code:String(it.code||''),uw:rb.uw,uwm:null,base:rb.price,price:rb.price,basis:rb.basis,q:rb.q,cut:false,est:false};
+    if(/동국/.test(cust)){base.eq=bpxErpEq(it.spec);dk.push(base);}
+    else if(/포스코/.test(cust)&&!/퓨처|future/i.test(cust)){base.grp='포스코';posco.push(base);}
+    else {base.vendor=cust;mk.push(base);}});
+  const cur=bpxV();const v=cur?JSON.parse(JSON.stringify(cur)):{ton:140,ladDiv:162.5,tdDiv:50,gd:{h:{},pp:{}},days:{},rep:[],lad:{cnt:[],items:[]},p26:{plan:[],act:[]},fc:{},txt:{}};
+  v.name='ERP확정';v.at=new Date().toISOString();v.src=f.name;v.cut=0;v.from=cur?BPX.cur:'';
+  v.dk=dk;v.posco=posco;v.mk=mk;bpxEnsureGd(v);
+  const t=bpxTot(v),fm=x=>(Math.round(x/1e5)/10).toLocaleString();
+  if(!confirm('ERP 년판매계획을 읽었습니다.\n\n제강(동국) '+dk.length+'품목 · 포스코 '+posco.length+' · 시중/외부 '+mk.length+'\n\n금액(백만원): 제강 '+fm(t.dkA)+' · 포스코+외부 '+fm(t.exA)+' · 계 '+fm(t.dkA+t.exA)+'\n\n「ERP확정」 버전으로 '+(BPX&&BPX.vers&&BPX.vers['ERP확정']?'다시 만듭니다':'추가합니다')+(cur?' (가동일수·보수계획은 「'+BPX.cur+'」 값을 복사)':'')+'. 계속할까요?'))return;
+  try{await undoSnap('ERP 년판매계획 불러오기 '+f.name,'bulk');}catch(e){}
+  BPX=bpxLoad();BPX.vers['ERP확정']=v;if(BPX.order.indexOf('ERP확정')<0)BPX.order.unshift('ERP확정');BPX.cur='ERP확정';BPXT='mon';
+  try{bpxWrite(JSON.stringify(BPX));}catch(e){alert('저장 오류: '+e.message);return;}
+  bpxRender();
+  alert('✅ 「ERP확정」 버전을 만들었습니다.\n\n제강 '+fm(t.dkA)+'백만 · 포스코+외부 '+fm(t.exA)+'백만 · 계 '+fm(t.dkA+t.exA)+'백만\n\n월판매계획 탭에서 월별 금액을 확인하세요.');
+}
 /* ---- 엑셀 불러오기 → 기존 · V1 · V2 ---- */
 let __bpxAs=false;
 function bpxPick(as){if(!bpxCanEdit()){bpxWhyAct();return;}__bpxAs=!!as;
@@ -36254,9 +36305,12 @@ function wpFolderDetail(co,byEq){
     for(let _i=_dlRaw.length-1;_i>=0;_i--){const _k=_dlRaw[_i].replace(/^\[(\d{4}-\d{2})\][\s\-:]*/,'').replace(/\s+/g,' ').trim();if(_dSeen.has(_k))continue;_dSeen.add(_k);_dKept.unshift(_dlRaw[_i]);}
     const dls=_dKept.slice(-4).map(l=>{const m=l.match(/^\[(\d{4}-\d{2})\]/);const ym=m?m[1].slice(2).replace('-','.'):'';const txt=l.replace(/^\[(\d{4}-\d{2})\][\s\-:]*/,'');return `<div style="font-size:11.5px;line-height:1.55;padding:1px 0;text-align:left"><span style="color:${st.c};font-weight:700">${ym?ym+' ':''}</span>${esc(txt)}</div>`;}).join('');
     const per=[it.start,it.due].filter(Boolean).join(' ~ ');
+    /* 2026-12-27: 각 업무에 외근보고 자동 매칭(제목 키워드 ↔ 외근 제목·품목·내용) — 보드와 동일하게 거래처별에도 인라인 연동 */
+    const _fld=(()=>{try{const rows=wpFieldRowsCo(co)||[];const toks=String(it.title||'').split(/[\s·.\-_/()\[\]]+/).map(x=>tbNorm(x)).filter(x=>x.length>=2);if(!toks.length)return null;const m=rows.filter(r=>{const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));return toks.some(tk=>body.indexOf(tk)>=0);}).sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));return m[0]||null;}catch(e){return null;}})();
+    const fldHtml=_fld?(()=>{const body=String(_fld.sm||_fld.pu||_fld.t||'').replace(/\s+/g,' ').trim();const dd=String(_fld.d||'').slice(5).replace('-','/');return `<div style="margin-top:4px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:5px;padding:2px 7px;font-size:11px;color:#9a3412;line-height:1.5"><b>📋 ${esc(dd)} 외근</b> ${esc(body.slice(0,70))}${body.length>70?'…':''}</div>`;})():'';
     return `<div onclick="wpOpenDetail('${it.id}')" style="cursor:pointer;border:1px solid var(--line);border-left:3px solid ${st.c};border-radius:8px;padding:7px 10px;margin:0 0 6px;background:var(--panel);text-align:left">`
       +`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="background:${st.bg};color:${st.c};font-weight:800;font-size:10.5px;border-radius:5px;padding:1px 7px">${esc(it.status)}</span><b style="font-size:13px;text-align:left">${esc(it.title)}</b>${it.seed==='board'?'<span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:4px;padding:0 5px">보드</span>':''}<span style="margin-left:auto;font-size:11px;color:var(--muted)">${esc(it.owner||'')}${per?' · '+esc(per):''}</span></div>`
-      +`<div style="margin-top:4px">${dls||'<span style="font-size:11px;color:var(--muted)">진행 기록 없음</span>'}</div></div>`;};
+      +`<div style="margin-top:4px">${dls||'<span style="font-size:11px;color:var(--muted)">진행 기록 없음</span>'}</div>${fldHtml}</div>`;};
   const _eqBlocks=(src)=>{let s='';ord(Object.keys(src),EQO).forEach(eq=>{const arr=src[eq];if(!arr||!arr.length)return;const ec=WP_EQC[eq]||'#64748b';
     s+=`<div style="margin:3px 0 11px"><span style="display:inline-block;background:${ec};color:#fff;font-weight:700;font-size:11.5px;border-radius:6px;padding:2px 9px;margin-bottom:6px">${esc(eq)} · ${arr.length}건</span>`;
     arr.forEach(it=>{s+=_card(it);});s+=`</div>`;});return s;};
@@ -37394,7 +37448,7 @@ function tbCard(c){
       const eqB=eqN?`<span class="tb-m" style="margin:0;background:${eqc}1a;color:${eqc};border-radius:5px;padding:1px 7px;font-size:10.5px;font-weight:700">${esc(eqN)}</span>`:'';
       return (av||eqB||lk)?`<div class="tb-r">${eqB}${av}${lk}</div>`:'';})()}
     ${tbLkLine(c)}
-    ${last?`<div class="tb-last" title="${esc(last.x)}">${esc(last.d.slice(5,10).replace('-','/'))} ${esc(last.w)}: ${esc(last.x)}</div>`:''}
+    ${last?`<div class="tb-last" title="${esc(last.x)}">${esc(last.d.slice(5,10).replace('-','/'))} : ${esc(last.x)}</div>`:''}
     ${(function(){const fm=tbFieldForCard(c);if(!fm.length)return '';const r=fm[0];const sm=String(r.sm||r.pu||r.t||'').replace(/\s*\n\s*/g,' ').trim();const d=String(r.d||'').slice(5).replace('-','/');const recent=(()=>{try{return tbDays(todayStr(),String(r.d||'').slice(0,10))<=7;}catch(e){return false;}})();return `<div class="tb-fld" title="외근 보고 자동 매칭 ${fm.length}건 — 거래처별 폴더에서 전체 확인">${recent?'🔔':'📋'} ${esc(d)} 외근: ${esc(sm.slice(0,48))}${sm.length>48?'…':''}</div>`;})()}
   </div>`;
 }
@@ -49871,7 +49925,7 @@ function nfaHtml(q,mode){
     return main.filter(c=>all.includes(c)).concat(all.filter(c=>!main.includes(c)&&arr.some(o=>o.cnt[c]>0||o.pcnt[c]>0||o.info[c].kind==='auto')));};
   t+=secRow('② 전기로 — 주간보수 · 마모장 보수 · 전극/발코니');
   t+=row('주간보수(회)',arr.map(o=>{const inpH=inp(o,'wk','',(NFA[o.ym]&&NFA[o.ym].wk)||'',f1(o.wkP),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].wk)?'⚠ 대보수월 · ':'')+'계획 '+f1(o.wkP),inpH,o.wkP,o.wk,0);}).join(''),f1(arr.reduce((s,o)=>s+o.wk,0)),'열간보수재(SPRAY·ANKERHARTH·MAGRAM·올리빈) = 계획 × 주간보수 횟수 비',true);
-  pcodes('eaf').forEach(c=>{const nm=(arr[0].info[c]||{}).name||'';if(/주간\s*보수/.test(nm))return;/* 2026-12-27: 전용 '주간보수(회)' 입력행과 중복 제거 */t+=patRow(c,'eaf');});
+  pcodes('eaf').forEach(c=>{const nm=(arr[0].info[c]||{}).name||'';if(/주간\s*보수|발코니|로저\s*전극/.test(nm))return;/* 2026-12-27: 전용 '주간보수(회)·로저전극 교체(회)·발코니 교체(회)' 입력행과 중복 제거 */t+=patRow(c,'eaf');});
   t+=row('로저전극 교체(회) 🔗',arr.map(o=>{const inpH=inp(o,'roj','',(NFA[o.ym]&&NFA[o.ym].roj)||'',f1(o.roj),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].roj)?'⚠ 대보수월 · ':'')+'계획 '+o.rojP,inpH,o.rojP,o.roj,0);}).join(''),f1(arr.reduce((s,o)=>s+o.roj,0)),'교체 횟수에 비례해 연결 품목(전극 DONG-DC) 수량·금액 반영 — 0회 입력 시 연결 품목 0 · <button class="btn sm" onclick="nfaLinkDlg()">🔗 연결 품목 지정</button>');
   t+=row('발코니 교체(회) 🔗',arr.map(o=>{const inpH=inp(o,'bal','',(NFA[o.ym]&&NFA[o.ym].bal)||'',f1(o.bal),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].bal)?'⚠ 대보수월 · ':'')+'계획 '+o.balP,inpH,o.balP,o.bal,0);}).join(''),f1(arr.reduce((s,o)=>s+o.bal,0)),'기본값: 전극 교체 후 누적 CH ÷ 최근 6회 평균수명 · 교체 횟수에 비례해 연결 품목(PGT-FM7C·SMC-95 발코니 보수재) 수량·금액 반영 · <button class="btn sm" onclick="nfaLinkDlg()">🔗 연결 품목 지정</button>');
   t+=secRow('③ 래들 — 평균 수명 ÷ 조업 CH = 보수(신축) 대수 · 대수리 이벤트');
