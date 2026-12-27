@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.26-8632">
+<meta name="app-build" content="2026.12.27-8633">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1634,6 +1634,8 @@
   .tb-eqgrp+.tb-eqgrp{margin-top:3px;padding-top:6px;border-top:1px dashed #cbd5e1}
   .tb-eqh{font-size:10.5px;font-weight:800;padding:1px 2px 1px 6px;letter-spacing:-.2px;display:flex;align-items:center;gap:4px}
   .tb-eqh em{font-style:normal;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:0 5px;font-size:9.5px;color:#64748b}
+  .tb-eqlane{font-size:12px;padding:6px 8px}
+  .tb-eqlane span{font-size:12px}.tb-eqlane small{opacity:.9}
   .tb-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--lc,#94a3b8);border-radius:8px;padding:7px 8px 6px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06);position:relative}
   .tb-card:hover{box-shadow:0 4px 12px rgba(15,23,42,.14)}
   .tb-card.late{background:#fff6f5;border-color:#f3c3be;border-left-color:var(--lc,#94a3b8)}
@@ -4390,7 +4392,7 @@ service cloud.firestore {
   </section>
 
   <section id="v-quote" class="hidden">
-    <div class="subtabs" id="quoteSubtabs"><button class="subtab active" data-sp="make" onclick="qTab('make')">📝 견적검토·견적서</button><button class="subtab" data-sp="submit" onclick="qTab('submit')">📤 견적서 제출</button><button class="subtab" onclick="nav('saleshist')" title="업체별·제품별 견적 이력 조회">🗂️ 견적 이력(업체·제품별)</button></div>
+    <div class="subtabs" id="quoteSubtabs"><button class="subtab active" data-sp="make" onclick="qTab('make')">📝 견적 검토</button><button class="subtab" onclick="nav('saleshist')" title="업체별·제품별 견적 검토 이력 조회">🗂️ 견적 검토 이력</button></div>
     <div id="q_makePanel">
     <div class="formbar">
       <h3>견적 기본정보 <span style="font-weight:500;color:var(--muted);font-size:11.5px">(견적검토서·견적서 양식은 업로드된 엑셀 양식 그대로 출력)</span></h3>
@@ -9805,7 +9807,7 @@ function shellInDateCell(store,no,list){
   const nos=String(no).replace(/'/g,"\\'");
   if(rec)return `<input type="date" value="${esc(rec.date)}" title="철피 입고일(최근 철피신규) — 날짜 수정 가능" onchange="lifeSetEvtDate('${store}','${nos}','철피신규',this.value)" style="font-size:11px;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:#fff">`;
   const f=list[0]?list[0].date:'';
-  return `<span style="color:#94a3b8;font-size:11.5px" title="최초 철피(신축 시 입고)">${esc(f)||'-'} <small>(1차)</small></span>`;
+  return `<span style="color:#94a3b8;font-size:11.5px" title="최초 철피 입고(신축 시)">${esc(f)||'-'}</span>`;
 }
 /* 2026-12-26: 철피 이력 — 호수별로 철피 세대(철피신규~철피폐기)를 묶어 입고일·폐기일·사용차수·최고CH·영구장누적을 보관·조회. 신규 철피 입고(철피신규) 시 누적은 초기화되지만 지난 철피 기록은 여기서 확인 */
 function shellHistOpen(which){
@@ -9824,7 +9826,7 @@ function shellHistOpen(which){
       const shell=Math.max(0,...gen.map(r=>+r._shell||0));
       rows+=`<tr style="${cur_&&alive?'background:#f0fdf4':''};border-bottom:1px solid #eef2f7">
         <td style="padding:6px 10px"><b>${esc(no)}</b></td>
-        <td style="padding:6px 10px;text-align:center">${gi+1}차 철피${cur_?' <span style="font-size:10px;color:#1d4ed8;font-weight:800">현재</span>':''}</td>
+        <td style="padding:6px 10px;text-align:center">${scrap?'<span style="color:#b45309;font-weight:700">철피폐기</span>':cur_?'<span style="color:#15803d;font-weight:800">현재 철피</span>':'철피'}</td>
         <td style="padding:6px 10px;text-align:center">${esc(start||'-')}</td>
         <td style="padding:6px 10px;text-align:center">${alive?'<span style="color:#15803d;font-weight:800">사용중</span>':esc((scrap&&scrap.date)||'-')}</td>
         <td style="padding:6px 10px;text-align:center">${camps}차</td>
@@ -9840,7 +9842,7 @@ function shellHistOpen(which){
   ov.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:860px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden">
     <div style="background:#0f766e;color:#fff;padding:12px 18px;display:flex;align-items:center;gap:10px"><span style="font-size:16px;font-weight:800">📜 ${lab} 철피 이력</span><span style="font-size:12px;opacity:.9">호수별 철피 세대 — 입고~폐기, 사용차수·최고CH·영구장 누적</span><button onclick="document.getElementById('shellHistOv').remove()" style="margin-left:auto;background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:6px;padding:4px 12px;font-weight:700;cursor:pointer">✕ 닫기</button></div>
     <div style="padding:14px 18px;max-height:70vh;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px">
-      <thead><tr style="background:#f1f5f9;color:#475569;font-weight:700"><th style="padding:7px 10px;text-align:left">호수</th><th style="padding:7px 10px">철피 세대</th><th style="padding:7px 10px">입고일</th><th style="padding:7px 10px">폐기일</th><th style="padding:7px 10px">사용 차수</th><th style="padding:7px 10px">최고 CH</th><th style="padding:7px 10px">영구장 누적</th></tr></thead>
+      <thead><tr style="background:#f1f5f9;color:#475569;font-weight:700"><th style="padding:7px 10px;text-align:left">호수</th><th style="padding:7px 10px">구분</th><th style="padding:7px 10px">입고일</th><th style="padding:7px 10px">폐기일</th><th style="padding:7px 10px">사용 차수</th><th style="padding:7px 10px">최고 CH</th><th style="padding:7px 10px">영구장 누적</th></tr></thead>
       <tbody>${rows}</tbody></table>
       <div style="margin-top:10px;font-size:11px;color:#94a3b8">※ '철피신규'를 입력하면 새 세대로 바뀌고 누적수명은 0부터 다시 시작합니다. 지난 철피 세대의 누적 기록은 위에 보관됩니다.</div>
     </div></div>`;
@@ -24936,11 +24938,13 @@ AF.monthlyBuild=function(ym,mask){
       let desc=x.replace(/[+\-]?\d[\d,\.]*\s*톤/g,'').replace(/[+\-]?\d[\d,\.]*\s*백만원/g,'').replace(/\s*(증가|감소)\s*$/,'').replace(/[·∙,\s]+$/,'').replace(/\s*[·∙]\s*/g,' · ').trim();
       return [desc, mask?(t?'○○':''):(t?t+'톤':''), mask?(w?'○○':''):(w?w+'백만원':'')];});
     const _ir=_facTbl(cur.inc),_dr=_facTbl(cur.dec);
-    /* 2026-12-26: 증가·감소를 한 표로 통합 — 구분 열로 구분, 한눈에 비교 */
+    /* 2026-12-27: 화면은 좌=증가 / 우=감소 2단(tbl2), 복사·PPT용 텍스트는 한 표(tbl) 유지 */
+    const _incTbl={cols:['▲ 증가 요인','수량','금액'],rows:_ir.map(r=>[{v:r[0]},{v:r[1],color:'#15803d',b:true},{v:r[2],color:'#15803d',b:true}])};
+    const _decTbl={cols:['▼ 감소 요인','수량','금액'],rows:_dr.map(r=>[{v:r[0]},{v:r[1],color:'#b91c1c',b:true},{v:r[2],color:'#b91c1c',b:true}])};
     const _comb=[].concat(
       _ir.map(r=>[{v:'▲ 증가',color:'#15803d',b:true},{v:r[0]},{v:r[1],color:'#15803d',b:true},{v:r[2],color:'#15803d',b:true}]),
       _dr.map(r=>[{v:'▼ 감소',color:'#b91c1c',b:true},{v:r[0]},{v:r[1],color:'#b91c1c',b:true},{v:r[2],color:'#b91c1c',b:true}]));
-    if(_comb.length)S.push({h:'매출 증감 요인',l:['- 증가 '+_ir.length+'건 · 감소 '+_dr.length+'건'],tbl:{cols:['구분','요인','수량','금액'],rows:_comb}});}
+    if(_ir.length||_dr.length)S.push({h:'매출 증감 요인',l:['- 증가 '+_ir.length+'건 · 감소 '+_dr.length+'건'],tbl:{cols:['구분','요인','수량','금액'],rows:_comb},tbl2:[_incTbl,_decTbl]});}
   const iss=[];(rec.issues||[]).forEach(x=>{const t=String(x.t||'').replace(/\s*\(.*\)\s*$/,'');toLines(x.x,false).forEach(l=>iss.push(l+' ['+t+']'));});
   add('주요 이슈',iss.slice(0,14));
   add('차월 예상',toLines(fc.prod,mask).slice(0,6));
@@ -25080,7 +25084,7 @@ AF.monthlyOpen=function(kind,key,mask){
   key=key||AF.periodDefault(kind);mask=!!mask;AF.mm={kind,key,mask};
   const B=AF.periodBuild(kind,key,mask),keys=AF.periodKeys(kind);
   if(!keys.some(k=>k[0]===key))keys.unshift([key,key]);
-  const html=`<div id="afMPage" style="background:#fff;color:#111;padding:18px 24px;font-size:13px;line-height:1.7"><h3 style="margin:0 0 10px;font-size:17px">${E(B.title)}</h3>${B.S.map(s=>`<div style="margin-top:10px"><b style="font-size:13.5px">■ ${E(s.h)}</b><div style="margin-top:3px">${s.l.map(l=>`<div>${E(l)}</div>`).join('')}${AF.tbl(s.tbl)}</div></div>`).join('')}${mask?'<div style="margin-top:10px;color:#64748b;font-size:11.5px">※ 고객사 제출용: 수치를 ○○로 마스킹했습니다.</div>':''}${(!B.hasData)?'<div style="margin-top:10px;color:#b45309">※ 해당 기간의 판매실적 COMMENT가 비어 있습니다. 판매실적분석에서 작성하면 자동 반영됩니다.</div>':''}</div>`;
+  const html=`<div id="afMPage" style="background:#fff;color:#111;padding:18px 24px;font-size:13px;line-height:1.7"><h3 style="margin:0 0 10px;font-size:17px">${E(B.title)}</h3>${B.S.map(s=>`<div style="margin-top:10px"><b style="font-size:13.5px">■ ${E(s.h)}</b><div style="margin-top:3px">${s.l.map(l=>`<div>${E(l)}</div>`).join('')}${s.tbl2?('<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">'+s.tbl2.map(t=>`<div style="flex:1;min-width:300px">${AF.tbl(t)}</div>`).join('')+'</div>'):AF.tbl(s.tbl)}</div></div>`).join('')}${mask?'<div style="margin-top:10px;color:#64748b;font-size:11.5px">※ 고객사 제출용: 수치를 ○○로 마스킹했습니다.</div>':''}${(!B.hasData)?'<div style="margin-top:10px;color:#b45309">※ 해당 기간의 판매실적 COMMENT가 비어 있습니다. 판매실적분석에서 작성하면 자동 반영됩니다.</div>':''}</div>`;
   const kb=Object.keys(KIND_N).map(k=>`<button class="btn sm${k===kind?' primary':''}" style="${k===kind?'background:#1e3a8a;color:#fff':''}" onclick="afMonthlyOpen('${k}',null,document.getElementById('afMMask').checked)">${KIND_N[k]}</button>`).join(' ');
   ov(`<div class="afHd"><b>📑 매출 요약 보고</b><span>${kb}</span><label style="font-size:12.5px"><select id="afMM" onchange="afMonthlyOpen('${kind}',this.value,document.getElementById('afMMask').checked)">${keys.map(x=>`<option value="${x[0]}"${x[0]===key?' selected':''}>${E(x[1])}</option>`).join('')}</select></label><label style="font-size:12.5px"><input type="checkbox" id="afMMask"${mask?' checked':''} onchange="afMonthlyOpen('${kind}',document.getElementById('afMM').value,this.checked)"> 고객사 제출용 (수치 마스킹)</label><span style="margin-left:auto"></span><button class="btn sm" onclick="afMonthlyCopy()">복사</button><button class="btn sm" onclick="afMonthlyPrint()">🖨 인쇄/PDF</button><button class="btn sm" onclick="afClose()">닫기</button></div><div class="afBd">${html}</div><div class="afFt">${AF.styleHtml(B.S.filter(s=>s.h!=='점검·변경 현황').map(s=>s.l.join('\n')).join('\n'))}</div>`,true);
 };
@@ -37379,25 +37383,35 @@ function tbRenderBoard(){
     const supKs=sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
     const sv=V.filter(c=>supKs.indexOf(c.ln)>=0);
     h+=`<div style="grid-column:1/-1;background:${sup.c};color:#fff;font-weight:900;font-size:13.5px;padding:7px 14px;border-radius:7px;margin:9px 0 3px;display:flex;align-items:center;gap:9px">${sup.ic} ${esc(sup.g)}<span style="font-size:11px;font-weight:700;opacity:.92">· 진행 ${sv.filter(c=>c.st!=='done').length}건</span></div>`;
+    /* 상태 3칸(접수·진행·완료)을 가로로 — lv=이 줄의 카드, dropLn='' 이면 설비 유지, laneKey=빠른등록 대상 */
+    const cellsOf=(lv,dropLn,laneKey)=>TB_ST.map(s=>{
+      let cs=lv.filter(c=>c.st===s.k).sort(tbSort),more=0;
+      if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=14);more=cs.length-rec.length;cs=rec;}
+      const qa=(s.k==='wait'&&tbQa===laneKey);
+      return `<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'${dropLn}','${s.k}')">${qa?tbQaForm(laneKey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
+    }).join('');
+    const addBtn=(key,white)=>!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${String(key).replace(/'/g,"\\'")}')" title="업무 추가" style="margin-top:7px;width:100%;background:${white?'rgba(255,255,255,.2)':'#fff'};border:1px dashed ${white?'rgba(255,255,255,.65)':'#cbd5e1'};color:${white?'#fff':'#475569'};border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무 추가</button>`:'';
     sup.groups.forEach(gp=>{
       const gv=V.filter(c=>gp.ks.indexOf(c.ln)>=0);
       const nw=gv.filter(c=>c.st==='wait').length,nd=gv.filter(c=>c.st==='doing').length;
       const logo=CI_LOGOS[gp.g]?`<img src="${CI_LOGOS[gp.g]}" alt="${esc(gp.g)}" style="height:15px;vertical-align:-2px;background:#fff;border-radius:3px;padding:1px 3px;margin-right:3px">`:(gp.ic+' ');
       const gkey='g:'+gp.g;
-      h+=`<div class="tb-lane" style="background:${gp.c}"><span>${logo}${esc(gp.g)}</span><small>접수 ${nw} · 진행 ${nd}</small>${!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가" style="margin-top:7px;width:100%;background:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.65);color:#fff;border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무 추가</button>`:''}</div>`;
-      const multiEq=gp.ks.length>1;   /* 동국제강처럼 한 거래처에 설비(전기로·래들·턴디쉬…) 레인이 여럿이면 카드도 설비별로 구분 */
-      TB_ST.forEach(s=>{
-        let cs=gv.filter(c=>c.st===s.k).sort(tbSort),more=0;
-        if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=14);more=cs.length-rec.length;cs=rec;}
-        const qa=(s.k==='wait'&&tbQa===gkey);
-        let cardsHtml;
-        if(multiEq&&cs.length){
-          const byLn={};cs.forEach(c=>{(byLn[c.ln]=byLn[c.ln]||[]).push(c);});
-          const order=gp.ks.filter(k=>byLn[k]).concat(Object.keys(byLn).filter(k=>gp.ks.indexOf(k)<0));
-          cardsHtml=order.map(k=>{const ln=tbLane(k);return `<div class="tb-eqgrp"><div class="tb-eqh" style="color:${ln.c};border-left:3px solid ${ln.c}">${ln.ic} ${esc(ln.n)}<em>${byLn[k].length}</em></div>${byLn[k].map(tbCard).join('')}</div>`;}).join('');
-        }else{cardsHtml=cs.map(tbCard).join('');}
-        h+=`<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'','${s.k}')">${qa?tbQaForm(gkey):''}${cardsHtml}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
-      });
+      const multiEq=gp.ks.length>1;   /* 동국제강: 설비(전기로·래들·턴디쉬) 레인이 여럿 → 설비별 가로 행으로 분리 */
+      if(multiEq){
+        /* 거래처 머리줄(전체 폭) */
+        h+=`<div style="grid-column:1/-1;background:${gp.c};color:#fff;font-weight:800;font-size:12.5px;padding:5px 13px;border-radius:7px;margin:5px 0 2px;display:flex;align-items:center;gap:8px">${logo}${esc(gp.g)}<span style="font-size:11px;font-weight:700;opacity:.9">· 접수 ${nw} · 진행 ${nd}</span></div>`;
+        /* 설비별 가로 행 — 카드 있는 설비 + 핵심 설비(전기로·래들·턴디쉬)는 비어도 표시 */
+        const withCards=gp.ks.filter(k=>gv.some(c=>c.ln===k));
+        const core=gp.ks.slice(0,3);
+        const shown=gp.ks.filter(k=>withCards.indexOf(k)>=0||core.indexOf(k)>=0);
+        shown.forEach(k=>{const ln=tbLane(k),lv=gv.filter(c=>c.ln===k);
+          const lnw=lv.filter(c=>c.st==='wait').length,lnd=lv.filter(c=>c.st==='doing').length;
+          h+=`<div class="tb-lane tb-eqlane" style="background:${ln.c}"><span>${ln.ic} ${esc(ln.n)}</span><small>접수 ${lnw} · 진행 ${lnd}</small>${addBtn(k,true)}</div>`+cellsOf(lv,k,k);
+        });
+      }else{
+        /* 포스코·시중: 단일 행 */
+        h+=`<div class="tb-lane" style="background:${gp.c}"><span>${logo}${esc(gp.g)}</span><small>접수 ${nw} · 진행 ${nd}</small>${addBtn(gkey,true)}</div>`+cellsOf(gv,'',gkey);
+      }
     });
   });
   if(!tbRo())h+=`<div style="grid-column:1/-1;margin-top:12px;text-align:center"><button class="btn sm" onclick="tbLaneAdd()" style="font-weight:700;border-style:dashed">＋ 분류 추가 (거래처·설비)</button></div>`;
@@ -49299,6 +49313,9 @@ function nfaBomEx(cnt,pbase,i){let s=0;const P=bizplanSchedPatterns(),nm={};P.fo
 function nfaMore(){return !!(NFA._opt&&NFA._opt.more);}
 function nfaWkPlan(y,m){const r=spRecGet(spYm(y,m)),w=r&&r.wk;return (w&&+w.p>0)?+w.p:Math.max(1,Math.round(nfDim(y,m)/7));}
 const NFA_MAIN={ladle:['NEW','CONE','SL_P1','PERM_ALL','SEMI_PERM','RECY1'],tundish:['TD150_GEN','TDBLBB_GEN','TD150_PERM','TDBLBB_PERM','TD_PERM'],eaf:['EAF_WEAR','EAF_NEW']};
+/* 2026-12-27: 차월예상실적 기본 보기 간소화 — 설비별 핵심 보수 이벤트만. 나머지는 '전체 패턴 입력 보기' 체크 시 표시.
+   래들=콘보수·SL보수·대수리(영구장)·중수리 / 턴디쉬=150각·형강재 BB·BL·대수리 / 전기로=마모장(주간보수·로저전극·발코니는 별도 행) */
+const NFA_SHOW={ladle:['CONE','CONE2','SL_P1','RECY1','PERM_ALL'],tundish:['TD150_GEN','TDBLBB_GEN','TD_PERM','TD150_PERM','TDBLBB_PERM'],eaf:['EAF_WEAR']};
 const NFA_LIFE_MAX=400; // 기준수명이 이 값 이하인 패턴만 "CH÷수명" 자동 계산(그 이상은 이벤트 입력형: 전기로 마모장 1,800CH 등)
 /* 대보수 월: 팀 업무 보드의 '대보수' 카드(미완료) 기한월 → 없으면 2026년 11~12월(현장 계획). 월별로 직접 체크/해제 가능(NFA[ym].mj) */
 function nfaMajorAuto(y,m){
@@ -49781,7 +49798,10 @@ function nfaHtml(q,mode){
     return row(esc(b.name),cells,f1(arr.reduce((s,o)=>s+o.cnt[code],0)),kindTxt,NFA_MAIN[eqName]&&NFA_MAIN[eqName].slice(0,1).includes(code));
   };
   const pcodes=eq=>{const all=Object.keys(arr[0].info).filter(c=>arr[0].info[c].eq===eq),main=NFA_MAIN[eq]||[];
-    return nfaMore()?all:main.filter(c=>all.includes(c)).concat(all.filter(c=>!main.includes(c)&&arr.some(o=>o.cnt[c]>0||o.pcnt[c]>0||o.info[c].kind==='auto')));};
+    if(nfaMore())return all;
+    const wl=(typeof NFA_SHOW!=='undefined'&&NFA_SHOW[eq])||null;
+    if(wl){const w=wl.filter(c=>all.includes(c));if(w.length)return w;}
+    return main.filter(c=>all.includes(c)).concat(all.filter(c=>!main.includes(c)&&arr.some(o=>o.cnt[c]>0||o.pcnt[c]>0||o.info[c].kind==='auto')));};
   t+=secRow('② 전기로 — 주간보수 · 마모장 보수 · 전극/발코니');
   t+=row('주간보수(회)',arr.map(o=>{const inpH=inp(o,'wk','',(NFA[o.ym]&&NFA[o.ym].wk)||'',f1(o.wkP),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].wk)?'⚠ 대보수월 · ':'')+'계획 '+f1(o.wkP),inpH,o.wkP,o.wk,0);}).join(''),f1(arr.reduce((s,o)=>s+o.wk,0)),'열간보수재(SPRAY·ANKERHARTH·MAGRAM·올리빈) = 계획 × 주간보수 횟수 비',true);
   pcodes('eaf').forEach(c=>{t+=patRow(c,'eaf');});
