@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8637">
+<meta name="app-build" content="2026.12.27-8638">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37361,6 +37361,12 @@ function tbFieldForCard(c){
       .sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
   }catch(e){return [];}
 }
+/* 외근보고 1건 → 진행사항 한 줄로 자동 요약 (면담자 + 핵심 내용) */
+function tbFieldSummary(r){
+  const iv=String(r.iv||'').replace(/\s+/g,' ').trim();
+  let body=String(r.sm||r.pu||r.t||'').replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
+  return (iv?'('+iv+') ':'')+body;
+}
 function tbCard(c){
   const ln=tbLane(c.ln),last=(c.lg||[]).filter(l=>!l.s).slice(-1)[0]||null;
   const bd=[];
@@ -37574,7 +37580,17 @@ function tbDlg(){
   const right=`<div>
     <div style="font-weight:800;font-size:12.5px;margin-bottom:5px">진행사항 <span style="font-weight:600;color:var(--muted)">— 길게 이어서 작성 · 항목별로 ✕ 삭제</span></div>
     <div style="display:flex;flex-direction:column;gap:6px"><textarea id="tb_lgin" rows="6" style="width:100%;min-height:130px;max-height:420px;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-family:inherit;font-size:13px;line-height:1.6;background:var(--panel);color:var(--ink);box-sizing:border-box" placeholder="진행 내용을 길게 이어서 적을 수 있습니다. (Enter = 줄바꿈 · Ctrl+Enter = 추가)&#10;예) 10/2 시료 입고 확인 → 고객 회신 대기 → 시험 일정 협의 ..." oninput="tbGrow(this)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();tbLogAdd();}"></textarea><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--muted)">추가하면 날짜·시간·작성자가 자동으로 붙습니다</span><button class="btn primary" onclick="tbLogAdd()">＋ 진행사항 추가</button></div></div>
-    <div class="tb-logs">${lg.map((l,ri)=>{const oi=(c.lg||[]).length-1-ri;return `<div class="${l.s?'s':''}"><button class="tb-lx" title="이 진행사항만 삭제" onclick="tbLogDel(${oi})">✕</button><time>${esc(l.d.slice(5))}</time><b>${esc(l.w)}</b><span class="tb-lt">${esc(l.x)}</span></div>`;}).join('')||'<div style="color:var(--muted)">아직 기록이 없습니다.</div>'}</div>
+    <div class="tb-logs">${(function(){
+      /* 2026-12-27: 수기 진행사항 + 외근보고([외근] 자동 요약)를 날짜순으로 한 흐름에 — 외근은 읽기전용(폴더에서 자동) */
+      const man=lg.map((l,ri)=>({k:'m',d:l.d,w:l.w,x:l.x,s:l.s,oi:(c.lg||[]).length-1-ri}));
+      let fld=[];try{fld=tbFieldForCard(c).map(r=>({k:'f',d:(String(r.d||'')+' 00:00'),w:'[외근]',x:tbFieldSummary(r)}));}catch(e){}
+      const all=man.concat(fld).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+      if(!all.length)return '<div style="color:var(--muted)">아직 기록이 없습니다.</div>';
+      return all.map(l=>l.k==='f'
+        ? `<div style="border-left:3px solid #ea580c;background:#fff7ed;border-radius:5px;padding:3px 6px 3px 8px"><time>${esc(String(l.d).slice(5,10))}</time><b style="color:#c2410c">📋 외근</b><span class="tb-lt">${esc(l.x)}</span></div>`
+        : `<div class="${l.s?'s':''}"><button class="tb-lx" title="이 진행사항만 삭제" onclick="tbLogDel(${l.oi})">✕</button><time>${esc(l.d.slice(5))}</time><b>${esc(l.w)}</b><span class="tb-lt">${esc(l.x)}</span></div>`
+      ).join('');
+    })()}</div>
     <div class="tb-note">진행사항은 저장 즉시 팀원 화면에도 표시됩니다. 진행 단계 변경은 자동으로 기록되며, 각 항목 오른쪽 ✕로 그 항목만 지울 수 있습니다. (맨 위 [삭제]는 업무 전체 삭제)</div>
    </div>`;
   document.getElementById('tbDlg').innerHTML=`
