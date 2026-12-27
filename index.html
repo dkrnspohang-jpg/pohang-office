@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.26-8630">
+<meta name="app-build" content="2026.12.26-8632">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1630,6 +1630,10 @@
   .tb-cell{background:var(--line2);border:1px dashed var(--line);border-radius:8px;padding:5px;min-height:46px;display:flex;flex-direction:column;gap:6px}
   .tb-cell.over{background:var(--accent-soft);border-color:var(--accent)}
   .tb-cell.done{background:#f0faf3}
+  .tb-eqgrp{display:flex;flex-direction:column;gap:6px}
+  .tb-eqgrp+.tb-eqgrp{margin-top:3px;padding-top:6px;border-top:1px dashed #cbd5e1}
+  .tb-eqh{font-size:10.5px;font-weight:800;padding:1px 2px 1px 6px;letter-spacing:-.2px;display:flex;align-items:center;gap:4px}
+  .tb-eqh em{font-style:normal;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:0 5px;font-size:9.5px;color:#64748b}
   .tb-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--lc,#94a3b8);border-radius:8px;padding:7px 8px 6px;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,42,.06);position:relative}
   .tb-card:hover{box-shadow:0 4px 12px rgba(15,23,42,.14)}
   .tb-card.late{background:#fff6f5;border-color:#f3c3be;border-left-color:var(--lc,#94a3b8)}
@@ -26866,7 +26870,7 @@ let __bpxEd=null;
 setInterval(()=>{try{if(curView!=='bizplan'||bpxMode()!=='x')return;const raw=localStorage.getItem(BPX_KEY)||'';if(raw===__bpxRaw&&bpxCanEdit()===__bpxEd)return;
   const a=document.activeElement;if(a&&a.closest&&a.closest('#bpxWrap'))return;BPX=bpxLoad();bpxRender();}catch(e){}},4000);
 /* ---- 메인 렌더 ---- */
-const BPX_TABS=[['sum','요약'],['mon','월판매계획'],['gd','가동일수·생산량'],['rep','보수계획'],['dk','제강 사업계획'],['po','포스코'],['mk','시중'],['fc','26년 예상실적'],['cmp','📊 버전 비교']];
+const BPX_TABS=[['sum','요약'],['mon','월판매계획'],['gd','가동일수·생산량'],['rep','보수계획'],['dk','제강 사업계획'],['uw','📏 원단위 비교'],['po','포스코'],['mk','시중'],['fc','26년 예상실적'],['cmp','📊 버전 비교']];
 function bpxRender(){const w=document.getElementById('bpxWrap');if(!w)return;if(!BPX)BPX=bpxLoad();
   const ed=bpxCanEdit(),vs=BPX.order.filter(n=>BPX.vers[n]);
   if(!vs.length){w.innerHTML=`<div class="bx-bar"><b style="color:#17375E">📒 2027 사업계획 (엑셀 양식)</b></div>
@@ -26886,7 +26890,7 @@ function bpxRender(){const w=document.getElementById('bpxWrap');if(!w)return;if(
 function bpxSel(n){BPX.cur=n;bpxRender();}
 function bpxTab(t){BPXT=t;bpxRender();}
 function bpxBody(){const b=document.getElementById('bpxBody');if(!b)return;const v=bpxV();if(!v)return;try{bpfCalc(v);}catch(e){console.warn(e);}
-  const f={sum:bpxSum,mon:bpxMon,gd:bpxGd,rep:bpxRep,dk:bpxDk,po:()=>bpxExt('posco'),mk:()=>bpxExt('mk'),fc:bpxFc,cmp:bpxCmp}[BPXT]||bpxSum;
+  const f={sum:bpxSum,mon:bpxMon,gd:bpxGd,rep:bpxRep,dk:bpxDk,uw:bpxUw,po:()=>bpxExt('posco'),mk:()=>bpxExt('mk'),fc:bpxFc,cmp:bpxCmp}[BPXT]||bpxSum;
   try{b.innerHTML=f(v);}catch(e){b.innerHTML='<div class="hint">표시 오류: '+esc(e.message)+'</div>';console.error(e);}}
 function bpxRO(){return bpxCanEdit()?'':' readonly';}
 /* 입력 저장 공통: path는 v 기준 경로 */
@@ -27041,6 +27045,48 @@ function bpxDk(v){const base=bpxCmpBase(),bv=base?BPX.vers[base]:null,bmap={};if
    <div class="bx-tw"><table class="bx"><thead><tr><th class="st" style="left:0">설비</th><th class="st" style="left:46px">품명</th><th class="st" style="left:196px">규격</th><th>단중</th><th>기존단가</th><th>${typeof bp3==='function'&&bp3()?'단가 ('+esc(bp3().cur)+')':'단가'}</th><th>기준</th>${head}<th>연 수량</th><th>연 중량(톤)</th><th>연 금액(원)</th><th></th></tr></thead>
    <tbody>${info}${body}</tbody></table></div>
    <div class="hint" style="margin-top:4px">금액 = (kg당: 중량, 개당: 수량) × 단가 · 단중 * 표시는 엑셀 월별 중량 기준(SPRAY재 등) · 기존단가 = 품목마스터 26년 4분기 단가</div>`;}
+/* 2026-12-26: 원단위 비교 시트 — 품목별 원단위(중량 kg/톤 또는 금액 원/톤) = 품목 연간합 ÷ 제강 생산량.
+   올해(기준 버전) vs 내년(현재 버전) 비교. 예상 판매량(품목 수량)은 [제강 사업계획] 탭에서 입력하면 자동 갱신. */
+let __bpxUwMode='w';   // 'w' = kg/톤(중량), 'a' = 원/톤(금액)
+function bpxUw(v){
+  const base=bpxCmpBase(),bv=base?BPX.vers[base]:null,bmap={};if(bv)(bv.dk||[]).forEach(r=>bmap[r.rid]=r);
+  const prodC=bpxM.reduce((s,m)=>s+bpxProd(v,m),0);
+  const prodB=bv?bpxM.reduce((s,m)=>s+bpxProd(bv,m),0):prodC;
+  const flt=(BPXF||'').trim().toUpperCase();
+  const md=__bpxUwMode, unit=md==='w'?'kg/톤':'원/톤';
+  const U=(x,p)=>p?x/p:0;
+  const fmt=x=>md==='w'?bpxN2(x):bpxN0(x);
+  const dcol=d=>d==null?'#94a3b8':d<0?'#1d4ed8':'#dc2626';
+  const dtxt=d=>d==null?'-':(d>0?'+':'')+d.toFixed(1)+'%';
+  let body='';const T={cW:0,cA:0,bW:0,bA:0};
+  BPX_EQ.forEach(([eq,lb])=>{
+    const rows=(v.dk||[]).filter(r=>r.eq===eq&&(!flt||((r.name||'')+' '+(r.spec||'')).toUpperCase().indexOf(flt)>=0));
+    if(!rows.length)return;
+    const ST={cW:0,cA:0,bW:0,bA:0};
+    rows.forEach(r=>{const t=bpxRowT(r),b=bmap[r.rid],bt=b?bpxRowT(b):{w:0,a:0};
+      ST.cW+=t.w;ST.cA+=t.a;ST.bW+=bt.w;ST.bA+=bt.a;
+      const uC=U(md==='w'?t.w:t.a,prodC),uB=U(md==='w'?bt.w:bt.a,prodB),d=(bv&&uB)?((uC/uB-1)*100):null;
+      body+=`<tr><td class="st" style="left:0">${esc(eq)}</td><td class="st" style="left:46px;min-width:150px;max-width:190px;overflow:hidden;text-overflow:ellipsis" title="${esc(r.name)}">${esc(r.name)}</td><td class="st" style="left:196px;min-width:110px;max-width:140px;overflow:hidden;text-overflow:ellipsis" title="${esc(r.spec)}">${esc(r.spec)}</td><td class="n">${bpxN2(r.uw)}</td><td class="n">${bv?fmt(uB):'-'}</td><td class="n"><b>${fmt(uC)}</b></td><td class="n" style="color:${dcol(d)};font-weight:700">${dtxt(d)}</td></tr>`;});
+    T.cW+=ST.cW;T.cA+=ST.cA;T.bW+=ST.bW;T.bA+=ST.bA;
+    const suC=U(md==='w'?ST.cW:ST.cA,prodC),suB=U(md==='w'?ST.bW:ST.bA,prodB),sd=(bv&&suB)?((suC/suB-1)*100):null;
+    body+=`<tr class="sub"><td class="st" style="left:0"></td><td class="st" style="left:46px">${esc(lb)} 소계 <span style="font-weight:400;font-size:11px;color:#64748b">${rows.length}품목</span></td><td class="st" style="left:196px"></td><td></td><td class="n">${bv?fmt(suB):'-'}</td><td class="n"><b>${fmt(suC)}</b></td><td class="n" style="color:${dcol(sd)}">${dtxt(sd)}</td></tr>`;});
+  const tuC=U(md==='w'?T.cW:T.cA,prodC),tuB=U(md==='w'?T.bW:T.bA,prodB),td=(bv&&tuB)?((tuC/tuB-1)*100):null;
+  const cards=`<div class="bx-cards">
+    <div class="bx-card"><div class="l">내년(${esc(BPX.cur)}) 생산량</div><div class="v">${bpxN1(prodC/1e4)}만톤</div><div class="d">분모(제강 생산량)</div></div>
+    <div class="bx-card"><div class="l">내년 총 원단위</div><div class="v">${fmt(tuC)}<small> ${unit}</small></div><div class="d ${td==null?'':td<0?'up':'dn'}">${bv?'올해 '+fmt(tuB)+' 대비 '+dtxt(td):'← 올해 비교 기준을 선택'}</div></div>
+    <div class="bx-card"><div class="l">올해(${bv?esc(base):'미선택'}) 총 원단위</div><div class="v">${bv?fmt(tuB):'-'}<small> ${unit}</small></div><div class="d">기준 버전</div></div></div>`;
+  const opts=BPX.order.filter(x=>BPX.vers[x]&&x!==BPX.cur).map(x=>`<option value="${esc(x)}"${x===base?' selected':''}>${esc(x)}</option>`).join('');
+  return cards+`<div class="toolrow" style="margin:8px 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span>단위</span><button class="btn sm${md==='w'?' primary':''}" onclick="__bpxUwMode='w';bpxBody()">kg/톤 (중량)</button><button class="btn sm${md==='a'?' primary':''}" onclick="__bpxUwMode='a';bpxBody()">원/톤 (금액)</button>
+    <span class="hint">올해 비교 기준</span><select class="selbox" onchange="BPX.chgBase=this.value;bpxBody()"><option value="">(없음)</option>${opts}</select>
+    <input class="bi t" style="width:170px" placeholder="품명·규격 검색" value="${esc(BPXF||'')}" oninput="BPXF=this.value;clearTimeout(window.__bpxF);window.__bpxF=setTimeout(bpxBody,250)"></div>
+    <div class="hint" style="margin:-2px 0 6px">원단위 = 품목 ${md==='w'?'연 중량(kg)':'연 금액(원)'} ÷ 제강 생산량(톤) · <b>올해 = 기준 버전, 내년 = ${esc(BPX.cur)}</b> · 예상 판매량(품목 수량)은 [제강 사업계획] 탭에서 입력</div>
+    <div class="bx-tw"><table class="bx"><thead><tr><th class="st" style="left:0">설비</th><th class="st" style="left:46px">품명</th><th class="st" style="left:196px">규격</th><th>단중</th><th>올해 원단위</th><th>내년 원단위</th><th>증감</th></tr></thead>
+    <tbody>${body||'<tr><td colspan="7"><div class="empty">품목이 없습니다 — [제강 사업계획] 탭에서 품목·수량을 먼저 입력하세요.</div></td></tr>'}
+    <tr class="tot"><td class="st" style="left:0"></td><td class="st" style="left:46px">총 원단위</td><td class="st" style="left:196px"></td><td></td><td class="n">${bv?fmt(tuB):'-'}</td><td class="n"><b>${fmt(tuC)}</b></td><td class="n" style="color:${dcol(td)}">${dtxt(td)}</td></tr>
+    </tbody></table></div>
+    <div class="hint" style="margin-top:4px">※ 올해 실제 입고 원단위(월별·설비별)는 [내화물 원단위] 화면에서 관리합니다. 이 탭은 사업계획 버전 간(올해 기준 ↔ 내년 계획) 원단위를 비교합니다.</div>`;
+}
 function bpxRowEdit(kind,i){const v=bpxV(),arr=kind==='dk'?v.dk:kind==='posco'?v.posco:v.mk,r=arr[i];if(!r)return;
   const nm=prompt('품명',r.name);if(nm===null)return;const sp=prompt('규격',r.spec||'');if(sp===null)return;
   const uw=prompt('단중(kg)',r.uw);if(uw===null)return;const bs=prompt('금액 기준: kg당이면 wt, 개당이면 qty',r.basis||'wt');if(bs===null)return;
@@ -27375,7 +27421,7 @@ function bp3Redo(){const P=bp3();if(!P||!BP3UI.redo.length){toast('다시 실행
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!bp3()||curView!=='bizplan')return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
   if(e.key==='z'||e.key==='Z'){e.preventDefault();e.shiftKey?bp3Redo():bp3Undo();}else if(e.key==='y'){e.preventDefault();bp3Redo();}});
 /* ---- 상단 · 탭 ---- */
-const BP3_TABS=[['s3','📊 3안 한눈에'],['dk','제강 품목'],['gd','가동일수·생산량'],['rep','보수계획'],['po','포스코'],['mk','시중'],['mon','월판매계획'],['sum','요약(보고서)'],['fc','26년 예상실적'],['cmp','안별 비교'],['erp','ERP 대조·양식']];
+const BP3_TABS=[['s3','📊 3안 한눈에'],['dk','제강 품목'],['uw','📏 원단위 비교'],['gd','가동일수·생산량'],['rep','보수계획'],['po','포스코'],['mk','시중'],['mon','월판매계획'],['sum','요약(보고서)'],['fc','26년 예상실적'],['cmp','안별 비교'],['erp','ERP 대조·양식']];
 function bp3Tot(n){return bpxTot(bp3View(n));}
 function bp3Chips(){const P=bp3(),t1=bp3Tot(P.sc[0].n),a1=t1.dkA+t1.exA;
   return P.sc.map(s=>{const t=bp3Tot(s.n),a=t.dkA+t.exA,d=a-a1;return `<button class="bx-chip${s.n===P.cur?' on':''}" data-n="${esc(s.n)}" onclick="bp3Sel('${esc(s.n)}')"><b>${esc(s.n)}</b> <span style="font-size:11px">${+s.cut?'단가 −'+s.cut+'%':'기존 단가'}</span><small>합계 ${bpxN1(a/1e6)}백만${s.n!==P.sc[0].n?' · '+(d>0?'+':'')+bpxN1(d/1e6):''}</small></button>`;}).join('');}
@@ -27638,7 +27684,7 @@ try{const _bpsR=bpxRender;bpxRender=function(){const r=_bpsR.apply(this,argument
    · 탭 순서 = 작성 순서: 3안 한눈에 → 가동일수·생산량 → 보수계획 → 포스코 → 시중 → 제강 품목 → 품목마스터 연결 → …
    · 포스코·시중: 품목(업체) 추가·이름 바꾸기·통째 삭제, 행 수정 시 품목·자재코드(업체)도 수정
    · ERP 대조 파일을 품목 단위로 보관 → 품목마스터 연결 탭 위쪽에서 사업계획 품명·규격·단중을 전산 기준으로 통일 */
-try{const ord=['s3','gd','rep','po','mk','dk','pm','mon','sum','fc','cmp','erp'];BP3_TABS.sort((a,b)=>{const x=ord.indexOf(a[0]),y=ord.indexOf(b[0]);return (x<0?50:x)-(y<0?50:y);});}catch(e){}
+try{const ord=['s3','gd','rep','po','mk','dk','pm','uw','mon','sum','fc','cmp','erp'];BP3_TABS.sort((a,b)=>{const x=ord.indexOf(a[0]),y=ord.indexOf(b[0]);return (x<0?50:x)-(y<0?50:y);});}catch(e){}
 const bpyEnc=s=>encodeURIComponent(String(s||'')).replace(/'/g,'%27');
 function bpyArr(kind){const v=bpxV();if(kind==='posco')return v.posco=v.posco||[];return v.mk=v.mk||[];}
 function bpyBasisAsk(d){const b=prompt('금액 기준: 개당이면 qty, kg당이면 wt',d||'qty');if(b===null)return null;return b.trim()==='wt'?'wt':'qty';}
@@ -37339,11 +37385,18 @@ function tbRenderBoard(){
       const logo=CI_LOGOS[gp.g]?`<img src="${CI_LOGOS[gp.g]}" alt="${esc(gp.g)}" style="height:15px;vertical-align:-2px;background:#fff;border-radius:3px;padding:1px 3px;margin-right:3px">`:(gp.ic+' ');
       const gkey='g:'+gp.g;
       h+=`<div class="tb-lane" style="background:${gp.c}"><span>${logo}${esc(gp.g)}</span><small>접수 ${nw} · 진행 ${nd}</small>${!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가" style="margin-top:7px;width:100%;background:rgba(255,255,255,.2);border:1px dashed rgba(255,255,255,.65);color:#fff;border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무 추가</button>`:''}</div>`;
+      const multiEq=gp.ks.length>1;   /* 동국제강처럼 한 거래처에 설비(전기로·래들·턴디쉬…) 레인이 여럿이면 카드도 설비별로 구분 */
       TB_ST.forEach(s=>{
         let cs=gv.filter(c=>c.st===s.k).sort(tbSort),more=0;
         if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=14);more=cs.length-rec.length;cs=rec;}
         const qa=(s.k==='wait'&&tbQa===gkey);
-        h+=`<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'','${s.k}')">${qa?tbQaForm(gkey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
+        let cardsHtml;
+        if(multiEq&&cs.length){
+          const byLn={};cs.forEach(c=>{(byLn[c.ln]=byLn[c.ln]||[]).push(c);});
+          const order=gp.ks.filter(k=>byLn[k]).concat(Object.keys(byLn).filter(k=>gp.ks.indexOf(k)<0));
+          cardsHtml=order.map(k=>{const ln=tbLane(k);return `<div class="tb-eqgrp"><div class="tb-eqh" style="color:${ln.c};border-left:3px solid ${ln.c}">${ln.ic} ${esc(ln.n)}<em>${byLn[k].length}</em></div>${byLn[k].map(tbCard).join('')}</div>`;}).join('');
+        }else{cardsHtml=cs.map(tbCard).join('');}
+        h+=`<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'','${s.k}')">${qa?tbQaForm(gkey):''}${cardsHtml}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
       });
     });
   });
