@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8651">
+<meta name="app-build" content="2026.12.27-8653">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4197,7 +4197,7 @@ service cloud.firestore {
     <div class="subtabs" id="dtkTabs">
       <button class="subtab active" data-t="pu" onclick="dtkTab('pu')">① 월간 내화물 실적 보고서</button>
       <button class="subtab" data-t="dia" onclick="dtkTab('dia')">② 래들 해체 일지 (동국제강 포항공장)</button>
-      <button class="subtab" data-t="biz" onclick="dtkTab('biz')">③ 영업 매출 계획·실적 보고</button>
+      <button class="subtab" data-t="biz" onclick="dtkTab('biz')" style="display:none">③ 영업 매출 계획·실적 보고</button>
     </div>
     <div class="subpanel" id="dtk-dia">
       <div class="toolrow" style="margin-top:6px">
@@ -11050,7 +11050,8 @@ function renderHomeCards(){
     {ic:'📉',lb:'판매실적분석',view:'salesperf'},
     {ic:'🔮',lb:'차월 예상실적',view:'nextfc'},
     {ic:'📊',lb:'원단위 월별 실적',view:'perf'},
-    {ic:'📈',lb:'사업계획',view:'bizplan'}
+    {ic:'📈',lb:'사업계획',view:'bizplan'},
+    {ic:'🗂️',lb:'월간 자료 자동작성',act:"nav('dtkrpt');try{dtkTab('pu')}catch(e){}",gate:'dtkrpt'}   /* 2026-12-27 복구: ① 월간 내화물 실적 보고서 · ② 래들 해체 일지 */
   ];
   const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';if(it.gate&&!_navOk(it.gate))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#4338ca',on);};
   const _intTiles=_intItems.map(_intTile).filter(Boolean);
@@ -25413,7 +25414,7 @@ async function obsAllRun(forceZip,forcePick){
           if(FIELD_SEED.some(s=>!s.x&&s.d===rec.d&&fieldCompanyName(s.cu)===fieldCompanyName(rec.cu))){dup++;continue;}
           Object.assign(rec,{f:ent.name,fm:f.lastModified,at:new Date().toISOString().slice(0,16).replace('T',' '),by:(function(){try{return meName();}catch(e){return '';}})()});
           const cur=ex.find(r=>r.f===ent.name)||ex.find(r=>r.d===rec.d&&fieldCompanyName(r.cu)===fieldCompanyName(rec.cu));
-          if(cur){if(cur.smEd){rec.sm=cur.sm;rec.smEd=1;}Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,rec);upd++;}
+          if(cur){if(cur.smEd){rec.sm=cur.sm;rec.smEd=1;}if(cur.ai)rec.ai=cur.ai;Object.keys(cur).forEach(k=>delete cur[k]);Object.assign(cur,rec);upd++;}
           else{ex.push(rec);add++;}
         }catch(e){bad.push(ent.name+' ('+(e&&e.message?e.message:e)+')');seen[ent.name]=f.lastModified;chSeen=true;}   // 양식이 아닌 파일은 바뀌기 전까지 다시 읽지 않는다
       }
@@ -25437,6 +25438,37 @@ async function obsAllRun(forceZip,forcePick){
   };
   window.fieldFolderScan=function(){if(!canUse()){say('사업소장·관리직만 사용할 수 있습니다');return;}scan(true);};
   window.fieldFolderOff=async function(){if(!confirm('외근보고서 폴더 연결을 끊을까요?\n이미 읽어 온 보고서는 그대로 남습니다.'))return;await hSet(null);FF.state='none';FF.dirName='';paint();};
+  /* ---- 2026-12-27: Claude가 폴더에 저장한 요약 파일(_외근요약.json) 불러오기 ----
+     형식: {updated, items:[{f:파일명, d:'YYYY-MM-DD', cu:업체, at:작성시각, sum:'전체 요약', tasks:[{kw:'업무 키워드'|[...], note:'그 업무 관점 요약'}]}]}
+     같은 at(작성시각)으로 이미 반영한 항목은 건너뛴다 → 화면에서 직접 고친 요약은 Claude가 그 항목을 다시 쓰기 전까지 유지 */
+  const SUMF='_외근요약.json';
+  function applySum(data){
+    const items=(data&&Array.isArray(data.items))?data.items:[];const ex=load();let ok=0,same=0;const miss=[];
+    items.forEach(it=>{if(!it||!it.sum)return;
+      const rec=ex.find(r=>it.f&&r.f===it.f)||ex.find(r=>it.d&&it.cu&&r.d===it.d&&fieldCompanyName(r.cu)===fieldCompanyName(it.cu));
+      if(!rec){miss.push((it.d||'')+' '+(it.cu||it.f||''));return;}
+      const at=String(it.at||data.updated||'');
+      if(rec.ai&&rec.ai.at===at){same++;return;}
+      rec.sm=String(it.sum);rec.smEd=1;rec.ai={at:at,tasks:Array.isArray(it.tasks)?it.tasks.filter(t=>t&&t.kw&&t.note).map(t=>({kw:t.kw,note:String(t.note)})):[]};ok++;});
+    if(ok){S(KEY,ex);fieldExtraApply(true);rerender();
+      try{if(curView==='workprog'&&typeof wpRender==='function')wpRender();else if(curView==='tboard'&&typeof tbRender==='function')tbRender();}catch(e){}}
+    return {ok,same,miss,total:items.length};
+  }
+  FF.applySum=applySum;
+  window.fieldSumLoad=async function(){
+    if(!canUse()){say('사업소장·관리직만 사용할 수 있습니다');return;}
+    const dir=FF.testDir||await hGet();
+    if(!dir){alert('이 PC에 외근보고서 폴더가 연결되어 있지 않습니다.\n\n업무보드 > 거래처별 담당자 현황 > 외근 보고서 탭 아래의 [📂 폴더 연결]을 먼저 해 주세요.');return;}
+    await scan(true);   // 새 보고서부터 읽기(읽기 권한 확인 포함)
+    if(FF.state!=='ok')return;
+    let data=null;
+    try{const fh=await dir.getFileHandle(SUMF);const f=await fh.getFile();data=JSON.parse((await f.text()).replace(/^\uFEFF/,''));}
+    catch(e){alert('폴더에 요약 파일('+SUMF+')이 없거나 읽지 못했습니다.\n\nClaude에게 "외근보고서 요약해"라고 요청하면 이 파일을 만들어 둡니다.');return;}
+    const rs=applySum(data);
+    let msg='🧾 외근 요약 — 새로 반영 '+rs.ok+'건'+(rs.same?' · 이미 반영됨 '+rs.same+'건':'');
+    if(rs.miss.length)msg+=' · 보고서를 찾지 못함 '+rs.miss.length+'건 ('+rs.miss.slice(0,2).join(', ')+')';
+    say(msg);paint();
+  };
   /* 카드 도구: 폴더에서 읽은 보고서 표시 · 요약 수정 · 목록에서 빼기 */
   window.fieldExtraTools=function(r){
     if(!r||!r.x)return '';const q=String(r.f||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -25463,7 +25495,7 @@ async function obsAllRun(forceZip,forcePick){
     h+='<span style="flex:1"></span>';
     if(ok){
       if(FF.state==='none'){}
-      else h+=`<button class="btn sm primary" onclick="fieldFolderScan()">${FF.state==='need'?'읽기 허용·확인':'지금 확인'}</button><button class="btn sm" onclick="fieldFolderPick()">폴더 변경</button><button class="btn sm" onclick="fieldFolderOff()">연결 끊기</button>`;
+      else h+=`<button class="btn sm" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:700" onclick="fieldSumLoad()" title="Claude가 폴더에 저장해 둔 외근 요약을 불러와 카드·월별 진행에 반영합니다">🧾 외근 요약 불러오기</button><button class="btn sm primary" onclick="fieldFolderScan()">${FF.state==='need'?'읽기 허용·확인':'지금 확인'}</button><button class="btn sm" onclick="fieldFolderPick()">폴더 변경</button><button class="btn sm" onclick="fieldFolderOff()">연결 끊기</button>`;
     }
     bar.innerHTML=h;
   }
@@ -27200,7 +27232,9 @@ async function bxParseERP(f){
   for(let idx=0;idx<rowNums.length;idx++){const r=rowNums[idx],row=g[r]||{};if(bxS(row[4])!=='수량')continue;
     const blk={};for(let j=0;j<6&&idx+j<rowNums.length;j++){const rr=g[rowNums[idx+j]]||{};const kd=bxS(rr[4]);if(kd&&!blk[kd])blk[kd]=rr;}
     const qR=blk['수량'],wR=blk['중량'],upR=blk['단가'],amR=blk['금액'],zgR=blk['증감(%)'];if(!qR)continue;
-    const code=bxS(qR[3]),spec=wR?bxS(wR[3]):'',cust=zgR?bxS(zgR[2]):'',price=upR?bxNum(upR[5]):0;
+    if(/소\s*계|합\s*계/.test(bxS(qR[2])+bxS(qR[3]))){   // 맨 아래 [소 계] 줄은 품목이 아니라 검산용
+      if(amR)items._subA=bxNum(amR[5]);if(wR)items._subW=bxNum(wR[5]);continue;}
+    const code=bxS(qR[3]),spec=wR?bxS(wR[3]):'',cust=zgR?bxS(zgR[2]):'',price=upR?bxNum(upR[5]):0;if(!code&&!cust)continue;
     const q=[],w=[],a=[];for(let m=0;m<12;m++){q.push(qR?bxNum(qR[6+m]):0);w.push(wR?bxNum(wR[6+m]):0);a.push(amR?bxNum(amR[6+m]):0);}
     if(bpxS(q)===0&&bpxS(w)===0&&bpxS(a)===0)continue;   // 전부 0인 품목은 제외
     items.push({code,spec,cust,price,q,w,a});}
@@ -27211,6 +27245,9 @@ function bpxErpRow(it){   // bpxRow(q×uw×price 또는 q×price)가 ERP 금액�
   if(Q>0){uw=W>0?W/Q:0;basis=Math.abs(A-Q*price)<=Math.abs(A-W*price)?'qty':'wt';}
   else if(W>0){q=it.w.slice();uw=1;basis='wt';}
   else if(price>0&&A!==0){q=it.a.map(x=>x/price);basis='qty';}
+  /* 수량×단가·중량×단가 어느 쪽으로도 엑셀 금액이 안 나오는 품목은 금액÷단가를 수량으로 써서 금액을 맞춘다(중량 합계는 유지) */
+  if(price>0&&A!==0){const rec=basis==='qty'?bpxS(q)*price:bpxS(q)*uw*price;
+    if(Math.abs(rec-A)>Math.max(1,Math.abs(A)*0.001)){q=it.a.map(x=>x/price);basis='qty';const sq=bpxS(q);uw=(W>0&&sq>0)?W/sq:0;}}
   return {q,uw:Math.round((uw||0)*1e6)/1e6,basis,price};
 }
 function bpxErpEq(spec){const s=String(spec||'').toUpperCase();
@@ -27234,7 +27271,7 @@ async function bpxImportERP(f){
   v.name='ERP확정';v.at=new Date().toISOString();v.src=f.name;v.cut=0;v.from=cur?BPX.cur:'';
   v.dk=dk;v.posco=posco;v.mk=mk;bpxEnsureGd(v);
   const t=bpxTot(v),fm=x=>(Math.round(x/1e5)/10).toLocaleString();
-  if(!confirm('ERP 년판매계획을 읽었습니다.\n\n제강(동국) '+dk.length+'품목 · 포스코 '+posco.length+' · 시중/외부 '+mk.length+'\n\n금액(백만원): 제강 '+fm(t.dkA)+' · 포스코+외부 '+fm(t.exA)+' · 계 '+fm(t.dkA+t.exA)+'\n\n「ERP확정」 버전으로 '+(BPX&&BPX.vers&&BPX.vers['ERP확정']?'다시 만듭니다':'추가합니다')+(cur?' (가동일수·보수계획은 「'+BPX.cur+'」 값을 복사)':'')+'. 계속할까요?'))return;
+  if(!confirm('ERP 년판매계획을 읽었습니다.\n\n제강(동국) '+dk.length+'품목 · 포스코 '+posco.length+' · 시중/외부 '+mk.length+'\n\n금액(백만원): 제강 '+fm(t.dkA)+' · 포스코+외부 '+fm(t.exA)+' · 계 '+fm(t.dkA+t.exA)+(items._subA?'\n엑셀 [소 계] '+fm(items._subA)+' → 차이 '+((Math.round((t.dkA+t.exA-items._subA)/1e5)/10)||0).toLocaleString():'')+'\n\n「ERP확정」 버전으로 '+(BPX&&BPX.vers&&BPX.vers['ERP확정']?'다시 만듭니다':'추가합니다')+(cur?' (가동일수·보수계획은 「'+BPX.cur+'」 값을 복사)':'')+'. 계속할까요?'))return;
   try{await undoSnap('ERP 년판매계획 불러오기 '+f.name,'bulk');}catch(e){}
   BPX=bpxLoad();BPX.vers['ERP확정']=v;if(BPX.order.indexOf('ERP확정')<0)BPX.order.unshift('ERP확정');BPX.cur='ERP확정';BPXT='mon';
   try{bpxWrite(JSON.stringify(BPX));}catch(e){alert('저장 오류: '+e.message);return;}
@@ -35961,7 +35998,8 @@ function wpBoardItems(){
     const st0=(c.s||'').slice(0,7), due=(c.due||'').slice(0,7);
     const yr=+((''+(st0||due||todayStr())).slice(0,4))||2026;
     let st=c.hold?'보류':(SM[c.st]||'진행중');
-    let det=lg.filter(l=>l.s===0&&l.x&&!isStat(l.x)).map(l=>{const ym=(''+(l.d||'')).slice(0,7);return '['+(ym||(yr+'-01'))+'] - '+(''+l.x).replace(/\n/g,' ').slice(0,200);}).join('\n');
+    let _fmM=null;const _dup=l=>{if(!/^\[\d{2}\/\d{2}\s*외근\]/.test(String(l.x||'')))return false;if(_fmM===null){try{_fmM=tbFieldForCard(c);}catch(e){_fmM=[];}}return tbFldLogDup(c,l,_fmM);};   /* 2026-12-27: 📋로 따로 보이는 외근은 중복 줄 숨김 */
+    let det=lg.filter(l=>l.s===0&&l.x&&!isStat(l.x)&&!_dup(l)).map(l=>{const ym=(''+(l.d||'')).slice(0,7);return '['+(ym||(yr+'-01'))+'] - '+(''+l.x).replace(/\n/g,' ').slice(0,200);}).join('\n');
     if(!det){ /* 완료 등 사용자 로그가 없을 때: 시스템/자동 로그를 제외한 마지막 기록이나 메모로 대체 — 타임라인 '완료 내용 없음' 보완 */
       const alt=lg.filter(l=>l.x&&!isStat(l.x)&&!/업무 접수|업무진행현황에서|외근보고서에서|외근보고 자동|자동 등록|가져옴|진행 단계/.test(l.x)).slice(-1)[0];
       if(alt){const ym=(''+(alt.d||'')).slice(0,7);det='['+(ym||(yr+'-01'))+'] - '+(''+alt.x).replace(/\n/g,' ').slice(0,200);}
@@ -36319,8 +36357,8 @@ function wpFolderDetail(co,byEq){
     const dls=_dKept.slice(-4).map(l=>{const m=l.match(/^\[(\d{4}-\d{2})\]/);const ym=m?m[1].slice(2).replace('-','.'):'';const txt=l.replace(/^\[(\d{4}-\d{2})\][\s\-:]*/,'');return `<div style="font-size:11.5px;line-height:1.55;padding:1px 0;text-align:left"><span style="color:${st.c};font-weight:700">${ym?ym+' ':''}</span>${esc(txt)}</div>`;}).join('');
     const per=[it.start,it.due].filter(Boolean).join(' ~ ');
     /* 2026-12-27: 각 업무에 외근보고 자동 매칭(제목 키워드 ↔ 외근 제목·품목·내용) — 보드와 동일하게 거래처별에도 인라인 연동 */
-    const _fld=(()=>{try{const rows=wpFieldRowsCo(co)||[];if(!rows.length||typeof tbFieldScore!=='function')return null;const m=rows.map(r=>({r,s:tbFieldScore(it.title,tbNorm((r.t||'')+(r.pu||'')+(r.sm||'')))})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||String(b.r.d||'').localeCompare(String(a.r.d||'')));return m.length?m[0].r:null;}catch(e){return null;}})();
-    const fldHtml=_fld?(()=>{const body=String(_fld.sm||_fld.pu||_fld.t||'').replace(/\s+/g,' ').trim();const dd=String(_fld.d||'').slice(5).replace('-','/');return `<div style="margin-top:4px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:5px;padding:2px 7px;font-size:11px;color:#9a3412;line-height:1.5"><b>📋 ${esc(dd)} 외근</b> ${esc(body.slice(0,70))}${body.length>70?'…':''}</div>`;})():'';
+    const _fld=(()=>{try{const rows=wpFieldRowsCo(co)||[];if(!rows.length||typeof tbFieldScore!=='function')return null;const m=rows.map(r=>({r,s:(tbFieldNote(r,it.title)?1000:tbFieldScore(it.title,tbFieldBody(r),co))})).filter(x=>x.s>0).sort((a,b)=>String(b.r.d||'').localeCompare(String(a.r.d||''))||b.s-a.s);return m.length?m[0].r:null;}catch(e){return null;}})();
+    const fldHtml=_fld?(()=>{const body=String(tbFieldNote(_fld,it.title)||_fld.sm||_fld.pu||_fld.t||'').replace(/\s+/g,' ').trim();const dd=String(_fld.d||'').slice(5).replace('-','/');return `<div style="margin-top:4px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:5px;padding:2px 7px;font-size:11px;color:#9a3412;line-height:1.5"><b>📋 ${esc(dd)} 외근</b> ${esc(body.slice(0,110))}${body.length>110?'…':''}</div>`;})():'';
     return `<div onclick="wpOpenDetail('${it.id}')" style="cursor:pointer;border:1px solid var(--line);border-left:3px solid ${st.c};border-radius:8px;padding:7px 10px;margin:0 0 6px;background:var(--panel);text-align:left">`
       +`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="background:${st.bg};color:${st.c};font-weight:800;font-size:10.5px;border-radius:5px;padding:1px 7px">${esc(it.status)}</span><b style="font-size:13px;text-align:left">${esc(it.title)}</b>${it.seed==='board'?'<span style="font-size:9.5px;color:#0f766e;background:#ccfbf1;border-radius:4px;padding:0 5px">보드</span>':''}<span style="margin-left:auto;font-size:11px;color:var(--muted)">${esc(it.owner||'')}${per?' · '+esc(per):''}</span></div>`
       +`<div style="margin-top:4px">${dls||'<span style="font-size:11px;color:var(--muted)">진행 기록 없음</span>'}</div>${fldHtml}</div>`;};
@@ -36433,7 +36471,7 @@ function wpOpenDetail(id){
   const st=WP_ST[it.status]||WP_ST['예정'];
   const mp=wpMonthMap(it),bmo=(typeof wpBaseYM==='function'&&+wpBaseYM().y===+it.year)?wpBaseYM().m:0;
   /* 2026-12-27: 모달 간소화(업무명+월별만) · 월 칸 확대 · 매칭 외근을 해당 월에 📋 자동 표시 */
-  const fld={};try{const rows=wpFieldRowsCo(it.customer)||[];rows.forEach(r=>{if(typeof tbFieldScore==='function'&&tbFieldScore(it.title,tbNorm((r.t||'')+(r.pu||'')+(r.sm||'')))>0){const m=+String(r.d||'').slice(5,7);if(m>=1&&m<=12)(fld[m]=fld[m]||[]).push(r);}});}catch(e){}
+  const fld={};try{const rows=wpFieldRowsCo(it.customer)||[];rows.forEach(r=>{if(typeof tbFieldScore==='function'&&(tbFieldNote(r,it.title)||tbFieldScore(it.title,tbFieldBody(r),it.customer)>0)){const m=+String(r.d||'').slice(5,7);if(m>=1&&m<=12)(fld[m]=fld[m]||[]).push(r);}});}catch(e){}
   document.getElementById('wpDetail').innerHTML=`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><b style="font-size:15px">${it.year}년 월별 진행</b>
       <select class="selbox" style="font-size:12px" onchange="wpEdit('${id}','status',this.value)" title="진행 상태">${Object.keys(WP_ST).map(x=>`<option${x===it.status?' selected':''}>${x}</option>`).join('')}</select>
@@ -36442,7 +36480,7 @@ function wpOpenDetail(id){
     <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:6px">월별 진행사항 <span style="font-weight:500;color:var(--muted);font-size:11px">· 외근보고는 해당 월에 📋로 자동 표시(읽기전용)</span></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
       ${Array.from({length:12},(_,i)=>{const mo=i+1;const txt=(mp[mo]||[]).join('\n');const on=(mo===bmo);
-        const fh=(fld[mo]||[]).map(r=>`<div style="margin-top:3px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:4px;padding:3px 6px;font-size:10.5px;color:#9a3412;line-height:1.45">📋 ${esc(String(r.d||'').slice(5).replace('-','/'))} 외근${r.iv?' ('+esc(r.iv)+')':''}: ${esc(String(r.sm||r.pu||r.t||'').replace(/\s+/g,' ').trim().slice(0,110))}</div>`).join('');
+        const fh=(fld[mo]||[]).map(r=>`<div style="margin-top:3px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:4px;padding:3px 6px;font-size:10.5px;color:#9a3412;line-height:1.45">📋 ${esc(String(r.d||'').slice(5).replace('-','/'))} 외근${r.iv?' ('+esc(r.iv)+')':''}: ${esc(String(tbFieldNote(r,it.title)||r.sm||r.pu||r.t||'').replace(/\s+/g,' ').trim().slice(0,170))}</div>`).join('');
         return `<div style="border:1px solid ${on?'#f59e0b':'var(--line)'};border-radius:7px;padding:5px 7px;background:${on?'#fffbeb':'#fff'}"><div style="font-size:11.5px;font-weight:800;color:${on?'#b45309':'#334155'};margin-bottom:3px">${mo}월${on?' · 기준월':''}</div><textarea class="iinp" style="width:100%;height:98px;text-align:left;font-size:11.5px;line-height:1.5;resize:vertical" placeholder="-" onchange="wpSetMonthText('${id}',${mo},this.value);wpSave();wpMirrorToBoard('${id}')">${esc(txt)}</textarea>${fh}</div>`;}).join('')}
     </div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-size:11.5px;color:var(--accent)">전체 원문 보기·편집 (월 태그 없는 줄 포함)</summary>
@@ -37394,7 +37432,6 @@ function tbGrpSet(g){tbUi.grp=(tbUi.grp===g?'':g);tbUi.lane='';tbSaveUi();tbRend
 function tbTab(sp){tbUi.tab=sp;tbSaveUi();tbRender();}
 let tbQa=null;
 function tbRender(){
-  try{tbSyncFieldCards();}catch(e){}   /* 2026-12-27: 외근보고 → 매칭 없는 건 자동 카드 생성 */
   const t=todayStr(),all=tbCards,op=all.filter(c=>c.st!=='done');
   const kp=[['open','진행 중 업무 (접수+진행)',op.length,''],['wait','📥 접수 대기',all.filter(c=>c.st==='wait').length,'warn'],['late','⏰ 기한 지연',op.filter(tbIsLate).length,'bad'],['week','📅 7일 내 마감',op.filter(c=>c.due&&tbDays(c.due,t)>=0&&tbDays(c.due,t)<=7).length,'warn'],
     ['done','✅ 완료 조회(월선택)',all.filter(c=>c.st==='done'&&(c.dn||'').slice(0,7)===t.slice(0,7)).length,'ok']];
@@ -37402,7 +37439,7 @@ function tbRender(){
   const lc={};all.forEach(c=>{if(c.st!=='done')lc[c.ln]=(lc[c.ln]||0)+1;});
   const _gall=!tbUi.grp&&!tbUi.lane;
   const _supKs=sup=>sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
-  document.getElementById('tbLanes').innerHTML='<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">업무 보기</span><button class="tb-lchip '+(_gall?'on':'')+'" style="'+(_gall?'background:#1f3a5f':'')+'" title="모든 업무를 한 화면에 표시" onclick="tbGrpAll()">📋 전체 보기<i>'+all.filter(c=>c.st!=='done').length+'</i></button>'+tbSuperList().map(sup=>{const ks=_supKs(sup);const cnt=all.filter(c=>c.st!=='done'&&ks.indexOf(c.ln)>=0).length;const on=tbUi.grp===sup.g;return `<button class="tb-lchip ${on?'on':''}" style="${on?'background:'+sup.c:''}" title="${esc(sup.g)} 업무만 보기" onclick="tbGrpSet('${sup.g.replace(/'/g,"\\'")}')">${sup.ic} ${esc(sup.g)}<i>${cnt}</i></button>`;}).join('');
+  document.getElementById('tbLanes').innerHTML='<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">업무 보기</span><button class="tb-lchip '+(_gall?'on':'')+'" style="'+(_gall?'background:#1f3a5f':'')+'" title="모든 업무를 한 화면에 표시" onclick="tbGrpAll()">📋 전체 보기<i>'+all.filter(c=>c.st!=='done').length+'</i></button>'+tbSuperList().map(sup=>{const ks=_supKs(sup);const cnt=all.filter(c=>c.st!=='done'&&ks.indexOf(c.ln)>=0).length;const on=tbUi.grp===sup.g;return `<button class="tb-lchip ${on?'on':''}" style="${on?'background:'+sup.c:''}" title="${esc(sup.g)} 업무만 보기" onclick="tbGrpSet('${sup.g.replace(/'/g,"\\'")}')">${sup.ic} ${esc(sup.g)}<i>${cnt}</i></button>`;}).join('')+((function(){try{return ['admin','office'].indexOf(appRole())>=0;}catch(e){return false;}})()?'<button class="btn sm" style="margin-left:auto;background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:700" onclick="fieldSumLoad()" title="Claude가 외근보고서 폴더에 저장해 둔 요약을 불러와 카드에 반영합니다">🧾 외근 요약 불러오기</button>':'');
   let sp=tbUi.tab||'board';if(sp==='report')sp='board';
   document.querySelectorAll('#tbSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));
   const body=document.getElementById('tbBody');
@@ -37424,9 +37461,10 @@ function tbUpd(c){try{const t=todayStr();const up=(c.up||'').slice(0,10);if(up&&
 function tbNorm(s){return String(s||'').replace(/[\s·.\-_/()\[\]]/g,'').toUpperCase();}
 /* 2026-12-27: 외근 매칭 정확도 — 제품·코드 같은 '구별력 있는 토큰'이 외근 내용에 있어야 매칭.
    일반 단어(제품·검토·개선·보수 등)만 겹치는 건 매칭 안 함. 한 외근은 같은 거래처 카드 중 점수 최고 1장에만 부착(중복 방지). */
-const TB_FLD_STOP=new Set(['제품','소개','소개서','검토','개선','테스트','관리','진행','대응','확인','보수','수명','사용','현황','품질','안정화','적용','예정','요청','문의','자료','내용','업무','공급','납품','전환','일정','방문','회신','대기','교체','점검','작업','처리','관련','기준','비교','분석','정리','신규','기존','검증','문제','협의','내화물','입찰','계약','물량','단가','발령','인사','분장','당사','구매팀','구매','상담','대상','추진','완료','접수'].map(x=>tbNorm(x)));
-function tbFieldScore(title,body){
-  const toks=String(title||'').split(/[\s·.\-_/()\[\]]+/).map(x=>tbNorm(x)).filter(x=>x.length>=2);
+const TB_FLD_STOP=new Set(['제품','소개','소개서','검토','개선','테스트','관리','진행','대응','확인','보수','수명','사용','현황','품질','안정화','적용','예정','요청','문의','자료','내용','업무','공급','납품','전환','일정','방문','회신','대기','교체','점검','작업','처리','관련','기준','비교','분석','정리','신규','기존','검증','문제','협의','내화물','입찰','계약','물량','단가','발령','인사','분장','당사','구매팀','구매','상담','대상','추진','완료','접수','전기로','턴디쉬','턴디시','래들','동국제강','포항공장','현대제철','포스코','TEST','테스트','시중'].map(x=>tbNorm(x)));
+function tbFieldScore(title,body,co){
+  const ck=co?tbNorm(co):'';
+  const toks=String(title||'').split(/[\s·.\-_/()\[\]→>,]+/).map(x=>tbNorm(x)).filter(x=>x.length>=2&&!(ck&&(ck.indexOf(x)>=0||x.indexOf(ck)>=0)));   // 거래처 이름 자체는 매칭 근거에서 제외
   if(!toks.length)return 0;
   const dist=toks.filter(t=>t.length>=3&&!TB_FLD_STOP.has(t));   // 구별력 토큰(제품명·코드·영문)
   const dm=dist.filter(t=>body.indexOf(t)>=0).length;
@@ -37434,16 +37472,22 @@ function tbFieldScore(title,body){
   const ok=dist.length?dm>=1:am>=2;   // 구별 토큰 있으면 1개↑, 없으면 일반 2개↑
   return ok?dm*10+am:0;
 }
+/* 거래처의 외근보고 목록 — wpItems()를 거치지 않는다(wpItems→wpBoardItems→카드 매칭→wpItems 순환 방지). 같은 날짜·내용은 1건 */
+function tbFieldRows(co){
+  const cn=wpCanonCo(co);if(!cn)return [];const seen=new Set(),nm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim(),out=[];
+  (typeof FIELD_SEED!=='undefined'?FIELD_SEED:[]).forEach(r=>{if(!r)return;let rc='';try{rc=wpCanonCo(fieldCompanyName(r.cu));}catch(e){return;}
+    if(rc!==cn)return;const k=nm(r.d)+'|'+nm(r.iv)+'|'+nm((r.t||'')+' '+(r.pu||'')+' '+(r.sm||'')).slice(0,80);if(seen.has(k))return;seen.add(k);out.push(r);});
+  return out;
+}
 function tbFieldForCard(c){
-  try{const ln=tbLane(c.ln)||{};const co=ln.g||ln.n||'';if(!co||!(typeof wpFieldRowsCo==='function'))return [];
-    const rows=wpFieldRowsCo(co)||[];if(!rows.length)return [];
-    const others=(typeof tbCards!=='undefined'?tbCards:[]).filter(x=>x&&x.id!==c.id&&(((tbLane(x.ln)||{}).g||(tbLane(x.ln)||{}).n||'')===co));
+  try{const ln=tbLane(c.ln)||{};const co=ln.g||ln.n||'';const cu=String(c.cu||'').trim();if(!co&&!cu)return [];
+    /* 카드의 고객사(cu)와 레인 거래처 둘 다로 찾는다 — 시중·현장 레인의 카드(예: 현대제철)도 그 고객사 외근과 연결 */
+    const rows=tbFieldRows(co).slice();if(cu&&wpCanonCo(cu)!==wpCanonCo(co))tbFieldRows(cu).forEach(r=>{if(rows.indexOf(r)<0)rows.push(r);});
+    if(!rows.length)return [];
     const out=[];
-    rows.forEach(r=>{const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));
-      const s=tbFieldScore(c.t,body);if(s<=0)return;
-      if(others.some(o=>tbFieldScore(o.t,body)>s))return;   // 더 잘 맞는 카드가 있으면 그쪽 소속 → 제외
-      out.push({r,s});});
-    return out.sort((a,b)=>b.s-a.s||String(b.r.d||'').localeCompare(String(a.r.d||''))).map(x=>x.r);
+    /* 2026-12-27: 한 보고서가 여러 업무(PP-CONE·필러재·범용B)를 다루면 해당 카드 모두에 표시. 무관한 카드는 구별 토큰 조건으로 걸러짐 */
+    rows.forEach(r=>{const s=tbFieldNote(r,c.t)?1000:tbFieldScore(c.t,tbFieldBody(r),co+' '+cu);if(s>0)out.push({r,s});});
+    return out.sort((a,b)=>String(b.r.d||'').localeCompare(String(a.r.d||''))||b.s-a.s).map(x=>x.r);
   }catch(e){return [];}
 }
 /* 외근보고 1건 → 진행사항 한 줄로 자동 요약 (면담자 + 핵심 내용) */
@@ -37452,40 +37496,16 @@ function tbFieldSummary(r){
   let body=String(r.sm||r.pu||r.t||'').replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
   return (iv?'('+iv+') ':'')+body;
 }
-/* 2026-12-27: 외근보고 → 팀업무보드 자동 반영. 매칭 카드 없으면 자동 생성(이미 만든 건 ffk로 재생성 방지). */
-function tbFieldKey(r){return tbNorm(String(r.d||'')+(r.cu||r.co||'')+String(r.t||'')+String(r.pu||'')).slice(0,80);}
-function tbLaneForField(cust,text){
-  try{const g=tbGroupList().find(gp=>tbxSame(gp.g,cust));if(!g)return null;
-    if(g.ks.length===1)return g.ks[0];
-    const eq=(typeof bpxErpEq==='function')?bpxErpEq(text):'';
-    const byEq=eq?g.ks.find(k=>{const ln=tbLane(k);return ln&&ln.n&&ln.n.indexOf(eq)>=0;}):null;
-    return byEq||g.ks[0];
-  }catch(e){return null;}
-}
-function tbSyncFieldCards(){
-  if(tbRo())return false;
-  let reports=[];try{reports=(typeof FIELD_SEED!=='undefined'?FIELD_SEED:[])||[];}catch(e){return false;}
-  if(!reports.length||typeof tbFieldScore!=='function')return false;
-  let made=0;
-  reports.forEach(r=>{if(!r)return;
-    const cust=String(r.cu||r.co||'').trim();if(!cust)return;
-    const key=tbFieldKey(r);
-    if(tbCards.some(c=>c.ffk===key))return;   // 이 외근으로 이미 만든 카드 있음
-    const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));
-    const matched=tbCards.some(c=>{const ln=tbLane(c.ln)||{};const co=ln.g||ln.n||'';return tbxSame(co,cust)&&tbFieldScore(c.t,body)>0;});
-    if(matched)return;   // 매칭되는 기존 카드 있음 → 인라인 연결로 충분
-    const ln=tbLaneForField(cust,(r.t||'')+' '+(r.pu||''));if(!ln)return;   // 보드에 없는 거래처면 생성 안 함
-    const _l=tbLane(ln)||{};const eqName=_l.g?_l.n:'';
-    const title=(String(r.pu||'').trim()||String(r.t||'').trim()||(cust+' 외근'));
-    const sd=String(r.d||'').slice(0,10)||todayStr();
-    const c={id:'t'+uid(),t:title,ln:ln,st:'doing',pr:0,cu:cust,eq:eqName,ow:'',co:String(r.iv||''),s:sd,due:'',rp:[],rs:{},hold:0,hr:'',
-      lg:[{d:sd+' 00:00',w:'외근',x:'[외근 자동] '+tbFieldSummary(r),s:0}],cr:new Date().toISOString(),dn:'',ffk:key,seed:'field'};
-    if(tbCommit(c))made++;
-  });
-  return made>0;
-}
+/* 2026-12-27: Claude 요약(r.ai.tasks=[{kw,note}])이 있으면 업무별 메모를 우선 표시. 매칭 본문에는 요약 키워드도 포함. */
+function tbFieldBody(r){let kw='';try{if(r&&r.ai&&r.ai.tasks)kw=r.ai.tasks.map(t=>[].concat(t.kw||[]).join(' ')).join(' ');}catch(e){}return tbNorm((r.t||'')+(r.pu||'')+(r.sm||'')+kw);}
+function tbFieldNote(r,title){try{const ts=r&&r.ai&&r.ai.tasks;if(!ts||!ts.length||!title)return '';const nt=tbNorm(title);let best=null,bs=0;
+    ts.forEach(t=>{[].concat(t.kw||[]).forEach(k=>{const nk=tbNorm(k);if(nk.length<2)return;const s=nt.indexOf(nk)>=0?100+nk.length:tbFieldScore(title,nk);if(s>bs){bs=s;best=t;}});});
+    return best&&best.note?String(best.note):'';}catch(e){return '';}}
+/* 자동 반영이 카드 진행기록에 남긴 '[MM/DD 외근] …' 줄 — 같은 날짜 외근이 📋로 따로 보이면 중복이므로 화면에서만 숨김(기록은 유지) */
+function tbFldLogDup(c,l,fm){try{const m=/^\[(\d{2})\/(\d{2})\s*외근\]/.exec(String((l&&l.x)||''));if(!m)return false;fm=fm||tbFieldForCard(c);return fm.some(r=>String(r.d||'').slice(5)===m[1]+'-'+m[2]);}catch(e){return false;}}
 function tbCard(c){
-  const ln=tbLane(c.ln),last=(c.lg||[]).filter(l=>!l.s).slice(-1)[0]||null;
+  let _fm=[];try{_fm=tbFieldForCard(c);}catch(e){}
+  const ln=tbLane(c.ln),last=(c.lg||[]).filter(l=>!l.s&&!tbFldLogDup(c,l,_fm)).slice(-1)[0]||null;
   const bd=[];
   if(c.pr===2)bd.push('<span class="tb-b k">🔥 긴급</span>');
   if(c.hold)bd.push(`<span class="tb-b g" title="${esc(c.hr||'')}">⏸ 보류</span>`);
@@ -37506,7 +37526,7 @@ function tbCard(c){
       return (av||eqB||lk)?`<div class="tb-r">${eqB}${av}${lk}</div>`:'';})()}
     ${tbLkLine(c)}
     ${last?`<div class="tb-last" title="${esc(last.x)}">${esc(last.d.slice(5,10).replace('-','/'))} : ${esc(last.x)}</div>`:''}
-    ${(function(){const fm=tbFieldForCard(c);if(!fm.length)return '';const r=fm[0];const sm=String(r.sm||r.pu||r.t||'').replace(/\s*\n\s*/g,' ').trim();const d=String(r.d||'').slice(5).replace('-','/');const recent=(()=>{try{return tbDays(todayStr(),String(r.d||'').slice(0,10))<=7;}catch(e){return false;}})();return `<div class="tb-fld" title="외근 보고 자동 매칭 ${fm.length}건 — 거래처별 폴더에서 전체 확인">${recent?'🔔':'📋'} ${esc(d)} 외근: ${esc(sm.slice(0,48))}${sm.length>48?'…':''}</div>`;})()}
+    ${(function(){const fm=_fm;if(!fm.length)return '';const r=fm[0];const sm=String(tbFieldNote(r,c.t)||r.sm||r.pu||r.t||'').replace(/\s*\n\s*/g,' ').trim();const d=String(r.d||'').slice(5).replace('-','/');const recent=(()=>{try{return tbDays(todayStr(),String(r.d||'').slice(0,10))<=7;}catch(e){return false;}})();return `<div class="tb-fld" title="외근 보고 자동 매칭 ${fm.length}건 — 거래처별 폴더에서 전체 확인">${recent?'🔔':'📋'} ${esc(d)} 외근: ${esc(sm.slice(0,70))}${sm.length>70?'…':''}</div>`;})()}
   </div>`;
 }
 function tbQaForm(key){
@@ -37701,8 +37721,9 @@ function tbDlg(){
     <div style="display:flex;flex-direction:column;gap:6px"><textarea id="tb_lgin" rows="6" style="width:100%;min-height:130px;max-height:420px;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-family:inherit;font-size:13px;line-height:1.6;background:var(--panel);color:var(--ink);box-sizing:border-box" placeholder="진행 내용을 길게 이어서 적을 수 있습니다. (Enter = 줄바꿈 · Ctrl+Enter = 추가)&#10;예) 10/2 시료 입고 확인 → 고객 회신 대기 → 시험 일정 협의 ..." oninput="tbGrow(this)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();tbLogAdd();}"></textarea><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--muted)">추가하면 날짜·시간·작성자가 자동으로 붙습니다</span><button class="btn primary" onclick="tbLogAdd()">＋ 진행사항 추가</button></div></div>
     <div class="tb-logs">${(function(){
       /* 2026-12-27: 수기 진행사항 + 외근보고([외근] 자동 요약)를 날짜순으로 한 흐름에 — 외근은 읽기전용(폴더에서 자동) */
-      const man=lg.map((l,ri)=>({k:'m',d:l.d,w:l.w,x:l.x,s:l.s,oi:(c.lg||[]).length-1-ri}));
-      let fld=[];try{fld=tbFieldForCard(c).map(r=>({k:'f',d:(String(r.d||'')+' 00:00'),r:r}));}catch(e){}
+      let _fmD=[];try{_fmD=tbFieldForCard(c);}catch(e){}
+      const man=lg.map((l,ri)=>({k:'m',d:l.d,w:l.w,x:l.x,s:l.s,oi:(c.lg||[]).length-1-ri})).filter(l=>!tbFldLogDup(c,l,_fmD));
+      let fld=_fmD.map(r=>({k:'f',d:(String(r.d||'')+' 00:00'),r:r}));
       const all=man.concat(fld).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
       if(!all.length)return '<div style="color:var(--muted)">아직 기록이 없습니다.</div>';
       return all.map(l=>{
@@ -37710,10 +37731,11 @@ function tbDlg(){
           /* 2026-12-27: 외근 = 요약 1줄 + 펼치면 전체 점검내용(; 항목별 줄 분리). 정보 중심, 흐름 파악용 */
           const r=l.r;
           const full=String(r.sm||r.pu||'').replace(/\s+/g,' ').trim();
-          const sum=tbFieldSummary(r),sumShort=sum.length>50?sum.slice(0,50)+'…':sum;
+          const _nt=tbFieldNote(r,c.t),sum=_nt?_nt:tbFieldSummary(r),sumShort=_nt?sum:(sum.length>50?sum.slice(0,50)+'…':sum);
           const items=full.split(/\s*[;；]\s*/).map(x=>x.trim()).filter(Boolean);
           const body=items.length>1?items.map(x=>`<div style="padding:1px 0 1px 10px;text-indent:-9px">- ${esc(x)}</div>`).join(''):`<div>${esc(full)||'<span style=\"color:var(--muted)\">내용 없음</span>'}</div>`;
-          return `<details style="border-left:3px solid #ea580c;background:#fff7ed;border-radius:5px;padding:2px 6px 3px 8px"><summary style="cursor:pointer;list-style:none;outline:none"><time>${esc(String(l.d).slice(5,10))}</time><b style="color:#c2410c">📋 외근</b><span class="tb-lt">${esc(sumShort)}</span> <span style="font-size:10px;color:#ea580c;font-weight:700">＋전체</span></summary><div style="margin:5px 0 3px;font-size:11.5px;color:#334155;line-height:1.6">${r.t?`<div style="font-weight:700">${esc(r.t)}</div>`:''}${r.iv?`<div style="color:var(--muted);font-size:11px;margin-bottom:2px">면담: ${esc(r.iv)}</div>`:''}${body}</div></details>`;
+          const bodyX=r.co?`<div style="font-weight:700;color:#9a3412;margin-bottom:2px">요약</div><div style="margin-bottom:6px">${esc(String(r.sm||''))}</div><div style="font-weight:700;color:#9a3412;margin-bottom:2px">보고서 원문</div><div style="white-space:pre-wrap;max-height:280px;overflow:auto;background:#fff;border:1px solid #fed7aa;border-radius:5px;padding:5px 7px">${esc(String(r.co))}</div>`:body;
+          return `<details style="border-left:3px solid #ea580c;background:#fff7ed;border-radius:5px;padding:2px 6px 3px 8px"><summary style="cursor:pointer;list-style:none;outline:none"><time>${esc(String(l.d).slice(5,10))}</time><b style="color:#c2410c">📋 외근</b><span class="tb-lt">${esc(sumShort)}</span> <span style="font-size:10px;color:#ea580c;font-weight:700">＋전체</span></summary><div style="margin:5px 0 3px;font-size:11.5px;color:#334155;line-height:1.6">${r.t?`<div style="font-weight:700">${esc(r.t)}</div>`:''}${r.iv?`<div style="color:var(--muted);font-size:11px;margin-bottom:2px">면담: ${esc(r.iv)}</div>`:''}${bodyX}</div></details>`;
         }
         return `<div class="${l.s?'s':''}"><button class="tb-lx" title="이 진행사항만 삭제" onclick="tbLogDel(${l.oi})">✕</button><time>${esc(l.d.slice(5))}</time><b>${esc(l.w)}</b><span class="tb-lt">${esc(l.x)}</span></div>`;
       }).join('');
@@ -38158,11 +38180,11 @@ function psOpen(tab){
   if(!el){el=document.createElement('div');el.id='psDlg';
     el.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px';
     document.body.appendChild(el);PS.sel={};PS.selU={};}
-  psRender();
+  psDlgRender();
 }
 function psClose(){const e=document.getElementById('psDlg');if(e)e.remove();}
-function psTab(t){PS.tab=t;psRender();}
-function psRender(){
+function psTab(t){PS.tab=t;psDlgRender();}
+function psDlgRender(){
   const el=document.getElementById('psDlg');if(!el)return;
   const R=psLinkedRows(),D=R.filter(r=>r.dn||r.ds);
   const unl=[];BIZPLAN_ITEMS_SEED.forEach((it,i)=>{if(it.del)return;const pid=(NFA._pl||{})[i];if(pid&&prodById(pid))return;unl.push(i);});
@@ -38179,7 +38201,7 @@ function psRender(){
     body=`<div style="font-size:12.5px;color:#334155;line-height:1.6;margin:6px 0 8px">마스터와 <b>연결이 확정된 사업계획 품목</b>의 품명·규격을 품목마스터와 똑같이 <b>표시</b>합니다. 연결 ${R.length}건 중 <b>표시가 다른 곳 ${D.length}건</b>입니다.<br><span style="color:#64748b;font-size:11.5px">※ 수량·금액·다원화·물량표 연결에는 영향이 없습니다(내부 기준 이름은 그대로 두고 화면에 보이는 이름·규격만 바꿉니다). 되돌리기도 가능합니다.</span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><button class="btn primary" onclick="psSyncDo()">✅ 체크한 ${rows.filter(r=>(r.dn||r.ds)&&PS.sel[r.i]!==false).length}건 마스터와 동일하게 표시</button><button class="btn" onclick="psSelAll(true)">전체 선택</button><button class="btn" onclick="psSelAll(false)">전체 해제</button><button class="btn" onclick="psSyncUndo()" title="표시용 품명·규격을 모두 원래 이름으로 되돌립니다">↩ 원래 이름으로 되돌리기</button></div>
       <div style="max-height:56vh;overflow:auto"><table style="border-collapse:collapse;width:100%"><tr><th ${th}></th><th ${th}>설비</th><th ${th}>현재 사업계획 표시</th><th ${th}>→ 품목마스터</th><th ${th}>변경</th></tr>
-      ${rows.map(r=>{const ch=r.dn||r.ds;return `<tr style="${ch?'':'color:#94a3b8'}"><td ${td}>${ch?`<input type="checkbox" ${PS.sel[r.i]===false?'':'checked'} onchange="PS.sel[${r.i}]=this.checked;psRender()">`:''}</td><td ${td}>${esc(r.it.eq)}<br><span style="font-size:10px;color:#94a3b8">#${r.i+1}</span></td><td ${td}><b>${esc(r.cn)}</b> ${esc(r.cs)}</td><td ${td}><b>${esc(r.mn)}</b> ${esc(r.ms||'')}${r.msEmpty?' <span style="color:#b45309;font-size:10.5px">(마스터 규격 비어 있음 — 규격은 그대로)</span>':''}</td><td ${td}>${ch?[r.dn?'품명':'',r.ds?'규격':''].filter(Boolean).join('·'):'동일'}</td></tr>`;}).join('')||`<tr><td ${td} colspan="5">연결된 품목이 없습니다.</td></tr>`}</table></div>`;
+      ${rows.map(r=>{const ch=r.dn||r.ds;return `<tr style="${ch?'':'color:#94a3b8'}"><td ${td}>${ch?`<input type="checkbox" ${PS.sel[r.i]===false?'':'checked'} onchange="PS.sel[${r.i}]=this.checked;psDlgRender()">`:''}</td><td ${td}>${esc(r.it.eq)}<br><span style="font-size:10px;color:#94a3b8">#${r.i+1}</span></td><td ${td}><b>${esc(r.cn)}</b> ${esc(r.cs)}</td><td ${td}><b>${esc(r.mn)}</b> ${esc(r.ms||'')}${r.msEmpty?' <span style="color:#b45309;font-size:10.5px">(마스터 규격 비어 있음 — 규격은 그대로)</span>':''}</td><td ${td}>${ch?[r.dn?'품명':'',r.ds?'규격':''].filter(Boolean).join('·'):'동일'}</td></tr>`;}).join('')||`<tr><td ${td} colspan="5">연결된 품목이 없습니다.</td></tr>`}</table></div>`;
   }else if(PS.tab==='unl'){
     const items=unl.filter(i=>{const it=BIZPLAN_ITEMS_SEED[i];return !q||(bpDN(it)+' '+bpDS(it)).toLowerCase().includes(q);});
     const pool=lkPool(true);
@@ -38199,10 +38221,10 @@ function psRender(){
       ${items.map(p=>`<tr><td ${td}>${esc(p.cat||'')}</td><td ${td}><b>${esc(p.name)}</b></td><td ${td}>${esc(p.spec||'')}</td><td ${td}>${esc(p.qcode||'')}</td><td ${td} align="right">${p.uw||''}</td><td ${td} align="right">${Math.round(+prodLivePrice(p)||0).toLocaleString()}</td><td ${td}><button class="btn sm primary" onclick="psPlanOne('${esc(p.id)}')">📈 계획·실적 연동</button></td></tr>`).join('')||`<tr><td ${td} colspan="7">✔ 모두 연결되어 있습니다.</td></tr>`}</table></div>`;
   }
   el.innerHTML=`<div style="background:#fff;border-radius:12px;max-width:1100px;width:100%;padding:16px 18px;max-height:94vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)">
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-weight:800;font-size:16px">🔗 사업계획 ↔ 품목마스터 연결 센터</div><span style="flex:1"></span><input class="search" style="width:190px" placeholder="품명·규격 검색" value="${esc(PS.q)}" onchange="PS.q=this.value;psRender()"><button class="btn" onclick="psClose()">닫기 ✕</button></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-weight:800;font-size:16px">🔗 사업계획 ↔ 품목마스터 연결 센터</div><span style="flex:1"></span><input class="search" style="width:190px" placeholder="품명·규격 검색" value="${esc(PS.q)}" onchange="PS.q=this.value;psDlgRender()"><button class="btn" onclick="psClose()">닫기 ✕</button></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${tb('sync','① 연결된 품목 · 품명·규격 마스터와 동일하게',D.length)}${tb('unl','② 미연결 사업계획 품목',unl.length)}${tb('nop','③ 계획에 없는 마스터',noPlan.length)}</div>${body}</div>`;
 }
-function psSelAll(v){psLinkedRows().forEach(r=>{if(r.dn||r.ds)PS.sel[r.i]=v;});psRender();}
+function psSelAll(v){psLinkedRows().forEach(r=>{if(r.dn||r.ds)PS.sel[r.i]=v;});psDlgRender();}
 function psSyncDo(){
   const rows=psLinkedRows().filter(r=>(r.dn||r.ds)&&PS.sel[r.i]!==false);
   if(!rows.length){toast('변경할 항목이 없습니다');return;}
@@ -38210,7 +38232,7 @@ function psSyncDo(){
   rows.forEach(r=>{const f={};if(r.dn)f.dn=r.mn;if(r.ds)f.ds=r.ms;bpSetDisp(r.i,f);});
   try{bizplanItemsPersist();}catch(e){}try{nfaSave();}catch(e){}try{flashSave();}catch(e){}
   try{bizplanItemsChanged();}catch(e){}try{spRenderAll();}catch(e){}
-  toast('✔ '+rows.length+'건을 품목마스터 품명·규격으로 표시했습니다');psRender();
+  toast('✔ '+rows.length+'건을 품목마스터 품명·규격으로 표시했습니다');psDlgRender();
 }
 function psSyncUndo(){
   let n=0;BIZPLAN_ITEMS_SEED.forEach((it,i)=>{if(it.dn||(it.custom?it.ds:(((bizplanOv.itemOv||{})[i]||{}).ds))!=null&&(it.custom?it.ds:(((bizplanOv.itemOv||{})[i]||{}).ds))!=='')n++;});
@@ -38218,15 +38240,15 @@ function psSyncUndo(){
   if(!confirm('표시용 품명·규격 '+n+'건을 원래 이름으로 되돌릴까요?'))return;
   BIZPLAN_ITEMS_SEED.forEach((it,i)=>{if(it.custom){delete it.dn;delete it.ds;}else{const x=(bizplanOv.itemOv||{})[i];if(x){delete x.dn;delete x.ds;}}});
   try{bizplanItemsPersist();}catch(e){}try{bizplanItemsChanged();}catch(e){}try{spRenderAll();}catch(e){}
-  toast('원래 이름으로 되돌렸습니다');psRender();
+  toast('원래 이름으로 되돌렸습니다');psDlgRender();
 }
 function psLinkOne(i){
   const pid=PS.selU[i];if(!pid){toast('연결할 마스터를 먼저 선택하세요');return;}
   const used=Object.keys(NFA._pl||{}).find(k=>NFA._pl[k]===pid&&+k!==i&&BIZPLAN_ITEMS_SEED[+k]&&!BIZPLAN_ITEMS_SEED[+k].del);
   if(used!==undefined&&!confirm('이 마스터는 이미 사업계획 #'+(+used+1)+' 품목에 연결되어 있습니다. 그래도 이 품목도 같은 마스터에 연결할까요?'))return;
-  scLink(i,pid);delete PS.selU[i];psRender();
+  scLink(i,pid);delete PS.selU[i];psDlgRender();
 }
-function psPlanOne(pid){pmPlanOpen(pid);const w=setInterval(()=>{if(!document.getElementById('pmPlanDlg')){clearInterval(w);try{psRender();}catch(e){}}},400);}
+function psPlanOne(pid){pmPlanOpen(pid);const w=setInterval(()=>{if(!document.getElementById('pmPlanDlg')){clearInterval(w);try{psDlgRender();}catch(e){}}},400);}
 
 /* ===== 2026-10-23 (rpt129): 자재코드 기준 — 품목마스터 / 원단위 / 사업계획 3자 대조 + 마스터 미입력 품명 ===== */
 function ccAuditRows(){
@@ -49495,7 +49517,8 @@ const NFA_MAIN={ladle:['NEW','CONE','SL_P1','PERM_ALL','SEMI_PERM','RECY1'],tund
 /* 2026-12-27: 차월예상실적 기본 보기 간소화 — 설비별 핵심 보수 이벤트만. 나머지는 '전체 패턴 입력 보기' 체크 시 표시.
    래들=콘보수·SL보수·대수리(영구장)·중수리 / 턴디쉬=150각·형강재 BB·BL·대수리 / 전기로=마모장(주간보수·로저전극·발코니는 별도 행) */
 /* 2026-12-27: 사용자 지정 — 래들=대수리·바닥대수리·벽체대수리·콘보수·SL보수·신축 / 턴디쉬=150각(일반·대수리)·BB(일반·대수리) 순 */
-const NFA_SHOW={ladle:['PERM_ALL','PERM_BOTTOM','PERM_WALL','CONE','SL_P1','NEW'],tundish:['TD150_GEN','TD150_PERM','TDBLBB_GEN','TDBLBB_PERM'],eaf:['EAF_WEAR']};
+/* 항목 = 코드 문자열 | 이름 정규식 | [대안…] (앞에서부터 처음 맞는 것). 실제 자료의 바닥·벽체·150각 대수리는 복사해 만든 패턴(COPY_…)이라 이름으로 찾는다 */
+const NFA_SHOW={ladle:['PERM_ALL',['PERM_BOTTOM',/바닥/],['PERM_WALL',/벽체/],'CONE','SL_P1','NEW'],tundish:['TD150_GEN',[/150각.*대수리/,'TD150_PERM'],'TDBLBB_GEN',['TDBLBB_PERM',/(형강재|B.?L).*대수리/]],eaf:['EAF_WEAR']};
 const NFA_LIFE_MAX=400; // 기준수명이 이 값 이하인 패턴만 "CH÷수명" 자동 계산(그 이상은 이벤트 입력형: 전기로 마모장 1,800CH 등)
 /* 대보수 월: 팀 업무 보드의 '대보수' 카드(미완료) 기한월 → 없으면 2026년 11~12월(현장 계획). 월별로 직접 체크/해제 가능(NFA[ym].mj) */
 function nfaMajorAuto(y,m){
@@ -49980,7 +50003,8 @@ function nfaHtml(q,mode){
   const pcodes=eq=>{const all=Object.keys(arr[0].info).filter(c=>arr[0].info[c].eq===eq),main=NFA_MAIN[eq]||[];
     if(nfaMore())return all;
     const wl=(typeof NFA_SHOW!=='undefined'&&NFA_SHOW[eq])||null;
-    if(wl){const w=wl.filter(c=>all.includes(c));if(w.length)return w;}
+    if(wl){const w=[];const pick=m=>{if(typeof m==='string')return all.includes(m)&&w.indexOf(m)<0?m:null;return all.find(c=>w.indexOf(c)<0&&m.test(String(arr[0].info[c].name||'')))||null;};
+      wl.forEach(e=>{const alts=Array.isArray(e)?e:[e];for(const m of alts){const c=pick(m);if(c){w.push(c);break;}}});if(w.length)return w;}
     return main.filter(c=>all.includes(c)).concat(all.filter(c=>!main.includes(c)&&arr.some(o=>o.cnt[c]>0||o.pcnt[c]>0||o.info[c].kind==='auto')));};
   t+=secRow('② 전기로 — 주간보수 · 마모장 보수 · 전극/발코니');
   t+=row('주간보수(회)',arr.map(o=>{const inpH=inp(o,'wk','',(NFA[o.ym]&&NFA[o.ym].wk)||'',f1(o.wkP),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].wk)?'⚠ 대보수월 · ':'')+'계획 '+f1(o.wkP),inpH,o.wkP,o.wk,0);}).join(''),f1(arr.reduce((s,o)=>s+o.wk,0)),'열간보수재(SPRAY·ANKERHARTH·MAGRAM·올리빈) = 계획 × 주간보수 횟수 비',true);
