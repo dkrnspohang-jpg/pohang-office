@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8640">
+<meta name="app-build" content="2026.12.27-8641">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25092,7 +25092,7 @@ AF.periodBuild=function(kind,key,mask){
   return {title,S,txt:S.map(s=>s.h+'\n'+s.l.join('\n')+(s.tbl&&s.tbl.rows&&s.tbl.rows.length?('\n'+s.tbl.cols.join('\t')+'\n'+s.tbl.rows.map(r=>r.map(_cv).join('\t')).join('\n')):'')).join('\n\n'),hasData,R};
 };
 AF.tbl=function(t){if(!t||!t.rows||!t.rows.length)return '';var th=t.cols.map(function(c){return '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:3px 7px;text-align:left;white-space:nowrap">'+esc(c)+'</th>';}).join('');var tr=t.rows.map(function(r){return '<tr>'+r.map(function(c){
-  if(c&&typeof c==='object'){var st='border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top;white-space:nowrap';if(c.bg)st+=';background:'+c.bg;if(c.color)st+=';color:'+c.color;if(c.b)st+=';font-weight:800';return '<td style="'+st+'">'+esc(c.v==null?'':String(c.v))+'</td>';}
+  if(c&&typeof c==='object'){var st='border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top;white-space:'+((c.color||c.n)?'nowrap':'normal')+';word-break:keep-all';if(c.bg)st+=';background:'+c.bg;if(c.color)st+=';color:'+c.color;if(c.b)st+=';font-weight:800';return '<td style="'+st+'">'+esc(c.v==null?'':String(c.v))+'</td>';}
   return '<td style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top">'+esc(c==null?'':String(c))+'</td>';}).join('')+'</tr>';}).join('');return '<div style="overflow-x:auto;margin-top:5px"><table style="border-collapse:collapse;font-size:12px;min-width:100%">'+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>';};
 AF.monthlyOpen=function(kind,key,mask){
   if(kind&&/^\d{4}-\d{2}$/.test(String(kind))){mask=key;key=kind;kind='month';}
@@ -26832,8 +26832,9 @@ const bpxM=[1,2,3,4,5,6,7,8,9,10,11,12],bpxS=a=>(a||[]).reduce((s,v)=>s+(+v||0),
 const bpxN0=v=>Math.round(+v||0).toLocaleString(),bpxN1=v=>(Math.round((+v||0)*10)/10).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1}),bpxN2=v=>{const x=Math.round((+v||0)*100)/100;return x.toLocaleString(undefined,{maximumFractionDigits:2});};
 function bpxRid(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 /* ---- 계산 ---- */
-function bpxDays(v,m){const d=(v.days&&v.days[m])||new Date(2027,m,0).getDate(),h=(v.gd.h&&v.gd.h[m])||{};return d-((+h.reg||0)+(+h.maj||0)+(+h.idle||0)+(+h.off||0)+(+h.peak||0))/24;}
-function bpxProd(v,m){return bpxDays(v,m)*((v.gd.pp&&+v.gd.pp[m])||0);}
+function bpxEnsureGd(v){if(!v)return {h:{},pp:{}};if(!v.gd||typeof v.gd!=='object')v.gd={h:{},pp:{}};if(!v.gd.h)v.gd.h={};if(!v.gd.pp)v.gd.pp={};return v.gd;}
+function bpxDays(v,m){const gd=bpxEnsureGd(v),d=(v.days&&v.days[m])||new Date(2027,m,0).getDate(),h=(gd.h&&gd.h[m])||{};return d-((+h.reg||0)+(+h.maj||0)+(+h.idle||0)+(+h.off||0)+(+h.peak||0))/24;}
+function bpxProd(v,m){const gd=bpxEnsureGd(v);return bpxDays(v,m)*((gd.pp&&+gd.pp[m])||0);}
 function bpxCH(v,m){return bpxProd(v,m)/(+v.ton||140);}
 function bpxUw(r,k){return (r.uwm&&+r.uwm[k]>0)?+r.uwm[k]:(+r.uw||0);}
 function bpxRow(r,k){const q=+r.q[k]||0,w=q*bpxUw(r,k),a=(r.basis==='qty'?q:w)*(+r.price||0);return {q,w,a};}
@@ -26892,6 +26893,7 @@ setInterval(()=>{try{if(curView!=='bizplan'||bpxMode()!=='x')return;const raw=lo
 /* ---- 메인 렌더 ---- */
 const BPX_TABS=[['sum','요약'],['mon','월판매계획'],['gd','가동일수·생산량'],['rep','보수계획'],['dk','제강 사업계획'],['uw','📏 원단위 비교'],['po','포스코'],['mk','시중'],['fc','26년 예상실적'],['cmp','📊 버전 비교']];
 function bpxRender(){const w=document.getElementById('bpxWrap');if(!w)return;if(!BPX)BPX=bpxLoad();
+  try{Object.keys(BPX.vers||{}).forEach(n=>{const v=BPX.vers[n];if(v)bpxEnsureGd(v);});}catch(e){}  /* 2026-12-27: 구 버전 gd 누락 크래시 방지 */
   const ed=bpxCanEdit(),vs=BPX.order.filter(n=>BPX.vers[n]);
   if(!vs.length){w.innerHTML=`<div class="bx-bar"><b style="color:#17375E">📒 2027 사업계획 (엑셀 양식)</b></div>
     <div style="padding:30px;text-align:center;border:1px dashed #cbd5e1;border-radius:10px;background:#fff">
@@ -37423,7 +37425,7 @@ function tbQaSave(key){
 }
 function tbRenderBoard(){
   const V=tbVisible(),t=todayStr();
-  let h='<div class="tb-wrap"><div class="tb-board"><div></div>'+TB_ST.map(s=>`<div class="tb-h" style="background:${s.bg};color:${s.c}">${s.ic} ${s.n}<em>${V.filter(c=>c.st===s.k&&(s.k!=='done'||!c.dn||tbDays(t,c.dn.slice(0,10))<=30)).length}</em></div>`).join('');
+  let h='<div class="tb-wrap"><div class="tb-board"><div></div>'+TB_ST.map(s=>`<div class="tb-h" style="background:${s.bg};color:${s.c}">${s.ic} ${s.n}<em>${V.filter(c=>c.st===s.k&&(s.k!=='done'||!c.dn||tbDays(t,c.dn.slice(0,10))<=7)).length}</em></div>`).join('');
   tbSuperList().forEach(sup=>{
     if(tbUi.grp&&tbUi.grp!==sup.g)return;
     const supKs=sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
@@ -37432,7 +37434,7 @@ function tbRenderBoard(){
     /* 상태 3칸(접수·진행·완료)을 가로로 — lv=이 줄의 카드, dropLn='' 이면 설비 유지, laneKey=빠른등록 대상 */
     const cellsOf=(lv,dropLn,laneKey)=>TB_ST.map(s=>{
       let cs=lv.filter(c=>c.st===s.k).sort(tbSort),more=0;
-      if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=30);more=cs.length-rec.length;cs=rec;}
+      if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=7);more=cs.length-rec.length;cs=rec;}
       const qa=(s.k==='wait'&&tbQa===laneKey);
       return `<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'${dropLn}','${s.k}')">${qa?tbQaForm(laneKey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
     }).join('');
@@ -49379,7 +49381,8 @@ function nfaWkPlan(y,m){const r=spRecGet(spYm(y,m)),w=r&&r.wk;return (w&&+w.p>0)
 const NFA_MAIN={ladle:['NEW','CONE','SL_P1','PERM_ALL','SEMI_PERM','RECY1'],tundish:['TD150_GEN','TDBLBB_GEN','TD150_PERM','TDBLBB_PERM','TD_PERM'],eaf:['EAF_WEAR','EAF_NEW']};
 /* 2026-12-27: 차월예상실적 기본 보기 간소화 — 설비별 핵심 보수 이벤트만. 나머지는 '전체 패턴 입력 보기' 체크 시 표시.
    래들=콘보수·SL보수·대수리(영구장)·중수리 / 턴디쉬=150각·형강재 BB·BL·대수리 / 전기로=마모장(주간보수·로저전극·발코니는 별도 행) */
-const NFA_SHOW={ladle:['CONE','CONE2','SL_P1','RECY1','PERM_ALL'],tundish:['TD150_GEN','TDBLBB_GEN','TD_PERM','TD150_PERM','TDBLBB_PERM'],eaf:['EAF_WEAR']};
+/* 2026-12-27: 사용자 지정 — 래들=대수리·바닥대수리·벽체대수리·콘보수·SL보수·신축 / 턴디쉬=150각(일반·대수리)·BB(일반·대수리) 순 */
+const NFA_SHOW={ladle:['PERM_ALL','PERM_BOTTOM','PERM_WALL','CONE','SL_P1','NEW'],tundish:['TD150_GEN','TD150_PERM','TDBLBB_GEN','TDBLBB_PERM'],eaf:['EAF_WEAR']};
 const NFA_LIFE_MAX=400; // 기준수명이 이 값 이하인 패턴만 "CH÷수명" 자동 계산(그 이상은 이벤트 입력형: 전기로 마모장 1,800CH 등)
 /* 대보수 월: 팀 업무 보드의 '대보수' 카드(미완료) 기한월 → 없으면 2026년 11~12월(현장 계획). 월별로 직접 체크/해제 가능(NFA[ym].mj) */
 function nfaMajorAuto(y,m){
@@ -49812,7 +49815,7 @@ function nfaHtml(q,mode){
     +`<label style="font-size:12px"><input type="checkbox" ${nfaMore()?'checked':''} onchange="nfaOpt('more',this.checked)"> 전체 패턴 입력 보기</label>`
     +`<label style="font-size:12px" title="끄면(기본) 래들 신축 대수 = 조업 CH ÷ 평균 해체수명. 켜면 가동 중 래들별 현재 누적 CH로 그 달 해체 도래 대수를 모의(생산량이 크게 줄면 0~1대로 작게 나올 수 있음)"><input type="checkbox" ${nfaLdSim()?'checked':''} onchange="nfaOpt('ldsim',this.checked)"> 래들 대수 래들별 모의</label>`
     +`<button class="btn sm" onclick="nfaReset(${q.y},'${q.t}',${q.n})">입력 초기화</button><button class="btn sm" onclick="nfaExport()">📥 엑셀</button></div>`;
-  if(!D)return `<div style="${sty}">${head}<div style="font-size:12px;color:var(--muted)">이 기간은 사업계획 월별 데이터가 없어 활동량 계획을 만들 수 없습니다.</div></div>`;
+  if(!D||!D.arr||!D.arr.length)return `<div style="${sty}">${head}<div style="font-size:12px;color:var(--muted)">이 기간은 사업계획 월별 데이터가 없어 활동량 계획을 만들 수 없습니다.</div></div>`;
   const ms=D.ms,arr=D.arr,multi=ms.length>1,yel='inp-yel';
   const inp=(o,kind,sub,ov,ph,w,warn)=>{const on=nfaHas(ov);return `<input type="number" step="any" min="0" class="iinp${on?' '+yel:''}" style="width:${w||68}px${(warn&&!on&&o.mj)?';border:2px solid #f97316;background:#fff7ed':''}" value="${on?ov:''}" placeholder="${ph}" onchange="nfaSet('${o.ym}','${kind}','${sub}',this.value)">`;};
   const f1=nfFx(),sub=s=>`<div style="margin-top:3px"><span class="nfplan" title="계획(자동) — 생산량·보수패턴 기준. 위 입력칸을 비우면 이 값이 적용됩니다">${s}</span></div>`;
@@ -49868,7 +49871,7 @@ function nfaHtml(q,mode){
     return main.filter(c=>all.includes(c)).concat(all.filter(c=>!main.includes(c)&&arr.some(o=>o.cnt[c]>0||o.pcnt[c]>0||o.info[c].kind==='auto')));};
   t+=secRow('② 전기로 — 주간보수 · 마모장 보수 · 전극/발코니');
   t+=row('주간보수(회)',arr.map(o=>{const inpH=inp(o,'wk','',(NFA[o.ym]&&NFA[o.ym].wk)||'',f1(o.wkP),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].wk)?'⚠ 대보수월 · ':'')+'계획 '+f1(o.wkP),inpH,o.wkP,o.wk,0);}).join(''),f1(arr.reduce((s,o)=>s+o.wk,0)),'열간보수재(SPRAY·ANKERHARTH·MAGRAM·올리빈) = 계획 × 주간보수 횟수 비',true);
-  pcodes('eaf').forEach(c=>{t+=patRow(c,'eaf');});
+  pcodes('eaf').forEach(c=>{const nm=(arr[0].info[c]||{}).name||'';if(/주간\s*보수/.test(nm))return;/* 2026-12-27: 전용 '주간보수(회)' 입력행과 중복 제거 */t+=patRow(c,'eaf');});
   t+=row('로저전극 교체(회) 🔗',arr.map(o=>{const inpH=inp(o,'roj','',(NFA[o.ym]&&NFA[o.ym].roj)||'',f1(o.roj),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].roj)?'⚠ 대보수월 · ':'')+'계획 '+o.rojP,inpH,o.rojP,o.roj,0);}).join(''),f1(arr.reduce((s,o)=>s+o.roj,0)),'교체 횟수에 비례해 연결 품목(전극 DONG-DC) 수량·금액 반영 — 0회 입력 시 연결 품목 0 · <button class="btn sm" onclick="nfaLinkDlg()">🔗 연결 품목 지정</button>');
   t+=row('발코니 교체(회) 🔗',arr.map(o=>{const inpH=inp(o,'bal','',(NFA[o.ym]&&NFA[o.ym].bal)||'',f1(o.bal),0,true);return tri((o.mj&&!(NFA[o.ym]&&NFA[o.ym].bal)?'⚠ 대보수월 · ':'')+'계획 '+o.balP,inpH,o.balP,o.bal,0);}).join(''),f1(arr.reduce((s,o)=>s+o.bal,0)),'기본값: 전극 교체 후 누적 CH ÷ 최근 6회 평균수명 · 교체 횟수에 비례해 연결 품목(PGT-FM7C·SMC-95 발코니 보수재) 수량·금액 반영 · <button class="btn sm" onclick="nfaLinkDlg()">🔗 연결 품목 지정</button>');
   t+=secRow('③ 래들 — 평균 수명 ÷ 조업 CH = 보수(신축) 대수 · 대수리 이벤트');
