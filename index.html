@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8653">
+<meta name="app-build" content="2026.12.28-8654">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1630,7 +1630,7 @@
   .tb-co-v{width:86px;flex:none;border-radius:8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:9px 5px;position:sticky;left:0;z-index:3;text-align:center}
   .tb-co-v .nm{font-size:13px;font-weight:900;word-break:keep-all;line-height:1.25}
   .tb-co-v small{font-size:10px;font-weight:700;opacity:.92}
-  .tb-co-v .cvadd{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:6px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;line-height:1.2}
+  .tb-co-v .cvadd{background:rgba(255,255,255,.25);border:1px dashed rgba(255,255,255,.75);color:#fff;border-radius:6px;padding:4px 3px;width:100%;white-space:nowrap;font-size:10.5px;font-weight:800;cursor:pointer;line-height:1.2}
   .tb-eqgrid{flex:1;display:grid;grid-template-columns:106px repeat(3,minmax(266px,1fr));gap:6px;align-content:start}
   .tb-lane button{margin-top:auto;border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:6px;font-size:12px;padding:2px 6px;cursor:pointer;font-family:inherit}
   .tb-lane button:hover{background:rgba(255,255,255,.4)}
@@ -36151,10 +36151,13 @@ function wpInit(){
 /* 2026-12-26: 팀 동기화 수신 시 탭을 유지하며 조용히 갱신(자동으로 '업무 보드'로 튕기던 문제 수정). 입력 중이면 재그리기 건너뜀 */
 function wpSyncRefresh(){
   try{wpReload();}catch(e){}
+  /* 2026-12-28: 업무보드는 카드를 메모리(tbCards)에 들고 그리므로, 팀에서 받은 내용을 다시 읽어야 다른 사람이 추가·수정한 업무가 보인다.
+     (12/26에 탭 유지용으로 바꾸면서 다시 읽기가 빠져, 열어 둔 화면에는 새 업무가 안 보이던 문제) */
+  try{if(typeof tbLoad==='function')tbLoad();}catch(e){}
   try{const ae=document.activeElement,host=document.getElementById('v-workprog');
     if(ae&&host&&host.contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return;}catch(e){}
   try{
-    if(wpSub==='board'){tbRender();return;}
+    if(wpSub==='board'){if(!tbDrag)tbRender();return;}
     if(wpSub==='field'){if(typeof renderFieldStaff==='function'&&(typeof fieldSub==='undefined'||fieldSub==='staff'))renderFieldStaff();
       if(typeof renderFieldIssue==='function')renderFieldIssue();return;}
     wpCards();if(wpSub==='group')wpRenderGroup();else wpRenderList();
@@ -37533,7 +37536,7 @@ function tbQaForm(key){
   const pp=tbPeople(),me=tbWho();
   let eqSel='';
   if(String(key).indexOf('g:')===0){const gp=tbGroupList().find(x=>x.g===key.slice(2));const lanes=(gp?gp.ks:[]).map(k=>tbLane(k)).filter(Boolean);
-    if(lanes.length>1)eqSel=`<label>설비<select id="tbqa_eq">${lanes.map(l=>`<option value="${l.k}">${esc(l.n)}</option>`).join('')}</select></label>`;}
+    if(lanes.length>1)eqSel=`<label>설비<select id="tbqa_eq"><option value="">선택</option>${lanes.map(l=>`<option value="${l.k}">${esc(l.n)}</option>`).join('')}</select></label>`;}
   return `<div class="tb-qa" onclick="event.stopPropagation()">
     <input id="tbqa_t" placeholder="업무 내용을 쓰고 Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();tbQaSave('${key}');}else if(event.key==='Escape'){tbQaCancel();}">
     <div class="tb-qa2">${eqSel}<label>담당<select id="tbqa_ow"><option value="">미지정</option>${pp.map(n=>`<option ${n===me?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
@@ -37548,6 +37551,7 @@ function tbQaSave(key){
   const t=(document.getElementById('tbqa_t').value||'').trim();if(!t){toast('업무 내용을 입력해 주세요');return;}
   let ln=key;
   if(String(key).indexOf('g:')===0){const eqEl=document.getElementById('tbqa_eq');
+    if(eqEl&&!eqEl.value){toast('설비(전기로·래들·턴디쉬·안전·기타)를 선택해 주세요');try{eqEl.focus();}catch(e){}return;}
     if(eqEl&&eqEl.value)ln=eqEl.value;else{const gp=tbGroupList().find(x=>x.g===key.slice(2));ln=(gp&&gp.ks[0])||'etc';}}
   const _l=tbLane(ln)||{};const eqName=_l.g?_l.n:'';   /* 동국제강 설비는 카드에 표기, 그 외는 공란 */
   const c={id:'t'+uid(),t:t,ln:ln,st:'wait',pr:0,cu:'',eq:eqName,ow:document.getElementById('tbqa_ow').value||'',co:'',s:document.getElementById('tbqa_s').value||todayStr(),due:document.getElementById('tbqa_due').value||'',rp:[],rs:{},hold:0,hr:'',lg:[],cr:new Date().toISOString(),dn:''};
@@ -37572,25 +37576,27 @@ function tbRenderBoard(){
     if(tbUi.grp&&tbUi.grp!==sup.g)return;
     const supKs=sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
     const sv=V.filter(c=>supKs.indexOf(c.ln)>=0);
-    if(!sv.length)return;   /* 카드 없는 슈퍼그룹 숨김 */
+    if(!sv.length&&tbUi.grp!==sup.g)return;   /* 카드 없는 슈퍼그룹은 전체 보기에서 숨김. 위 '업무 보기'에서 그 분류를 고르면 빈 상태로 보여 업체 칸에서 추가할 수 있다 */
     h+=`<div style="background:${sup.c};color:#fff;font-weight:900;font-size:13.5px;padding:7px 14px;border-radius:7px;margin:9px 0 4px;display:flex;align-items:center;gap:9px">${sup.ic} ${esc(sup.g)}<span style="font-size:11px;font-weight:700;opacity:.92">· 진행 ${sv.filter(c=>c.st!=='done').length}건</span></div>`;
     sup.groups.forEach(gp=>{
       const gv=V.filter(c=>gp.ks.indexOf(c.ln)>=0);
       const nw=gv.filter(c=>c.st==='wait').length,nd=gv.filter(c=>c.st==='doing').length;
       const logo=CI_LOGOS[gp.g]?`<img src="${CI_LOGOS[gp.g]}" alt="${esc(gp.g)}" style="width:26px;background:#fff;border-radius:4px;padding:2px;margin-bottom:2px">`:`<span style="font-size:17px">${gp.ic}</span>`;
       const gkey='g:'+gp.g;
-      const cvAdd=!tbRo()?`<button class="cvadd" onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가">＋</button>`:'';
+      const cvAdd=!tbRo()?`<button class="cvadd" onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가 (설비는 추가하면서 선택)">＋ 업무 추가</button>`:'';
       const coCell=`<div class="tb-co-v" style="background:${gp.c}">${logo}<span class="nm">${esc(gp.g)}</span><small>접수 ${nw}·진행 ${nd}</small>${cvAdd}</div>`;
       const multiEq=gp.ks.length>1;
       let inner='';
       if(multiEq){
         const shown=gp.ks.filter(k=>gv.some(c=>c.ln===k));   /* 카드 있는 설비만 */
-        if(!shown.length){inner=`<div class="tb-lane" style="background:${gp.c};opacity:.85"><span style="font-size:11.5px">설비 미지정</span><small>업무 없음</small>${addBtn(gkey,true)}</div><div class="tb-cell" style="grid-column:2/-1;align-items:center;justify-content:center;color:var(--muted);font-size:12px">업체 좌측 ＋ 또는 여기서 추가하세요</div>`;}
-        else inner=shown.map(k=>{const ln=tbLane(k),lv=gv.filter(c=>c.ln===k);const lnw=lv.filter(c=>c.st==='wait').length,lnd=lv.filter(c=>c.st==='doing').length;
-          return `<div class="tb-lane tb-eqlane" style="background:${ln.c}"><span>${ln.ic} ${esc(ln.n)}</span><small>접수 ${lnw} · 진행 ${lnd}</small>${addBtn(k,true)}</div>`+cellsOf(lv,k,k);}).join('');
+        /* 2026-12-28: 추가는 업체 칸의 [＋ 업무 추가] 하나로 — 누르면 맨 위에 입력 줄이 열리고 설비를 고른다 */
+        const qaRow=(tbQa===gkey)?`<div class="tb-lane" style="background:${gp.c};opacity:.9"><span>＋ 새 업무</span><small>설비 선택 후 등록</small></div><div class="tb-cell">${tbQaForm(gkey)}</div><div class="tb-cell"></div><div class="tb-cell done"></div>`:'';
+        if(!shown.length){inner=qaRow||`<div class="tb-lane" style="background:${gp.c};opacity:.85"><span style="font-size:11.5px">설비 미지정</span><small>업무 없음</small></div><div class="tb-cell" style="grid-column:2/-1;align-items:center;justify-content:center;color:var(--muted);font-size:12px">왼쪽 업체 칸의 [＋ 업무 추가]로 등록하세요</div>`;}
+        else inner=qaRow+shown.map(k=>{const ln=tbLane(k),lv=gv.filter(c=>c.ln===k);const lnw=lv.filter(c=>c.st==='wait').length,lnd=lv.filter(c=>c.st==='doing').length;
+          return `<div class="tb-lane tb-eqlane" style="background:${ln.c}"><span>${ln.ic} ${esc(ln.n)}</span><small>접수 ${lnw} · 진행 ${lnd}</small></div>`+cellsOf(lv,k,k);}).join('');
       }else{
         const ln=tbLane(gp.ks[0])||{};
-        inner=`<div class="tb-lane" style="background:${gp.c}"><span>${ln.ic||'📋'} ${esc(ln.n||'업무')}</span><small>접수 ${nw} · 진행 ${nd}</small>${addBtn(gkey,true)}</div>`+cellsOf(gv,'',gkey);
+        inner=`<div class="tb-lane" style="background:${gp.c}"><span>${ln.ic||'📋'} ${esc(ln.n||'업무')}</span><small>접수 ${nw} · 진행 ${nd}</small></div>`+cellsOf(gv,'',gkey);
       }
       h+=`<div class="tb-corow">${coCell}<div class="tb-eqgrid">${inner}</div></div>`;
     });
