@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8634">
+<meta name="app-build" content="2026.12.27-8635">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37336,7 +37336,7 @@ function tbDates(c){
   return o.join('');
 }
 /* 2026-12-26: 최근 3일 내 변경·신규 등록 카드 = 내용 업데이트 표시 */
-function tbUpd(c){try{const t=todayStr();const up=(c.up||'').slice(0,10);if(up&&tbDays(t,up)>=0&&tbDays(t,up)<=3)return true;const cr=(c.cr||'').slice(0,10);if(cr&&tbDays(t,cr)>=0&&tbDays(t,cr)<=2)return true;return false;}catch(e){return false;}}
+function tbUpd(c){try{const t=todayStr();const up=(c.up||'').slice(0,10);if(up&&tbDays(t,up)>=0&&tbDays(t,up)<=7)return true;const cr=(c.cr||'').slice(0,10);if(cr&&tbDays(t,cr)>=0&&tbDays(t,cr)<=7)return true;return false;}catch(e){return false;}}   /* 2026-12-27: 내용 업데이트 배지 7일(주말 포함) 유지 */
 function tbCard(c){
   const ln=tbLane(c.ln),last=(c.lg||[]).filter(l=>!l.s).slice(-1)[0]||null;
   const bd=[];
