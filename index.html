@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8650">
+<meta name="app-build" content="2026.12.27-8651">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36429,30 +36429,26 @@ function wpRenderSeries(){
 function wpOpenDetail(id){
   const it=wpGet(id);if(!it)return;
   let ov=document.getElementById('wpOverlay');
-  if(!ov){ov=document.createElement('div');ov.id='wpOverlay';ov.className='qdoc-overlay';ov.innerHTML='<div class="qdoc" style="max-width:720px;padding:18px" id="wpDetail"></div>';document.body.appendChild(ov);}
+  if(!ov){ov=document.createElement('div');ov.id='wpOverlay';ov.className='qdoc-overlay';ov.innerHTML='<div class="qdoc" style="max-width:960px;padding:18px" id="wpDetail"></div>';document.body.appendChild(ov);}
   const st=WP_ST[it.status]||WP_ST['예정'];
   const mp=wpMonthMap(it),bmo=(typeof wpBaseYM==='function'&&+wpBaseYM().y===+it.year)?wpBaseYM().m:0;
+  /* 2026-12-27: 모달 간소화(업무명+월별만) · 월 칸 확대 · 매칭 외근을 해당 월에 📋 자동 표시 */
+  const fld={};try{const rows=wpFieldRowsCo(it.customer)||[];rows.forEach(r=>{if(typeof tbFieldScore==='function'&&tbFieldScore(it.title,tbNorm((r.t||'')+(r.pu||'')+(r.sm||'')))>0){const m=+String(r.d||'').slice(5,7);if(m>=1&&m<=12)(fld[m]=fld[m]||[]).push(r);}});}catch(e){}
   document.getElementById('wpDetail').innerHTML=`
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b style="font-size:15px">${it.year}년 · ${esc(it.customer)||'-'}</b><span style="font-size:11px;font-weight:700;color:${st.c};background:${st.bg};border-radius:4px;padding:1px 7px">${it.status}</span><span style="flex:1"></span><button class="btn sm danger" onclick="wpDel('${it.id}')">삭제</button><button class="btn sm" onclick="wpDetailClose()">닫기</button></div>
-    <div style="display:grid;grid-template-columns:80px 1fr;gap:6px 8px;font-size:12.5px;align-items:center">
-      <label>거래처</label><input class="iinp" style="text-align:left" value="${esc(it.customer)}" onchange="wpEdit('${id}','customer',this.value)">
-      <label>구분</label><input class="iinp" style="text-align:left" value="${esc(it.category||'')}" onchange="wpEdit('${id}','category',this.value)">
-      <label>업무명</label><input class="iinp" style="text-align:left;width:100%" value="${esc(it.title)}" onchange="wpEdit('${id}','title',this.value)">
-      <label>비고</label><input class="iinp" style="text-align:left;width:100%" value="${esc(it.note||'')}" onchange="wpEdit('${id}','note',this.value)">
-      <label>기간·상태</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="month" class="iinp" style="width:130px" value="${esc(it.start||'')}" onchange="wpEdit('${id}','start',this.value)"><span>~</span><input type="month" class="iinp" style="width:130px" value="${esc(it.due||'')}" onchange="wpEdit('${id}','due',this.value)"><select class="selbox" onchange="wpEdit('${id}','status',this.value)">${Object.keys(WP_ST).map(x=>`<option${x===it.status?' selected':''}>${x}</option>`).join('')}</select></div>
-      <label style="align-self:start">월별 진행<br><span style="font-weight:400;color:var(--muted);font-size:10.5px">엑셀양식과 동일</span></label>
-      <div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
-          ${Array.from({length:12},(_,i)=>{const mo=i+1;const txt=(mp[mo]||[]).join('\n');const on=(mo===bmo);return `<div style="border:1px solid ${on?'#f59e0b':'var(--line)'};border-radius:6px;padding:4px 6px;background:${on?'#fffbeb':'#fff'}"><div style="font-size:11px;font-weight:700;color:${on?'#b45309':'#475569'};margin-bottom:2px">${mo}월${on?' · 기준월':''}</div><textarea class="iinp" style="width:100%;height:54px;text-align:left;font-size:11.5px;line-height:1.4;resize:vertical" placeholder="-" onchange="wpSetMonthText('${id}',${mo},this.value);wpSave();wpMirrorToBoard('${id}')">${esc(txt)}</textarea></div>`;}).join('')}
-        </div>
-        <details style="margin-top:8px"><summary style="cursor:pointer;font-size:11.5px;color:var(--accent)">전체 원문 보기·편집 (월 태그 없는 줄 포함)</summary>
-          <textarea class="iinp" style="width:100%;height:150px;text-align:left;font-size:12px;line-height:1.5;margin-top:4px" onchange="wpEdit('${id}','detail',this.value);wpOpenDetail('${id}')" placeholder="[2026-10] - 내용  (월별로 한 줄씩)">${esc(it.detail||'')}</textarea>
-        </details>
-      </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><b style="font-size:15px">${it.year}년 월별 진행</b>
+      <select class="selbox" style="font-size:12px" onchange="wpEdit('${id}','status',this.value)" title="진행 상태">${Object.keys(WP_ST).map(x=>`<option${x===it.status?' selected':''}>${x}</option>`).join('')}</select>
+      <span style="flex:1"></span><button class="btn sm danger" onclick="wpDel('${it.id}')">삭제</button><button class="btn sm" onclick="wpDetailClose()">닫기</button></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><label style="font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap">업무명</label><input class="iinp" style="text-align:left;flex:1;font-size:13px;font-weight:600" value="${esc(it.title)}" onchange="wpEdit('${id}','title',this.value)"></div>
+    <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:6px">월별 진행사항 <span style="font-weight:500;color:var(--muted);font-size:11px">· 외근보고는 해당 월에 📋로 자동 표시(읽기전용)</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      ${Array.from({length:12},(_,i)=>{const mo=i+1;const txt=(mp[mo]||[]).join('\n');const on=(mo===bmo);
+        const fh=(fld[mo]||[]).map(r=>`<div style="margin-top:3px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:4px;padding:3px 6px;font-size:10.5px;color:#9a3412;line-height:1.45">📋 ${esc(String(r.d||'').slice(5).replace('-','/'))} 외근${r.iv?' ('+esc(r.iv)+')':''}: ${esc(String(r.sm||r.pu||r.t||'').replace(/\s+/g,' ').trim().slice(0,110))}</div>`).join('');
+        return `<div style="border:1px solid ${on?'#f59e0b':'var(--line)'};border-radius:7px;padding:5px 7px;background:${on?'#fffbeb':'#fff'}"><div style="font-size:11.5px;font-weight:800;color:${on?'#b45309':'#334155'};margin-bottom:3px">${mo}월${on?' · 기준월':''}</div><textarea class="iinp" style="width:100%;height:98px;text-align:left;font-size:11.5px;line-height:1.5;resize:vertical" placeholder="-" onchange="wpSetMonthText('${id}',${mo},this.value);wpSave();wpMirrorToBoard('${id}')">${esc(txt)}</textarea>${fh}</div>`;}).join('')}
     </div>
-    <div style="margin-top:8px;font-size:11.5px">${tbxProjChips('wl',id)?'📂 연결된 프로젝트: '+tbxProjChips('wl',id):'<span style="color:var(--muted)">📂 연결된 프로젝트 없음 — 팀 업무 보드의 프로젝트 카드에서 연결합니다</span>'}</div>
-    ${it.reason?`<div style="font-size:11px;color:#b45309;margin-top:8px">상태 추정 근거: ${esc(it.reason)}</div>`:''}
-    <div style="font-size:11px;color:var(--muted);margin-top:6px">진행 내용은 "[YYYY-MM] - 내용" 형식으로 한 줄씩 적으면 월별 타임테이블에 표시됩니다. 변경은 입력 즉시 저장됩니다.</div>`;
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:11.5px;color:var(--accent)">전체 원문 보기·편집 (월 태그 없는 줄 포함)</summary>
+      <textarea class="iinp" style="width:100%;height:150px;text-align:left;font-size:12px;line-height:1.5;margin-top:4px" onchange="wpEdit('${id}','detail',this.value);wpOpenDetail('${id}')" placeholder="[2026-10] - 내용  (월별로 한 줄씩)">${esc(it.detail||'')}</textarea>
+    </details>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">월 칸에 "내용"을 적으면 그 달 진행사항으로 저장됩니다. 외근보고(📋)는 해당 월에 자동으로 붙습니다. 변경은 입력 즉시 저장됩니다.</div>`;
   ov.classList.add('show');
 }
 function wpDetailClose(){const ov=document.getElementById('wpOverlay');if(ov)ov.classList.remove('show');wpRender();}
