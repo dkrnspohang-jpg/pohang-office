@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8635">
+<meta name="app-build" content="2026.12.27-8636">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1655,6 +1655,7 @@
   .tb-rs span.on{background:#16a34a;border-color:#16a34a;color:#fff}
   .tb-rs span.nx{border-color:#7c3aed;color:#7c3aed;border-width:1.5px}
   .tb-last{font-size:11.5px;color:#475569;background:var(--line2);border-radius:5px;padding:2px 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tb-fld{margin-top:4px;font-size:11px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:5px;padding:2px 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tb-mv{position:absolute;right:4px;top:4px;display:none;gap:2px}
   .tb-card:hover .tb-mv{display:flex}
   .tb-mv button{border:1px solid var(--line);background:var(--panel);border-radius:5px;width:22px;height:20px;font-size:11px;cursor:pointer;line-height:1;padding:0}
@@ -2156,6 +2157,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <select class="selbox" id="l_filterType" onchange="renderLadle();renderLadleVendorSummary();renderLadleCards()"></select>
       <select class="selbox" id="l_filterDia" onchange="renderLadle()" title="모식도 작성 여부 (해체·SL보수 건)"><option value="">모식도 전체</option><option value="done">모식도 작성(✔·작성중)</option><option value="none">모식도 미작성</option></select>
       <select class="selbox" id="l_filterVendor" onchange="renderLadle()"><option value="">전체 업체</option></select>
+      <label style="font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;background:#eef4fb;border:1px solid #cbd5e1;border-radius:6px;padding:3px 8px" title="일일 '사용' 기록은 숨기고 신축·콘보수·SL보수·해체·대수리 등 보수 이벤트만 봅니다"><input type="checkbox" id="l_evtOnly" checked onchange="renderLadle()"> 🔧 보수 이벤트만</label>
       <button class="btn" onclick="downloadLadleExcel()">📥 엑셀</button>
       <button class="btn danger adm-only" onclick="cleanBareLadleNos()" title="래들번호가 '5호'처럼 호가 붙지 않고 숫자만 입력된 중복 기록을 찾아 삭제합니다">🧹 번호 정리</button>
       <span id="l_dlxBanner"></span><span class="spacer"></span><span style="font-size:12px;color:var(--muted)" id="l_count"></span>
@@ -3236,7 +3238,7 @@ service cloud.firestore {
   <section id="v-eaf" class="hidden">
     <div class="subtabs" id="eafSubtabs">
       <button class="subtab active" data-sp="life" onclick="eafTab('life')">🔥 전기로 수명관리</button>
-      <button class="subtab" data-sp="prod" onclick="eafTab('prod')">📊 일일 조업 CH</button>
+      <button class="subtab" data-sp="prod" onclick="eafTab('prod')" style="display:none">📊 일일 조업 CH</button>
       <button class="subtab" data-sp="cost" onclick="eafTab('cost')">💰 전기로 원가관리</button>
       <button class="subtab" data-sp="teardown" onclick="eafTab('teardown')">🧱 보수 점검 보고서</button>
     </div>
@@ -5589,6 +5591,8 @@ function renderLadle(){
   else if(ft)rows=rows.filter(r=>r.type===ft);
   if(fno)rows=rows.filter(r=>r.no===fno);
   if(fv)rows=rows.filter(r=>(r.vendor||'')===fv);
+  /* 2026-12-27: '보수 이벤트만' — 일일 사용 기록 숨기고 신축·콘보수·SL보수·해체·대수리·철피 등 이벤트만 */
+  {const eo=document.getElementById('l_evtOnly');if(eo&&eo.checked)rows=rows.filter(r=>r.type!=='사용');}
   if(q)rows=rows.filter(r=>(r.no+' '+(r.vendor||'')+' '+(r.note||'')).toLowerCase().includes(q));
   const _mk=dlxSafe(()=>dlxMarks().L,new Map());dlxSafe(()=>dlxBanner('ladle'));
   if(dlxOnlyMarked.ladle)rows=rows.filter(r=>_mk.has(r.id));
@@ -36578,8 +36582,13 @@ async function wpExportXlsx(){
   const _y=wpUi.year||'2026',_cu=wpUi.cust||'',_q=(wpUi.q||'').toLowerCase();
   const L=wpItems().filter(x=>(_y==='all'||String(x.year)===String(_y))&&(!_cu||x.customer===_cu)&&(!_q||((x.title||'')+(x.detail||'')+(x.customer||'')+(x.owner||'')).toLowerCase().includes(_q)));
   if(!L.length){toast('내보낼 업무가 없습니다');return;}
+  /* 2026-12-27: 거래처 순서 고정 — 동국제강 > 포스코 > (포스코퓨처엠) > 현대제철 > 시중 > 현장 > 내부. 완료 업무도 같은 순서 */
+  const coRank=c=>{const cu=String((typeof wpCanonCo==='function'?wpCanonCo(c):c)||'');
+    if(cu.indexOf('동국')>=0)return 0;if(cu.indexOf('포스코퓨처')>=0)return 2;if(cu.indexOf('포스코')>=0)return 1;
+    if(cu.indexOf('현대제철')>=0)return 3;if(cu.indexOf('시중')>=0)return 4;if(cu.indexOf('현장')>=0)return 5;if(cu.indexOf('내부')>=0)return 6;return 90;};
+  const wpXlsSort=(a,b)=>coRank(a.customer)-coRank(b.customer)||String(a.customer||'').localeCompare(String(b.customer||''),'ko')||((a.no||0)-(b.no||0));
   const bk=qxBook(),years=[...new Set(L.map(x=>+x.year))].sort((a,b)=>b-a);
-  years.forEach(y=>wpXlsSheet(bk,y,L.filter(x=>+x.year===y).sort((a,b)=>a.no-b.no)));
+  years.forEach(y=>wpXlsSheet(bk,y,L.filter(x=>+x.year===y).sort(wpXlsSort)));
   await qxSave(bk,'업무진행현황_'+(wpUi.year==='all'?'전체':(wpUi.year||'2026'))+'_'+todayStr().replace(/-/g,''));
 }
 function wpExportXls(){
@@ -37337,6 +37346,17 @@ function tbDates(c){
 }
 /* 2026-12-26: 최근 3일 내 변경·신규 등록 카드 = 내용 업데이트 표시 */
 function tbUpd(c){try{const t=todayStr();const up=(c.up||'').slice(0,10);if(up&&tbDays(t,up)>=0&&tbDays(t,up)<=7)return true;const cr=(c.cr||'').slice(0,10);if(cr&&tbDays(t,cr)>=0&&tbDays(t,cr)<=7)return true;return false;}catch(e){return false;}}   /* 2026-12-27: 내용 업데이트 배지 7일(주말 포함) 유지 */
+/* 2026-12-27: 외근보고 자동 반영 — 카드의 거래처·제목(제품) 키워드로 외근보고(FIELD_SEED)를 매칭해 카드에 최신 외근 내용 표시 */
+function tbNorm(s){return String(s||'').replace(/[\s·.\-_/()\[\]]/g,'').toUpperCase();}
+function tbFieldForCard(c){
+  try{const ln=tbLane(c.ln)||{};const co=ln.g||ln.n||'';if(!co||!(typeof wpFieldRowsCo==='function'))return [];
+    const rows=wpFieldRowsCo(co)||[];if(!rows.length)return [];
+    const toks=String(c.t||'').split(/[\s·.\-_/()\[\]]+/).map(x=>tbNorm(x)).filter(x=>x.length>=2);
+    if(!toks.length)return [];
+    return rows.filter(r=>{const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));return toks.some(tk=>body.indexOf(tk)>=0);})
+      .sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
+  }catch(e){return [];}
+}
 function tbCard(c){
   const ln=tbLane(c.ln),last=(c.lg||[]).filter(l=>!l.s).slice(-1)[0]||null;
   const bd=[];
@@ -37359,6 +37379,7 @@ function tbCard(c){
       return (av||eqB||lk)?`<div class="tb-r">${eqB}${av}${lk}</div>`:'';})()}
     ${tbLkLine(c)}
     ${last?`<div class="tb-last" title="${esc(last.x)}">${esc(last.d.slice(5,10).replace('-','/'))} ${esc(last.w)}: ${esc(last.x)}</div>`:''}
+    ${(function(){const fm=tbFieldForCard(c);if(!fm.length)return '';const r=fm[0];const sm=String(r.sm||r.pu||r.t||'').replace(/\s*\n\s*/g,' ').trim();const d=String(r.d||'').slice(5).replace('-','/');const recent=(()=>{try{return tbDays(todayStr(),String(r.d||'').slice(0,10))<=7;}catch(e){return false;}})();return `<div class="tb-fld" title="외근 보고 자동 매칭 ${fm.length}건 — 거래처별 폴더에서 전체 확인">${recent?'🔔':'📋'} ${esc(d)} 외근: ${esc(sm.slice(0,48))}${sm.length>48?'…':''}</div>`;})()}
   </div>`;
 }
 function tbQaForm(key){
@@ -37388,7 +37409,7 @@ function tbQaSave(key){
 }
 function tbRenderBoard(){
   const V=tbVisible(),t=todayStr();
-  let h='<div class="tb-wrap"><div class="tb-board"><div></div>'+TB_ST.map(s=>`<div class="tb-h" style="background:${s.bg};color:${s.c}">${s.ic} ${s.n}<em>${V.filter(c=>c.st===s.k&&(s.k!=='done'||!c.dn||tbDays(t,c.dn.slice(0,10))<=14)).length}</em></div>`).join('');
+  let h='<div class="tb-wrap"><div class="tb-board"><div></div>'+TB_ST.map(s=>`<div class="tb-h" style="background:${s.bg};color:${s.c}">${s.ic} ${s.n}<em>${V.filter(c=>c.st===s.k&&(s.k!=='done'||!c.dn||tbDays(t,c.dn.slice(0,10))<=30)).length}</em></div>`).join('');
   tbSuperList().forEach(sup=>{
     if(tbUi.grp&&tbUi.grp!==sup.g)return;
     const supKs=sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
@@ -37397,7 +37418,7 @@ function tbRenderBoard(){
     /* 상태 3칸(접수·진행·완료)을 가로로 — lv=이 줄의 카드, dropLn='' 이면 설비 유지, laneKey=빠른등록 대상 */
     const cellsOf=(lv,dropLn,laneKey)=>TB_ST.map(s=>{
       let cs=lv.filter(c=>c.st===s.k).sort(tbSort),more=0;
-      if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=14);more=cs.length-rec.length;cs=rec;}
+      if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=30);more=cs.length-rec.length;cs=rec;}
       const qa=(s.k==='wait'&&tbQa===laneKey);
       return `<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'${dropLn}','${s.k}')">${qa?tbQaForm(laneKey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
     }).join('');
