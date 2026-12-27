@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.27-8648">
+<meta name="app-build" content="2026.12.27-8649">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1625,6 +1625,13 @@
   .tb-h em{font-style:normal;margin-left:auto;font-size:12px;background:rgba(255,255,255,.75);border-radius:999px;padding:0 8px;color:#334155}
   .tb-lane{border-radius:8px;padding:8px 9px;display:flex;flex-direction:column;gap:4px;color:#fff;font-weight:800;font-size:13px;position:sticky;left:0;z-index:2}
   .tb-lane small{font-weight:600;opacity:.9;font-size:11.5px}
+  /* 2026-12-27: 좌측 세로 거래처(업체) 열 — 그 옆 세로로 설비 구분 */
+  .tb-corow{display:flex;gap:6px;margin-bottom:6px;align-items:stretch}
+  .tb-co-v{width:46px;flex:none;border-radius:8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 2px;position:sticky;left:0;z-index:3}
+  .tb-co-v .nm{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:3px;font-size:13.5px;font-weight:900}
+  .tb-co-v small{writing-mode:vertical-rl;text-orientation:upright;font-size:10.5px;font-weight:700;opacity:.92;letter-spacing:1px}
+  .tb-co-v .cvadd{writing-mode:horizontal-tb;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:6px;padding:2px 4px;font-size:11px;font-weight:800;cursor:pointer;line-height:1}
+  .tb-eqgrid{flex:1;display:grid;grid-template-columns:108px repeat(3,minmax(268px,1fr));gap:6px;align-content:start}
   .tb-lane button{margin-top:auto;border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:6px;font-size:12px;padding:2px 6px;cursor:pointer;font-family:inherit}
   .tb-lane button:hover{background:rgba(255,255,255,.4)}
   .tb-cell{background:var(--line2);border:1px dashed var(--line);border-radius:8px;padding:5px;min-height:46px;display:flex;flex-direction:column;gap:6px}
@@ -37391,6 +37398,7 @@ function tbGrpSet(g){tbUi.grp=(tbUi.grp===g?'':g);tbUi.lane='';tbSaveUi();tbRend
 function tbTab(sp){tbUi.tab=sp;tbSaveUi();tbRender();}
 let tbQa=null;
 function tbRender(){
+  try{tbSyncFieldCards();}catch(e){}   /* 2026-12-27: 외근보고 → 매칭 없는 건 자동 카드 생성 */
   const t=todayStr(),all=tbCards,op=all.filter(c=>c.st!=='done');
   const kp=[['open','진행 중 업무 (접수+진행)',op.length,''],['wait','📥 접수 대기',all.filter(c=>c.st==='wait').length,'warn'],['late','⏰ 기한 지연',op.filter(tbIsLate).length,'bad'],['week','📅 7일 내 마감',op.filter(c=>c.due&&tbDays(c.due,t)>=0&&tbDays(c.due,t)<=7).length,'warn'],
     ['done','✅ 완료 조회(월선택)',all.filter(c=>c.st==='done'&&(c.dn||'').slice(0,7)===t.slice(0,7)).length,'ok']];
@@ -37448,6 +37456,38 @@ function tbFieldSummary(r){
   let body=String(r.sm||r.pu||r.t||'').replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
   return (iv?'('+iv+') ':'')+body;
 }
+/* 2026-12-27: 외근보고 → 팀업무보드 자동 반영. 매칭 카드 없으면 자동 생성(이미 만든 건 ffk로 재생성 방지). */
+function tbFieldKey(r){return tbNorm(String(r.d||'')+(r.cu||r.co||'')+String(r.t||'')+String(r.pu||'')).slice(0,80);}
+function tbLaneForField(cust,text){
+  try{const g=tbGroupList().find(gp=>tbxSame(gp.g,cust));if(!g)return null;
+    if(g.ks.length===1)return g.ks[0];
+    const eq=(typeof bpxErpEq==='function')?bpxErpEq(text):'';
+    const byEq=eq?g.ks.find(k=>{const ln=tbLane(k);return ln&&ln.n&&ln.n.indexOf(eq)>=0;}):null;
+    return byEq||g.ks[0];
+  }catch(e){return null;}
+}
+function tbSyncFieldCards(){
+  if(tbRo())return false;
+  let reports=[];try{reports=(typeof FIELD_SEED!=='undefined'?FIELD_SEED:[])||[];}catch(e){return false;}
+  if(!reports.length||typeof tbFieldScore!=='function')return false;
+  let made=0;
+  reports.forEach(r=>{if(!r)return;
+    const cust=String(r.cu||r.co||'').trim();if(!cust)return;
+    const key=tbFieldKey(r);
+    if(tbCards.some(c=>c.ffk===key))return;   // 이 외근으로 이미 만든 카드 있음
+    const body=tbNorm((r.t||'')+(r.pu||'')+(r.sm||''));
+    const matched=tbCards.some(c=>{const ln=tbLane(c.ln)||{};const co=ln.g||ln.n||'';return tbxSame(co,cust)&&tbFieldScore(c.t,body)>0;});
+    if(matched)return;   // 매칭되는 기존 카드 있음 → 인라인 연결로 충분
+    const ln=tbLaneForField(cust,(r.t||'')+' '+(r.pu||''));if(!ln)return;   // 보드에 없는 거래처면 생성 안 함
+    const _l=tbLane(ln)||{};const eqName=_l.g?_l.n:'';
+    const title=(String(r.pu||'').trim()||String(r.t||'').trim()||(cust+' 외근'));
+    const sd=String(r.d||'').slice(0,10)||todayStr();
+    const c={id:'t'+uid(),t:title,ln:ln,st:'doing',pr:0,cu:cust,eq:eqName,ow:'',co:String(r.iv||''),s:sd,due:'',rp:[],rs:{},hold:0,hr:'',
+      lg:[{d:sd+' 00:00',w:'외근',x:'[외근 자동] '+tbFieldSummary(r),s:0}],cr:new Date().toISOString(),dn:'',ffk:key,seed:'field'};
+    if(tbCommit(c))made++;
+  });
+  return made>0;
+}
 function tbCard(c){
   const ln=tbLane(c.ln),last=(c.lg||[]).filter(l=>!l.s).slice(-1)[0]||null;
   const bd=[];
@@ -37500,44 +37540,45 @@ function tbQaSave(key){
 }
 function tbRenderBoard(){
   const V=tbVisible(),t=todayStr();
-  let h='<div class="tb-wrap"><div class="tb-board"><div></div>'+TB_ST.map(s=>`<div class="tb-h" style="background:${s.bg};color:${s.c}">${s.ic} ${s.n}<em>${V.filter(c=>c.st===s.k&&(s.k!=='done'||!c.dn||tbDays(t,c.dn.slice(0,10))<=7)).length}</em></div>`).join('');
-  tbSuperList().forEach(sup=>{
-    if(tbUi.grp&&tbUi.grp!==sup.g)return;
-    const supKs=sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
-    const sv=V.filter(c=>supKs.indexOf(c.ln)>=0);
-    if(!sv.length)return;   /* 2026-12-27: 카드 없는 슈퍼그룹(현장·내부 0건 등)은 숨겨 보드 정리 */
-    h+=`<div style="grid-column:1/-1;background:${sup.c};color:#fff;font-weight:900;font-size:13.5px;padding:7px 14px;border-radius:7px;margin:9px 0 3px;display:flex;align-items:center;gap:9px">${sup.ic} ${esc(sup.g)}<span style="font-size:11px;font-weight:700;opacity:.92">· 진행 ${sv.filter(c=>c.st!=='done').length}건</span></div>`;
-    /* 상태 3칸(접수·진행·완료)을 가로로 — lv=이 줄의 카드, dropLn='' 이면 설비 유지, laneKey=빠른등록 대상 */
-    const cellsOf=(lv,dropLn,laneKey)=>TB_ST.map(s=>{
+  /* 2026-12-27: 좌측 세로 = 업체(거래처), 그 옆 세로 = 설비. 상태(접수·진행·완료)는 가로 3칸. */
+  const HCOLS=`display:grid;grid-template-columns:108px repeat(3,minmax(268px,1fr));gap:6px`;
+  let h='<div class="tb-wrap"><div style="min-width:1086px">';
+  h+=`<div style="display:flex;gap:6px;margin-bottom:6px"><div style="width:46px;flex:none"></div><div style="${HCOLS};flex:1"><div></div>`+TB_ST.map(s=>`<div class="tb-h" style="background:${s.bg};color:${s.c}">${s.ic} ${s.n}<em>${V.filter(c=>c.st===s.k&&(s.k!=='done'||!c.dn||tbDays(t,c.dn.slice(0,10))<=7)).length}</em></div>`).join('')+`</div></div>`;
+  const cellsOf=(lv,dropLn,laneKey)=>TB_ST.map(s=>{
       let cs=lv.filter(c=>c.st===s.k).sort(tbSort),more=0;
       if(s.k==='done'){cs.sort((a,b)=>(b.dn||'')<(a.dn||'')?-1:1);const rec=cs.filter(c=>!c.dn||tbDays(t,c.dn.slice(0,10))<=7);more=cs.length-rec.length;cs=rec;}
       const qa=(s.k==='wait'&&tbQa===laneKey);
       return `<div class="tb-cell ${s.k==='done'?'done':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="tbDrop(event,'${dropLn}','${s.k}')">${qa?tbQaForm(laneKey):''}${cs.map(tbCard).join('')}${more>0?`<div class="tb-note" style="margin:0;text-align:center">이전 완료 ${more}건 · 목록 탭에서 확인</div>`:''}</div>`;
     }).join('');
-    const addBtn=(key,white)=>!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${String(key).replace(/'/g,"\\'")}')" title="업무 추가" style="margin-top:7px;width:100%;background:${white?'rgba(255,255,255,.2)':'#fff'};border:1px dashed ${white?'rgba(255,255,255,.65)':'#cbd5e1'};color:${white?'#fff':'#475569'};border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무 추가</button>`:'';
+  const addBtn=(key,white)=>!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${String(key).replace(/'/g,"\\'")}')" title="업무 추가" style="margin-top:7px;width:100%;background:${white?'rgba(255,255,255,.2)':'#fff'};border:1px dashed ${white?'rgba(255,255,255,.65)':'#cbd5e1'};color:${white?'#fff':'#475569'};border-radius:7px;padding:4px 6px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무 추가</button>`:'';
+  tbSuperList().forEach(sup=>{
+    if(tbUi.grp&&tbUi.grp!==sup.g)return;
+    const supKs=sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
+    const sv=V.filter(c=>supKs.indexOf(c.ln)>=0);
+    if(!sv.length)return;   /* 카드 없는 슈퍼그룹 숨김 */
+    h+=`<div style="background:${sup.c};color:#fff;font-weight:900;font-size:13.5px;padding:7px 14px;border-radius:7px;margin:9px 0 4px;display:flex;align-items:center;gap:9px">${sup.ic} ${esc(sup.g)}<span style="font-size:11px;font-weight:700;opacity:.92">· 진행 ${sv.filter(c=>c.st!=='done').length}건</span></div>`;
     sup.groups.forEach(gp=>{
       const gv=V.filter(c=>gp.ks.indexOf(c.ln)>=0);
       const nw=gv.filter(c=>c.st==='wait').length,nd=gv.filter(c=>c.st==='doing').length;
-      const logo=CI_LOGOS[gp.g]?`<img src="${CI_LOGOS[gp.g]}" alt="${esc(gp.g)}" style="height:15px;vertical-align:-2px;background:#fff;border-radius:3px;padding:1px 3px;margin-right:3px">`:(gp.ic+' ');
+      const logo=CI_LOGOS[gp.g]?`<img src="${CI_LOGOS[gp.g]}" alt="${esc(gp.g)}" style="width:26px;background:#fff;border-radius:4px;padding:2px;margin-bottom:2px">`:`<span style="font-size:17px">${gp.ic}</span>`;
       const gkey='g:'+gp.g;
-      const multiEq=gp.ks.length>1;   /* 동국제강: 설비(전기로·래들·턴디쉬) 레인이 여럿 → 설비별 가로 행으로 분리 */
+      const cvAdd=!tbRo()?`<button class="cvadd" onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가">＋</button>`:'';
+      const coCell=`<div class="tb-co-v" style="background:${gp.c}">${logo}<span class="nm">${esc(gp.g)}</span><small>접수 ${nw}·진행 ${nd}</small>${cvAdd}</div>`;
+      const multiEq=gp.ks.length>1;
+      let inner='';
       if(multiEq){
-        /* 거래처 머리줄(전체 폭) — ＋업무 버튼 포함(빈 설비도 여기서 추가) */
-        const gAdd=!tbRo()?`<button onclick="event.stopPropagation();tbQaOpen('${gkey.replace(/'/g,"\\'")}')" title="이 거래처에 업무 추가(설비 선택)" style="margin-left:auto;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:6px;padding:1px 10px;font-size:11px;font-weight:700;cursor:pointer">＋ 업무</button>`:'';
-        h+=`<div style="grid-column:1/-1;background:${gp.c};color:#fff;font-weight:800;font-size:12.5px;padding:5px 13px;border-radius:7px;margin:5px 0 2px;display:flex;align-items:center;gap:8px">${logo}${esc(gp.g)}<span style="font-size:11px;font-weight:700;opacity:.9">· 접수 ${nw} · 진행 ${nd}</span>${gAdd}</div>`;
-        /* 설비별 가로 행 — 2026-12-27: 카드 있는 설비만 표시(빈 설비줄 숨김). 빈 설비는 머리줄 ＋업무로 추가 */
-        const shown=gp.ks.filter(k=>gv.some(c=>c.ln===k));
-        shown.forEach(k=>{const ln=tbLane(k),lv=gv.filter(c=>c.ln===k);
-          const lnw=lv.filter(c=>c.st==='wait').length,lnd=lv.filter(c=>c.st==='doing').length;
-          h+=`<div class="tb-lane tb-eqlane" style="background:${ln.c}"><span>${ln.ic} ${esc(ln.n)}</span><small>접수 ${lnw} · 진행 ${lnd}</small>${addBtn(k,true)}</div>`+cellsOf(lv,k,k);
-        });
+        const shown=gp.ks.filter(k=>gv.some(c=>c.ln===k));   /* 카드 있는 설비만 */
+        if(!shown.length){inner=`<div class="tb-lane" style="background:${gp.c};opacity:.85"><span style="font-size:11.5px">설비 미지정</span><small>업무 없음</small>${addBtn(gkey,true)}</div><div class="tb-cell" style="grid-column:2/-1;align-items:center;justify-content:center;color:var(--muted);font-size:12px">업체 좌측 ＋ 또는 여기서 추가하세요</div>`;}
+        else inner=shown.map(k=>{const ln=tbLane(k),lv=gv.filter(c=>c.ln===k);const lnw=lv.filter(c=>c.st==='wait').length,lnd=lv.filter(c=>c.st==='doing').length;
+          return `<div class="tb-lane tb-eqlane" style="background:${ln.c}"><span>${ln.ic} ${esc(ln.n)}</span><small>접수 ${lnw} · 진행 ${lnd}</small>${addBtn(k,true)}</div>`+cellsOf(lv,k,k);}).join('');
       }else{
-        /* 포스코·시중: 단일 행 */
-        h+=`<div class="tb-lane" style="background:${gp.c}"><span>${logo}${esc(gp.g)}</span><small>접수 ${nw} · 진행 ${nd}</small>${addBtn(gkey,true)}</div>`+cellsOf(gv,'',gkey);
+        const ln=tbLane(gp.ks[0])||{};
+        inner=`<div class="tb-lane" style="background:${gp.c}"><span>${ln.ic||'📋'} ${esc(ln.n||'업무')}</span><small>접수 ${nw} · 진행 ${nd}</small>${addBtn(gkey,true)}</div>`+cellsOf(gv,'',gkey);
       }
+      h+=`<div class="tb-corow">${coCell}<div class="tb-eqgrid">${inner}</div></div>`;
     });
   });
-  if(!tbRo())h+=`<div style="grid-column:1/-1;margin-top:12px;text-align:center"><button class="btn sm" onclick="tbLaneAdd()" style="font-weight:700;border-style:dashed">＋ 분류 추가 (거래처·설비)</button></div>`;
+  if(!tbRo())h+=`<div style="margin-top:12px;text-align:center"><button class="btn sm" onclick="tbLaneAdd()" style="font-weight:700;border-style:dashed">＋ 분류 추가 (거래처·설비)</button></div>`;
   h+='</div></div>';
   return h;
 }
