@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.28-8665">
+<meta name="app-build" content="2026.12.28-8667">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -936,6 +936,47 @@
   @keyframes apprPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.45)}50%{box-shadow:0 0 0 9px rgba(225,29,72,0)}}
   @media (prefers-reduced-motion:reduce){.apprBan{animation:none}}
   /* 홈 1층 요약 밴드 */
+  /* 2026-12-28 (8666): 업무 요약(관리직 로그인 첫 화면) */
+  .hs-grid{display:grid;grid-template-columns:minmax(300px,1.08fr) minmax(0,1.92fr) minmax(270px,.8fr);gap:14px;align-items:stretch;margin:10px 0 18px}
+  @media(max-width:1180px){.hs-grid{grid-template-columns:1fr}}
+  .hs-c{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px 16px;box-shadow:0 1px 3px rgba(15,23,42,.05);min-width:0}
+  .hs-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:10px;font-size:16px}.hs-h b{font-weight:800;color:#0f172a}.hs-h .m{font-size:12px;color:#94a3b8;font-weight:600}
+  .hs-h a{margin-left:auto;font-size:12.5px;font-weight:800;color:#1d4ed8;cursor:pointer;white-space:nowrap}.hs-h a+a{margin-left:12px}
+  .hs-nav{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:#64748b;font-weight:700}.hs-nav button{border:0;background:#f1f5f9;border-radius:6px;width:22px;height:22px;cursor:pointer;font-weight:800;color:#475569;line-height:1}
+  .hs-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .hs-mo .w{font-size:11px;color:#94a3b8;font-weight:700;padding:2px 0}.hs-mo .w.su{color:#dc2626}.hs-mo .w.sa{color:#2563eb}
+  .hs-mo .d{height:34px;border:0;background:transparent;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:13px;line-height:1.1;color:#0f172a;cursor:pointer;padding:0;font-family:inherit}
+  .hs-mo .d:hover{background:#f1f5f9}.hs-mo .d.su{color:#dc2626}.hs-mo .d.sa{color:#2563eb}.hs-mo .d.o{color:#cbd5e1}
+  .hs-mo .d.td{background:#1d4ed8;color:#fff}.hs-mo .d.sel{box-shadow:inset 0 0 0 2px #1d4ed8}
+  .hs-mo .d em{display:flex;gap:2px;height:5px;margin-top:2px}.hs-mo .d em i{width:5px;height:5px;border-radius:50%}.hs-mo .d.td em i{box-shadow:0 0 0 1px #fff}
+  .hs-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#64748b;margin:8px 0 2px}.hs-lg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
+  .hs-sec{display:flex;align-items:center;font-size:12px;font-weight:800;color:#94a3b8;margin:10px 0 2px;padding-top:8px;border-top:1px solid #eef1f5}.hs-sec a{margin-left:auto;color:#1d4ed8;cursor:pointer}
+  .hs-day{display:flex;align-items:center;gap:6px;margin:10px 0 3px;font-size:13.5px;color:#0f172a}.hs-day.su b{color:#dc2626}.hs-day.sa b{color:#2563eb}
+  .hs-day .now{font-size:10.5px;font-weight:800;color:#fff;background:#1d4ed8;border-radius:5px;padding:1px 6px}.hs-day .hol{font-size:11px;color:#dc2626;font-weight:700}.hs-day .n{margin-left:auto;font-size:11px;color:#94a3b8;font-weight:600}
+  .hs-ev{display:grid;grid-template-columns:70px 1fr;gap:4px;align-items:baseline;padding:4px 4px 4px 8px;border-top:1px solid #f1f3f6;font-size:13px;cursor:pointer;border-radius:6px}.hs-ev:hover{background:#f8fafc}
+  .hs-ev .ty{font-weight:800;font-size:12.5px;white-space:nowrap}.hs-ev .tx{min-width:0;word-break:keep-all}.hs-ev .rg{font-size:11px;color:#64748b;margin-left:6px;white-space:nowrap}.hs-ev .mm{display:block;font-size:11.5px;color:#64748b}
+  .hs-empty{padding:22px 8px;text-align:center;color:#94a3b8;font-size:13px}
+  .hs-tb{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed}
+  .hs-tb thead th{position:static}
+  .hs-tb tbody tr:nth-child(n){background:#fff}
+  .hs-tb th:nth-child(2),.hs-tb th:nth-child(3),.hs-tb td.eq,.hs-tb td.tk{text-align:left!important}
+  .hs-tb th{font-size:11.5px;color:#64748b;font-weight:700;text-align:left;padding:6px 6px;background:#f8fafc;border-bottom:1px solid #e5e7eb}
+  .hs-tb td{padding:6px 6px;border-bottom:1px solid #f1f3f6;font-size:13px;vertical-align:middle}
+  .hs-tb tbody tr{cursor:pointer}.hs-tb tbody tr:hover td:not(.cu){background:#f8fafc}.hs-tb tr.gl td{border-bottom:1px solid #d6dae1}
+  .hs-tb td.cu{font-weight:800;text-align:center;background:#f4f7fb;border-right:1px solid #e5e7eb;border-bottom:1px solid #d6dae1;font-size:14px;cursor:default}.hs-tb td.cu small{display:block;font-weight:600;color:#64748b;font-size:11px;margin-top:2px}
+  .hs-tb td.eq{color:#64748b;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hs-tb td.tk b{display:block;font-weight:700;font-size:13.5px;color:#0f172a;word-break:keep-all}.hs-tb td.tk .cu2{font-weight:700;color:#475569;margin-right:6px;font-size:12px;background:#eef2f6;border-radius:5px;padding:0 5px}
+  .hs-tb td.tk .pg{font-size:12px;color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hs-tb td.tk .pg i{font-style:normal;font-weight:800;color:#1d4ed8;margin-right:5px}.hs-tb td.tk .pg.no{color:#b45309}
+  .hs-tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800;white-space:nowrap}.hs-tag.r{background:#fee2e2;color:#b91c1c}.hs-tag.a{background:#fef3c7;color:#b45309}.hs-tag.b{background:#dbeafe;color:#1d4ed8}
+  .hs-mut{color:#64748b;font-size:12.5px}
+  .hs-go{background:#0f172a;color:#fff;border-radius:14px;padding:20px 18px;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(15,23,42,.22);min-width:0}
+  .hs-gt{display:flex;align-items:center;gap:10px;white-space:nowrap}.hs-gt b{font-size:clamp(19px,1.45vw,25px);font-weight:800;letter-spacing:-.3px}
+  .hs-go .s{font-size:12.5px;color:#cbd5e1;margin-top:8px}
+  .hs-open{margin-top:16px;border:0;background:#2563eb;color:#fff;border-radius:14px;padding:26px 20px;font-size:clamp(22px,1.7vw,28px);font-weight:800;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(37,99,235,.45)}.hs-open:hover{background:#1d4ed8}
+  .hs-gg{display:grid;gap:8px;margin-top:16px}
+  .hs-gb{display:flex;align-items:center;gap:10px;border-radius:11px;padding:9px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:#fff;cursor:pointer;font-family:inherit;text-align:left;min-width:0}.hs-gb:hover{background:rgba(255,255,255,.14)}
+  .hs-gb .ib{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}.hs-gb b{font-size:14px;font-weight:800;white-space:nowrap}.hs-gb small{flex:1;min-width:0;text-align:right;font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hs-flash{outline:3px solid #2563eb;outline-offset:2px;transition:outline-color .3s}
   .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:12px 2px 10px}
   .sum-band-label span{font-weight:600;color:var(--muted);font-size:12.5px}
   /* 2026-12-26: 카드 높이를 화면 높이에 맞춰 자동 조절(모니터·노트북 상관없이) — 고정 404px 폐지. clamp(최소,화면비율,최대) */
@@ -2056,11 +2097,12 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <section id="v-home" class="hidden">
     <div id="homeApprBanner"></div>
     <div id="homeAfBanner"></div>
+    <div id="homeSum" class="hidden"></div>
     <div id="homeHub">
-    <div class="sum-band-label">🏢 동국R&S 포항사업소</div>
+    <div class="sum-band-label" style="display:flex;align-items:center;gap:12px"><b id="homeBandTxt" style="font-weight:800">🏢 동국R&S 포항사업소</b><button type="button" class="btn sm" id="hsBack" style="display:none" onclick="hsShow('sum')" title="일정 · 업무 보드 요약 화면으로">‹ 업무 요약</button></div>
     <div class="home-hero">
      <div class="dash-card">
-      <div class="dash-card-head">🏠 포항사업소 업무 관리</div>
+      <div class="dash-card-head" style="background:#fff;color:#0f172a;padding:13px 18px 3px;display:flex;align-items:center;gap:9px"><i style="width:11px;height:11px;border-radius:3px;background:#0f172a;flex:none"></i>포항사업소 업무 관리</div>
       <div class="dash-card-body">
        <div class="dash-menu" id="homeDashMenu"></div>
       </div>
@@ -10908,13 +10950,15 @@ let calY,calM,selDate=null,schEditId=null;
 async function loadSchedule(){try{scheduleData=await txAll('schedule');}catch(e){scheduleData=[];}}
 function renderHome(){if(calY==null){const t=new Date();calY=t.getFullYear();calM=t.getMonth();selDate=todayStr();document.getElementById('sch_date').value=selDate;}
   try{homeResetView();}catch(e){}
-  renderCalendar();renderScheduleDay();renderHomeCards();syncScheduleWho();try{renderApprBanner();}catch(e){}try{afRenderBanner();}catch(e){}}
+  renderCalendar();renderScheduleDay();renderHomeCards();syncScheduleWho();try{renderApprBanner();}catch(e){}try{afRenderBanner();}catch(e){}
+  try{if(hsVis())hsRender();}catch(e){}}   /* 2026-12-28 (8666): 관리직은 업무 요약이 먼저 */
 /* 2026-12-23: 일정표를 별도 화면(탭)으로 — 홈(v-home) 안에서 대시보드 허브 대신 달력을 표시 */
 function renderSchedule(){
   if(calY==null){const t=new Date();calY=t.getFullYear();calM=t.getMonth();selDate=todayStr();const sd=document.getElementById('sch_date');if(sd)sd.value=selDate;}
   try{renderHomeCards();}catch(e){}
   const hub=document.getElementById('homeHub'),sec=document.getElementById('homeCalSec');
   if(hub)hub.classList.add('hidden');if(sec)sec.classList.remove('hidden');
+  try{const hs=document.getElementById('homeSum');if(hs)hs.classList.add('hidden');}catch(e){}
   try{renderCalendar();renderScheduleDay();syncScheduleWho();}catch(e){}
 }
 const SCH_TYPES={'휴가':'#dc2626','주간보수':'#2563eb','회의':'#16a34a','외근':'#f97316','출장':'#7c3aed','회식':'#eab308','기타':'#64748b'};
@@ -11020,12 +11064,17 @@ function renderHomeCards(){
   const _ym=todayStr().slice(0,7),_y=+_ym.slice(0,4),_m=+_ym.slice(5,7);
   // === 홈 대시보드 칸: 업무·현장 바로가기 + 포항사업소 일정표 ===
   // 아이콘 타일 공통 렌더러 (카드를 꽉 채우는 그리드용)
-  const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1;min-height:0">${it.ic?`<span style="font-size:clamp(28px,26cqw,58px);line-height:1">${it.ic}</span>`:''}<span style="font-size:clamp(14px,11cqw,20px);font-weight:800;color:#1e293b;line-height:1.22;word-break:keep-all">${esc(it.lb)}</span></button>`;
+  /* 2026-12-28 (8667): 타일을 선 아이콘 + 묶음 색(옅은 바탕·같은 계열 글자)으로 — 그림 문자는 아이콘이 없는 타일에만 남긴다 */
+  const _tint=c=>HOME_TINT[c]||{bg:c+'12',bd:c+'40',fg:c};
+  const _icoTile=(it,c,on)=>{const t=_tint(c),k=HOME_IK[it.view]||HOME_IK[it.lb]||'';
+    const ico=k?`<span style="width:clamp(38px,40cqw,72px);height:clamp(38px,40cqw,72px);border-radius:26%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(15,23,42,.10)"><svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:58%;height:58%" aria-hidden="true">${HS_IC[k]||''}</svg></span>`:(it.ic?`<span style="font-size:clamp(28px,26cqw,58px);line-height:1">${it.ic}</span>`:'');
+    return `<button type="button" onclick="${on}" title="${esc(it.lb)}" style="container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid ${t.bd};border-radius:14px;padding:6px;background:${t.bg};cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1;min-height:0">${ico}<span style="font-size:clamp(14px,11cqw,20px);font-weight:800;color:${t.fg};line-height:1.22;word-break:keep-all">${esc(it.lb)}</span></button>`;};
+  const _hd=(lb,c,extra)=>`<div style="padding:13px 18px 3px;font-weight:900;font-size:19px;color:${_tint(c).fg};display:flex;align-items:center;gap:9px"><i style="width:11px;height:11px;border-radius:3px;background:${c};flex:none"></i><span>${lb}</span>${extra||''}</div>`;
   const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:center;flex:1">${html}</div>`;
   const _ic=(function(){try{return typeof isICUser==='function'&&isICUser();}catch(e){return false;}})();   /* 인천 직원 로그인 */
   const _dmItems=[
-    {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9',gate:'schedule'},
-    {ic:'🤝',lb:'포항사업소 업무보드',view:'tboard',c:'#6366f1'}
+    {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0f172a',gate:'schedule'},
+    {ic:'🤝',lb:'포항사업소 업무보드',view:'tboard',c:'#0f172a'}
   ];
   // 업무 관리 = 세로 목록(리스트) 형태
   const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:11px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:34px;height:34px;flex:none;border-radius:10px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1">${it.ic}</span><span style="flex:1;font-size:16px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:19px;font-weight:800">›</span></button>`;
@@ -11038,12 +11087,12 @@ function renderHomeCards(){
   }).filter(Boolean);
   if(dmbox){dmbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_dmTiles.join('')}</div>`;
     const dc=dmbox.closest('.dash-card');if(dc)dc.style.display=_dmTiles.length?'':'none';}
-  try{const bl=document.querySelector('#homeHub .sum-band-label');if(bl)bl.textContent='🏢 동국R&S '+(_ic?'인천사업소':'포항사업소');}catch(e){}
+  try{const bl=document.getElementById('homeBandTxt');if(bl)bl.textContent='🏢 동국R&S '+(_ic?'인천사업소':'포항사업소');}catch(e){}
   // === 요약 2장: 매출 현황 / 업무진행 요약 ===
   const _row=t=>`<div style="font-size:15px;color:#475569;font-weight:600;padding:5px 0;display:flex;gap:8px"><span style="color:#8b5cf6;font-weight:900">·</span><span>${t}</span></div>`;
   const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
   // 매출 현황 카드 (월별/분기/년간 조회 토글 + 사업계획 대비 실적 표)
-  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0"><div style="background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px;min-width:0">📈 매출 현황</span><span onclick="nav('salessum')" style="font-size:18px;opacity:.9;cursor:pointer">→</span></div><div style="padding:7px 16px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:6px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
+  const _salesCard=!_navOk('dtkrpt')?'':`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff;min-width:0">${_hd('매출 현황','#1d4ed8')}<div style="padding:7px 16px;flex:1;min-width:0"><div style="display:flex;gap:6px;margin-bottom:6px">${[['month','월별'],['quarter','분기'],['year','년간']].map(([p,l])=>`<button type="button" id="salesTab_${p}" onclick="renderSalesTbl('${p}')" style="border:1px solid #cbd5e1;border-radius:8px;padding:5px 14px;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#1d4ed8">${l}</button>`).join('')}</div><div id="salesTbl"></div></div></div>`;
   // 기준 정보 — 기준·재고 자료 (거래처 품명단가 / 설비별 축조물량표 / 상품 재고관리)
   const _qItems=[
     {ic:'🏷️',lb:'거래처 품명단가',view:'prodm'},
@@ -11052,7 +11101,7 @@ function renderHomeCards(){
   ];
   const _qtile=(it)=>{if(it.view&&!_navOk(it.view))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#7c3aed',on);};
   const _qTiles=_qItems.map(_qtile).filter(Boolean);
-  const _refCard=_qTiles.length?`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#6d28d9,#8b5cf6);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📐 기준 정보</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_qTiles.join('')}</div></div>`:'';
+  const _refCard=_qTiles.length?`<div data-hg="ref" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff">${_hd('기준 정보','#7c3aed')}<div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_qTiles.join('')}</div></div>`:'';
   // 내부업무 — 1층으로 올림 (사업계획·월별 실적관리·판매실적분석·차월 예상실적·월말 보고자료)
   const _intItems=[
     {ic:'📑',lb:'매출 요약 보고',act:"try{AF.monthlyOpen()}catch(e){}",gate:'dtkrpt'},
@@ -11062,9 +11111,9 @@ function renderHomeCards(){
     {ic:'📈',lb:'사업계획',view:'bizplan'},
     {ic:'🗂️',lb:'월간 자료 자동작성',act:"nav('dtkrpt');try{dtkTab('pu')}catch(e){}",gate:'dtkrpt'}   /* 2026-12-27 복구: ① 월간 내화물 실적 보고서 · ② 래들 해체 일지 */
   ];
-  const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';if(it.gate&&!_navOk(it.gate))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#4338ca',on);};
+  const _intTile=(it)=>{if(it.view&&!_navOk(it.view))return '';if(it.gate&&!_navOk(it.gate))return '';const on=it.act?it.act:`nav('${it.view}')`;return _icoTile(it,'#4f46e5',on);};
   const _intTiles=_intItems.map(_intTile).filter(Boolean);
-  const _intCard=_intTiles.length?`<div style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff"><div style="background:linear-gradient(120deg,#4338ca,#6366f1);color:#fff;padding:9px 18px;display:flex;align-items:center;gap:8px"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">📊 내부업무</span></div><div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_intTiles.join('')}</div></div>`:'';
+  const _intCard=_intTiles.length?`<div data-hg="int" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);height:100%;display:flex;flex-direction:column;background:#fff">${_hd('내부 업무','#4f46e5')}<div style="padding:12px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_intTiles.join('')}</div></div>`:'';
   const sbox=document.getElementById('homeSummaryCards');
   // === 홈 1·2층 카드 (배치는 함수 끝에서 _grpCard 정의 후 조립) ===
   const _BK=[
@@ -11089,7 +11138,7 @@ function renderHomeCards(){
       {ic:'🧪',lb:'MSDS',view:'msds'},
       {ic:'📋',lb:'포스코 하역계 작업교육',view:'safeedu'}
     ]},
-    {key:'hr',ic:'🏢',lb:'포항사업소 근태행정',c:'#0f766e',it:[
+    {key:'hr',ic:'🏢',lb:'근태 행정',c:'#0f766e',it:[
       {ic:'🏖️',lb:'휴가·잔업 신청',view:'attend'},
       {ic:'✍️',lb:'결재함',view:'approve'},
       {ic:'📅',lb:'근태 달력',view:'attcal'},   /* 2026-12-28: 권한이 있는데 홈에 타일이 없어 들어갈 길이 없던 메뉴 추가 */
@@ -11137,14 +11186,17 @@ function renderHomeCards(){
      2층(입력·일상): 매출 현황 / 내부업무 / 안전 / 기준 정보 — 인천·시스템은 아래 접힘 */
   const _grp=k=>_BK.find(b=>b.key===k);
   const _grpCard=(k)=>{const bk=_grp(k);if(!bk||(bk.own&&!_ow))return '';const tiles=bk.it.map(it=>_tile(it,bk.c)).filter(Boolean);if(!tiles.length)return '';
-    return `<div style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;flex-direction:column;height:100%">`
-      +`<div style="padding:9px 18px;font-weight:900;font-size:20px;color:#fff;background:linear-gradient(120deg,${bk.c},${bk.c}cc);display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div>`
+    return `<div data-hg="${k}" style="background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06);display:flex;flex-direction:column;height:100%">`
+      +_hd(bk.lb,bk.c)
       +`<div style="padding:16px;flex:1;display:grid;grid-template-columns:repeat(${bk.cols||3},minmax(0,150px));justify-content:${bk.cols?'start':'center'};gap:13px;align-content:start">${tiles.join('')}</div></div>`;};
   // 1층 요약 밴드 셀 2~4
   const _c1=_ic?[_grpCard('hrI')].filter(Boolean):[_grpCard('sales'),_grpCard('eq'),_grpCard('hr')].filter(Boolean);
   if(sbox)sbox.innerHTML=_c1.join('');
   // 2층 4칸 = 매출현황 / 내부업무 / 안전 / 기준정보
   const _c2=_ic?[]:[_salesCard,_intCard,_grpCard('safe'),_refCard].filter(Boolean);
+  /* 2026-12-28 (8666): 업무 요약 오른쪽 '업무 화면으로 이동' 칸에 보여 줄 묶음 — 이 사람 권한으로 실제 타일이 있는 묶음만 */
+  try{const _nm=a=>a.filter(it=>!(it.own&&!_ow)&&!(it.view&&!_navOk(it.view))&&!(it.gate&&!_navOk(it.gate))).map(it=>it.lb);
+    window.__homeGrp=_ic?[]:[['sales','영업·매출','#1d4ed8',_nm(_grp('sales').it)],['eq','설비·수명','#c2410c',_nm(_grp('eq').it)],['hr','근태 행정','#0f766e',_nm(_grp('hr').it)],['int','내부 업무','#4f46e5',_nm(_intItems)],['safe','안전','#b45309',_nm(_grp('safe').it)],['ref','기준 정보','#7c3aed',_nm(_qItems)]].filter(g=>g[3].length);}catch(e){window.__homeGrp=[];}
   const _row2=_c2.join('');
   /* 2026-12-28: 칸이 4개 미만이면 화면 전체로 늘리지 않고, 위 사업소 이름 바로 아래 왼쪽부터 차례로 놓는다(관리직처럼 4칸이 다 차면 기존 그대로). 1칸뿐이면 넓게 */
   const _fit=n=>(n>0&&n<4)?('grid-template-columns:repeat('+n+',minmax(0,'+(n===1?660:430)+'px));justify-content:start;grid-auto-rows:minmax(clamp(210px,38vh,430px),auto)'):'';
@@ -11244,6 +11296,7 @@ function homeToggleCal(){
   const showCal=sec.classList.contains('hidden');
   sec.classList.toggle('hidden',!showCal);
   hub.classList.toggle('hidden',showCal);
+  try{const hs=document.getElementById('homeSum');if(hs)hs.classList.add('hidden');if(!showCal&&hsVis())hsRender();}catch(e){}
   if(showCal){
     try{if(calY==null){const t=new Date();calY=t.getFullYear();calM=t.getMonth();selDate=todayStr();const sd=document.getElementById('sch_date');if(sd)sd.value=selDate;}}catch(e){}
     try{renderCalendar();renderScheduleDay();syncScheduleWho();}catch(e){}
@@ -11251,7 +11304,7 @@ function homeToggleCal(){
   }
 }
 /* 홈 화면을 떠나거나 다시 들어올 때 항상 허브가 먼저 보이도록 */
-function homeResetView(){const hub=document.getElementById('homeHub'),sec=document.getElementById('homeCalSec');if(hub)hub.classList.remove('hidden');if(sec)sec.classList.add('hidden');}
+function homeResetView(){const hub=document.getElementById('homeHub'),sec=document.getElementById('homeCalSec');if(hub)hub.classList.remove('hidden');if(sec)sec.classList.add('hidden');try{hsVis();}catch(e){}}
 function syncScheduleWho(){const who=[...new Set([...TEAM,...scheduleData.map(s=>s.who).filter(Boolean)])];
   document.getElementById('schWho').innerHTML=who.map(w=>`<option value="${esc(w)}">`).join('');}
 
@@ -12395,7 +12448,7 @@ function navSnap(){
   const el=document.getElementById('v-'+curView);
   let idx=null;if(el){const bs=[...el.querySelectorAll('.subtab')];const i=bs.findIndex(b=>b.classList.contains('active'));if(i>=0)idx=i;}
   const ls=(curView==='ladle'&&typeof ladleSub!=='undefined')?ladleSub:'';
-  return {view:curView,idx,lsub:ls,
+  return {view:curView,idx,lsub:ls,hm:(curView==='home'&&typeof hsMode!=='undefined'&&typeof hsOn==='function'&&hsOn())?hsMode:'',
     dia:(ls==='dia'&&typeof diaCur!=='undefined'&&diaCur&&diaCur.no&&diaCur.date)?{no:diaCur.no,date:diaCur.date}:null};
 }
 function navMark(){
@@ -12413,6 +12466,7 @@ function navBtnUpdate(){const b=document.getElementById('navBackBtn');if(b)b.dis
 function navApply(sn){
   navRestoring=true;
   try{
+    if(sn.view==='home'&&sn.hm){try{hsMode=sn.hm;}catch(e){}}
     nav(sn.view);
     if(sn.view==='ladle'&&sn.lsub){
       ladleTab(sn.lsub);
@@ -12700,6 +12754,7 @@ function nav(v){
   if(!BOARD_ON&&v==='board'&&appRole()!=='pohang')v=defaultView();
   if(!viewAllowed(v)){toast('이 화면에 접근할 권한이 없습니다');v=defaultView();}
   if(v==='__landing'){vwLanding();return;}
+  try{if(v==='home'&&curView==='home'&&!navRestoring)hsMode='sum';}catch(e){}   /* 2026-12-28 (8666): 업무 화면(타일)에서 🏠 홈을 다시 누르면 업무 요약으로 */
   {curView=v;}   /* 2026-12-23: 전체화면 유지 — 다른 화면으로 이동해도 전체화면 종료하지 않음 */
   try{window.__roView=viewRo(v);}catch(e){window.__roView=false;}
   openViewTab(v);renderViewTabs();navMark();
@@ -37777,6 +37832,146 @@ function tbRenderFeed(){
   return '<div class="tb-feed">'+(ev.slice(0,80).map(({c,l})=>`<div onclick="tbOpen('${c.id}')"><time>${esc(l.d.slice(5))}</time><b>${esc(l.w)}</b><span style="color:${tbLane(c.ln).c};font-weight:700">[${esc(c.t.slice(0,22))}]</span><span style="${l.s?'color:var(--muted)':''}" title="${esc(l.x)}">${esc(String(l.x).replace(/\s*\n\s*/g,' ').slice(0,160))}${String(l.x).length>160?'…':''}</span></div>`).join('')||'<div>기록이 없습니다.</div>')+'</div><div class="tb-note">모든 업무의 진행 로그를 최신순으로 보여 줍니다(최근 80건). 누가 언제 무엇을 했는지 서로 확인하는 용도입니다.</div>';
 }
 /* ---- 동작: 이동·드래그 ---- */
+/* ===== 2026-12-28 (8666): 업무 요약 — 관리직 로그인 첫 화면 =====
+   로그인하면 홈에 [일정(달력+날짜별·분류별 목록) | 업무 보드(거래처별 · 최근 진행 내용) | 업무 화면으로 이동] 한 화면이 먼저 뜬다.
+   [업무 화면 열기]를 누르면 기존 타일 홈(업무 화면)이 열리고, 거기서 [‹ 업무 요약]으로 돌아온다.
+   대상: PC에서 업무 보드 권한이 있는 포항 로그인(관리직·사업소장). 현장직·인천·모바일·열람은 지금 홈 그대로. */
+var hsMode='sum',hsY=null,hsM=null,hsFrom='';
+/* 2026-12-28 (8667): 업무 화면(타일 홈) 묶음 색 · 타일 아이콘 */
+const HOME_TINT={'#0f172a':{bg:'#f1f5f9',bd:'#cbd5e1',fg:'#0f172a'},'#1d4ed8':{bg:'#eff6ff',bd:'#bfdbfe',fg:'#1e40af'},'#c2410c':{bg:'#fff7ed',bd:'#fed7aa',fg:'#9a3412'},'#0f766e':{bg:'#f0fdfa',bd:'#99f6e4',fg:'#115e59'},'#4f46e5':{bg:'#eef2ff',bd:'#c7d2fe',fg:'#3730a3'},'#b45309':{bg:'#fffbeb',bd:'#fde68a',fg:'#92400e'},'#7c3aed':{bg:'#f5f3ff',bd:'#ddd6fe',fg:'#5b21b6'},'#64748b':{bg:'#f8fafc',bd:'#cbd5e1',fg:'#334155'},'#334155':{bg:'#f1f5f9',bd:'#cbd5e1',fg:'#1e293b'}};
+const HOME_IK={'일정표':'cal',tboard:'board',poscoin:'sales',inv:'ruler',quote:'file',poscoidb:'factory',pmsds:'flask',eaf:'eq',ladle:'bucket',tundish:'cyl',daylog:'book',mperf:'pulse',board:'clip',
+  safetygear:'safe',edudoc:'cap',msds:'flask',safeedu:'clip',attend:'sun',approve:'pen',attcal:'cal',otcal:'clock',emp:'hr',shift4:'refresh',mypay:'wallet',
+  icattend:'sun',icapprove:'pen',icattcal:'cal',icotcal:'clock',icemp:'hr',icmypay:'wallet',icperm:'lock',
+  '매출 요약 보고':'file',salesperf:'down',nextfc:'spark',perf:'int',bizplan:'target','월간 자료 자동작성':'folder',prodm:'ref',bom:'grid',stockall:'box',
+  sync:'cloud','전체 백업':'dl','전체 불러오기':'ul','엑셀 최신 반영':'refresh','되돌리기':'undo',permadm:'lock'};
+const HS_IC={
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  board:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M5.5 8h1.5M11 8h2M17 8h1.5M11 12h2"/>',
+  menu:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  sales:'<path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+  eq:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  hr:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.5M18 14.5a5.5 5.5 0 0 1 3 4.5v1"/>',
+  int:'<path d="M5 20V11M12 20V4M19 20v-7"/>',
+  safe:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4"/>',
+  ref:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+  ruler:'<path d="M3 16L16 3l5 5L8 21zM7.5 14.5l1.5 1.5M10.5 11.5l1.5 1.5M13.5 8.5l1.5 1.5"/>',
+  file:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+  factory:'<path d="M3 21V10l6 4v-4l6 4V4h6v17zM7 17h2M13 17h2"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/>',
+  bucket:'<path d="M5 6h14l-2 13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM3.5 6h17M9 10v6M15 10v6"/>',
+  cyl:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/>',
+  book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/>',
+  pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  pen:'<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15.5 14.5h2"/>',
+  down:'<path d="M3 7l6 6 4-4 8 8M21 12v5h-5"/>',
+  spark:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9zM18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  folder:'<path d="M3 6h6l2 2h10v11H3z"/>',
+  cap:'<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c2 2 10 2 12 0v-4.5"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h6"/>',
+  grid:'<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.6h18M12 4v5.3M7.5 9.3v5.3M16.5 9.3v5.3M12 14.6V20"/>',
+  box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9.5a4.2 4.2 0 0 1 .5 8.5z"/>',
+  dl:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>',
+  ul:'<path d="M12 16V5M7.5 9L12 4.5 16.5 9M5 20h14"/>',
+  undo:'<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0,-3)"/>'
+};
+function hsSvg(k,col,sz){return '<svg width="'+(sz||18)+'" height="'+(sz||18)+'" viewBox="0 0 24 24" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(HS_IC[k]||'')+'</svg>';}
+function hsOn(){try{if(document.body.classList.contains('mv'))return false;const r=appRole();if(r==='viewer'||r==='pohang')return false;if(typeof isICUser==='function'&&isICUser())return false;return !!viewAllowed('workprog');}catch(e){return false;}}
+function hsYmd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function hsTc(t){return t==='회식'?'#a16207':schColor(t);}
+/* 홈 안에서 요약 ↔ 업무 화면(타일) 표시만 바꾼다 */
+function hsVis(){const s=document.getElementById('homeSum'),hub=document.getElementById('homeHub');if(!s||!hub)return false;
+  const on=hsOn(),sum=on&&hsMode==='sum';
+  s.classList.toggle('hidden',!sum);hub.classList.toggle('hidden',sum);
+  const bk=document.getElementById('hsBack');if(bk)bk.style.display=on?'':'none';
+  return sum;}
+function hsShow(mode,key){
+  hsMode=(mode==='hub')?'hub':'sum';
+  try{const sec=document.getElementById('homeCalSec');if(sec)sec.classList.add('hidden');}catch(e){}
+  if(hsVis())hsRender();
+  try{const c=document.querySelector('.content');if(c)c.scrollTop=0;const mn=document.querySelector('.main');if(mn)mn.scrollTop=0;}catch(e){}
+  if(hsMode==='hub'&&key){setTimeout(()=>{try{const el=document.querySelector('#homeHub [data-hg="'+key+'"]');if(!el)return;el.scrollIntoView({block:'nearest',behavior:'smooth'});el.classList.add('hs-flash');setTimeout(()=>el.classList.remove('hs-flash'),1600);}catch(e){}},60);}
+  try{navMark();}catch(e){}
+}
+function hsCalMove(d){hsM+=d;if(hsM<0){hsM=11;hsY--;}if(hsM>11){hsM=0;hsY++;}hsRender();}
+function hsPick(ds){hsFrom=(ds===todayStr())?'':ds;hsRender();}
+function hsToday(){const d=new Date();hsY=d.getFullYear();hsM=d.getMonth();hsFrom='';hsRender();}
+function hsGoDay(ds){try{nav('schedule');const t=new Date(ds+'T00:00:00');calY=t.getFullYear();calM=t.getMonth();selectDay(ds);}catch(e){}}
+function hsCu(c){const u=String(c.cu||'').trim();if(/동국/.test(u))return '동국제강';if(/^포스코$|^POSCO$/i.test(u))return '포스코';return '기타';}
+function hsDue(c){const due=String(c.due||'');if(!due)return '<span class="hs-mut">-</span>';const t=todayStr();
+  if(/^\d{4}-\d{2}$/.test(due)){const late=due<t.slice(0,7);return '<span class="'+(late?'hs-tag r':'hs-mut')+'" title="기한 '+due+'">'+due.slice(2,4)+'/'+due.slice(5,7)+(late?' 지연':'')+'</span>';}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(due))return '<span class="hs-mut">'+esc(due)+'</span>';
+  const d=tbDays(due,t),md=due.slice(5).replace('-','/');
+  if(d<0)return '<span class="hs-tag r" title="기한 '+due+'">'+(-d)+'일 지연</span>';
+  if(d===0)return '<span class="hs-tag r" title="기한 '+due+'">오늘</span>';
+  if(d<=7)return '<span class="hs-tag '+(d<=3?'r':'a')+'" title="기한 '+due+'">D-'+d+'</span>';
+  return '<span class="hs-mut" title="기한 '+due+'">'+(due.slice(0,4)!==t.slice(0,4)?due.slice(2,4)+'/':'')+md+'</span>';}
+/* 최근 진행 내용 한 줄 — 시스템 기록(접수·상태 변경) 제외, 여러 줄이면 앞 3줄을 ' · '로 */
+function hsProg(c){const lg=(c.lg||[]).filter(l=>l&&!l.s&&String(l.x||'').trim());if(!lg.length)return null;const l=lg[lg.length-1];
+  const ls=String(l.x).split(/\n+/).map(s=>s.trim().replace(/^(\d+[.)]|[-·•▶▷*])\s*/,'')).filter(Boolean);
+  return {d:String(l.d||'').slice(5,10).replace('-','/'),x:ls.slice(0,3).join(' · ')+(ls.length>3?' …':''),full:String(l.x),w:l.w||''};}
+/* 화면 표시용 카드 읽기 — 저장소를 읽기만 한다(업무 보드의 tbLoad는 분류 설정을 다시 쓰므로 홈을 그릴 때마다 부르지 않는다) */
+function hsCards(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf(TB_PRE)!==0)continue;
+  try{const c=JSON.parse(localStorage.getItem(k));if(!c||!c.id||c.del||c.ln==='xproj'||!c.st)continue;if(c.st==='check'||c.st==='report'||c.st==='hold')c.st='doing';out.push(c);}catch(e){}}}catch(e){}return out;}
+function hsRowClick(id){try{if(viewRo('workprog')){nav('workprog');return;}tbLoad();tbOpen(id);}catch(e){try{nav('workprog');}catch(_){}}}
+function hsAdd(){try{if(viewRo('workprog')){toast('열람 전용 화면입니다');return;}tbLoad();tbNew();}catch(e){try{nav('workprog');}catch(_){}}}
+function hsRender(){
+  const box=document.getElementById('homeSum');if(!box||!hsOn())return;
+  const t=todayStr(),DOW=['일','월','화','수','목','금','토'];
+  if(hsY==null){const d=new Date();hsY=d.getFullYear();hsM=d.getMonth();}
+  /* ---------- ① 일정 ---------- */
+  const by={};try{(scheduleData||[]).forEach(s=>{schDays(s).forEach(d=>{(by[d]=by[d]||[]).push(s);});});}catch(e){}
+  const sd=new Date(hsY,hsM,1).getDay(),weeks=Math.ceil((sd+new Date(hsY,hsM+1,0).getDate())/7),start=new Date(hsY,hsM,1-sd);
+  let cal='<div class="hs-mo">'+DOW.map((w,i)=>'<div class="w'+(i===0?' su':i===6?' sa':'')+'">'+w+'</div>').join('');
+  for(let i=0;i<weeks*7;i++){const dt=new Date(start);dt.setDate(start.getDate()+i);const ds=hsYmd(dt),out=dt.getMonth()!==hsM,dow=dt.getDay();
+    let hol=null;try{hol=holInfo(ds).hol;}catch(e){}
+    const evs=(by[ds]||[]).slice().sort(schSortEv);const ty=[];evs.forEach(e=>{const k=e.type||'기타';if(ty.indexOf(k)<0)ty.push(k);});
+    const tip=(hol?hol+'\n':'')+evs.map(e=>schLabel(e)).join('\n');
+    cal+='<button type="button" class="d'+(out?' o':'')+((dow===0||hol)?' su':dow===6?' sa':'')+(ds===t?' td':'')+((hsFrom&&ds===hsFrom)?' sel':'')+'" onclick="hsPick(\''+ds+'\')"'+(tip?' title="'+esc(tip)+'"':'')+'>'+dt.getDate()+'<em>'+ty.slice(0,4).map(k=>'<i style="background:'+schColor(k)+'"></i>').join('')+'</em></button>';}
+  cal+='</div>';
+  const from=hsFrom||t;let list='',cnt=0;
+  for(let i=0;i<7;i++){const d=new Date(from+'T00:00:00');d.setDate(d.getDate()+i);const ds=hsYmd(d);
+    const evs=(by[ds]||[]).slice().sort(schSortEv);let hol=null;try{hol=holInfo(ds).hol;}catch(e){}
+    if(!evs.length&&!(i===0&&ds===t))continue;cnt+=evs.length;
+    list+='<div class="hs-day'+((d.getDay()===0||hol)?' su':d.getDay()===6?' sa':'')+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+' ('+DOW[d.getDay()]+')</b>'+(ds===t?'<span class="now">오늘</span>':'')+(hol?'<span class="hol">'+esc(hol)+'</span>':'')+'<span class="n">'+(evs.length?evs.length+'건':'일정 없음')+'</span></div>';
+    list+=evs.map(e=>{const ty=e.type||'기타',c=hsTc(ty);const body=schLabel(e).replace(/^\[[^\]]*\]\s*/,'');const rg=(e.end&&e.end>e.date)?'<span class="rg">'+esc(fmtMD(e.date))+'~'+esc(fmtMD(e.end))+'</span>':'';
+      return '<div class="hs-ev" onclick="hsGoDay(\''+ds+'\')" title="일정표에서 열기"><b class="ty" style="color:'+c+'">['+esc(ty)+']</b><span class="tx">'+esc(body||ty)+rg+(e.memo?'<span class="mm">'+esc(e.memo)+'</span>':'')+'</span></div>';}).join('');}
+  if(!cnt&&!list)list='<div class="hs-empty">이 기간에 등록된 일정이 없습니다.</div>';
+  const fD=new Date(from+'T00:00:00'),tD=new Date(from+'T00:00:00');tD.setDate(tD.getDate()+6);
+  const lgd=SCH_ORDER.map(k=>'<span><i style="background:'+schColor(k)+'"></i>'+k+'</span>').join('');
+  const sch='<div class="hs-c"><div class="hs-h">'+hsSvg('cal','#1d4ed8',19)+'<b>일정</b><span class="hs-nav"><button type="button" onclick="hsCalMove(-1)" title="이전 달">‹</button><span>'+hsY+'년 '+(hsM+1)+'월</span><button type="button" onclick="hsCalMove(1)" title="다음 달">›</button></span><a onclick="nav(\'schedule\')">일정표 열기 ›</a></div>'
+    +cal+'<div class="hs-lg">'+lgd+'</div>'
+    +'<div class="hs-sec"><span>'+(hsFrom?(fD.getMonth()+1)+'/'+fD.getDate()+'부터 7일':'오늘부터 7일')+' ('+(fD.getMonth()+1)+'/'+fD.getDate()+' ~ '+(tD.getMonth()+1)+'/'+tD.getDate()+')</span>'+(hsFrom||hsY!==+t.slice(0,4)||hsM!==+t.slice(5,7)-1?'<a onclick="hsToday()">오늘로</a>':'')+'</div>'+list+'</div>';
+  /* ---------- ② 업무 보드 ---------- */
+  const act=hsCards().filter(c=>c.st!=='done').sort(tbSort);
+  const nW=act.filter(c=>c.st==='wait').length,nD=act.length-nW;
+  let rows='';
+  ['동국제강','포스코','기타'].forEach(g=>{let cs=act.filter(c=>hsCu(c)===g);if(!cs.length)return;
+    const eqs=[];cs.forEach(c=>{const k=c.eq||'';if(eqs.indexOf(k)<0)eqs.push(k);});cs=cs.slice().sort((a,b)=>eqs.indexOf(a.eq||'')-eqs.indexOf(b.eq||''));   /* 급한 순서를 지키면서 같은 설비끼리 붙인다 */
+    cs.forEach((c,i)=>{const p=hsProg(c),st=tbStOf(c.st),cu=String(c.cu||'').trim();
+      const pre=(g==='기타'&&cu&&String(c.t||'').indexOf(cu)<0)?'<span class="cu2">'+esc(cu)+'</span>':'';
+      rows+='<tr class="'+(i===cs.length-1?'gl':'')+'" onclick="hsRowClick(\''+c.id+'\')">'+(i===0?'<td class="cu" rowspan="'+cs.length+'" onclick="event.stopPropagation()">'+g+'<small>'+cs.length+'건</small></td>':'')
+        +'<td class="eq">'+esc(c.eq||'-')+'</td><td class="tk"><b>'+pre+esc(c.t||'')+'</b>'+(p?'<div class="pg" title="'+esc((p.w?p.w+' · ':'')+p.full)+'"><i>'+p.d+'</i>'+esc(p.x)+'</div>':'<div class="pg no">진행 내용 미입력</div>')+'</td>'
+        +'<td class="du">'+hsDue(c)+'</td><td class="st"><span class="hs-tag '+(c.st==='wait'?'a':'b')+'">'+esc(st.n)+'</span></td></tr>';});});
+  const ro=(function(){try{return viewRo('workprog');}catch(e){return false;}})();
+  const brd='<div class="hs-c"><div class="hs-h">'+hsSvg('board','#1d4ed8',19)+'<b>업무 보드</b><span class="m">접수 '+nW+' · 진행 '+nD+'</span>'+(ro?'':'<a onclick="hsAdd()">＋ 업무 추가</a>')+'<a onclick="nav(\'workprog\')">보드 열기 ›</a></div>'
+    +(rows?'<table class="hs-tb"><thead><tr><th style="width:86px;text-align:center">거래처</th><th style="width:60px">설비</th><th>업무 · 진행 상태</th><th style="width:74px">기한</th><th style="width:54px">상태</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="hs-empty">진행 중인 업무가 없습니다.</div>')+'</div>';
+  /* ---------- ③ 업무 화면으로 이동 ---------- */
+  const TB={sales:'#dbeafe',eq:'#ffedd5',hr:'#ccfbf1',int:'#e0e7ff',safe:'#fef3c7',ref:'#ede9fe'};
+  const grp=(window.__homeGrp||[]).map(g=>'<button type="button" class="hs-gb" onclick="hsShow(\'hub\',\''+g[0]+'\')"><span class="ib" style="background:'+(TB[g[0]]||'#e2e8f0')+'">'+hsSvg(g[0],g[2],19)+'</span><b>'+esc(g[1])+'</b><small>'+esc(g[3].join(' · '))+'</small></button>').join('');
+  const go='<div class="hs-go"><div class="hs-gt">'+hsSvg('menu','#fff',30)+'<b>업무 화면으로 이동</b></div><div class="s">누르면 전체 메뉴가 있는 업무 화면이 열립니다.</div>'
+    +'<button type="button" class="hs-open" onclick="hsShow(\'hub\')"><span>업무 화면 열기</span><span>›</span></button>'+(grp?'<div class="hs-gg">'+grp+'</div>':'')+'</div>';
+  box.innerHTML='<div class="hs-grid">'+sch+brd+go+'</div>';
+}
+/* 업무 보드 저장·삭제 뒤(홈에서 카드를 연 경우) 요약도 바로 고친다 */
+(function(){try{const o=tbRender;tbRender=function(){const r=o.apply(this,arguments);try{if(typeof curView!=='undefined'&&curView==='home'&&hsOn()&&hsMode==='sum')hsRender();}catch(e){}return r;};}catch(e){}})();
+
 function tbGet(id){return tbCards.find(c=>c.id===id)||null;}
 function tbSetSt(c,st){
   if(c.st===st)return true;
@@ -47647,7 +47842,7 @@ function pickMode(r){
     if(document.body.classList.contains('mv')){mvHome();toast(ROLE_LABEL[r]+' 모드로 전환되었습니다');}
     else{
       // 2026-09-30: 사업소장·관리직 로그인 시 일정·스케줄(home) 화면이 가장 먼저 뜨도록
-      nav('home');   /* 2026-12-28: 포항·인천 모든 역할 → 권한별 홈 */
+      try{hsMode='sum';hsFrom='';hsY=null;}catch(e){}nav('home');   /* 2026-12-28: 포항·인천 모든 역할 → 권한별 홈 */
       toast(ROLE_LABEL[r]+' 모드로 전환되었습니다 · 왼쪽 메뉴에서 업무를 진행하세요');
     }
     return;}
@@ -47706,7 +47901,7 @@ async function doLogin(){
   setRole(rr);try{sidenavBuild();}catch(e){}updateMeChip();renderModePanel();
   if(document.body.classList.contains('mv'))mvHome();
   // 2026-09-30: 로그인 시 홈(전체화면) 화면이 가장 먼저 뜨도록
-  else nav('home');   // 2026-12-25: 모든 역할 로그인 시 전체화면 홈으로 / 2026-12-28: 인천 직원도 홈(인천 근태 업무만 보이는 홈)
+  else{try{hsMode='sum';hsFrom='';hsY=null;}catch(e){}nav('home');}   // 2026-12-25: 모든 역할 로그인 시 전체화면 홈으로 / 2026-12-28: 인천 직원도 홈(인천 근태 업무만 보이는 홈)
   // 2026-12-22: 로그인 시 전체화면 자동 진입(데스크톱, 인앱 전체화면)
   try{if(!document.body.classList.contains('mv'))fsToggle(true);}catch(e){}
   toast(ROLE_LABEL[rr]+' 모드'+(emp?' · '+emp.name+(emp.rank?' '+emp.rank:''):'')+'로 로그인되었습니다');
