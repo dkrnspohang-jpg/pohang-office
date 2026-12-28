@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.28-8660">
+<meta name="app-build" content="2026.12.28-8662">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1953,6 +1953,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     <div class="gh">포스코 (Q코드 기준 통합)</div>
     <div class="side-item" data-view="poscoidb" onclick="nav('poscoidb')"><span class="ic">📦</span>포스코 품목별 상세</div>
     <div class="side-item" data-view="pidbbid" onclick="nav('pidbbid')"><span class="ic">🏷️</span>포스코 입찰</div>
+    <div class="side-item" data-view="pmsds" onclick="nav('pmsds')"><span class="ic">🧪</span>MSDS 관련 서류</div>
     
     
     
@@ -2829,6 +2830,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
 
   <!-- ===== 4조 3교대 근무표 (2026-09-30 신규) ===== -->
   <section id="v-msds" class="hidden"><div id="docBox_msds"></div></section>
+  <section id="v-pmsds" class="hidden"><div id="pmBox"></div></section>
   <section id="v-safeedu" class="hidden"><div id="safeeduBox"></div></section>
   <section id="v-edudoc" class="hidden"><div id="docBox_edudoc"></div></section>
   <section id="v-poscodoc" class="hidden">
@@ -11069,7 +11071,8 @@ function renderHomeCards(){
       {ic:'🚚',lb:'거래처 판매현황',view:'poscoin'},
       {ic:'📏',lb:'내화물 원단위',view:'inv'},
       {ic:'📑',lb:'견적 검토·작성',view:'quote'},
-      {ic:'🏭',lb:'포스코',view:'poscoidb'}
+      {ic:'🏭',lb:'포스코',view:'poscoidb'},
+      {ic:'🧪',lb:'포스코 MSDS 서류',view:'pmsds'}
     ]},
     {key:'eq',ic:'🔥',lb:'설비·수명',c:'#c2410c',it:[
       {ic:'⚡',lb:'전기로',view:'eaf'},
@@ -12326,6 +12329,7 @@ const VIEWS={home:['홈화면','일정·스케줄 관리 (향후 팀원별 연�
   approve:['결재함','내 결재 대기 문서 · 승인/반려 처리 (사인 자동 날인)'],
   emp:['직원 관리','현장·관리직 직원 등록 · 근무형태(상주/교대 4조3교대) · 개인 사인 등록'],
   shift4:['4조 3교대 근무표','SN반 A~D반 교대 근무표 자동계산 (2026년 근무일정표 기준)'],
+  pmsds:['포스코 MSDS 관련 서류','계약 품목별 MSDS · 경고표지 · 작업공정별 관리요령 3종 — 판(개정)·포스코 제출 이력 관리'],
   msds:['MSDS','물질안전보건자료(MSDS) 모음 · 링크는 팀 공유로 함께 보이고, 올린 파일은 이 PC에 보관됩니다'],
   poscodoc:['포스코 자료','포스코 자료 정리 색인 · 납품단가 연동제 · 배분율 조정 이력 · 입찰·계약·정산 자료 파일(링크는 팀 공유, 파일은 이 PC에 보관)'],
   edudoc:['교육 자료','안전·작업 교육 자료 모음 · 링크는 팀 공유로 함께 보이고, 올린 파일은 이 PC에 보관됩니다'],
@@ -12357,7 +12361,7 @@ const VIEWS={home:['홈화면','일정·스케줄 관리 (향후 팀원별 연�
 let quoteInit=false, curView='home';
 // 2026-09-29: 'poscobase'(포스코 품목단가)는 더 이상 독립된 사이드바 화면이 아니라 'prodm'(내화물 품목마스터)
 // 화면 안의 탭으로 통합됨 — ALL_VIEWS/네비게이션 대상에서 제외하고, prodmTab()이 그 표시를 담당함.
-const ALL_VIEWS=['poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','poscoin','home','schedule','board','ladle','daylog','tundish','eaf','monthly','quote','qitems','posco','inv','perf','news','fieldwork','workprog','tboard','salesfw','salesq','saleshist','poscoinfo','poscoprep','prodm','bom','sync','attend','approve','emp','shift4','mperf','planperf','handover','report','stocksd','stockvs','stockall','poscononsup','safetygear','safeedu','bizplan','salesperf','nextfc','dtkrpt','poscodoc','mypay','msds','edudoc','permadm'];
+const ALL_VIEWS=['poscoidb','pidbbid','pmsds','pidbspec','pidbdw','pidbqa','poscoin','home','schedule','board','ladle','daylog','tundish','eaf','monthly','quote','qitems','posco','inv','perf','news','fieldwork','workprog','tboard','salesfw','salesq','saleshist','poscoinfo','poscoprep','prodm','bom','sync','attend','approve','emp','shift4','mperf','planperf','handover','report','stocksd','stockvs','stockall','poscononsup','safetygear','safeedu','bizplan','salesperf','nextfc','dtkrpt','poscodoc','mypay','msds','edudoc','permadm'];
 /* ============ 상단 작업 탭(여러 화면 동시에 열어두고 전환) ============
    2026-09-28: "폴더(화면)를 바꾸면 처음부터 다시 시작해야 해서 불편하다"는 의견 반영 —
    최근/현재 열어본 화면들을 상단에 탭으로 남겨두고 클릭 한번에 다시 전환할 수 있게 하고,
@@ -12493,7 +12497,7 @@ const TOPNAV=[
  {ic:'🧱',lb:'내화물 기준·재고',it:['prodm','bom','stockall']},
  {ic:'💰',lb:'매출·실적',it:['salesperf','poscoin','nextfc','inv','perf']},
  {ic:'📈',lb:'사업계획 및 월 실적자료',it:['bizplan','dtkrpt']},
- {ic:'🧪',lb:'포스코 입찰·품목',it:['pidbbid','poscoidb']},
+ {ic:'🧪',lb:'포스코 입찰·품목',it:['pidbbid','poscoidb','pmsds']},
  {ic:'🧾',lb:'견적서 생성',it:['quote','saleshist']},
  {ic:'👥',lb:'포항사업소 근태/결재',it:['attend','approve','emp','shift4','mypay']},
  {ic:'🦺',lb:'안전',it:['safetygear','safeedu','msds','edudoc']},
@@ -12700,7 +12704,7 @@ function nav(v){
   openViewTab(v);renderViewTabs();navMark();
   // 2026-09-26: 표 너비가 기본 컨텐츠 폭(1180px)보다 넓어 열이 가로 스크롤 없이는 잘려 보이는 화면들
   // (품목마스터의 등록/사용/물량 등)을 wide 컨텐츠(1560px)로 전환해 한 화면에 다 보이게 함.
-  document.querySelector('.content').classList.toggle('wide',['dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','schedule','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','stockall','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
+  document.querySelector('.content').classList.toggle('wide',['pmsds','dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','schedule','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','stockall','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
   {const vs=x=>x==='schedule'?'home':x==='fieldwork'?'workprog':((typeof PIDB_VMAP!=='undefined'&&PIDB_VMAP[x])?'poscoidb':x);   // 포스코 정보목록 4개 메뉴는 같은 화면(v-poscoidb)의 탭 / 일정표(schedule)는 홈 화면(v-home) 안에서 달력 표시 / 외근업무(fieldwork)는 팀 업무 보드(v-workprog) 안의 탭
    ALL_VIEWS.forEach(x=>{const e=document.getElementById('v-'+vs(x));if(e)e.classList.toggle('hidden',vs(x)!==vs(v));});}
   sbQ('.side-item[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
@@ -12735,6 +12739,7 @@ function nav(v){
   if(v==='shift4')initShift4();
   if(v==='mypay')initMyPay();
   if(v==='msds'||v==='edudoc')initDocs(v);
+  if(v==='pmsds')pmInit();
   if(v==='safeedu'){try{initSafeEdu();}catch(e){}}
   if(v==='poscodoc')pdInit();
   if(v==='mperf')initMperf();
@@ -23721,7 +23726,7 @@ function pidbLinkRow(x,sp,nc){
     <div class="r"><span class="t">📑 스펙</span><div class="v">${spec}</div></div>
     <div class="r"><span class="t">📐 도면</span><div class="v">${dw}</div></div>
     <div class="r"><span class="t">🏷️ 입찰</span><div class="v">${bid}</div></div>
-    <div class="go"><button class="btn sm" onclick="pidbGo('${pk}','pidbspec')">스펙 화면에서 보기</button> <button class="btn sm" onclick="pidbGo('${pk}','pidbbid')">입찰 화면에서 보기</button> <button class="btn sm" onclick="pidbGo('${pk}','pidbdw')">도면 화면에서 보기</button></div>
+    <div class="go"><button class="btn sm" onclick="pidbGo('${pk}','pidbspec')">스펙 화면에서 보기</button> <button class="btn sm" onclick="pidbGo('${pk}','pidbbid')">입찰 화면에서 보기</button> <button class="btn sm" onclick="pidbGo('${pk}','pidbdw')">도면 화면에서 보기</button> <button class="btn sm" onclick="pmGo(pidbPX('${pk}').n)">MSDS 서류</button></div>
   </div></td></tr>`;
 }
 /* 엑셀: 3단 전체 열을 한 시트로 내려받음 */
@@ -37490,8 +37495,17 @@ function tbVisible(){
 }
 function tbSort(a,b){return (b.pr||0)-(a.pr||0)||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||((b.up||'')<(a.up||'')?-1:1);}
 /* ---- 화면 ---- */
+/* 2026-12-28 (8662): 보드 개편으로 검색·담당·내 업무만·하위 탭(과제/담당자별/목록/기록) 칸은 화면에서 빠졌는데,
+   예전에 그 칸에서 골라 둔 값(dgrns_tb_ui — PC별 저장)이 계속 적용되어 '등록한 본인 화면에서만 새 업무가 안 보이는' 문제가 있었다.
+   화면에 없는 조건은 쓰지 않도록 비운다. */
+function tbUiClean(){
+  try{const tools=document.getElementById('tbTools');const hid=!tools||tools.style.display==='none'||!tools.offsetParent;let ch=false;
+    if(!document.getElementById('tbSubtabs')&&tbUi.tab&&tbUi.tab!=='board'){tbUi.tab='board';ch=true;}
+    if(hid){if(tbUi.q){tbUi.q='';ch=true;}if(tbUi.ow){tbUi.ow='';ch=true;}if(tbUi.mine){tbUi.mine=false;ch=true;}if(tbUi.lane){tbUi.lane='';ch=true;}}
+    if(ch)tbSaveUi();return ch;}catch(e){return false;}
+}
 function tbInit(){
-  tbLoad();
+  tbLoad();try{tbUiClean();}catch(e){}
   const el=id=>document.getElementById(id);
   el('tb_q').value=tbUi.q||'';
   const pp=tbPeople();
@@ -37527,6 +37541,7 @@ function tbGrpSet(g){tbUi.grp=(tbUi.grp===g?'':g);tbUi.lane='';tbSaveUi();tbRend
 function tbTab(sp){tbUi.tab=sp;tbSaveUi();tbRender();}
 let tbQa=null;
 function tbRender(){
+  try{tbUiClean();}catch(e){}
   const t=todayStr(),all=tbCards,op=all.filter(c=>c.st!=='done');
   const kp=[['open','진행 중 업무 (접수+진행)',op.length,''],['wait','📥 접수 대기',all.filter(c=>c.st==='wait').length,'warn'],['late','⏰ 기한 지연',op.filter(tbIsLate).length,'bad'],['week','📅 7일 내 마감',op.filter(c=>c.due&&tbDays(c.due,t)>=0&&tbDays(c.due,t)<=7).length,'warn'],
     ['done','✅ 완료 조회(월선택)',all.filter(c=>c.st==='done'&&(c.dn||'').slice(0,7)===t.slice(0,7)).length,'ok']];
@@ -37535,7 +37550,7 @@ function tbRender(){
   const _gall=!tbUi.grp&&!tbUi.lane;
   const _supKs=sup=>sup.groups.reduce((a,g)=>a.concat(g.ks),[]);
   document.getElementById('tbLanes').innerHTML='<span style="font-size:12px;color:var(--muted);font-weight:700;align-self:center">업무 보기</span><button class="tb-lchip '+(_gall?'on':'')+'" style="'+(_gall?'background:#1f3a5f':'')+'" title="모든 업무를 한 화면에 표시" onclick="tbGrpAll()">📋 전체 보기<i>'+all.filter(c=>c.st!=='done').length+'</i></button>'+tbSuperList().map(sup=>{const ks=_supKs(sup);const cnt=all.filter(c=>c.st!=='done'&&ks.indexOf(c.ln)>=0).length;const on=tbUi.grp===sup.g;return `<button class="tb-lchip ${on?'on':''}" style="${on?'background:'+sup.c:''}" title="${esc(sup.g)} 업무만 보기" onclick="tbGrpSet('${sup.g.replace(/'/g,"\\'")}')">${sup.ic} ${esc(sup.g)}<i>${cnt}</i></button>`;}).join('')+((function(){try{return ['admin','office'].indexOf(appRole())>=0;}catch(e){return false;}})()?'<button class="btn sm" style="margin-left:auto;background:#fff7ed;border-color:#fdba74;color:#9a3412;font-weight:700" onclick="fieldSumLoad()" title="Claude가 외근보고서 폴더에 저장해 둔 요약을 불러와 카드에 반영합니다">🧾 외근 요약 불러오기</button>':'');
-  let sp=tbUi.tab||'board';if(sp==='report')sp='board';
+  let sp=tbUi.tab||'board';if(sp==='report'||!document.getElementById('tbSubtabs'))sp='board';
   document.querySelectorAll('#tbSubtabs .subtab').forEach(b=>b.classList.toggle('active',b.dataset.sp===sp));
   const body=document.getElementById('tbBody');
   body.innerHTML=sp==='proj'?tbRenderProj():sp==='people'?tbRenderPeople():sp==='list'?tbRenderList():sp==='feed'?tbRenderFeed():tbRenderBoard();
@@ -37648,7 +37663,9 @@ function tbQaSave(key){
   const _l=tbLane(ln)||{};const eqName=_l.g?_l.n:'';   /* 동국제강 설비는 카드에 표기, 그 외는 공란 */
   const c={id:'t'+uid(),t:t,ln:ln,st:'wait',pr:0,cu:'',eq:eqName,ow:document.getElementById('tbqa_ow').value||'',co:'',s:document.getElementById('tbqa_s').value||todayStr(),due:document.getElementById('tbqa_due').value||'',rp:[],rs:{},hold:0,hr:'',lg:[],cr:new Date().toISOString(),dn:''};
   tbLog(c,'업무 접수',1);
-  if(tbCommit(c)){tbQa=null;tbRender();toast('접수했습니다');}
+  if(tbCommit(c)){tbQa=null;let cleared=false;
+    try{tbUiClean();if(tbVisible().indexOf(c)<0){tbUi.kpi='';tbUi.grp='';tbUi.lane='';tbUi.q='';tbUi.ow='';tbUi.mine=false;tbSaveUi();cleared=true;}}catch(e){}
+    tbRender();toast(cleared?'접수했습니다 · 새 업무가 보이도록 보기 조건을 해제했습니다':'접수했습니다');}
 }
 function tbRenderBoard(){
   const V=tbVisible(),t=todayStr();
@@ -42981,6 +42998,7 @@ function fbRerender(){try{applyRoleLock();if(curView==='permadm')permRender();}c
   else if(curView==='poscononsup')pnRender();
   else if(PIDB_VMAP[curView])pidbRender();
   else if(curView==='poscodoc')pdRender();
+  else if(curView==='pmsds'){try{if(!(document.getElementById('pidbOverlay')||{classList:{contains:()=>false}}).classList.contains('show'))pmRender();}catch(e){}}
   else if(curView==='poscoinfo')pinfoRender();
   else if(curView==='poscoprep')prepRender();
   else if(curView==='perf')initPerf();
@@ -46804,6 +46822,344 @@ async function docDel(k,id){
   if(d.file){try{await delRec('docs',id);}catch(e){}docfDelete(id);}
   docSaveMeta(k,docLoad(k).filter(x=>x.id!==id));toast('삭제되었습니다');docRender(k);
 }
+
+/* ===== 2026-12-28 (8661): 포스코 MSDS 관련 서류 =====
+   포스코 계약(낙찰) 품목마다 내야 하는 3종 — MSDS · 경고표지 · 화학물질 작업공정별 관리요령 — 을 품목별로 모으고, 판(개정)·제출 이력을 남긴다.
+   · 목록·이력 : localStorage 'dgrns_pmsds' (팀 자동 동기화)
+   · 파일      : 이 PC IndexedDB 'docs' + 팀 저장소 조각 저장(docfUpload) → 다른 PC에서도 열림
+   · PDF를 올리면 파일 안의 글자(제품명·MSDS 번호·작성일·Version)와 파일 이름으로 품목·서류 종류를 자동 분류한다. */
+const PM_KEY='dgrns_pmsds';
+const PM_T={msds:['MSDS','물질안전보건자료(MSDS)','🧪'],label:['경고표지','경고표지','⚠️'],guide:['관리요령','화학물질 작업공정별 관리요령','📋']};
+const PM_TK=['msds','label','guide'];
+const PM_ST={none:['서류 없음','#b91c1c','#fee2e2'],part:['서류 미비','#b45309','#fef3c7'],need:['제출 필요','#1d4ed8','#dbeafe'],re:['재제출 필요','#7c3aed','#ede9fe'],done:['제출 완료','#047857','#d1fae5'],off:['대상 제외','#64748b','#f1f5f9']};
+let pmUi={q:'',f:'',scope:'ct'},pmView=[],pmPend=[],pmPreset=null,pmOpenName='',pmEditId='';
+function pmLoad(){try{const o=JSON.parse(localStorage.getItem(PM_KEY)||'{}')||{};if(!o.it||typeof o.it!=='object')o.it={};return o;}catch(e){return {it:{}};}}
+function pmSave(o){o.v=1;try{localStorage.setItem(PM_KEY,JSON.stringify(o));}catch(e){alert('저장공간이 부족합니다.');return false;}try{flashSave();}catch(e){}return true;}
+function pmNorm(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9가-힣]/g,'');}
+function pmCan(){try{if(window.vwOn&&window.vwOn())return false;return docCanManage();}catch(e){return false;}}
+function pmWho(){try{return (meEmp()||{}).name||meName()||'';}catch(e){return '';}}
+function pmNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function pmYmd(ms){const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+/* 계약 품목 = 입찰 결과에서 동국 낙찰분(연도 최신) + 포스코 납품 단가가 등록된 품목 */
+function pmContract(){
+  const m={};
+  try{poscoEffAll().forEach(r=>{if(!(r.dkWin>0))return;const o=m[r.item];if(!o||String(r.year)>String(o.year))m[r.item]={year:String(r.year),rank:r.dkRank==='낙찰'?'낙찰':r.dkRank};});}catch(e){}
+  try{Object.keys(poscoMaster||{}).forEach(n=>{if(!m[n]&&(poscoMaster[n]||[]).length)m[n]={year:'',rank:'납품'};});}catch(e){}
+  return m;
+}
+function pmNames(){const s={};Object.keys(pmContract()).forEach(n=>s[n]=1);try{PIDB.P.forEach(p=>s[p.n]=1);}catch(e){}Object.keys(pmLoad().it).forEach(n=>s[n]=1);return Object.keys(s);}
+function pmCur(it,t){const a=((it&&it.docs)||[]).filter(d=>d.t===t).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.at||'').localeCompare(a.at||''));return a[0]||null;}
+function pmStat(it){
+  const c=PM_TK.map(t=>pmCur(it,t)),n=c.filter(Boolean).length;
+  const ls=((it&&it.sub)||[]).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.at||'').localeCompare(a.at||''))[0]||null;
+  let st;
+  if(it&&it.off)st='off';
+  else if(n<3)st=n?'part':'none';
+  else if(!ls)st='need';
+  else st=c.every(d=>(ls.ids||[]).indexOf(d.id)>=0)?'done':'re';
+  const warn=[];const m=c[0];
+  if(m&&m.ver)[1,2].forEach(i=>{if(c[i]&&c[i].ver&&c[i].ver!==m.ver)warn.push(PM_T[PM_TK[i]][0]+' '+c[i].ver+'판');});
+  return {c,n,st,ls,warn};
+}
+function pmRows(){
+  const P=pmLoad(),ct=pmContract(),nm={};
+  Object.keys(ct).forEach(n=>nm[n]=1);
+  Object.keys(P.it).forEach(n=>{const it=P.it[n];if((it.docs&&it.docs.length)||(it.sub&&it.sub.length)||it.add)nm[n]=1;});
+  if(pmUi.scope==='all'){try{PIDB.P.forEach(p=>nm[p.n]=1);}catch(e){}}
+  const ord={none:0,part:1,need:2,re:3,done:4,off:5};
+  return Object.keys(nm).map(n=>{const it=P.it[n]||{};return {n,it,ct:ct[n]||null,s:pmStat(it)};})
+    .sort((a,b)=>((a.ct?0:1)-(b.ct?0:1))||(ord[a.s.st]-ord[b.s.st])||a.n.localeCompare(b.n));
+}
+function pmCss(){
+  if(document.getElementById('pmCss'))return;const s=document.createElement('style');s.id='pmCss';
+  s.textContent=`#pmBox .pm-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#pmBox .pm-card{border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:9px 12px;background:#fff;cursor:pointer}
+#pmBox .pm-card.on{border-color:#0f172a;box-shadow:0 0 0 1px #0f172a inset}
+#pmBox .pm-card .l{font-size:11.5px;color:#64748b}#pmBox .pm-card .v{font-size:21px;font-weight:800;line-height:1.25}#pmBox .pm-card .v small{font-size:11px;font-weight:600;color:#64748b}
+#pmBox .pm-drop{border:1.5px dashed #94a3b8;border-radius:10px;padding:11px 14px;background:#f8fafc;display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12.5px}
+#pmBox .pm-drop.over{border-color:#1d4ed8;background:#eff6ff}
+#pmBox table.pm-t{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+#pmBox table.pm-t th{background:#f1f5f9;border:1px solid #e2e8f0;padding:6px 8px;font-size:11.5px;white-space:nowrap}
+#pmBox table.pm-t td{border:1px solid #e2e8f0;padding:6px 8px;vertical-align:middle;text-align:center}
+#pmBox table.pm-t td:first-child{text-align:left}
+#pmBox table.pm-t tr.r:hover td{background:#f8fafc;cursor:pointer}
+.pm-s{font-size:10.5px;color:#64748b;line-height:1.35}.pm-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+.pm-none{color:#b91c1c;font-size:11.5px}.pm-up{border:1px dashed #94a3b8;background:#fff;border-radius:6px;font-size:11px;padding:2px 7px;cursor:pointer;color:#334155}
+.pm-doc{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fff}.pm-doc h4{margin:0 0 6px;font-size:13px}
+.pm-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pm-tl{border-left:2px solid #e2e8f0;margin-left:6px;padding-left:12px}.pm-tl .e{position:relative;padding:3px 0 7px;font-size:12px}
+.pm-tl .e:before{content:'';position:absolute;left:-17px;top:8px;width:8px;height:8px;border-radius:50%;background:#94a3b8}.pm-tl .e.sub:before{background:#047857}
+.pm-in{border:1px solid #cbd5e1;border-radius:6px;padding:4px 6px;font-size:12px;width:100%;box-sizing:border-box}
+@media(max-width:900px){#pmBox .pm-cards{grid-template-columns:repeat(2,1fr)}.pm-grid3{grid-template-columns:1fr}}`;
+  document.head.appendChild(s);
+}
+function pmInit(){
+  pmCss();pmRender();
+  const sec=document.getElementById('v-pmsds');
+  if(sec&&!sec.__pm){sec.__pm=1;
+    sec.addEventListener('dragover',e=>{if(!pmCan())return;e.preventDefault();const z=document.getElementById('pmDrop');if(z)z.classList.add('over');});
+    sec.addEventListener('dragleave',e=>{const z=document.getElementById('pmDrop');if(z&&!sec.contains(e.relatedTarget))z.classList.remove('over');});
+    sec.addEventListener('drop',e=>{if(!pmCan())return;e.preventDefault();const z=document.getElementById('pmDrop');if(z)z.classList.remove('over');
+      const fs=[].slice.call((e.dataTransfer&&e.dataTransfer.files)||[]);if(fs.length){pmPreset=null;pmFiles(fs);}});
+  }
+  try{pmBackfill();}catch(e){}
+}
+function pmDocCell(r,i,ti){
+  const t=PM_TK[ti],d=r.s.c[ti],mg=pmCan();
+  if(!d)return `<td style="text-align:center">${mg&&!r.it.off?`<button class="pm-up" onclick="event.stopPropagation();pmPick(${i},'${t}')">＋ 올리기</button>`:'<span class="pm-none">없음</span>'}</td>`;
+  const old=(r.it.docs||[]).filter(x=>x.t===t).length-1;
+  return `<td><a href="#" onclick="event.stopPropagation();pmOpen('${d.id}');return false" title="${esc((d.file||{}).name||'')}">📄 ${d.ver?esc(d.ver)+'판':'열기'}</a>${d.file&&d.file.cloud?' <span title="팀 저장소 보관 완료" style="font-size:10px">☁</span>':''}
+    <div class="pm-s">${esc(d.d||'작성일 미입력')}${d.no?' · '+esc(d.no):''}${old>0?' · 이전 판 '+old+'건':''}</div></td>`;
+}
+function pmRender(){
+  const box=document.getElementById('pmBox');if(!box)return;pmCss();
+  const all=pmRows(),mg=pmCan(),act=all.filter(r=>r.s.st!=='off');
+  const cnt=k=>act.filter(r=>k==='miss'?(r.s.st==='none'||r.s.st==='part'):k==='sub'?(r.s.st==='need'||r.s.st==='re'):r.s.st===k).length;
+  const q=pmNorm(pmUi.q);
+  pmView=all.filter(r=>{
+    if(q&&pmNorm(r.n).indexOf(q)<0&&pmNorm(((r.s.c[0]||{}).no)||'').indexOf(q)<0)return false;
+    const f=pmUi.f;if(f==='off')return r.s.st==='off';if(r.s.st==='off')return false;
+    if(f==='miss')return r.s.st==='none'||r.s.st==='part';if(f==='sub')return r.s.st==='need'||r.s.st==='re';if(f==='done')return r.s.st==='done';if(f==='full')return r.s.n===3;return true;});
+  const full=act.filter(r=>r.s.n===3).length,tot=act.length,pct=tot?Math.round(full/tot*100):0;
+  const card=(k,l,v,sub)=>`<div class="pm-card ${pmUi.f===k?'on':''}" onclick="pmUi.f=(pmUi.f==='${k}'?'':'${k}');pmRender()"><div class="l">${l}</div><div class="v">${v}<small> ${sub}</small></div></div>`;
+  const rows=pmView.map((r,i)=>{
+    const S=PM_ST[r.s.st],ls=r.s.ls;
+    return `<tr class="r" onclick="pmDetail(${i})">
+      <td><b>${esc(r.n)}</b>${r.s.warn.length?`<div class="pm-s" style="color:#b45309">⚠ MSDS와 판이 다름: ${esc(r.s.warn.join(', '))}</div>`:''}${r.it.note?`<div class="pm-s">${esc(r.it.note)}</div>`:''}</td>
+      <td style="white-space:nowrap;font-size:11.5px">${r.ct?(r.ct.year?esc(r.ct.year)+'년 ':'')+esc(r.ct.rank):'<span style="color:#94a3b8">직접 추가</span>'}</td>
+      ${pmDocCell(r,i,0)}${pmDocCell(r,i,1)}${pmDocCell(r,i,2)}
+      <td style="font-size:11.5px">${ls?`<b>${esc(ls.d||'')}</b><div class="pm-s">${esc(ls.to||'')}${(r.it.sub||[]).length>1?' · 누적 '+(r.it.sub||[]).length+'회':''}</div>`:'<span style="color:#94a3b8">-</span>'}</td>
+      <td style="text-align:center"><span class="pm-chip" style="color:${S[1]};background:${S[2]}">${S[0]}${r.s.st==='part'?' '+r.s.n+'/3':''}</span></td></tr>`;}).join('');
+  box.innerHTML=`<div class="pm-cards">
+      ${card('','대상 품목',tot,'개')}${card('full','3종 완비',full,'개 · '+pct+'%')}${card('miss','서류 미비',cnt('miss'),'개')}${card('sub','제출 필요',cnt('sub'),'개')}${card('done','제출 완료',cnt('done'),'개')}
+    </div>
+    ${mg?`<div class="pm-drop" id="pmDrop"><span style="font-size:20px">📎</span><div style="flex:1"><b>PDF 파일을 이 화면에 끌어 놓으면 품목·서류 종류가 자동으로 나뉩니다.</b>
+      <div class="pm-s">MSDS는 제품명·MSDS 번호·작성일·판(Version)을 파일에서 읽고, 경고표지·관리요령은 파일 이름으로 구분합니다. 여러 품목 파일을 한 번에 넣어도 됩니다.</div></div>
+      <button class="btn primary sm" onclick="pmPreset=null;pmPickAny()">파일 선택</button></div>`:''}
+    <div class="toolrow">
+      <input type="text" class="selbox" style="min-width:200px" id="pmQ" placeholder="품목·MSDS 번호 검색" value="${esc(pmUi.q)}" oninput="pmUi.q=this.value;pmRender();const e=document.getElementById('pmQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
+      <select class="selbox" onchange="pmUi.scope=this.value;pmRender()"><option value="ct" ${pmUi.scope==='ct'?'selected':''}>계약·등록 품목</option><option value="all" ${pmUi.scope==='all'?'selected':''}>포스코 전체 품목</option></select>
+      ${mg?`<button class="btn sm" onclick="pmAddItem()">＋ 품목 추가</button>`:''}
+      <span class="spacer"></span>
+      <a href="#" style="font-size:11.5px;color:${pmUi.f==='off'?'#0f172a':'#64748b'}" onclick="pmUi.f=(pmUi.f==='off'?'':'off');pmRender();return false">대상 제외 ${all.length-act.length}개</a>
+      <span style="font-size:12px;color:var(--muted)">${pmView.length}개 표시</span></div>
+    <div class="tablewrap"><table class="pm-t" style="min-width:860px"><thead><tr><th style="text-align:left">품목</th><th>계약</th><th>🧪 MSDS</th><th>⚠️ 경고표지</th><th>📋 작업공정별 관리요령</th><th>포스코 제출</th><th>상태</th></tr></thead>
+    <tbody>${rows||`<tr><td colspan="7"><div class="empty">표시할 품목이 없습니다.</div></td></tr>`}</tbody></table></div>
+    <div class="pm-s" style="margin-top:8px">※ 품목 줄을 누르면 서류 3종·제출 기록·이력을 봅니다. 새 판을 올려도 이전 판은 지워지지 않고 이력에 남습니다. 올린 파일은 팀 저장소에도 보관되어 다른 PC에서 열립니다(☁).</div>`;
+}
+/* ---------- 파일 올리기 : 분석 → 확인 창 → 등록 ---------- */
+function pmPickAny(){
+  let inp=document.getElementById('pmFile');
+  if(!inp){inp=document.createElement('input');inp.type='file';inp.id='pmFile';inp.multiple=true;inp.accept='.pdf,.jpg,.jpeg,.png,.pptx,.ppt,.docx,.doc,.hwp,.hwpx,.xlsx';inp.style.display='none';
+    inp.onchange=()=>{const fs=[].slice.call(inp.files||[]);inp.value='';if(fs.length)pmFiles(fs);};document.body.appendChild(inp);}
+  inp.click();
+}
+function pmPick(i,t){const r=pmView[i];if(!r||!pmCan())return;pmPreset={name:r.n,t};pmPickAny();}
+function pmPickFor(name,t){if(!pmCan())return;pmPreset={name,t};pmPickAny();}
+function pmGuessType(fn,txt){
+  const s=(fn||'')+' ',T=txt||'';
+  if(/관리\s*요령|작업\s*공정/.test(s))return 'guide';
+  if(/경고\s*표지|라벨|label/i.test(s))return 'label';
+  if(/msds|물질\s*안전/i.test(s))return 'msds';
+  if(/작업공정별\s*관리요령/.test(T.slice(0,400)))return 'guide';
+  if(/MSDS\s*번호|물질안전보건자료\s*\(?MSDS/.test(T.slice(0,600)))return 'msds';
+  return '';
+}
+function pmGuessName(fn,txt,t){
+  const cand=pmNames().map(n=>[pmNorm(n),n]).filter(x=>x[0].length>=2).sort((a,b)=>b[0].length-a[0].length);
+  const find=s=>{const k=pmNorm(s);if(!k)return '';const ex=cand.find(c=>c[0]===k);if(ex)return ex[1];return '';};
+  const T=txt||'';let m,pn='';
+  if(t==='msds'&&(m=T.match(/제품명\s*[-–:]?\s*([A-Za-z0-9][A-Za-z0-9\-_.()\/]*)/)))pn=m[1];
+  if(t==='guide'&&(m=T.match(/관리요령\s+([A-Za-z0-9][A-Za-z0-9\-_.()\/]*)/)))pn=m[1];
+  if(pn){const f=find(pn);return f||pn.toUpperCase();}
+  const base=String(fn||'').replace(/\.[^.]+$/,''),kb=pmNorm(base);
+  const hit=cand.find(c=>kb.indexOf(c[0])===0)||cand.find(c=>c[0].length>=4&&kb.indexOf(c[0])>=0);
+  if(hit)return hit[1];
+  m=base.match(/^[A-Za-z0-9][A-Za-z0-9\-().\/]*/);return m?m[0].replace(/[-_.]+$/,'').toUpperCase():'';
+}
+async function pmPdfText(f){
+  try{await fcPdfLib();const pdf=await window.pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    let t='';for(let p=1;p<=Math.min(2,pdf.numPages);p++){const c=await (await pdf.getPage(p)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+' ';}
+    return {t:t.replace(/\s+/g,' '),pages:pdf.numPages};}catch(e){return {t:'',pages:0,err:1};}
+}
+async function pmAnalyze(f){
+  const isPdf=/pdf$/i.test(f.type||'')||/\.pdf$/i.test(f.name);
+  const x=isPdf?await pmPdfText(f):{t:'',pages:0};const T=x.t;
+  const o={f,name:'',t:'',ver:'',d:'',no:'',sig:'',hz:'',pages:x.pages,read:!!T,err:x.err||0};
+  o.t=pmGuessType(f.name,T);o.name=pmGuessName(f.name,T,o.t);
+  let m;
+  if(o.t==='msds'&&T){
+    if(m=T.match(/MSDS\s*번호\s*[:：]\s*([A-Za-z0-9\-]+)/))o.no=m[1];
+    const iss=(m=T.match(/Date of issue\s*[:：]\s*(\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2})/i))?m[1]:'';
+    const rev=(m=T.match(/Revision date\s*[:：]\s*(\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2})/i))?m[1]:'';
+    const fix=s=>s?s.replace(/[.\/]/g,'-').replace(/-(\d)(?=-|$)/g,'-0$1'):'';
+    o.d=fix(rev||iss);o.iss=fix(iss);
+    if(m=T.match(/Version\s*[:：]\s*([0-9]+(?:\.[0-9]+)*)/i))o.ver=m[1];
+    if(m=T.match(/신호어\s*[-–]?\s*(위험|경고)/))o.sig=m[1];
+    if(m=T.match(/유해성\s*[·ㆍ.]?\s*위험성\s*분류\s*(.+?)\s*나\.\s*예방조치/))o.hz=m[1].replace(/^\s*-\s*/,'').split(/\s+-\s+/).map(s=>s.trim()).filter(Boolean).join(' / ').slice(0,300);
+  }
+  if(!o.d)o.d=pmYmd(f.lastModified||Date.now());
+  return o;
+}
+async function pmFiles(fs){
+  if(!pmCan()){toast('등록 권한이 없습니다');return;}
+  const big=fs.filter(f=>f.size>30*1024*1024);if(big.length){alert('30MB가 넘는 파일은 올릴 수 없습니다:\n'+big.map(f=>f.name).join('\n'));fs=fs.filter(f=>f.size<=30*1024*1024);}
+  if(!fs.length)return;
+  toast('파일을 읽는 중… ('+fs.length+'개)');
+  const out=[];for(const f of fs){try{out.push(await pmAnalyze(f));}catch(e){out.push({f,name:'',t:'',ver:'',d:pmYmd(f.lastModified||Date.now()),no:'',sig:'',hz:'',pages:0,read:false});}}
+  const P=pmLoad();
+  out.forEach(o=>{
+    o.det=o.name;o.dett=o.t;
+    if(pmPreset){if(out.length===1){o.name=pmPreset.name;o.t=pmPreset.t||o.t;}else{if(!o.name)o.name=pmPreset.name;if(!o.t)o.t=pmPreset.t||'';}}
+    if(o.t&&o.t!=='msds'&&!o.ver){   // 경고표지·관리요령의 판 = 함께 올린(또는 현재) MSDS 판
+      const mate=out.find(x=>x.t==='msds'&&x.name===o.name&&x.ver);const cur=pmCur(P.it[o.name],'msds');o.ver=mate?mate.ver:((cur&&cur.ver)||'');}
+  });
+  pmPend=out;pmReview();
+}
+function pmReview(){
+  const names=pmNames().sort();
+  const rows=pmPend.map((o,i)=>`<tr>
+    <td style="font-size:11.5px;max-width:180px;word-break:break-all;text-align:left">${esc(o.f.name)}<div class="pm-s">${Math.round(o.f.size/1024).toLocaleString()}KB${o.pages?' · '+o.pages+'쪽':''}${o.read?' · 내용 읽음':' · 파일 이름으로 구분'}</div>${(o.det&&pmNorm(o.det)!==pmNorm(o.name))||(o.dett&&o.dett!==o.t)?`<div class="pm-s" style="color:#b91c1c">⚠ 파일에서 읽은 값: ${esc(o.det||'')} ${o.dett?PM_T[o.dett][0]:''} — 맞는지 확인</div>`:''}</td>
+    <td><input class="pm-in" list="pmNmList" value="${esc(o.name)}" placeholder="품목명" oninput="pmPend[${i}].name=this.value.trim()" style="min-width:96px;${o.name?'':'border-color:#dc2626'}"></td>
+    <td><select class="pm-in" onchange="pmPend[${i}].t=this.value" style="min-width:86px;${o.t?'':'border-color:#dc2626'}"><option value="">선택</option>${PM_TK.map(t=>`<option value="${t}" ${o.t===t?'selected':''}>${PM_T[t][0]}</option>`).join('')}</select></td>
+    <td><input class="pm-in" value="${esc(o.ver)}" placeholder="1.0" oninput="pmPend[${i}].ver=this.value.trim()" style="width:48px"></td>
+    <td><input class="pm-in" type="date" value="${esc(o.d)}" onchange="pmPend[${i}].d=this.value" style="width:122px"></td>
+    <td><input class="pm-in" value="${esc(o.no)}" placeholder="MSDS만" oninput="pmPend[${i}].no=this.value.trim()" style="min-width:128px"></td>
+    <td><button class="btn sm" onclick="pmPend.splice(${i},1);pmPend.length?pmReview():pidbClose()">빼기</button></td></tr>`).join('');
+  pidbModal(`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:15px">📎 올릴 서류 확인 — ${pmPend.length}개</b><span style="flex:1"></span><button class="btn sm" onclick="pidbClose()">취소</button><button class="btn primary sm" onclick="pmCommit()">등록</button></div>
+    <div class="pm-s" style="margin-bottom:8px">자동으로 나눈 결과입니다. 틀린 칸만 고친 뒤 [등록]을 누르십시오. 빨간 테두리는 꼭 채워야 하는 칸입니다.</div>
+    <datalist id="pmNmList">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <div style="max-height:60vh;overflow:auto"><table class="bomtbl" style="min-width:0;width:100%"><thead><tr><th>파일</th><th>품목</th><th>서류</th><th>판</th><th>작성(개정)일</th><th>MSDS 번호</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`);
+}
+async function pmCommit(){
+  if(!pmCan())return;
+  const bad=pmPend.filter(o=>!o.name||!o.t);if(bad.length){toast('품목과 서류 종류를 모두 채워 주십시오');return;}
+  const cand={};pmNames().forEach(n=>cand[pmNorm(n)]=n);
+  const P=pmLoad();let ok=0,dup=0,fail=0;const ids=[];let first='';
+  for(const o of pmPend){
+    const name=cand[pmNorm(o.name)]||o.name;const it=P.it[name]=P.it[name]||{};it.docs=it.docs||[];
+    if(!pmContract()[name])it.add=1;
+    if(it.docs.some(d=>d.t===o.t&&d.file&&d.file.name===o.f.name&&d.file.size===o.f.size&&(d.ver||'')===(o.ver||''))){dup++;continue;}
+    const id='pmsds_'+Date.now()+Math.floor(Math.random()*100000);
+    try{await putRec('docs',{id,name:o.f.name,type:o.f.type||'',size:o.f.size,blob:o.f});}catch(e){fail++;continue;}
+    it.docs.push({id,t:o.t,ver:o.ver||'',d:o.d||'',iss:o.iss||'',no:o.t==='msds'?(o.no||''):'',sig:o.sig||'',hz:o.hz||'',file:{name:o.f.name,size:o.f.size,type:o.f.type||''},by:pmWho(),at:pmNow()});
+    ids.push(id);ok++;if(!first)first=name;
+  }
+  if(!pmSave(P))return;
+  pmPend=[];pidbClose();pmRender();
+  toast(ok+'개 등록'+(dup?' · 같은 파일 '+dup+'개는 건너뜀':'')+(fail?' · 저장 실패 '+fail+'개':'')+(ok&&fbOn?' · 팀 저장소에 올리는 중…':''));
+  if(first){const i=pmView.findIndex(r=>r.n===first);if(i>=0)pmDetail(i);}
+  for(const id of ids){try{await pmPush(id);}catch(e){}}
+}
+/* ---------- 팀 저장소 올리기 / 열기 ---------- */
+let pmBusy={};
+function pmFind(id){const P=pmLoad();for(const n of Object.keys(P.it)){const d=((P.it[n].docs)||[]).find(x=>x.id===id);if(d)return {P,n,d};}return null;}
+async function pmPush(id){
+  if(pmBusy[id]||!fbOn||!fbDb)return false;pmBusy[id]=1;
+  try{const rec=await docGetFile(id);if(!rec||!rec.blob)return false;
+    const n=await docfUpload(id,rec);const x=pmFind(id);if(x&&x.d.file){x.d.file.cloud=1;x.d.file.n=n;pmSave(x.P);}
+    try{if(curView==='pmsds'){pmRender();if(pmOpenName&&document.getElementById('pidbOverlay').classList.contains('show')&&!pmPend.length)pmDetailName(pmOpenName);}}catch(e){}
+    return true;}catch(e){return false;}finally{delete pmBusy[id];}
+}
+async function pmBackfill(){
+  if(!fbOn||!fbDb||(window.vwOn&&window.vwOn()))return;const P=pmLoad();
+  for(const n of Object.keys(P.it))for(const d of (P.it[n].docs||[])){
+    if(!d.file||d.file.cloud)continue;let rec=null;try{rec=await docGetFile(d.id);}catch(e){}
+    if(!rec||!rec.blob)continue;await pmPush(d.id);}
+}
+(function pmAuto(){setTimeout(()=>{try{pmBackfill();}catch(e){}},25000);setInterval(()=>{try{if(typeof fbOn!=='undefined'&&fbOn&&!document.hidden)pmBackfill();}catch(e){}},90000);})();
+async function pmOpen(id){
+  const x=pmFind(id);const ty=(x&&x.d.file&&x.d.file.type)||'',fn=(x&&x.d.file&&x.d.file.name)||'';
+  const inl=/pdf|image/.test(ty)||/\.(pdf|png|jpe?g)$/i.test(fn);
+  let rec=null;try{rec=await docGetFile(id);}catch(e){}
+  let w=null;
+  if(!rec||!rec.blob){
+    if(!fbOn||!fbDb){alert('이 PC에는 파일이 없고 팀 저장소에도 연결되어 있지 않습니다.\n팀 공유에 연결하거나, 파일을 올린 PC에서 열어 주십시오.');return;}
+    if(inl){try{w=window.open('','_blank');if(w)w.document.title='파일 내려받는 중…';}catch(e){w=null;}}
+    toast('☁ 팀 저장소에서 파일을 내려받는 중…');
+    try{rec=await docfDownload(id);}catch(e){if(w)w.close();alert('팀 저장소에서 내려받지 못했습니다: '+(e&&e.message||e));return;}
+    if(!rec){if(w)w.close();alert('이 파일은 아직 팀 저장소에 올라오지 않았습니다.\n올린 PC('+((x&&x.d.by)||'등록자')+')에서 이 화면을 열어 두면 1~2분 안에 자동으로 올라갑니다.');return;}
+    try{await putRec('docs',rec);}catch(e){}
+  }
+  const u=URL.createObjectURL(inl&&!/pdf|image/.test(rec.blob.type||'')?new Blob([rec.blob],{type:/\.pdf$/i.test(fn)?'application/pdf':'image/'+(/\.png$/i.test(fn)?'png':'jpeg')}):rec.blob);
+  if(inl){if(w)w.location.href=u;else window.open(u,'_blank');}
+  else{if(w)w.close();const a=document.createElement('a');a.href=u;a.download=rec.name||fn||'file';document.body.appendChild(a);a.click();a.remove();}
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+/* ---------- 품목 상세 : 서류 3종 · 제출 기록 · 이력 ---------- */
+function pmDetail(i){const r=pmView[i];if(r)pmDetailName(r.n);}
+function pmDetailName(name){
+  pmOpenName=name;const P=pmLoad(),it=P.it[name]||{},s=pmStat(it),ct=pmContract()[name],mg=pmCan(),S=PM_ST[s.st];
+  const cards=PM_TK.map((t,ti)=>{
+    const d=s.c[ti],olds=(it.docs||[]).filter(x=>x.t===t&&(!d||x.id!==d.id)).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+    let body;
+    if(!d)body=`<div class="pm-none" style="margin:6px 0 8px">등록된 파일 없음</div>`;
+    else if(pmEditId===d.id)body=`<div style="display:grid;grid-template-columns:64px 1fr;gap:5px;align-items:center;font-size:11.5px;margin-bottom:6px">
+        <span>판</span><input class="pm-in" id="pmE_ver" value="${esc(d.ver||'')}"><span>작성(개정)일</span><input class="pm-in" type="date" id="pmE_d" value="${esc(d.d||'')}">
+        ${t==='msds'?`<span>MSDS 번호</span><input class="pm-in" id="pmE_no" value="${esc(d.no||'')}">`:''}<span>비고</span><input class="pm-in" id="pmE_note" value="${esc(d.note||'')}"></div>
+        <button class="btn primary sm" onclick="pmDocSave('${d.id}')">저장</button> <button class="btn sm" onclick="pmEditId='';pmDetailName(pmOpenName)">취소</button>`;
+    else body=`<div style="font-size:13px;margin-bottom:2px"><a href="#" onclick="pmOpen('${d.id}');return false"><b>📄 ${d.ver?esc(d.ver)+'판':'파일 열기'}</b></a> <span class="pm-s">${esc(d.d||'작성일 미입력')}</span>${d.file&&d.file.cloud?' <span title="팀 저장소 보관 완료" style="font-size:10px">☁</span>':''}</div>
+        <div class="pm-s" style="word-break:break-all">${esc((d.file||{}).name||'')} · ${Math.round(((d.file||{}).size||0)/1024).toLocaleString()}KB</div>
+        ${d.no?`<div class="pm-s">MSDS 번호 ${esc(d.no)}</div>`:''}${d.sig?`<div class="pm-s">신호어 ${esc(d.sig)}</div>`:''}${d.hz?`<div class="pm-s">분류 ${esc(d.hz)}</div>`:''}${d.note?`<div class="pm-s">비고 ${esc(d.note)}</div>`:''}
+        <div class="pm-s" style="margin-top:3px">등록 ${esc(d.at||'')}${d.by?' · '+esc(d.by):''}</div>`;
+    const oldH=olds.length?`<div class="pm-s" style="margin-top:7px;border-top:1px dashed #e2e8f0;padding-top:5px"><b>이전 판 ${olds.length}건</b>${olds.map(o=>`<div><a href="#" onclick="pmOpen('${o.id}');return false">${o.ver?esc(o.ver)+'판':'파일'}</a> · ${esc(o.d||'')}${mg?` <a href="#" style="color:#b91c1c" onclick="pmDocDel('${o.id}');return false">삭제</a>`:''}</div>`).join('')}</div>`:'';
+    return `<div class="pm-doc"><h4>${PM_T[t][2]} ${PM_T[t][1]}</h4>${body}
+      ${mg&&pmEditId!==(d||{}).id?`<div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap"><button class="btn sm" onclick="pmPickFor(pmOpenName,'${t}')">${d?'새 판 올리기':'＋ 파일 올리기'}</button>${d?`<button class="btn sm" onclick="pmEditId='${d.id}';pmDetailName(pmOpenName)">수정</button><button class="btn sm danger" onclick="pmDocDel('${d.id}')">삭제</button>`:''}</div>`:''}${oldH}</div>`;}).join('');
+  const ev=[];
+  (it.docs||[]).forEach(d=>ev.push({k:(d.at||d.d||''),c:'',h:`<b>${esc((d.at||'').slice(0,10))}</b> ${PM_T[d.t][0]} ${d.ver?esc(d.ver)+'판 ':''}등록 <span class="pm-s">작성 ${esc(d.d||'-')} · ${esc((d.file||{}).name||'')}${d.by?' · '+esc(d.by):''}</span>`}));
+  (it.sub||[]).forEach(x=>ev.push({k:(x.d||'')+' 99',c:'sub',h:`<b>${esc(x.d||'')}</b> <span style="color:#047857;font-weight:700">포스코 제출</span> ${esc(x.to||'')} <span class="pm-s">${PM_TK.map(t=>PM_T[t][0]+' '+(((x.vers||{})[t])||'-')).join(' / ')}${x.by?' · '+esc(x.by):''}${x.note?' · '+esc(x.note):''}</span>${mg?` <a href="#" class="pm-s" style="color:#b91c1c" onclick="pmSubDel('${x.id}');return false">삭제</a>`:''}`}));
+  ev.sort((a,b)=>b.k.localeCompare(a.k));
+  const subForm=mg?`<div class="pm-doc" style="margin-top:10px"><h4>📮 포스코 제출 기록</h4>
+      ${s.n<3?`<div class="pm-s" style="color:#b45309;margin-bottom:6px">서류가 ${s.n}/3종입니다. 빠진 서류: ${PM_TK.filter((t,i)=>!s.c[i]).map(t=>PM_T[t][0]).join(', ')}</div>`:''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input class="pm-in" type="date" id="pmS_d" value="${todayStr()}" style="width:140px">
+      <input class="pm-in" id="pmS_to" placeholder="제출처 (예: 포스코 구매 담당, e-Pro 등록)" style="flex:1;min-width:180px"><input class="pm-in" id="pmS_note" placeholder="비고" style="flex:1;min-width:140px">
+      <button class="btn primary sm" onclick="pmSubAdd()">제출 기록</button></div>
+      <div class="pm-s" style="margin-top:5px">기록 시점의 서류 판(${PM_TK.map((t,i)=>PM_T[t][0]+' '+((s.c[i]&&s.c[i].ver)||(s.c[i]?'등록':'없음'))).join(' / ')})이 함께 남습니다. 이후 새 판을 올리면 상태가 '재제출 필요'로 바뀝니다.</div></div>`:'';
+  pidbModal(`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><b style="font-size:16px">${esc(name)}</b>
+      <span class="pm-chip" style="color:${S[1]};background:${S[2]}">${S[0]}${s.st==='part'?' '+s.n+'/3':''}</span>
+      <span class="pm-s">${ct?(ct.year?esc(ct.year)+'년 ':'')+esc(ct.rank)+' 품목':'직접 추가 품목'}${s.ls?' · 최근 제출 '+esc(s.ls.d||''):''}</span><span style="flex:1"></span>
+      ${mg?`<button class="btn sm" onclick="pmOffToggle()">${it.off?'대상으로 되돌리기':'대상에서 제외'}</button>`:''}<button class="btn sm" onclick="pmEditId='';pidbClose()">닫기</button></div>
+    ${s.warn.length?`<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:7px 10px;font-size:12px;margin-bottom:10px">⚠ 현재 MSDS는 <b>${esc(s.c[0].ver)}판</b>인데 ${esc(s.warn.join(', '))}입니다. 개정 내용이 반영됐는지 확인한 뒤 새 판을 올리거나 [수정]에서 판을 맞춰 주십시오.</div>`:''}
+    <div class="pm-grid3">${cards}</div>${subForm}
+    <div style="margin-top:12px"><b style="font-size:13px">🕘 이력 ${ev.length}건</b>
+      <div class="pm-tl" style="margin-top:6px;max-height:26vh;overflow:auto">${ev.length?ev.map(e=>`<div class="e ${e.c}">${e.h}</div>`).join(''):'<div class="pm-s">아직 기록이 없습니다.</div>'}</div></div>
+    ${mg?`<div style="margin-top:8px;display:flex;gap:6px;align-items:center"><span class="pm-s" style="white-space:nowrap">메모</span><input class="pm-in" id="pmNote" value="${esc(it.note||'')}" placeholder="품목 메모 (목록에 함께 표시)" onchange="pmNoteSave(this.value)"></div>`:(it.note?`<div class="pm-s" style="margin-top:8px">메모: ${esc(it.note)}</div>`:'')}`);
+}
+function pmItem(P,name){return P.it[name]=P.it[name]||{};}
+function pmAfter(P){if(!pmSave(P))return;pmRender();if(pmOpenName)pmDetailName(pmOpenName);}
+function pmDocSave(id){
+  if(!pmCan())return;const x=pmFind(id);if(!x)return;const g=k=>((document.getElementById(k)||{}).value||'').trim();
+  x.d.ver=g('pmE_ver');x.d.d=g('pmE_d');if(x.d.t==='msds')x.d.no=g('pmE_no');x.d.note=g('pmE_note');x.d.eat=pmNow();pmEditId='';pmAfter(x.P);toast('수정되었습니다');
+}
+async function pmDocDel(id){
+  if(!pmCan())return;const x=pmFind(id);if(!x)return;
+  if(!confirm(x.n+' · '+PM_T[x.d.t][0]+(x.d.ver?' '+x.d.ver+'판':'')+' 파일을 삭제할까요?\n('+((x.d.file||{}).name||'')+' · 팀 저장소의 파일도 함께 지워집니다)'))return;
+  const it=x.P.it[x.n];it.docs=it.docs.filter(d=>d.id!==id);
+  try{await delRec('docs',id);}catch(e){}try{docfDelete(id);}catch(e){}
+  pmAfter(x.P);toast('삭제되었습니다');
+}
+function pmSubAdd(){
+  if(!pmCan()||!pmOpenName)return;const g=k=>((document.getElementById(k)||{}).value||'').trim();
+  const d=g('pmS_d');if(!d){toast('제출일을 넣어 주십시오');return;}
+  const P=pmLoad(),it=pmItem(P,pmOpenName),s=pmStat(it);
+  if(!s.n){toast('등록된 서류가 없습니다 — 파일을 먼저 올려 주십시오');return;}
+  if(s.n<3&&!confirm('서류가 '+s.n+'/3종만 등록되어 있습니다.\n이 상태로 제출 기록을 남길까요?'))return;
+  const vers={};PM_TK.forEach((t,i)=>{if(s.c[i])vers[t]=s.c[i].ver||'등록';});
+  (it.sub=it.sub||[]).push({id:'s'+Date.now(),d,to:g('pmS_to'),note:g('pmS_note'),ids:s.c.filter(Boolean).map(x=>x.id),vers,by:pmWho(),at:pmNow()});
+  pmAfter(P);toast('제출 기록을 남겼습니다');
+}
+function pmSubDel(sid){
+  if(!pmCan()||!pmOpenName)return;if(!confirm('이 제출 기록을 삭제할까요?'))return;
+  const P=pmLoad(),it=pmItem(P,pmOpenName);it.sub=(it.sub||[]).filter(x=>x.id!==sid);pmAfter(P);
+}
+function pmOffToggle(){if(!pmCan()||!pmOpenName)return;const P=pmLoad(),it=pmItem(P,pmOpenName);if(it.off)delete it.off;else it.off=1;pmAfter(P);}
+function pmNoteSave(v){if(!pmCan()||!pmOpenName)return;const P=pmLoad(),it=pmItem(P,pmOpenName);it.note=String(v||'').trim();if(pmSave(P))pmRender();}
+function pmAddItem(){
+  if(!pmCan())return;const v=(prompt('추가할 품목명을 넣어 주십시오 (예: RHCT-AM)')||'').trim();if(!v)return;
+  const cand={};pmNames().forEach(n=>cand[pmNorm(n)]=n);const name=cand[pmNorm(v)]||v.toUpperCase();
+  const P=pmLoad(),it=pmItem(P,name);it.add=1;delete it.off;if(!pmSave(P))return;pmUi.f='';pmUi.q='';pmRender();pmDetailName(name);
+}
+function pmGo(name){try{pidbClose();}catch(e){}nav('pmsds');setTimeout(()=>{pmUi.q='';pmUi.f='';const P=pmLoad();if(!pmContract()[name]&&!(P.it[name]&&(P.it[name].add||(P.it[name].docs||[]).length)))pmUi.scope='all';pmRender();pmDetailName(name);},60);}
 
 /* ===== 2026-10-08: 전기로 일일 생산량 (A·B로 CH만 입력 → 합계 CH·생산량 자동) =====
    저장하면 같은 날·같은 로의 기록을 갱신(없으면 생성)하므로 중복 등록되지 않고, 부위별 수명 누적에도 그대로 반영된다. 생산량 = CH × 145톤. */
