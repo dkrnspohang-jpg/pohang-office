@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.28-8658">
+<meta name="app-build" content="2026.12.28-8659">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2020,7 +2020,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
 <!-- ===== 메인 ===== -->
 <div class="main">
   <div id="vwBar" hidden>👁 현장 열람 모드 — 조회만 가능합니다. 입력·수정·삭제는 저장되지 않습니다. <button type="button" class="vw-x" onclick="vwExit()">관리자 해제</button></div>
-  <div id="fsBar"><button class="btn sm" type="button" onclick="goBack()">◀ 뒤로</button><button class="btn sm" type="button" onclick="nav('home')" title="홈 화면으로">🏠 홈</button><b id="fsTitle"></b><span style="flex:1"></span><button class="btn sm" type="button" id="fsBrowserBtn" onclick="fsBrowser()" title="브라우저 주소창·탭까지 숨깁니다(F11과 동일)">🖥 브라우저 전체화면</button><button class="btn sm primary" type="button" onclick="fsToggle(false)">✕ 전체화면 종료 (Esc)</button></div>
+  <div id="fsBar"><button class="btn sm" type="button" onclick="goBack()">◀ 뒤로</button><button class="btn sm" type="button" onclick="nav('home')" title="홈 화면으로">🏠 홈</button><b id="fsTitle"></b><span style="flex:1"></span><span id="fsUser" style="display:none;align-items:center;gap:6px"><span class="lgwho" style="font-size:12.5px;font-weight:800;color:#1e293b;white-space:nowrap"></span><button class="btn sm" type="button" onclick="loginSwitch()" title="로그아웃하고 다른 사람(포항·인천)으로 로그인합니다" style="font-weight:800;border-color:#93c5fd;color:#1d4ed8;background:#eff6ff">🔁 로그인 변경</button></span><button class="btn sm" type="button" id="fsBrowserBtn" onclick="fsBrowser()" title="브라우저 주소창·탭까지 숨깁니다(F11과 동일)">🖥 브라우저 전체화면</button><button class="btn sm primary" type="button" onclick="fsToggle(false)">✕ 전체화면 종료 (Esc)</button></div>
   <div class="viewtabs" id="viewTabsFs"></div>
   <div id="stickyHead">
   <div class="topbar">
@@ -2042,6 +2042,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     <span id="syncChip" class="rolechip" onclick="nav('sync')" title="팀 공유(실시간) 연결 상태">⚪ 팀 공유</span>
     <span id="meChip" class="rolechip" onclick="openMeDlg()" title="이 PC 사용자(신청·결재자) 지정">🙍 미지정</span>
     <span id="roleChip" class="rolechip" onclick="openRoleDlg()" title="업무 파트(모드) 변경">👤 포항사업소</span>
+    <span id="hdUser" style="display:none;align-items:center;gap:6px"><span class="lgwho" style="font-size:12.5px;font-weight:800;color:#1e293b;white-space:nowrap"></span><button class="btn sm" type="button" onclick="loginSwitch()" title="로그아웃하고 다른 사람(포항·인천)으로 로그인합니다" style="font-weight:800;border-color:#93c5fd;color:#1d4ed8;background:#eff6ff">🔁 로그인 변경</button></span>
     <button class="btn" id="toMobileBtn" onclick="mvSet('mobile')" title="모바일 간편 화면으로 전환">📱 모바일</button>
     <button class="btn" onclick="window.print()">인쇄</button>
   </div>
@@ -25974,18 +25975,27 @@ window.__site=isICUser()?'I':'P';
 try{applyApprCfg();}catch(e){}
 function siteF(a){const I=window.__site==='I';return (a||[]).filter(x=>!!(x&&x.site==='I')===I);}
 let __empP=[];
-async function siteSwitch(s){
-  if(window.__site===s)return false;
-  if(window.__site==='P')__empP=empData.slice();
+/* 2026-12-28: 전환을 차례로 처리한다 — 로그아웃 직후 곧바로 다른 사업소로 로그인하면 앞선 전환이 직원 명부를 다 읽기 전에
+   로그인 창이 떠서 다른 사업소 명단이 보이던 문제. 같은 사업소를 다시 요청해도 앞선 읽기가 끝날 때까지 기다린다. */
+let __swQ=Promise.resolve(),__siteData='';
+function siteSwitch(s){
+  if(window.__site===s)return __swQ.then(()=>false);
+  if(window.__site==='P'&&__siteData!=='I')__empP=empData.slice();
   window.__site=s;document.body.classList.toggle('site-ic',s==='I');
-  try{empData=siteF(await txAll('emp'));}catch(e){empData=[];}
-  try{leaveData=siteF(await txAll('leave'));}catch(e){leaveData=[];}
-  try{otData=siteF(await txAll('ot'));}catch(e){otData=[];}
-  if(s==='P')__empP=empData.slice();
-  try{applyApprCfg();}catch(e){}
-  try{updateApprBadge();}catch(e){}
-  try{updateMeChip();}catch(e){}
-  return true;
+  __swQ=__swQ.then(async()=>{
+    if(window.__site!==s)return true;
+    const F=a=>(a||[]).filter(x=>!!(x&&x.site==='I')===(s==='I'));let e=[],l=[],o=[];
+    try{e=F(await txAll('emp'));}catch(x){}
+    try{l=F(await txAll('leave'));}catch(x){}
+    try{o=F(await txAll('ot'));}catch(x){}
+    if(window.__site!==s)return true;
+    empData=e;leaveData=l;otData=o;__siteData=s;
+    if(s==='P')__empP=empData.slice();
+    try{applyApprCfg();}catch(x){}
+    try{updateApprBadge();}catch(x){}
+    try{updateMeChip();}catch(x){}
+    return true;});
+  return __swQ;
 }
 document.body.classList.toggle('site-ic',window.__site==='I');
 /* 저장: 인천 화면에서 새로 만든 직원·휴가원·잔업에 인천 표식 */
@@ -26058,7 +26068,12 @@ async function icPick(r){
   pickMode(r);
   try{const ov=document.getElementById('loginOverlay');if(ov&&ov.classList.contains('show'))document.getElementById('lgTitle').textContent='인천 '+pmLabel(r)+' 파트 로그인';}catch(e){}
 }
-try{const _pm=pickMode;pickMode=function(r){if(!window.__icLg&&window.__site==='I'&&!isICUser()){icClear();siteSwitch('P').then(()=>_pm(r));return;}return _pm.apply(this,arguments);};}catch(e){}
+try{const _pm=pickMode;pickMode=function(r){
+  if(!window.__icLg){const t=this,a=arguments;
+    if(isICUser()){try{localStorage.removeItem('dgrns_me');}catch(e){}setRole('pohang');}   /* 인천 로그인 상태에서 포항 파트를 고르면 먼저 로그아웃 */
+    else{try{localStorage.removeItem(IC_KEY);}catch(e){}}
+    siteSwitch('P').then(()=>_pm.apply(t,a));return;}
+  return _pm.apply(this,arguments);};}catch(e){}
 try{const _cl=closeLogin;closeLogin=function(){if(window.__icLg&&!window.__lgDoing&&!isICUser()){icClear();siteSwitch('P');}return _cl.apply(this,arguments);};}catch(e){}
 try{const _dl=doLogin;doLogin=async function(){window.__lgDoing=true;try{return await _dl.apply(this,arguments);}finally{window.__lgDoing=false;if(isICUser())window.__icLg=false;}};}catch(e){}
 try{const _ls=lgSelAdmin;lgSelAdmin=function(){if(window.__icLg)return false;return _ls.apply(this,arguments);};}catch(e){}
@@ -43733,7 +43748,7 @@ async function copyEmpSigns(){
   renderEmp();
   alert('사인 복사 '+n+'명 완료\n'+(miss.length?'사인 미등록 '+miss.length+'명: '+miss.join(', ')+'\n→ 해당 직원의 ⚙️ 정보 수정에서 사인을 직접 그려 등록하세요.':'재직자 전원 사인이 등록되어 있습니다.'));
 }
-function updateMeChip(){const c=document.getElementById('meChip');if(!c)return;
+function updateMeChip(){try{lgChipUpdate();}catch(e){}const c=document.getElementById('meChip');if(!c)return;
   const m=meEmp();c.textContent='🙍 '+(m?m.name+(m.dept?' ('+m.dept+')':''):'미지정');}
 function applyRoleFromDept(emp,silent){
   if(!emp)return;
@@ -46827,7 +46842,7 @@ function eafProdCsv(){
   const csv='\ufeff일자,A로 CH,B로 CH,합계 CH,합계 생산량(TON)\n'+rows.map(r=>[r.date,r.A,r.B,r.A+r.B,(r.A+r.B)*TON_PER_CH].join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='전기로_일일생산량_'+ym+'.csv';document.body.appendChild(a);a.click();a.remove();
 }
-function mvLogout(){try{localStorage.removeItem('dgrns_me');}catch(e){}setRole('pohang');updateMeChip();mvHome();}
+function mvLogout(){logoutNow(true);}
 window.__mvErr=[];
 try{window.addEventListener('error',e=>{try{window.__mvErr.push(String(e.message||e).slice(0,160));}catch(x){}});
   window.addEventListener('unhandledrejection',e=>{try{window.__mvErr.push('promise: '+String((e.reason&&e.reason.message)||e.reason).slice(0,160));}catch(x){}});}catch(e){}
@@ -47130,7 +47145,9 @@ function adminPin(){try{return localStorage.getItem('dgrns_adminpin')||'';}catch
 try{document.body.classList.add('nosb');}catch(e){}   /* 2026-12-25: 사이드바 숨김 상시 적용(전체화면 운영) */
 try{applyRoHash();}catch(e){}
 try{if(!sessionStorage.getItem('dgrns_sess')){sessionStorage.setItem('dgrns_sess','1');
-  localStorage.setItem('dgrns_role',localStorage.getItem('dgrns_viewlock')==='1'?'viewer':'pohang');localStorage.removeItem('dgrns_me');}}catch(e){}
+  localStorage.setItem('dgrns_role',localStorage.getItem('dgrns_viewlock')==='1'?'viewer':'pohang');localStorage.removeItem('dgrns_me');
+  /* 2026-12-28: 인천 로그인 표식이 창을 닫아도 남아, 다시 켜서 포항 직원으로 로그인해도 인천 화면으로 열리던 문제 — 새 접속 때 함께 지운다 */
+  localStorage.removeItem('rns_ic_user');window.__icLg=false;window.__site='P';document.body.classList.remove('site-ic');}}catch(e){}
 function appRole(){let r;try{r=localStorage.getItem('dgrns_role');}catch(e){}
   // 구버전 권한값 자동 이전
   if(r==='input'||r==='dgrns')r='office';
@@ -47205,7 +47222,11 @@ async function doLogin(){
       if((await hashPw(v))!==emp.pwh){msg.textContent='개인 비밀번호가 일치하지 않습니다.';return;}
     }
     try{localStorage.setItem('dgrns_me',emp.id);}catch(e){}
+    /* 2026-12-28: 포항/인천은 로그인한 직원의 소속으로 정한다(남아 있던 표식에 끌려가지 않게) */
+    try{if(emp.site==='I')localStorage.setItem('rns_ic_user','1');else localStorage.removeItem('rns_ic_user');}catch(e){}
   }
+  try{openTabs=[];saveOpenTabs();}catch(e){}                       /* 앞사람이 열어 둔 탭은 비우고 홈부터 */
+  try{if(tbUi&&tbUi.who){tbUi.who='';tbSaveUi();}}catch(e){}        /* 업무보드 작성자 = 지금 로그인한 사람 */
   const r0=r,rr=(r==='chief')?(emp?empPart(emp):'foreman'):(r==='office'&&emp&&empPart(emp)==='admin'&&!window.__icLg)?'admin':r;   // 관리직 로그인에서 사업소장 본인 → 관리자 권한
   closeLogin();
   try{snOpenSet=new Set();snOpenSave();}catch(e){}   // rpt43: 로그인 시 사이드바 대메뉴를 모두 접는다
@@ -47229,7 +47250,33 @@ async function pickViewer(){
   if(document.body.classList.contains('mv'))mvHome();else nav(defaultView());
   toast('👁 동국R&S 열람 모드 — 전체 메뉴를 조회만 할 수 있습니다 (우측 상단 [열람 종료]로 첫 화면 복귀)');
 }
-function backToPohang(){if(vwLocked()){vwUnlockPrompt();return;}setRole('pohang');renderModePanel();toast('포항사업소 모드 · 업무 파트를 선택하세요');}
+/* 2026-12-28: 로그아웃 — 본인 표시·인천 표식·열린 탭을 모두 지우고 첫 화면(포항/인천 파트 선택)으로. 전체화면도 풀어 처음 켰을 때와 같은 상태로 만든다 */
+function logoutNow(silent){
+  if(vwLocked()){vwUnlockPrompt();return;}
+  try{localStorage.removeItem('dgrns_me');}catch(e){}
+  try{openTabs=[];saveOpenTabs();}catch(e){}
+  try{if(tbUi&&tbUi.who){tbUi.who='';tbSaveUi();}}catch(e){}
+  try{const ov=document.getElementById('loginOverlay');if(ov)ov.classList.remove('show');lgRole=null;}catch(e){}
+  setRole('pohang');   /* 인천 표식 해제·포항 자료 전환은 setRole 안에서 처리 */
+  try{updateMeChip();updateRoleChip();renderModePanel();}catch(e){}
+  if(document.body.classList.contains('mv')){try{mvHome();}catch(e){}return;}
+  try{if(fsOn())fsToggle(false);}catch(e){}
+  try{nav(defaultView());}catch(e){}
+  if(!silent)toast('로그아웃했습니다 · 로그인할 파트를 선택하세요');
+}
+function loginSwitch(){
+  if(vwLocked()||appRole()==='viewer'){vwUnlockPrompt();return;}
+  if(appRole()==='pohang'){toast('로그인할 파트를 선택하세요');return;}
+  const me=meEmp();
+  if(!confirm((me?me.name+(me.rank?' '+me.rank:'')+' 로그인 중입니다.\n':'')+'로그아웃하고 다른 사람으로 로그인할까요?'))return;
+  logoutNow();
+}
+function lgChipUpdate(){try{
+  const r=appRole(),on=(r!=='pohang'&&r!=='viewer'),me=meEmp(),ic=(typeof isICUser==='function'&&isICUser());
+  const txt=on?('👤 '+(ic?'인천 ':'포항 ')+(ROLE_LABEL[r]||'')+(me?' · '+me.name+(me.rank?' '+me.rank:''):'')):'';
+  ['fsUser','hdUser'].forEach(id=>{const w=document.getElementById(id);if(!w)return;w.style.display=on?'inline-flex':'none';const l=w.querySelector('.lgwho');if(l)l.textContent=txt;});
+}catch(e){}}
+function backToPohang(){logoutNow();}
 function renderModePanel(){
   const p=document.getElementById('modePanel'),b=document.getElementById('modeBar');if(!p||!b)return;
   const cur=appRole();
@@ -47267,7 +47314,7 @@ function dataAllowed(){if(appRole()==='viewer')return false;try{const pr=personR
 function dataGuard(){if(dataAllowed())return true;alert('데이터 폴더(백업·복원·팀 공유)는 사업소장·서승수 과장만 사용할 수 있습니다.');return false;}
 function personRule(){try{const m=meEmp();return m?(PERSON_RULES[m.name]||null):null;}catch(e){return null;}}
 function canDelete(){const pr=personRule();if(pr&&pr.full)return true;if(pr&&pr.noDelete)return false;return roleDelOf(appRole());}
-function updateRoleChip(){const c=document.getElementById('roleChip');if(!c)return;const r=appRole();c.textContent='👤 '+ROLE_LABEL[r];c.className='rolechip r-'+r;}
+function updateRoleChip(){try{lgChipUpdate();}catch(e){}const c=document.getElementById('roleChip');if(!c)return;const r=appRole();c.textContent='👤 '+ROLE_LABEL[r];c.className='rolechip r-'+r;}
 function setRole(r){if(vwLocked()&&r!=='viewer'&&!window.__vwUnl){toast('🔒 열람 전용으로 고정된 기기입니다 — 관리자 해제가 필요합니다');return;}
   if(r!=='viewer'){try{sessionStorage.removeItem('dgrns_viewall');}catch(e){}}
   try{localStorage.setItem('dgrns_role',r);}catch(e){}updateRoleChip();applyRoleLock();applyRoleNav();
