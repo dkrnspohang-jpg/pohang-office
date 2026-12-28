@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.28-8654">
+<meta name="app-build" content="2026.12.28-8657">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10723,7 +10723,7 @@ function qxBook(){
           else sd+=`<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${_xe(c.v)}</t></is></c>`;});
         sd+='</row>';});
       const cols=(o.cols||[]).map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join('');
-      const xml=XH+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${colL(maxC)}${maxR}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"${i===0?' tabSelected="1"':''}/></sheetViews><sheetFormatPr defaultRowHeight="18"/>${cols?`<cols>${cols}</cols>`:''}<sheetData>${sd}</sheetData>${S.merges.length?`<mergeCells count="${S.merges.length}">${S.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="${o.paper==='a3'?'8':o.paper==='a3l'?'8':'9'}" orientation="${o.land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="${o.fitH==null?0:o.fitH}"/>${S.pics.length?'<drawing r:id="rId1"/>':''}</worksheet>`;
+      const xml=XH+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${colL(maxC)}${maxR}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"${i===0?' tabSelected="1"':''}>${o.freeze?`<pane xSplit="${o.freeze.c}" ySplit="${o.freeze.r}" topLeftCell="${colL(o.freeze.c+1)}${o.freeze.r+1}" activePane="bottomRight" state="frozen"/><selection pane="topRight"/><selection pane="bottomLeft"/><selection pane="bottomRight" activeCell="${colL(o.freeze.c+1)}${o.freeze.r+1}" sqref="${colL(o.freeze.c+1)}${o.freeze.r+1}"/>`:''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>${cols?`<cols>${cols}</cols>`:''}<sheetData>${sd}</sheetData>${S.merges.length?`<mergeCells count="${S.merges.length}">${S.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="${o.paper==='a3'?'8':o.paper==='a3l'?'8':'9'}" orientation="${o.land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="${o.fitH==null?0:o.fitH}"/>${S.pics.length?'<drawing r:id="rId1"/>':''}</worksheet>`;
       zip.file(`xl/worksheets/sheet${i+1}.xml`,xml);
       ct.push(`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
       wbRels.push(`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`);
@@ -11018,18 +11018,23 @@ function renderHomeCards(){
   // 아이콘 타일 공통 렌더러 (카드를 꽉 채우는 그리드용)
   const _icoTile=(it,c,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="container-type:size;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-top:4px solid ${c};border-radius:13px;padding:6px;background:${c}0f;cursor:pointer;text-align:center;width:100%;aspect-ratio:1/1;min-height:0">${it.ic?`<span style="font-size:clamp(28px,26cqw,58px);line-height:1">${it.ic}</span>`:''}<span style="font-size:clamp(14px,11cqw,20px);font-weight:800;color:#1e293b;line-height:1.22;word-break:keep-all">${esc(it.lb)}</span></button>`;
   const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:center;flex:1">${html}</div>`;
+  const _ic=(function(){try{return typeof isICUser==='function'&&isICUser();}catch(e){return false;}})();   /* 인천 직원 로그인 */
   const _dmItems=[
-    {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9'},
+    {ic:'📅',lb:'일정표',act:"nav('schedule')",c:'#0ea5e9',gate:'schedule'},
     {ic:'🤝',lb:'포항사업소 업무보드',view:'tboard',c:'#6366f1'}
   ];
   // 업무 관리 = 세로 목록(리스트) 형태
   const _dmRow=(it,on)=>`<button type="button" onclick="${on}" title="${esc(it.lb)}" style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid ${it.c};border-radius:11px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;width:100%"><span style="width:34px;height:34px;flex:none;border-radius:10px;background:${it.c}1f;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1">${it.ic}</span><span style="flex:1;font-size:16px;font-weight:800;color:#1e293b">${esc(it.lb)}</span><span style="color:#cbd5e1;font-size:19px;font-weight:800">›</span></button>`;
   const dmbox=document.getElementById('homeDashMenu');
-  if(dmbox)dmbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_dmItems.map(it=>{
-    if(it.view&&!_navOk(it.view))return '';
+  const _dmTiles=_dmItems.map(it=>{
+    if(_ic)return '';   /* 포항 일정표·업무보드는 인천 직원에게 보이지 않는다 */
+    if(it.view&&!_navOk(it.view))return '';if(it.gate&&!_navOk(it.gate))return '';
     const on=it.act?it.act:`nav('${it.view}')`;
     return _icoTile(it,it.c,on);
-  }).filter(Boolean).join('')}</div>`;
+  }).filter(Boolean);
+  if(dmbox){dmbox.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:10px;align-content:start">${_dmTiles.join('')}</div>`;
+    const dc=dmbox.closest('.dash-card');if(dc)dc.style.display=_dmTiles.length?'':'none';}
+  try{const bl=document.querySelector('#homeHub .sum-band-label');if(bl)bl.textContent='🏢 동국R&S '+(_ic?'인천사업소':'포항사업소');}catch(e){}
   // === 요약 2장: 매출 현황 / 업무진행 요약 ===
   const _row=t=>`<div style="font-size:15px;color:#475569;font-weight:600;padding:5px 0;display:flex;gap:8px"><span style="color:#8b5cf6;font-weight:900">·</span><span>${t}</span></div>`;
   const _hub=(ic,lb,rows,note,stat,c1,c2,view,perm,extra)=>(!_navOk(perm))?'':`<button onclick="nav('${view}')" style="text-align:left;border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.06);width:100%;height:100%;display:flex;flex-direction:column"><div style="background:linear-gradient(120deg,${c1},${c2});color:#fff;padding:9px 18px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px">${ic} ${lb}</span><span style="font-size:18px;opacity:.9">→</span></div><div style="background:#fff;padding:12px 18px;flex:1">${rows.map(_row).join('')}${extra||''}${stat?`<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:${c1}">${stat}</div>`:''}${note?`<div style="margin-top:9px;font-size:11.5px;color:#94a3b8;font-weight:700">🖨 ${note}</div>`:''}</div></button>`;
@@ -11082,15 +11087,29 @@ function renderHomeCards(){
     {key:'hr',ic:'🏢',lb:'포항사업소 근태행정',c:'#0f766e',it:[
       {ic:'🏖️',lb:'휴가·잔업 신청',view:'attend'},
       {ic:'✍️',lb:'결재함',view:'approve'},
+      {ic:'📅',lb:'근태 달력',view:'attcal'},   /* 2026-12-28: 권한이 있는데 홈에 타일이 없어 들어갈 길이 없던 메뉴 추가 */
+      {ic:'⏱️',lb:'잔업 달력',view:'otcal'},
       {ic:'👥',lb:'직원 관리',view:'emp'},
       {ic:'🔄',lb:'4조 3교대 근무표',view:'shift4'},
       {ic:'💰',lb:'내 급여 계산',view:'mypay'}
     ]},
+    {key:'hrI',ic:'🏢',lb:'인천사업소 근태행정',c:'#0f766e',it:[   /* 인천 직원 로그인용 — 권한 있는 것만(직원 관리=관리직, 결재함=결재자) */
+      {ic:'🏖️',lb:'휴가·잔업 신청',view:'icattend'},
+      {ic:'✍️',lb:'결재함',view:'icapprove'},
+      {ic:'📅',lb:'근태 달력',view:'icattcal'},
+      {ic:'⏱️',lb:'잔업 달력',view:'icotcal'},
+      {ic:'👥',lb:'직원 관리',view:'icemp'},
+      {ic:'💰',lb:'내 급여 계산',view:'icmypay'},
+      {ic:'🔐',lb:'인천 관리자 권한',view:'icperm'}
+    ]},
     {key:'incheon',ic:'🏢',lb:'인천사업소',c:'#64748b',own:true,it:[
       {ic:'🏖️',lb:'인천 휴가·잔업',view:'icattend'},
       {ic:'✍️',lb:'인천 결재함',view:'icapprove'},
+      {ic:'📅',lb:'인천 근태 달력',view:'icattcal'},
+      {ic:'⏱️',lb:'인천 잔업 달력',view:'icotcal'},
       {ic:'👥',lb:'인천 직원 관리',view:'icemp'},
-      {ic:'💰',lb:'인천 내 급여',view:'icmypay'}
+      {ic:'💰',lb:'인천 내 급여',view:'icmypay'},
+      {ic:'🔐',lb:'인천 관리자 권한',view:'icperm'}
     ]},
     {key:'sys',ic:'⚙️',lb:'시스템',c:'#334155',it:[
       {ic:'☁️',lb:'팀 공유',view:'sync'},
@@ -11117,9 +11136,14 @@ function renderHomeCards(){
       +`<div style="padding:9px 18px;font-weight:900;font-size:20px;color:#fff;background:linear-gradient(120deg,${bk.c},${bk.c}cc);display:flex;align-items:center;gap:8px">${bk.ic} ${bk.lb}</div>`
       +`<div style="padding:16px;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,150px));justify-content:center;gap:13px;align-content:start">${tiles.join('')}</div></div>`;};
   // 1층 요약 밴드 셀 2~4
-  if(sbox)sbox.innerHTML=[_grpCard('sales'),_grpCard('eq'),_grpCard('hr')].filter(Boolean).join('');
+  const _c1=_ic?[_grpCard('hrI')].filter(Boolean):[_grpCard('sales'),_grpCard('eq'),_grpCard('hr')].filter(Boolean);
+  if(sbox)sbox.innerHTML=_c1.join('');
   // 2층 4칸 = 매출현황 / 내부업무 / 안전 / 기준정보
-  const _row2=[_salesCard,_intCard,_grpCard('safe'),_refCard].filter(Boolean).join('');
+  const _c2=_ic?[]:[_salesCard,_intCard,_grpCard('safe'),_refCard].filter(Boolean);
+  const _row2=_c2.join('');
+  /* 2026-12-28: 권한이 적어 칸이 4개 미만이면 왼쪽에 몰리지 않게 가운데로 모은다(관리직처럼 4칸이 다 차면 기존 그대로) */
+  const _fit=n=>(n>0&&n<4)?('grid-template-columns:repeat('+n+',minmax(0,430px));justify-content:center'):'';
+  try{const hero=document.querySelector('#homeHub .home-hero');if(hero){const n=_c1.length+(_dmTiles.length?1:0);hero.style.cssText=_fit(n);hero.style.display=n?'':'none';}}catch(e){}
   // 인천·시스템은 접힘 칩(펼치면 카드)
   /* 2026-12-25: 시스템 폴더(백업·불러오기·권한)는 서승수만 — 다른 관리직·admin 포함 전부 숨김(실수 방지) */
   const _isSys=(function(){try{const pr=personRule();return !!(pr&&pr.sysMaster);}catch(e){return false;}})();
@@ -11129,7 +11153,7 @@ function renderHomeCards(){
   const _exChip=_ex.filter(o=>!o.open).map(({bk,tiles})=>
     `<button type="button" onclick="homeLaunchToggle('${bk.key}')" title="펼치기" style="display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:5px solid ${bk.c};border-radius:11px;background:#fff;padding:10px 14px;font-size:15px;font-weight:800;color:#1e293b;cursor:pointer;box-shadow:0 1px 4px rgba(15,23,42,.05)"><span>${bk.ic} ${bk.lb}</span><span style="font-size:12px;font-weight:800;color:#fff;background:${bk.c};border-radius:10px;padding:1px 8px">${tiles.length}</span><span style="color:#94a3b8;font-size:12px;font-weight:700">▸ 펼치기</span></button>`).join('');
   const lbox=document.getElementById('homeLaunch');
-  if(lbox)lbox.innerHTML=`<div class="home-row2">${_row2}</div>`
+  if(lbox)lbox.innerHTML=(_c2.length?`<div class="home-row2" style="${_fit(_c2.length)}">${_row2}</div>`:'')
     +(_exOpen?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:16px">${_exOpen}</div>`:'')
     +(_exChip?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">${_exChip}</div>`:'');
   try{renderSalesTbl(window._salesPeriod||'month');}catch(e){}   /* 매출 카드가 2층 DOM에 들어간 뒤 표 채우기 */
@@ -25979,12 +26003,13 @@ try{const _ca=canApprove;canApprove=function(d){
 /* 화면 권한 */
 try{const _va=viewAllowed;viewAllowed=function(v){
   if(isICUser()){const r=appRole();
+    if(v==='home')return true;   /* 인천 직원도 로그인하면 홈(인천 근태 업무만 보임) */
     if(v==='icemp'||v==='emp')return r==='office'||r==='admin';
     if(v==='icapprove'||v==='approve'){try{return r==='office'||r==='admin'||isApproverMe();}catch(e){return false;}}
     return ['icattend','attend','icmypay','mypay'].indexOf(v)>=0;}
   if(IC_VIEWS[v]){try{return isAdmin()||['admin','office'].indexOf(appRole())>=0;}catch(e){return false;}}
   return _va.apply(this,arguments);};}catch(e){}
-try{const _dv=defaultView;defaultView=function(){if(isICUser())return 'attend';return _dv.apply(this,arguments);};}catch(e){}
+try{const _dv=defaultView;defaultView=function(){if(isICUser())return 'home';return _dv.apply(this,arguments);};}catch(e){}
 /* 이동: 인천 메뉴 → 인천 자료로 바꾼 뒤 같은 화면을 연다 */
 let __navForce=null;
 function icNavSite(v){if(isICUser())return 'I';if(IC_VIEWS[v])return 'I';if(ATT_BASE.indexOf(v)>=0)return window.__site;return 'P';}
@@ -35987,7 +36012,7 @@ function wpBoardItems(){
   const lane={}; if(cfg&&cfg.lanes)cfg.lanes.forEach(l=>{lane[l.k]=l.n;});
   const SM={doing:'진행중',done:'완료',todo:'예정',hold:'보류',wait:'예정'};
   /* 2026-12-21: "진행 → 완료" 같은 상태전환 로그는 업무 내용이 아니므로 히스토리에서 제외 (실제 작업 기록만 보이게) */
-  const isStat=x=>/^[\s\-⇄↔·>→]*((진행중?|예정|보류|중단|완료)\s*[→>\-]+\s*)+(진행중?|예정|보류|중단|완료)[\s.]*$/.test(String(x||''));
+  const isStat=x=>/^[\s\-⇄↔·>→]*((접수|대기|진행중?|예정|보류|중단|완료)\s*[→>\-]+\s*)+(접수|대기|진행중?|예정|보류|중단|완료)[\s.]*$/.test(String(x||''));   /* 2026-12-28: '접수 → 진행'도 상태 전환 기록이므로 제외 */
   const out=[];
   Object.keys(localStorage).forEach(k=>{
     if(k.indexOf('dgrns_tb_c_')!==0)return;
@@ -36470,7 +36495,7 @@ function wpRenderSeries(){
 function wpOpenDetail(id){
   const it=wpGet(id);if(!it)return;
   let ov=document.getElementById('wpOverlay');
-  if(!ov){ov=document.createElement('div');ov.id='wpOverlay';ov.className='qdoc-overlay';ov.innerHTML='<div class="qdoc" style="max-width:960px;padding:18px" id="wpDetail"></div>';document.body.appendChild(ov);}
+  if(!ov){ov=document.createElement('div');ov.id='wpOverlay';ov.className='qdoc-overlay';ov.innerHTML='<div class="qdoc" style="max-width:1280px;width:96vw;padding:18px" id="wpDetail"></div>';document.body.appendChild(ov);}
   const st=WP_ST[it.status]||WP_ST['예정'];
   const mp=wpMonthMap(it),bmo=(typeof wpBaseYM==='function'&&+wpBaseYM().y===+it.year)?wpBaseYM().m:0;
   /* 2026-12-27: 모달 간소화(업무명+월별만) · 월 칸 확대 · 매칭 외근을 해당 월에 📋 자동 표시 */
@@ -36480,18 +36505,24 @@ function wpOpenDetail(id){
       <select class="selbox" style="font-size:12px" onchange="wpEdit('${id}','status',this.value)" title="진행 상태">${Object.keys(WP_ST).map(x=>`<option${x===it.status?' selected':''}>${x}</option>`).join('')}</select>
       <span style="flex:1"></span><button class="btn sm danger" onclick="wpDel('${it.id}')">삭제</button><button class="btn sm" onclick="wpDetailClose()">닫기</button></div>
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><label style="font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap">업무명</label><input class="iinp" style="text-align:left;flex:1;font-size:13px;font-weight:600" value="${esc(it.title)}" onchange="wpEdit('${id}','title',this.value)"></div>
-    <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:6px">월별 진행사항 <span style="font-weight:500;color:var(--muted);font-size:11px">· 외근보고는 해당 월에 📋로 자동 표시(읽기전용)</span></div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+    <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px">월별 진행사항 <span style="font-weight:500;color:var(--muted);font-size:11px">· 1~12월이 옆으로 나란히 — ◀ ▶ 또는 아래 스크롤로 좌우 이동 · 외근보고는 해당 월에 📋 표시(읽기전용)</span><span style="flex:1"></span><button class="btn sm" onclick="wpMoScroll(-1)" title="앞 달로">◀</button><button class="btn sm" onclick="wpMoScroll(1)" title="다음 달로">▶</button></div>
+    <div id="wpMoStrip" style="display:flex;gap:8px;overflow-x:auto;align-items:flex-start;padding-bottom:10px;scroll-behavior:smooth">
       ${Array.from({length:12},(_,i)=>{const mo=i+1;const txt=(mp[mo]||[]).join('\n');const on=(mo===bmo);
         const fh=(fld[mo]||[]).map(r=>`<div style="margin-top:3px;border-left:3px solid #ea580c;background:#fff7ed;border-radius:4px;padding:3px 6px;font-size:10.5px;color:#9a3412;line-height:1.45">📋 ${esc(String(r.d||'').slice(5).replace('-','/'))} 외근${r.iv?' ('+esc(r.iv)+')':''}: ${esc(String(tbFieldNote(r,it.title)||r.sm||r.pu||r.t||'').replace(/\s+/g,' ').trim().slice(0,170))}</div>`).join('');
-        return `<div style="border:1px solid ${on?'#f59e0b':'var(--line)'};border-radius:7px;padding:5px 7px;background:${on?'#fffbeb':'#fff'}"><div style="font-size:11.5px;font-weight:800;color:${on?'#b45309':'#334155'};margin-bottom:3px">${mo}월${on?' · 기준월':''}</div><textarea class="iinp" style="width:100%;height:98px;text-align:left;font-size:11.5px;line-height:1.5;resize:vertical" placeholder="-" onchange="wpSetMonthText('${id}',${mo},this.value);wpSave();wpMirrorToBoard('${id}')">${esc(txt)}</textarea>${fh}</div>`;}).join('')}
+        return `<div data-mo="${mo}" data-has="${(txt||fh)?1:0}" style="flex:0 0 ${(txt||fh)?300:150}px;border:1px solid ${on?'#f59e0b':'var(--line)'};border-radius:7px;padding:5px 7px;background:${on?'#fffbeb':'#fff'}"><div style="font-size:11.5px;font-weight:800;color:${on?'#b45309':'#334155'};margin-bottom:3px">${mo}월${on?' · 기준월':''}</div><textarea class="iinp" style="width:100%;height:150px;text-align:left;font-size:12px;line-height:1.55;resize:vertical" oninput="wpMoGrow(this)" placeholder="-" onchange="wpSetMonthText('${id}',${mo},this.value);wpSave();wpMirrorToBoard('${id}')">${esc(txt)}</textarea>${fh}</div>`;}).join('')}
     </div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-size:11.5px;color:var(--accent)">전체 원문 보기·편집 (월 태그 없는 줄 포함)</summary>
       <textarea class="iinp" style="width:100%;height:150px;text-align:left;font-size:12px;line-height:1.5;margin-top:4px" onchange="wpEdit('${id}','detail',this.value);wpOpenDetail('${id}')" placeholder="[2026-10] - 내용  (월별로 한 줄씩)">${esc(it.detail||'')}</textarea>
     </details>
     <div style="font-size:11px;color:var(--muted);margin-top:8px">월 칸에 "내용"을 적으면 그 달 진행사항으로 저장됩니다. 외근보고(📋)는 해당 월에 자동으로 붙습니다. 변경은 입력 즉시 저장됩니다.</div>`;
   ov.classList.add('show');
+  /* 2026-12-28: 월 칸은 내용이 다 보이는 높이로 맞추고, 기준월(없으면 내용이 있는 마지막 달)이 보이도록 좌우 위치를 맞춘다 */
+  try{const sp=document.getElementById('wpMoStrip');sp.querySelectorAll('textarea').forEach(wpMoGrow);
+    let tg=bmo?sp.querySelector('[data-mo="'+bmo+'"]'):null;if(!tg){const hs=sp.querySelectorAll('[data-has="1"]');tg=hs[hs.length-1]||null;}
+    if(tg){const sb=sp.style.scrollBehavior;sp.style.scrollBehavior='auto';sp.scrollLeft=Math.max(0,tg.offsetLeft-sp.offsetLeft-Math.round((sp.clientWidth-tg.offsetWidth)/2));sp.style.scrollBehavior=sb;}}catch(e){}
 }
+function wpMoGrow(ta){try{ta.style.height='auto';ta.style.height=Math.min(520,Math.max(150,ta.scrollHeight+6))+'px';}catch(e){}}
+function wpMoScroll(d){const sp=document.getElementById('wpMoStrip');if(sp)sp.scrollBy({left:d*308,behavior:'smooth'});}
 function wpDetailClose(){const ov=document.getElementById('wpOverlay');if(ov)ov.classList.remove('show');wpRender();}
 
 /* ===== 2026-11-02: 업무진행현황 — 원본 엑셀(영업소/거래처/주요 이슈사항/1~12월 진행) 양식 화면 + .xlsx 내려받기 =====
@@ -36647,50 +36678,59 @@ function wpRenderXl(){
   if(wpXlFocus){const e=document.getElementById('wpxT_'+wpXlFocus);wpXlFocus=null;if(e){e.focus();try{const r=document.createRange();r.selectNodeContents(e);const s=getSelection();s.removeAllRanges();s.addRange(r);}catch(x){}}}
 }
 /* ---- 엑셀(.xlsx): 원본 양식 (영업소·거래처·구분·주요 이슈사항·1~12월 진행) + 참고 열(시작·기한·상태·진척) ---- */
+/* 2026-12-28: 내부 보고용 정리 — ① 진행 업무 먼저, 완료·중단은 아래 구역 ② 월 칸 너비를 내용에 맞춰 넓힘(줄 수 5줄 안팎) →
+   행이 아래로 길어지지 않고, 왼쪽 4열·머리글을 틀 고정해 좌우로 넘겨 본다 ③ 내용 없는 달은 좁게 */
+const WP_XDONE=['완료','중단'];
+const WP_XCAT=['전기로','래들','턴디쉬','연주','LF','포스코','시중','안전','현장','내부','내부 업무','기타'];
 function wpXlsSheet(bk,y,rows){
-  const cw=14.5,W=[10,11,11,34].concat(Array(12).fill(cw)).concat([9,8]);
-  const S=bk.sheet(y+'년',{cols:W,land:true,fitH:1,paper:'a3'}),yy=String(y).slice(2);
+  const yy=String(y).slice(2),BM=wpBaseMonth(y);
+  const wl=t=>[...String(t)].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?1.8:1),0);
+  const pre=rows.map(it=>{const st=WP_ST[it.status]||WP_ST['예정'],mp=wpMonthMap(it),SPX=wpEffSpan(it,mp),c=[];
+    for(let m=1;m<=12;m++){const k=wpMm(it.mm,m-1),bar=k==='1'||k==='3'||SPX.e[m],note=k==='2'||k==='3',ls=mp[m]||[];
+      let txt=ls.length?ls.map(x=>'- '+wpStripDay(x)).join('\n'):(note?'●':'');
+      if(m===SPX.last&&WP_END[it.status])txt+=(txt?'\n':'')+'['+WP_END[it.status]+']';
+      c[m]={txt,bar,note,has:ls.length>0,u:ls.length?wl(txt):0};}
+    return {it,st,c};});
+  const MW=[0];for(let m=1;m<=12;m++){let mx=0,mark=false;pre.forEach(p=>{mx=Math.max(mx,p.c[m].u);if(p.c[m].txt)mark=true;});
+    MW[m]=mx?Math.min(46,Math.max(18,Math.ceil(mx/5)+2)):(mark?9.5:6.5);}
+  const W=[10,11,9,34].concat(MW.slice(1)).concat([9,8]),NC=18;
+  const S=bk.sheet(y+'년',{cols:W,land:true,fitH:0,paper:'a3',freeze:{r:4,c:4}});
   const hs={b:1,sz:10,fill:'#d9e1f2',color:'#1f3864',bd:'a',h:'center',v:'center',wrap:true},hr={b:1,sz:10,fill:'#ececec',color:'#475569',bd:'a',h:'center',v:'center'};
   const P=(r,c,v,o,r2,c2)=>{S.put(r,c,v,o);if((r2&&r2>r)||(c2&&c2>c))S.merge(r,c,r2||r,c2||c,o);};
-  P(1,1,`■ 영업소별 주요업무 진행현황 (${y}년) — 기준 ${todayStr()}`,{b:1,sz:13,h:'left'},1,12);S.height(1,22);
+  P(1,1,`■ 영업소별 주요업무 진행현황 (${y}년) — 기준 ${todayStr()}`,{b:1,sz:13,h:'left'},1,4);S.height(1,22);
   P(3,1,'영업소',hs,4,1);P(3,2,'거래처',hs,4,2);P(3,3,'주요 이슈사항',hs,4,4);P(3,5,`진행사항(${yy}년) — 월별 진행 · 완료 내용`,hs,3,16);P(3,17,'참고',hr,3,18);
-  const BM=wpBaseMonth(y),hotH={b:1,sz:10,fill:'#fee2e2',color:'#b91c1c',bd:'a',h:'center',v:'center',wrap:true};
-  for(let m=1;m<=12;m++){const hot=(m===BM||(BM>0&&m===BM+1));S.put(4,4+m,m+'월'+(m===BM?' (실적)':(BM>0&&m===BM+1)?' (차월)':''),hot?hotH:hs);}
+  const hotH={b:1,sz:10,fill:'#fee2e2',color:'#b91c1c',bd:'a',h:'center',v:'center',wrap:true};
+  for(let m=1;m<=12;m++){const hot=(m===BM||(BM>0&&m===BM+1));S.put(4,4+m,m+'월'+(MW[m]>=14?(m===BM?' (실적)':(BM>0&&m===BM+1)?' (차월)':''):''),hot?hotH:hs);}
   [['상태',17],['진척(%)',18]].forEach(a=>S.put(4,a[1],a[0],hr));
-  const n=rows.length;let r=5;const R0=5;
   const ctr={sz:10,b:1,bd:'a',h:'center',v:'center',wrap:true,fill:'#f4f7fb'};
-  // 그룹 병합 범위 계산
-  const custSpan=Array(n).fill(0),catSpan=Array(n).fill(0);
-  for(let i=0;i<n;){let j=i;while(j+1<n&&rows[j+1].customer===rows[i].customer)j++;custSpan[i]=j-i+1;
-    for(let a=i;a<=j;){let b=a;const cg=rows[a].category||'';if(cg){while(b+1<=j&&(rows[b+1].category||'')===cg)b++;}catSpan[a]=b-a+1;a=b+1;}
-    i=j+1;}
-  rows.forEach((it,i)=>{
-    const st=WP_ST[it.status]||WP_ST['예정'],mp=wpMonthMap(it);
-    let lines=qxTextH(it.title,it.category?34:45);
-    for(let m=1;m<=12;m++){const t=(mp[m]||[]).map(s=>'- '+wpStripDay(s)).join('\n');lines=Math.max(lines,qxTextH(t,cw));}
-    S.height(r,Math.max(34,lines*12+6));
-    if(i===0)P(R0,1,it.office||'포항사업소',ctr,R0+n-1,1);
-    if(custSpan[i])P(r,2,it.customer||'',ctr,r+custSpan[i]-1,2);
-    const tt={sz:10,b:1,bd:'a',h:'left',v:'center',wrap:true};
-    if(it.category){
-      if(catSpan[i])P(r,3,it.category,ctr,r+catSpan[i]-1,3);
-      S.put(r,4,it.title||'',tt);
-    }else{P(r,3,it.title||'',tt,r,4);}
-    const SPX=wpEffSpan(it,mp);
-    for(let m=1;m<=12;m++){
-      const k=wpMm(it.mm,m-1),bar=k==='1'||k==='3'||SPX.e[m],note=k==='2'||k==='3',ls=mp[m]||[];
-      let txt=ls.length?ls.map(s=>'- '+wpStripDay(s)).join('\n'):(note?'●':'');
-      if(m===SPX.last&&WP_END[it.status])txt+=(txt?'\n':'')+'['+WP_END[it.status]+']';
-      S.put(r,4+m,txt,{sz:9,bd:'a',h:ls.length?'left':'center',v:ls.length?'top':'center',wrap:true,fill:bar?(WP_TINT[it.status]||'#e2e8f0'):undefined,color:note&&!ls.length?st.c:((m===BM||(BM>0&&m===BM+1))?'#c00000':'#1e293b')});
-    }
-    const rf={sz:10,bd:'a',h:'center',v:'center'};
-    S.put(r,17,it.status||'',{sz:10,b:1,bd:'a',h:'center',v:'center',fill:st.bg,color:st.c});
-    S.put(r,18,it.progress==null?'':+it.progress,rf);
-    r++;
-  });
+  let r=5;
+  const block=(list,label,lo)=>{
+    if(!list.length)return;
+    P(r,1,label+' — '+list.length+'건',lo,r,NC);S.height(r,20);r++;
+    const n=list.length,R0=r,custSpan=Array(n).fill(0),catSpan=Array(n).fill(0);
+    for(let i=0;i<n;){let j=i;while(j+1<n&&list[j+1].it.customer===list[i].it.customer)j++;custSpan[i]=j-i+1;
+      for(let a=i;a<=j;){let b=a;const cg=list[a].it.category||'';if(cg){while(b+1<=j&&(list[b+1].it.category||'')===cg)b++;}catSpan[a]=b-a+1;a=b+1;}
+      i=j+1;}
+    list.forEach((p,i)=>{const it=p.it,st=p.st;
+      let lines=qxLines(it.title,it.category?34:43,10)*1.12;
+      for(let m=1;m<=12;m++)if(p.c[m].txt)lines=Math.max(lines,qxLines(p.c[m].txt,MW[m],9));
+      S.height(r,Math.min(400,Math.max(30,Math.ceil(lines*13.5+7))));
+      if(i===0)P(R0,1,it.office||'포항사업소',ctr,R0+n-1,1);
+      if(custSpan[i])P(r,2,it.customer||'',ctr,r+custSpan[i]-1,2);
+      const tt={sz:10,b:1,bd:'a',h:'left',v:'center',wrap:true};
+      if(it.category){if(catSpan[i])P(r,3,it.category,ctr,r+catSpan[i]-1,3);S.put(r,4,it.title||'',tt);}
+      else{P(r,3,it.title||'',tt,r,4);}
+      for(let m=1;m<=12;m++){const q=p.c[m];
+        S.put(r,4+m,q.txt,{sz:9,bd:'a',h:q.has?'left':'center',v:q.has?'top':'center',wrap:true,fill:q.bar?(WP_TINT[it.status]||'#e2e8f0'):undefined,color:q.note&&!q.has?st.c:((m===BM||(BM>0&&m===BM+1))?'#c00000':'#1e293b')});}
+      S.put(r,17,it.status||'',{sz:10,b:1,bd:'a',h:'center',v:'center',fill:st.bg,color:st.c});
+      S.put(r,18,it.progress==null?'':+it.progress,{sz:10,bd:'a',h:'center',v:'center'});
+      r++;});
+  };
+  block(pre.filter(p=>WP_XDONE.indexOf(p.it.status)<0),'▶ 진행 업무 (진행중·예정·보류)',{b:1,sz:10.5,fill:'#1f3864',color:'#ffffff',bd:'a',h:'left',v:'center'});
+  block(pre.filter(p=>WP_XDONE.indexOf(p.it.status)>=0),'▼ 완료·중단 업무',{b:1,sz:10.5,fill:'#15803d',color:'#ffffff',bd:'a',h:'left',v:'center'});
   r++;S.put(r,1,'* 개선업무 or 신규업무의 연속성을 보기 위함(월 실적 자료 작성시 최신업데이트必)',{sz:9,h:'left'});
   if(BM>0){r++;S.put(r,1,'* 빨간색 표시 = '+BM+'월(이번 달 실적) · '+(BM<12?(BM+1)+'월(차월)':'')+' — 이번 달 진행 업무를 확인·업데이트하는 칸',{sz:9,h:'left',color:'#b91c1c'});}
-  r++;S.put(r,1,'* 월 칸의 색 = 진행 기간(내용이 있는 첫 달~마지막 달 자동 채움), 색상은 상태(진행중 파랑·완료 초록·보류 주황·중단 빨강·예정 회색), 마지막 달에 완료·보류·중단 표시. 월 칸은 날짜(일) 없이 내용만 — 월은 열에서 확인. 상태·진척은 참고 열입니다.',{sz:9,h:'left'});
+  r++;S.put(r,1,'* 월 칸의 색 = 진행 기간(내용이 있는 첫 달~마지막 달 자동 채움), 색상은 상태(진행중 파랑·완료 초록·보류 주황·중단 빨강·예정 회색), 마지막 달에 완료·보류·중단 표시. 월 칸 너비는 내용 길이에 맞춤 — 왼쪽 4열은 고정, 좌우로 넘겨 봅니다.',{sz:9,h:'left'});
 }
 async function wpExportXlsx(){
   const _y=wpUi.year||'2026',_cu=wpUi.cust||'',_q=(wpUi.q||'').toLowerCase();
@@ -36700,7 +36740,9 @@ async function wpExportXlsx(){
   const coRank=c=>{const cu=String((typeof wpCanonCo==='function'?wpCanonCo(c):c)||'');
     if(cu.indexOf('동국')>=0)return 0;if(cu.indexOf('포스코퓨처')>=0)return 2;if(cu.indexOf('포스코')>=0)return 1;
     if(cu.indexOf('현대제철')>=0)return 3;if(cu.indexOf('시중')>=0)return 4;if(cu.indexOf('현장')>=0)return 5;if(cu.indexOf('내부')>=0)return 6;return 90;};
-  const wpXlsSort=(a,b)=>coRank(a.customer)-coRank(b.customer)||String(a.customer||'').localeCompare(String(b.customer||''),'ko')||((a.no||0)-(b.no||0));
+  const dn=x=>WP_XDONE.indexOf(x.status)>=0?1:0,catRank=c=>{const i=WP_XCAT.indexOf(String(c||'').trim());return i<0?50:i;},stRank=x=>({'진행중':0,'예정':1,'보류':2,'완료':3,'중단':4})[x.status]||0;
+  /* 2026-12-28: 진행 업무 먼저 · 완료는 아래 / 거래처 순서 / 같은 거래처 안은 설비(전기로→래들→턴디쉬…)로 모음 */
+  const wpXlsSort=(a,b)=>dn(a)-dn(b)||coRank(a.customer)-coRank(b.customer)||String(a.customer||'').localeCompare(String(b.customer||''),'ko')||catRank(a.category)-catRank(b.category)||String(a.category||'').localeCompare(String(b.category||''),'ko')||stRank(a)-stRank(b)||((a.no||0)-(b.no||0))||String(a.start||'').localeCompare(String(b.start||''))||String(a.title||'').localeCompare(String(b.title||''),'ko');
   const bk=qxBook(),years=[...new Set(L.map(x=>+x.year))].sort((a,b)=>b-a);
   years.forEach(y=>wpXlsSheet(bk,y,L.filter(x=>+x.year===y).sort(wpXlsSort)));
   await qxSave(bk,'업무진행현황_'+(wpUi.year==='all'?'전체':(wpUi.year||'2026'))+'_'+todayStr().replace(/-/g,''));
@@ -47115,7 +47157,7 @@ function pickMode(r){
     if(document.body.classList.contains('mv')){mvHome();toast(ROLE_LABEL[r]+' 모드로 전환되었습니다');}
     else{
       // 2026-09-30: 사업소장·관리직 로그인 시 일정·스케줄(home) 화면이 가장 먼저 뜨도록
-      if(isICUser())nav('icattend');else if(r==='admin'||r==='office')nav('home');
+      nav('home');   /* 2026-12-28: 포항·인천 모든 역할 → 권한별 홈 */
       toast(ROLE_LABEL[r]+' 모드로 전환되었습니다 · 왼쪽 메뉴에서 업무를 진행하세요');
     }
     return;}
@@ -47170,8 +47212,7 @@ async function doLogin(){
   setRole(rr);try{sidenavBuild();}catch(e){}updateMeChip();renderModePanel();
   if(document.body.classList.contains('mv'))mvHome();
   // 2026-09-30: 로그인 시 홈(전체화면) 화면이 가장 먼저 뜨도록
-  else if(isICUser())nav('icattend');
-  else nav('home');   // 2026-12-25: 모든 역할 로그인 시 전체화면 홈으로 (관리직만이 아니라 전원)
+  else nav('home');   // 2026-12-25: 모든 역할 로그인 시 전체화면 홈으로 / 2026-12-28: 인천 직원도 홈(인천 근태 업무만 보이는 홈)
   // 2026-12-22: 로그인 시 전체화면 자동 진입(데스크톱, 인앱 전체화면)
   try{if(!document.body.classList.contains('mv'))fsToggle(true);}catch(e){}
   toast(ROLE_LABEL[rr]+' 모드'+(emp?' · '+emp.name+(emp.rank?' '+emp.rank:''):'')+'로 로그인되었습니다');
@@ -47236,7 +47277,9 @@ function isApproverMe(){try{if(appRole()==='pohang')return false;const me=meEmp(
   if(rankLv(me)>=4||appRole()==='foreman')return true;
   const all=apprLineAll();return Object.keys(all).some(k=>{const w=(all[k]&&all[k].who)||{};return Object.keys(w).some(st=>w[st]===me.id);});}catch(e){return false;}}
 function subHas(a,v){return !a||a.indexOf(v)>=0||a.some(x=>String(x).indexOf(v+':')===0);}
-function viewAllowed(v){if(v==='schedule')v='home';if(appRole()==='viewer')return subHas(vwViews(),v);if(v==='permadm')return permAccess();if(v==='sync'&&!dataAllowed())return false;if(v==='approve'&&isApproverMe())return true;const pr=personRule();if(pr&&pr.full)return true;if(pr&&pr.views)return pr.views.indexOf(v)>=0;const a=roleViewsOf(appRole());return subHas(a,v);}
+/* 2026-12-28: 홈 화면은 로그인한 모든 사람(포항·인천, 관리직·현장)에게 열린다 — 홈 안의 업무 타일만 각자 권한대로 보인다.
+   (권한 관리에서 예전에 저장한 표에 '홈'이 빠져 있던 SN반, 근태만 쓰는 인천 직원이 로그인·🏠 홈에서 '권한 없음'으로 막히던 문제) */
+function viewAllowed(v){if(v==='schedule')v='home';if(appRole()==='viewer')return subHas(vwViews(),v);if(v==='home'&&appRole()!=='pohang')return true;if(v==='permadm')return permAccess();if(v==='sync'&&!dataAllowed())return false;if(v==='approve'&&isApproverMe())return true;const pr=personRule();if(pr&&pr.full)return true;if(pr&&pr.views)return pr.views.indexOf(v)>=0;const a=roleViewsOf(appRole());return subHas(a,v);}
 /* 2026-10-22 (rpt120): 동국R&S 열람 로그인의 첫 화면 — 우리 팀 일정표·홈 카드는 보여 주지 않고, 사이드바 메뉴만 쓰도록 안내 문구만 둔다 */
 function vwLanding(){
   curView='__landing';
