@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.28-8664">
+<meta name="app-build" content="2026.12.28-8665">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25012,6 +25012,15 @@ AF.monthDefault=function(){
   const ids=(planActualData||[]).filter(r=>r.cm&&r.cm.cur&&Object.values(r.cm.cur).some(v=>String(v||'').trim().length>3)).map(r=>r.id).sort();
   return ids.length?ids[ids.length-1]:todayStr().slice(0,7);
 };
+/* 2026-12-28 (8665): 매출 증감 요인 거래처별 묶음 도우미 */
+AF.cuOf=d=>/포스코/.test(d)?'포스코':/시중/.test(d)?'시중':/축로|공사/.test(d)?'축로':'동국제강';
+AF.cuGrp=(rows,sign,col,mask)=>{const _cuOf=AF.cuOf;   // rows=[[desc,톤,금액]] → [[거래처칸,desc칸,톤칸,금액칸]]
+    const ord=['동국제강','포스코','시중','축로'],g={};rows.forEach(r=>{const k=_cuOf(r[0]);(g[k]=g[k]||[]).push(r);});
+    const out=[];ord.forEach(k=>{const a=g[k];if(!a)return;
+      const sum=a.reduce((s,r)=>{const m=String(r[2]).match(/-?\d[\d,\.]*/);return s+(m?Math.abs(parseFloat(m[0].replace(/,/g,''))):0);},0);
+      const sub=mask?'':(sum?(sign+Math.round(sum).toLocaleString()+'백만원'):'');
+      a.forEach((r,i)=>out.push([i===0?{v:k,rs:a.length,sub:sub,color:col}:{v:k,skip:true},{v:r[0]},{v:r[1],color:col,b:true},{v:r[2],color:col,b:true}]));});
+    return out;};
 AF.monthlyBuild=function(ym,mask){
   const rec=(planActualData||[]).find(r=>r.id===ym)||{},cur=(rec.cm&&rec.cm.cur)||{},fc=(rec.cm&&rec.cm.fc)||{};
   const y=ym.slice(2,4),m=+ym.slice(5,7),S=[];
@@ -25027,6 +25036,8 @@ AF.monthlyBuild=function(ym,mask){
       const pa=Math.round(+f.pa||0),a=Math.round(+f.a||0);rows.push([c.l,pa.toLocaleString(),a.toLocaleString(),sg(a-pa)]);if(c.k!=='rf'){_tp+=pa;_ta+=a;}});
     rows.push(['합계(축로제외)',_tp.toLocaleString(),_ta.toLocaleString(),sg(_ta-_tp)]);
     S.push({h:'판매금액 실적표',l:['- 월 계획 대비 실적 (단위: 백만원)'],tbl:{cols:['구분','계획','실적','증감'],rows:rows}});}catch(e){}
+  /* 2026-12-28 (8665): 매출 증감 요인을 거래처별로 묶음 — 동국제강 > 포스코 > 시중 > 축로. 거래처 칸에 소계(백만원) 표시 */
+  const _cuGrp=(rows,sign,col)=>AF.cuGrp(rows,sign,col,mask);
   /* 2026-12-24: 매출 증감 요인 → 증가/감소 표 구분 (요인 · 수량 · 금액) */
   {const _facTbl=(raw)=>toLines(raw,false).map(x=>{x=x.replace(/^-\s*/,'');
       const tm=x.match(/([+\-]?\d[\d,\.]*)\s*톤/),wm=x.match(/([+\-]?\d[\d,\.]*)\s*백만원/);
@@ -25035,12 +25046,14 @@ AF.monthlyBuild=function(ym,mask){
       return [desc, mask?(t?'○○':''):(t?t+'톤':''), mask?(w?'○○':''):(w?w+'백만원':'')];});
     const _ir=_facTbl(cur.inc),_dr=_facTbl(cur.dec);
     /* 2026-12-27: 화면은 좌=증가 / 우=감소 2단(tbl2), 복사·PPT용 텍스트는 한 표(tbl) 유지 */
-    const _incTbl={cols:['▲ 증가 요인','수량','금액'],rows:_ir.map(r=>[{v:r[0]},{v:r[1],color:'#15803d',b:true},{v:r[2],color:'#15803d',b:true}])};
-    const _decTbl={cols:['▼ 감소 요인','수량','금액'],rows:_dr.map(r=>[{v:r[0]},{v:r[1],color:'#b91c1c',b:true},{v:r[2],color:'#b91c1c',b:true}])};
+    const _gi=_cuGrp(_ir,'+','#15803d'),_gd=_cuGrp(_dr,'-','#b91c1c');
+    const _incTbl={cols:['거래처','▲ 증가 요인','수량','금액'],rows:_gi};
+    const _decTbl={cols:['거래처','▼ 감소 요인','수량','금액'],rows:_gd};
     const _comb=[].concat(
-      _ir.map(r=>[{v:'▲ 증가',color:'#15803d',b:true},{v:r[0]},{v:r[1],color:'#15803d',b:true},{v:r[2],color:'#15803d',b:true}]),
-      _dr.map(r=>[{v:'▼ 감소',color:'#b91c1c',b:true},{v:r[0]},{v:r[1],color:'#b91c1c',b:true},{v:r[2],color:'#b91c1c',b:true}]));
-    if(_ir.length||_dr.length)S.push({h:'매출 증감 요인',l:['- 증가 '+_ir.length+'건 · 감소 '+_dr.length+'건'],tbl:{cols:['구분','요인','수량','금액'],rows:_comb},tbl2:[_incTbl,_decTbl]});}
+      _gi.map(r=>[{v:'▲ 증가',color:'#15803d',b:true},{v:r[0].v,b:true}].concat(r.slice(1))),
+      _gd.map(r=>[{v:'▼ 감소',color:'#b91c1c',b:true},{v:r[0].v,b:true}].concat(r.slice(1))));
+    const _cus=[...new Set(_gi.concat(_gd).map(r=>r[0].v))];
+    if(_ir.length||_dr.length)S.push({h:'매출 증감 요인 (거래처별)',l:['- 증가 '+_ir.length+'건 · 감소 '+_dr.length+'건 · 거래처 '+_cus.join(' · ')],tbl:{cols:['구분','거래처','요인','수량','금액'],rows:_comb},tbl2:[_incTbl,_decTbl]});}
   const iss=[];(rec.issues||[]).forEach(x=>{const t=String(x.t||'').replace(/\s*\(.*\)\s*$/,'');toLines(x.x,false).forEach(l=>iss.push(l+' ['+t+']'));});
   add('주요 이슈',iss.slice(0,14));
   add('차월 예상',toLines(fc.prod,mask).slice(0,6));
@@ -25163,8 +25176,9 @@ AF.periodBuild=function(kind,key,mask){
       S.push({h:'판매금액 실적표',l:['- '+R.label+' 누계 계획 대비 실적 (단위: 백만원)'],tbl:{cols:['구분','계획','실적','증감'],rows:rows}});}catch(e){}
     const _ft=(f,col,lim)=>{const o=[];recs.forEach(r=>{toLines(r.cm.cur[f],false).slice(0,lim).forEach(x=>{x=x.replace(/^-\s*/,'');const tm=x.match(/([+\-]?\d[\d,\.]*)\s*톤/),wm=x.match(/([+\-]?\d[\d,\.]*)\s*백만원/);let desc=x.replace(/[+\-]?\d[\d,\.]*\s*톤/g,'').replace(/[+\-]?\d[\d,\.]*\s*백만원/g,'').replace(/\s*(증가|감소)\s*$/,'').replace(/[·∙,\s]+$/,'').replace(/\s*[·∙]\s*/g,' · ').trim();o.push([{v:desc},{v:mask?(tm?'○○':''):(tm?tm[1]+'톤':''),color:col,b:true},{v:mask?(wm?'○○':''):(wm?wm[1]+'백만원':''),color:col,b:true}]);});});return o;};
     const _ir=_ft('inc','#15803d',3),_dr=_ft('dec','#b91c1c',2);
-    if(_ir.length)S.push({h:'매출 증가 요인',l:['- 증가 '+_ir.length+'건'],tbl:{cols:['증가 요인','수량','금액'],rows:_ir}});
-    if(_dr.length)S.push({h:'매출 감소 요인',l:['- 감소 '+_dr.length+'건'],tbl:{cols:['감소 요인','수량','금액'],rows:_dr}});
+    const _g2=(rows,sign,col)=>AF.cuGrp(rows.map(r=>[r[0].v,r[1].v,r[2].v]),sign,col,mask);
+    if(_ir.length)S.push({h:'매출 증가 요인 (거래처별)',l:['- 증가 '+_ir.length+'건'],tbl:{cols:['거래처','증가 요인','수량','금액'],rows:_g2(_ir,'+','#15803d')}});
+    if(_dr.length)S.push({h:'매출 감소 요인 (거래처별)',l:['- 감소 '+_dr.length+'건'],tbl:{cols:['거래처','감소 요인','수량','금액'],rows:_g2(_dr,'-','#b91c1c')}});
     if(recs.length&&recs.length<R.months.filter(m=>m<=todayStr().slice(0,7)).length)add('작성 현황',['- 판매실적 COMMENT 작성: '+recs.map(r=>(+r.id.slice(5,7))+'월').join('·')+' (미작성 월은 제외)']);
   }
   const title='포항사업소 '+R.label+' 매출 요약 보고';
@@ -25172,6 +25186,8 @@ AF.periodBuild=function(kind,key,mask){
   return {title,S,txt:S.map(s=>s.h+'\n'+s.l.join('\n')+(s.tbl&&s.tbl.rows&&s.tbl.rows.length?('\n'+s.tbl.cols.join('\t')+'\n'+s.tbl.rows.map(r=>r.map(_cv).join('\t')).join('\n')):'')).join('\n\n'),hasData,R};
 };
 AF.tbl=function(t){if(!t||!t.rows||!t.rows.length)return '';var th=t.cols.map(function(c){return '<th style="border:1px solid #cbd5e1;background:#f1f5f9;padding:3px 7px;text-align:left;white-space:nowrap">'+esc(c)+'</th>';}).join('');var tr=t.rows.map(function(r){return '<tr>'+r.map(function(c){
+  if(c&&typeof c==='object'&&c.skip)return '';
+  if(c&&typeof c==='object'&&c.rs){return '<td rowspan="'+c.rs+'" style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:middle;text-align:center;white-space:nowrap;font-weight:800;background:'+(c.bg||'#f8fafc')+'">'+esc(String(c.v==null?'':c.v))+(c.sub?'<div style="font-size:11px;font-weight:700;color:'+(c.color||'#475569')+'">'+esc(c.sub)+'</div>':'')+'</td>';}
   if(c&&typeof c==='object'){var st='border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top;white-space:'+((c.color||c.n)?'nowrap':'normal')+';word-break:keep-all';if(c.bg)st+=';background:'+c.bg;if(c.color)st+=';color:'+c.color;if(c.b)st+=';font-weight:800';return '<td style="'+st+'">'+esc(c.v==null?'':String(c.v))+'</td>';}
   return '<td style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top">'+esc(c==null?'':String(c))+'</td>';}).join('')+'</tr>';}).join('');return '<div style="overflow-x:auto;margin-top:5px"><table style="border-collapse:collapse;font-size:12px;min-width:100%">'+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>';};
 AF.monthlyOpen=function(kind,key,mask){
