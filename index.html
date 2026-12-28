@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.28-8659">
+<meta name="app-build" content="2026.12.28-8660">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11747,7 +11747,7 @@ function dlRenderClose(){
    · 래들 : 일일 사용현황 칸(누적 · 누적/구간 · 신축/해체/콘보수/SL보수)을 읽어 보수 수명(직전 보수 후 CH)을 계산 → 수명관리와 비교
    · 턴디쉬 : 사용완료 호수만 읽음(① 'a/b' 의 a = 사용완료 호수, ② 'x/y' 의 x = 그 호수의 수명). 종류는 수동 선택.
    · 승인한 건만 반영하고, 반영 건에는 src:'daylog'·dlBatch 표식 → [마지막 반영 되돌리기]로 한 번에 복구 */
-const DLX_ST={ok:'일치',okl:'일치(구형식)',diff:'수명 다름',date:'일자 다름',miss:'수명관리에 없음',type:'구분 다름',bad:'판독 불가'};
+const DLX_ST={ok:'일치',okl:'일치(구형식)',diff:'수명 다름',date:'일자 다름',miss:'수명관리에 없음',type:'구분 다름',bad:'수명 숫자 없음'};
 let dlxTab='ladle',dlxPeriod='year',dlxOnlyDiff=true,dlxRows={ladle:[],tundish:[],mgOnly:[]},dlxSel={},dlxKind={},dlxLife={};
 function dlxBatches(){try{return JSON.parse(localStorage.getItem('dgrns_dlxBatches')||'[]');}catch(e){return [];}}
 function dlxSaveBatches(a){try{localStorage.setItem('dgrns_dlxBatches',JSON.stringify(a.slice(-30)));}catch(e){}}
@@ -11772,11 +11772,11 @@ function dlxLadleEvents(){
       if(nm){last=nm;return;}
       const note=dlGetNote(ym,d)||'';const tv=dlxVendorOf(v);
       if(/^(원진|KR|DK|동국(\s*R\s*&?\s*S)?|동국알앤에스)$/i.test(v)){   // 업체만 있는 칸 → 캠페인 업체 지정(신축 밑에 적는 방식)
-        const pv=/원진/.test(v)?'원진':/KR/i.test(v)?'KR':'DK';campV=pv;if(campNew)campNew.vendor=pv;campEvents.forEach(ev=>ev.vendor=pv);return;}
+        const pv=/원진/.test(v)?'원진':/KR/i.test(v)?'KR':'DK';campV=pv;if(campNew){campNew.vendor=pv;campNew.vx=1;}campEvents.forEach(ev=>{ev.vendor=pv;ev.vx=1;});return;}
       if(/신축|축조/.test(v)||v==='신규래들 입고'){if(date>=dlNewEndFrom()&&last)out.push({no,date,type:'END',cum:last[0],seg:last[0],vendor:tv,txt:'신축(해체 미기록)',viaNew:1});campNew={no,date,type:'NEW',cum:0,seg:0,vendor:tv,txt:v};out.push(campNew);last=null;prev=0;lastSL=null;started=true;campV=tv;campEvents=[];return;}
       if(DLX_END_TXT.includes(v)||/해체$/.test(v)){const c=last?last[0]:null;const fv=tv!=='DK'?tv:campV;
         if(c!=null)out.push({no,date,type:'END',cum:c,seg:c,vendor:fv,txt:v});   // 수명 숫자 없이 반복 표기된 해체(원진해체→해체 등)는 건너뜀
-        if(tv!=='DK'){campEvents.forEach(ev=>ev.vendor=tv);if(campNew)campNew.vendor=tv;}   // 해체 라인 업체로 캠페인(신축·보수) 역채움
+        if(tv!=='DK'){campEvents.forEach(ev=>{ev.vendor=tv;ev.vx=1;});if(campNew){campNew.vendor=tv;campNew.vx=1;}}   // 해체 라인 업체로 캠페인(신축·보수) 역채움
         last=null;prev=0;lastSL=null;started=false;campV='DK';campEvents=[];campNew=null;return;}
       if(v==='콘보수'||v==='SL보수'){const c=last?last[0]:null,sl=v==='SL보수';
         if(tv!=='DK')campV=tv;const seg=(c!=null&&c>prev)?c-prev:null;
@@ -11834,7 +11834,9 @@ function dlxLadleCompare(){
     items.forEach(it=>{const e=it.e;if(e.type==='END')return;
       const c=slots.filter(x=>!x.used&&comp(e,x)&&dist(x.date,e.date)<=3).sort((a,b)=>dist(a.date,e.date)-dist(b.date,e.date))[0];
       if(!c)return;c.used=true;it.rec=c.recs[0];it.recs=c.recs;
-      it.st=it.exp==null?'bad':(c.daily===it.exp?'ok':((c.daily===it.altv||c.daily===e.cum)?'okl':'diff'));});
+      /* 2026-12-28: 사용현황에 수명 숫자가 없어 못 읽는 보수라도 수명관리에 같은 보수 기록이 있으면 그 값을 그대로 인정(일치) — '판독 불가'로 띄우지 않는다 */
+      if(it.exp==null){it.exp=c.daily||0;it.fromRec=true;it.st='ok';}
+      else it.st=(c.daily===it.exp?'ok':((c.daily===it.altv||c.daily===e.cum)?'okl':'diff'));});
     // ③ 구분만 다른 같은 날(±1일)
     items.forEach(it=>{const e=it.e;if(e.type==='END'||it.rec)return;
       const c=slots.find(x=>!x.used&&dist(x.date,e.date)<=1);if(c){c.used=true;it.rec=c.recs[0];it.recs=c.recs;it.st='type';}});
@@ -11943,7 +11945,7 @@ function dlxRender(keepScroll){
     const NM={NEW:'신축',END:'해체',CONE:'콘보수',SL:'SL보수'};
     body=`<table style="border-collapse:collapse;width:100%"><thead><tr><th ${th}>반영</th><th ${th}>래들</th><th ${th}>일자</th><th ${th}>구분</th><th ${th}>일일수명 판독</th><th ${th}>수명관리 현재값</th><th ${th}>상태</th></tr></thead><tbody>`
       +(rows.length?rows.map(r=>{const e=r.e,rc=r.rec;
-        const read=(r.exp==null?'<span style="color:#b91c1c">판독 불가</span>':`<b>${r.exp}CH</b>${e.type==='END'?'':` <span style="color:#64748b;font-size:11px">(누적 ${e.cum}${e.mode==='legacy'?' · 구형식 캠페인: '+(e.type==='SL'?'SL':'콘')+'끼리 간격':''})</span>`}`)+(e.recy?' <span style="color:#7c3aed;font-size:11px">PP재활용</span>':'')+(e.vendor!=='DK'?` <span style="font-size:11px;color:#64748b">${esc(e.vendor)}</span>`:'');
+        const read=(r.exp==null?'<span style="color:#b91c1c">수명 숫자 없음 (양쪽 모두)</span>':r.fromRec?`<b>${r.exp}CH</b> <span style="color:#64748b;font-size:11px">(사용현황에 숫자 없음 → 수명관리 값 사용)</span>`:`<b>${r.exp}CH</b>${e.type==='END'?'':` <span style="color:#64748b;font-size:11px">(누적 ${e.cum}${e.mode==='legacy'?' · 구형식 캠페인: '+(e.type==='SL'?'SL':'콘')+'끼리 간격':''})</span>`}`)+(e.recy?' <span style="color:#7c3aed;font-size:11px">PP재활용</span>':'')+(e.vendor!=='DK'?` <span style="font-size:11px;color:#64748b">${esc(e.vendor)}</span>`:'');
         const cur=rc?`${esc(rc.type)} ${rc.daily||0}CH <span style="color:#64748b;font-size:11px">(${fmtMD(rc.date)})</span>`:'<span style="color:#cbd5e1">-</span>';
         const can=(r.st==='miss'&&r.exp!=null)||(r.st==='diff'&&r.exp!=null)||(r.st==='date'&&r.rec);
         const chk=can?`<input type="checkbox" ${dlxSel[r.id]?'checked':''} onchange="dlxToggle('${r.id}',this.checked)" title="${r.st==='diff'?'일일수명 값으로 수명관리 수정':r.st==='date'?'일자를 일일수명 날짜로 수정':'수명관리에 새로 추가'}">`:'';
@@ -12068,7 +12070,7 @@ async function dlxApplyLadleRows(rows,bid){
       for(const q of r.recs){q.dlPrev={daily:q.daily||0,date:q.date};q.dlBatch=bid;const od=q.date;if(r.st==='diff')q.daily=r.exp;else q.date=e.date;await putRec('ladle',q);if(od!==q.date)diaMoveKey(q.no,od,q.no,q.date);}
       n++;cnt.fix++;continue;}
     const type=e.type==='CONE'?'콘보수':e.type==='SL'?'SL보수':'해체';
-    const rec={id:uid(),date:e.date,no:e.no,vendor:e.vendor||'DK',type,slPat:'',daily:r.exp,note:(e.type==='SL'&&e.recy)?'PP-CONE 재활용':'',seq:seq++,src:'daylog',dlBatch:bid};
+    const rec={id:uid(),date:e.date,no:e.no,vendor:e.vendor||'DK',type,slPat:'',daily:r.exp,note:(e.type==='SL'&&e.recy)?'PP-CONE 재활용':'',seq:seq++,src:'daylog',dlBatch:bid,dlVAuto:(e.vendor&&e.vendor!=='DK')?1:0};
     if(type==='SL보수'){rec.slPat=slPatForRec(rec,slPatDef());rec.slPatAuto=true;}
     await putRec('ladle',rec);ladleData.push(rec);n++;cnt.add++;
     if(type==='해체'){   // 해체 수명은 총수명이므로, 일일수명이 만든 '사용' 기록은 정리(이중 합산 방지) — 되돌리기 때 복원
@@ -12082,9 +12084,40 @@ async function dlxAutoNew(no,bid){
   const evs=dlxLadleEvents().filter(e=>e.no===no&&e.type==='NEW'&&e.date>=DLX_SYNC_FROM);let n=0,seq=Date.now();
   for(const e of evs){
     if(ladleData.some(r=>r.no===no&&r.type==='신축'&&Math.abs((new Date(r.date)-new Date(e.date))/86400000)<=3))continue;
-    const rec={id:uid(),date:e.date,no,vendor:e.vendor||'DK',type:'신축',slPat:'',daily:0,note:'',seq:seq++,src:'daylog',dlBatch:bid};
+    const rec={id:uid(),date:e.date,no,vendor:e.vendor||'DK',type:'신축',slPat:'',daily:0,note:'',seq:seq++,src:'daylog',dlBatch:bid,dlVAuto:(e.vendor&&e.vendor!=='DK')?1:0};
     await putRec('ladle',rec);ladleData.push(rec);n++;}
   return n;
+}
+/* 2026-12-28: 업체 맞춤 — 신축을 먼저 적고 그 밑 칸에 업체(원진·KR)를 나중에 적으면, 이미 만들어진 수명관리 기록의 업체가 DK로 남던 문제.
+   사용현황에 업체를 직접 적은 캠페인(신축·콘보수·SL보수·해체)은 수명관리 기록의 업체를 그 업체로 고친다.
+   사용현황에 업체 표기가 없으면(기본 DK) 수명관리에서 손으로 고친 업체는 건드리지 않는다. */
+async function dlxAutoVendor(no,bid){
+  const TM={NEW:['신축'],END:END_EVT,CONE:['콘보수','1차콘교체','2차콘교체','3차콘교체'],SL:['SL보수']};let n=0;const used=new Set();
+  const evs=dlxLadleEvents().filter(e=>e.no===no&&e.date>=DLX_SYNC_FROM&&TM[e.type]);
+  for(const e of evs){
+    const want=e.vendor||'DK';
+    const r=ladleData.filter(q=>q.no===no&&!used.has(q.id)&&q.date>=DLX_SYNC_FROM&&TM[e.type].includes(q.type)&&Math.abs((new Date(q.date)-new Date(e.date))/86400000)<=3)
+      .sort((a,b)=>Math.abs(new Date(a.date)-new Date(e.date))-Math.abs(new Date(b.date)-new Date(e.date)))[0];
+    if(!r)continue;used.add(r.id);
+    if((r.vendor||'DK')===want)continue;
+    /* 고치는 경우: ① 사용현황에 원진·KR이 적혀 있음 ② 사용현황에 동국을 직접 적음(자동 생성 기록) ③ 자동으로 맞췄던 업체 칸을 지움 → 기본 DK로 되돌림 */
+    if(!(want!=='DK'||(e.vx&&r.src==='daylog')||(r.src==='daylog'&&r.dlVAuto)))continue;
+    r.dlPrevV=r.vendor||'DK';r.vendor=want;r.dlVAuto=(want!=='DK')?1:0;r.dlBatch=bid;await putRec('ladle',r);n++;}
+  return n;
+}
+/* 사용현황에서 신축 날짜를 옮기면(예: 24일 → 28일) 예전 날짜로 자동 생성됐던 신축 기록이 그대로 남아 신축이 2건이 된다.
+   같은 캠페인에 신축이 2건 이상이고, 그중 자동 생성분(src:daylog)이 사용현황의 신축 칸과 맞지 않으면(±3일) 그 기록만 지운다(되돌리기에 포함). */
+async function dlxAutoNewOrphan(no,rmOut){
+  const news=dlxLadleEvents().filter(e=>e.no===no&&e.type==='NEW');let n=0;
+  const recs=ladleData.filter(q=>q.no===no&&q.date>=DLX_SYNC_FROM).sort((a,b)=>a.date.localeCompare(b.date)||(a.seq||0)-(b.seq||0));
+  let grp=[];const flush=async()=>{
+    if(grp.length>1){for(const q of grp){
+      if(grp.filter(x=>ladleData.indexOf(x)>=0).length<=1)break;
+      const hit=news.some(e=>Math.abs((new Date(q.date)-new Date(e.date))/86400000)<=3);
+      if(q.src==='daylog'&&!hit&&!(typeof diaState==='function'&&diaState(q.no,q.date)>0)){rmOut.push(JSON.parse(JSON.stringify(q)));await delRec('ladle',q.id);const ix=ladleData.findIndex(x=>x.id===q.id);if(ix>=0)ladleData.splice(ix,1);n++;}}}
+    grp=[];};
+  for(const q of recs){if(END_EVT.includes(q.type)){await flush();}else if(q.type==='신축')grp.push(q);}
+  await flush();return n;
 }
 /* 현재 사용수명 — 일일수명 최신 숫자(누적)가 수명관리 현재수명보다 크면 그 차이를 '사용' 기록으로 추가(작거나 같으면 건드리지 않음) */
 async function dlxAutoUse(no,bid,rmOut){
@@ -12150,10 +12183,11 @@ async function dlxAutoSync(ym,no,quiet){
   if(ym<dlxAutoMinYm()){return;}            // 오래된 달 수정은 자동 반영하지 않음(노랑 표시·상세 비교로 확인)
   dlxAutoBusy=true;const keepP=dlxPeriod,keepT=dlxTab;
   const bid='b'+Date.now()+no.replace(/\\D/g,''),at=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-  const st={nw:0,add:0,fix:0,use:0,rm:[]};let msg='';
+  const st={nw:0,add:0,fix:0,use:0,vd:0,orp:0,rm:[]};let msg='';
   try{
     dlxPeriod='all';dlxTab='ladle';
     st.nw=await dlxAutoNew(no,bid);
+    try{st.orp=await dlxAutoNewOrphan(no,st.rm);}catch(e){console.warn('dlxAutoNewOrphan',e);}
     const C=dlxLadleCompare();
     const prot=q=>q.date<DLX_SYNC_FROM||(DIA_EVT.includes(q.type)&&diaState(q.no,q.date)>0);   // 기존 기록·모식도 작성 건은 수정 금지
     const mine=C.rows.filter(r=>r.e.no===no&&r.e.date>=DLX_SYNC_FROM);
@@ -12165,11 +12199,12 @@ async function dlxAutoSync(ym,no,quiet){
       else{const R=await dlxApplyLadleRows(apply,bid);st.add=R.cnt.add;st.fix=R.cnt.fix;st.rm=R.removed||[];}
     }else if(hold.length)msg='일일수명 '+hold.length+'건은 수명관리의 비슷한 기록과 겹쳐 자동 반영하지 않았습니다 (🔄 수명관리 반영에서 확인)';
     st.use=await dlxAutoUse(no,bid,st.rm);
-    const n=st.nw+st.add+st.fix+st.use;
+    try{st.vd=await dlxAutoVendor(no,bid);}catch(e){console.warn('dlxAutoVendor',e);}
+    const n=st.nw+st.add+st.fix+st.use+st.vd+st.orp;
     if(n){
       const bt=dlxBatches();bt.push({id:bid,at,n,tab:'ladle',auto:true,removed:st.rm});dlxSaveBatches(bt);
       flashSave();dlxInvalidate();
-      if(!quiet||true)toast('🔄 수명관리 자동 반영 · '+noLabel(no)+' '+[st.nw?'신축 '+st.nw+'건':'',st.add?'추가 '+st.add+'건':'',st.fix?'수정 '+st.fix+'건':'',st.use?'현재수명 갱신':''].filter(Boolean).join(' · '));
+      if(!quiet||true)toast('🔄 수명관리 자동 반영 · '+noLabel(no)+' '+[st.nw?'신축 '+st.nw+'건':'',st.add?'추가 '+st.add+'건':'',st.fix?'수정 '+st.fix+'건':'',st.use?'현재수명 갱신':'',st.vd?'업체 '+st.vd+'건':'',st.orp?'옮긴 신축 정리 '+st.orp+'건':''].filter(Boolean).join(' · '));
       try{refreshLadle();}catch(e){}
     }else if(msg&&!quiet)toast(msg);
   }catch(err){console.warn('dlxAutoSync',err);}
