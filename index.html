@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.29-8681">
+<meta name="app-build" content="2026.12.30-8682">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1053,6 +1053,28 @@
   .hc-st span{display:block;margin-top:3px;font-size:12.5px;color:#64748b;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hc-go{margin-top:12px;display:flex;align-items:center;justify-content:space-between;background:#12307f;color:#fff;border-radius:13px;padding:14px 18px;font-size:16.5px;font-weight:900}
   .hc-go i{font-style:normal;font-size:17px;transition:transform .18s}.hc-card:hover .hc-go i{transform:translateX(4px)}
+  /* ===== 2026-12-30 (8682): 회사 홈페이지(dkref.co.kr) 느낌 — 흰 바탕 · 남색 굵은 제목 · 주황 포인트 ===== */
+  .dk-ttl{font-weight:900;font-size:18px;color:#0b3b8c;letter-spacing:-.3px;display:inline-flex;align-items:center}
+  .dk-ttl::after,.hs-h>b::after,.hs-gt>b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:9px;border-left:3px solid #f26522;border-bottom:3px solid #f26522;transform:rotate(45deg);flex:none}
+  .hc-card{border-color:#d5deee;background:#fff}
+  .hc-card::before{background:radial-gradient(circle at 35% 35%,rgba(242,101,34,.13),rgba(242,101,34,0) 68%)}
+  .hc-ic{background:#0b3b8c}.hc-ttl{color:#0b3b8c}.hc-go{background:#0b3b8c}.hc-go i{color:#ffb38a}
+  .hc-sts .hc-st:first-child b{color:#f26522!important}.hc-sts .hc-st:nth-child(2) b{color:#0b3b8c!important}.hc-sts .hc-st:nth-child(3) b{color:#334155!important}
+  .sv-seg button.on{color:#0b3b8c}.sv-kpi .a{background:#eef3fb;border-color:#d5deee}.sv-kpi .a b{color:#0b3b8c}
+  .sv-r.tot{background:#0b3b8c}.sv-r .ac{color:#0b3b8c}.sv-r.tot .ac{color:#fff}
+  /* 홈화면(일정 · 업무 보드 요약) */
+  .hs-c.k1,.hs-c.k2{background:#fff;border-color:#dfe5ee}
+  .hs-h>b,.hs-gt>b{color:#0b3b8c!important;font-weight:900;display:inline-flex;align-items:center}
+  .hs-c .hs-chip,.hs-go .hs-chip{background:#0b3b8c!important;box-shadow:none!important}
+  .hs-cnt.a{background:#fff1e8;color:#c2410c}.hs-cnt.b{background:#e8eefb;color:#0b3b8c}.hs-cnt.g{background:#f26522;color:#fff}.hs-cnt.n{background:#0b3b8c;color:#fff}
+  .hs-mo .d.td{background:#0b3b8c;box-shadow:0 4px 10px rgba(11,59,140,.35)}.hs-mo .d.sel{box-shadow:inset 0 0 0 2px #f26522}
+  .hs-sec a{color:#0b3b8c}
+  .hs-tb thead th{color:#0b3b8c;background:#eef3fb;border-bottom:2px solid #0b3b8c}
+  .hs-go{background:#fff;color:#0f172a;border:1px solid #dfe5ee;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .hs-go .s{color:#64748b}
+  .hs-open{background:#0b3b8c;box-shadow:0 6px 16px rgba(11,59,140,.28)}.hs-open span:last-child{color:#ffb38a}
+  .hs-gb{background:#f6f8fc;border-color:#e6ebf3;color:#0f172a}.hs-gb:hover{background:#eef3fb;border-color:#c9d7f2}
+  .hs-gb b{color:#0f172a}.hs-gb small{color:#64748b}.hs-gb .ib{background:#0b3b8c!important;box-shadow:none}
   @media(max-height:860px){.hc-card{padding:14px 16px}.hc-sub{display:none}.hc-ic{width:34px;height:34px;border-radius:10px}.hc-ttl{margin-top:8px;font-size:30px}.hc-dt{font-size:13px}.hc-sts{padding-top:8px;gap:6px}.hc-st{padding:6px 10px;border-radius:10px}.hc-st b{font-size:22px}.hc-st span{margin-top:1px;font-size:11px}.hc-go{margin-top:8px;padding:9px 14px;font-size:14.5px}}
   @media(max-height:680px){.hc-top .hc-dt{display:none}.hc-ttl{font-size:24px;margin-top:6px}.hc-st b{font-size:18px}.hc-go{padding:6px 12px}}
   .hm-th.hm-dg{background-size:88% 88%,cover;background-position:center,center;background-repeat:no-repeat,no-repeat;background-blend-mode:multiply,normal}
@@ -11224,7 +11246,7 @@ function renderHomeCards(){
       :gi?`<span class="hm-th hm-gi"><svg viewBox="0 0 48 48" aria-hidden="true">${gi}</svg></span>`
       :(k?`<span class="hm-th" style="background:#12307f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HS_IC[k]||''}</svg></span>`:`<span class="hm-th" style="background:#eef2f7"><span style="font-size:clamp(24px,24cqw,48px);line-height:1">${it.ic||''}</span></span>`);
     return `<button type="button" class="hm-tile" onclick="${on}" title="${esc(it.lb)}">${th}<span class="hm-lb">${esc(it.lb)}</span></button>`;};
-  const _hd=(lb,c)=>{const k=HOME_HK[lb]||'menu';return `<div style="padding:9px 16px 8px;display:flex;align-items:center;gap:9px;border-bottom:1px solid #eef1f5"><span style="width:26px;height:26px;border-radius:8px;background:#12307f;display:flex;align-items:center;justify-content:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true">${HS_IC[k]||''}</svg></span><span style="font-weight:800;font-size:17.5px;color:#0f172a;letter-spacing:-.2px">${lb}</span></div>`;};
+  const _hd=(lb,c)=>{const k=HOME_HK[lb]||'menu';return `<div style="padding:9px 16px 8px;display:flex;align-items:center;gap:9px;border-bottom:1px solid #eef1f5"><span style="width:26px;height:26px;border-radius:8px;background:#0b3b8c;display:flex;align-items:center;justify-content:center;flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px" aria-hidden="true">${HS_IC[k]||''}</svg></span><span class="dk-ttl">${lb}</span></div>`;};
   const _icoGrid=(html)=>`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:center;flex:1">${html}</div>`;
   const _ic=(function(){try{return typeof isICUser==='function'&&isICUser();}catch(e){return false;}})();   /* 인천 직원 로그인 */
   const _dmItems=[
@@ -25072,6 +25094,8 @@ st.textContent=`
 #afOv{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:9500;display:flex;align-items:flex-start;justify-content:center;padding:8vh 12px 12px}
 .afBox{background:#fff;color:#1e293b;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.3);width:min(760px,100%);max-height:80vh;display:flex;flex-direction:column;overflow:hidden}
 .afBox.wide{width:min(1100px,100%)}
+.afBox:has(#afMPage){width:min(1560px,96vw);max-height:90vh}
+@media(max-width:900px){.af-two{grid-template-columns:1fr!important}}
 .afHd{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #e2e8f0}
 .afHd input.afq{flex:1;font-size:16px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
 .afHd b{font-size:15px}
@@ -25513,14 +25537,16 @@ AF.tbl=function(t){if(!t||!t.rows||!t.rows.length)return '';var th=t.cols.map(fu
   if(c&&typeof c==='object'&&c.skip)return '';
   if(c&&typeof c==='object'&&c.rs){return '<td rowspan="'+c.rs+'" style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:middle;text-align:center;white-space:nowrap;font-weight:800;background:'+(c.bg||'#f8fafc')+'">'+esc(String(c.v==null?'':c.v))+(c.sub?'<div style="font-size:11px;font-weight:700;color:'+(c.color||'#475569')+'">'+esc(c.sub)+'</div>':'')+'</td>';}
   if(c&&typeof c==='object'){var st='border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top;white-space:'+((c.color||c.n)?'nowrap':'normal')+';word-break:keep-all';if(c.bg)st+=';background:'+c.bg;if(c.color)st+=';color:'+c.color;if(c.b)st+=';font-weight:800';return '<td'+((t.nw&&!(c.color||c.n))?' class="af-nw"':'')+' style="'+st+'">'+((c.color||c.n)?esc(c.v==null?'':String(c.v)):AF.seg(c.v))+'</td>';}
-  return '<td style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top">'+esc(c==null?'':String(c))+'</td>';}).join('')+'</tr>';}).join('');return '<div style="overflow-x:auto;margin-top:5px"><table style="border-collapse:collapse;font-size:12px;min-width:100%">'+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>';};
+  return '<td style="border:1px solid #e2e8f0;padding:3px 7px;vertical-align:top">'+esc(c==null?'':String(c))+'</td>';}).join('')+'</tr>';}).join('');/* 2026-12-30 (8682): fix=1 — 좌우 2단용. 칸 폭을 고정해 두 표가 항상 나란히 놓이고, 요인 글은 ' · ' 경계에서만 줄이 바뀐다 */
+  var cg=t.fix?('<colgroup>'+t.cols.map(function(c){var w=/거래처/.test(c)?'88px':/수량/.test(c)?'84px':/금액/.test(c)?'98px':'';return '<col'+(w?' style="width:'+w+'"':'')+'>';}).join('')+'</colgroup>'):'';
+  return '<div style="overflow-x:'+(t.fix?'hidden':'auto')+';margin-top:5px"><table style="border-collapse:collapse;font-size:12px;'+(t.fix?'table-layout:fixed;width:100%;min-width:0':'min-width:100%')+'">'+cg+'<thead><tr>'+th+'</tr></thead><tbody>'+tr+'</tbody></table></div>';};
 AF.monthlyOpen=function(kind,key,mask){
   if(kind&&/^\d{4}-\d{2}$/.test(String(kind))){mask=key;key=kind;kind='month';}
   kind=kind||'month';if(!KIND_N[kind]||kind==='week')kind='month';   /* 2026-12-29 (8669): 주간 요약은 쓰지 않아 뺌 — 월간이 기본 */
   key=key||AF.periodDefault(kind);mask=!!mask;AF.mm={kind,key,mask};
   const B=AF.periodBuild(kind,key,mask),keys=AF.periodKeys(kind);
   if(!keys.some(k=>k[0]===key))keys.unshift([key,key]);
-  const html=`<div id="afMPage" style="background:#fff;color:#111;padding:18px 24px;font-size:13px;line-height:1.7"><h3 style="margin:0 0 10px;font-size:17px">${E(B.title)}</h3>${B.S.map(s=>`<div style="margin-top:10px"><b style="font-size:13.5px">■ ${E(s.h)}</b><div style="margin-top:3px">${s.l.map(l=>`<div>${E(l)}</div>`).join('')}${s.tbl2?('<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">'+s.tbl2.map(t=>`<div style="flex:1 1 auto;min-width:fit-content;max-width:100%">${AF.tbl(Object.assign({},t,{nw:1}))}</div>`).join('')+'</div>'):AF.tbl(s.tbl)}</div></div>`).join('')}${mask?'<div style="margin-top:10px;color:#64748b;font-size:11.5px">※ 고객사 제출용: 수치를 ○○로 마스킹했습니다.</div>':''}${(!B.hasData)?'<div style="margin-top:10px;color:#b45309">※ 해당 기간의 판매실적 COMMENT가 비어 있습니다. 판매실적분석에서 작성하면 자동 반영됩니다.</div>':''}</div>`;
+  const html=`<div id="afMPage" style="background:#fff;color:#111;padding:18px 24px;font-size:13px;line-height:1.7"><h3 style="margin:0 0 10px;font-size:17px">${E(B.title)}</h3>${B.S.map(s=>`<div style="margin-top:10px"><b style="font-size:13.5px">■ ${E(s.h)}</b><div style="margin-top:3px">${s.l.map(l=>`<div>${E(l)}</div>`).join('')}${s.tbl2?('<div class="af-two" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start">'+s.tbl2.map(t=>`<div style="min-width:0">${AF.tbl(Object.assign({},t,{fix:1}))}</div>`).join('')+'</div>'):AF.tbl(s.tbl)}</div></div>`).join('')}${mask?'<div style="margin-top:10px;color:#64748b;font-size:11.5px">※ 고객사 제출용: 수치를 ○○로 마스킹했습니다.</div>':''}${(!B.hasData)?'<div style="margin-top:10px;color:#b45309">※ 해당 기간의 판매실적 COMMENT가 비어 있습니다. 판매실적분석에서 작성하면 자동 반영됩니다.</div>':''}</div>`;
   const kb=Object.keys(KIND_N).filter(k=>k!=='week').map(k=>`<button class="btn sm${k===kind?' primary':''}" style="${k===kind?'background:#1e3a8a;color:#fff':''}" onclick="afMonthlyOpen('${k}',null,document.getElementById('afMMask').checked)">${KIND_N[k]}</button>`).join(' ');
   ov(`<div class="afHd"><b>📑 매출 요약 보고</b><span>${kb}</span><label style="font-size:12.5px"><select id="afMM" onchange="afMonthlyOpen('${kind}',this.value,document.getElementById('afMMask').checked)">${keys.map(x=>`<option value="${x[0]}"${x[0]===key?' selected':''}>${E(x[1])}</option>`).join('')}</select></label><label style="font-size:12.5px"><input type="checkbox" id="afMMask"${mask?' checked':''} onchange="afMonthlyOpen('${kind}',document.getElementById('afMM').value,this.checked)"> 고객사 제출용 (수치 마스킹)</label><span style="margin-left:auto"></span><button class="btn sm" onclick="afMonthlyCopy()">복사</button><button class="btn sm" onclick="afMonthlyPrint()">🖨 인쇄/PDF</button><button class="btn sm" onclick="afClose()">닫기</button></div><div class="afBd">${html}</div><div class="afFt">${AF.styleHtml(B.S.filter(s=>s.h!=='점검·변경 현황').map(s=>s.l.join('\n')).join('\n'))}</div>`,true);
 };
