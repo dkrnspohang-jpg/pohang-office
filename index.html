@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.30-8683">
+<meta name="app-build" content="2026.12.30-8684">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -991,7 +991,7 @@
   .hs-tb tbody tr{cursor:pointer}.hs-tb tbody tr:hover td:not(.cu){background:#f5f7ff}.hs-tb tr.gl td{border-bottom:1px solid #d6dae1}.hs-tb tbody tr:last-child td{border-bottom:0}
   .hs-tb tr.up td.tk{background:linear-gradient(90deg,#f0fdf4,#fff 60%)}
   .hs-tb td.cu{font-weight:800;text-align:center;border-right:1px solid #e5e7eb;border-bottom:1px solid #d6dae1;font-size:14px;cursor:default;vertical-align:top!important;padding-top:13px!important}.hs-tb td.cu small{display:block;font-weight:700;font-size:11px;margin-top:3px;opacity:.75}
-  .hs-tb td.cu.c1{background:#e0edff;color:#1e40af;box-shadow:inset 4px 0 0 #2563eb}.hs-tb td.cu.c2{background:#ede9fe;color:#5b21b6;box-shadow:inset 4px 0 0 #7c3aed}.hs-tb td.cu.c3{background:#e2e8f0;color:#334155;box-shadow:inset 4px 0 0 #64748b}
+  .hs-tb td.cu.c1{background:#e0edff;color:#1e40af;box-shadow:inset 4px 0 0 #2563eb}.hs-tb td.cu.c4{background:#e7f6ec;color:#166534;box-shadow:inset 4px 0 0 #16a34a}.hs-tb td.cu.c5{background:#fff1e8;color:#c2410c;box-shadow:inset 4px 0 0 #f26522}.hs-tb td.tk .cu2.mk{background:#dcfce7;color:#166534;font-weight:800}.hs-tb td.cu.c2{background:#ede9fe;color:#5b21b6;box-shadow:inset 4px 0 0 #7c3aed}.hs-tb td.cu.c3{background:#e2e8f0;color:#334155;box-shadow:inset 4px 0 0 #64748b}
   .hs-eq{display:inline-block;border-radius:7px;padding:2px 7px;font-size:11.5px;font-weight:800;white-space:nowrap}
   .hs-tb td.tk b{display:block;font-weight:700;font-size:13.5px;color:#0f172a;word-break:keep-all}.hs-tb td.tk .cu2{font-weight:700;color:#475569;margin-right:6px;font-size:12px;background:#eef2f6;border-radius:5px;padding:0 5px}
   .hs-up{display:inline-block;margin-left:7px;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800;vertical-align:1px;white-space:nowrap}.hs-up.upd{background:#16a34a;color:#fff}.hs-up.new{background:#db2777;color:#fff}
@@ -1066,7 +1066,7 @@
   .hs-c.k1,.hs-c.k2{background:#fff;border-color:#dfe5ee}
   .hs-h>b,.hs-gt>b{color:#0b3b8c!important;font-weight:900;display:inline-flex;align-items:center}
   .hs-c .hs-chip,.hs-go .hs-chip{background:#0b3b8c!important;box-shadow:none!important}
-  .hs-cnt.a{background:#fff1e8;color:#c2410c}.hs-cnt.b{background:#e8eefb;color:#0b3b8c}.hs-cnt.g{background:#f26522;color:#fff}.hs-cnt.n{background:#0b3b8c;color:#fff}
+  .hs-cnt.a{background:#fff1e8;color:#c2410c}.hs-cnt.b{background:#e8eefb;color:#0b3b8c}.hs-cnt.d{background:#eef2f6;color:#475569}.hs-cnt.ck{cursor:pointer;user-select:none}.hs-cnt.ck:hover{filter:brightness(.95)}.hs-cnt.ck.off{opacity:.5}.hs-cnt.d.on{background:#0b3b8c;color:#fff}.hs-tag.d{background:#e2e8f0;color:#475569}.hs-tb tr.more td{text-align:center!important;color:#0b3b8c;font-weight:800;font-size:12.5px;padding:9px;cursor:pointer;background:#f8fafc}.hs-cnt.g{background:#f26522;color:#fff}.hs-cnt.n{background:#0b3b8c;color:#fff}
   .hs-mo .d.td{background:#0b3b8c;box-shadow:0 4px 10px rgba(11,59,140,.35)}.hs-mo .d.sel{box-shadow:inset 0 0 0 2px #f26522}
   .hs-sec a{color:#0b3b8c}
   .hs-tb thead th{color:#0b3b8c;background:#eef3fb;border-bottom:2px solid #0b3b8c}
@@ -10016,8 +10016,11 @@ function renderTundishSummary(){
   if(!nos.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty">데이터 없음</div></td></tr>`;return;}
   tb.innerHTML=nos.map(no=>{
     const list=withCum(g[no]);const last=list[list.length-1];
-    const camps=list.filter(r=>END_EVT.includes(r.type)).length + (END_EVT.includes(last.type)?0:1);
-    const maxCH=Math.max(...list.map(r=>r._camp||0));
+    /* 2026-12-30 (8684): 철피가 새로 들어오면(철피신규) 차수·최고CH·최근 사용일자·CH도 새 철피 기준으로 다시 센다 — 그 전 기록은 [철피 이력]에 남는다 */
+    const _si=list.map(r=>r.type).lastIndexOf('철피신규'),cur=_si>=0?list.slice(_si+1):list,_sd=_si>=0?list[_si].date:'';
+    const _st=_sd?' title="철피 입고('+_sd+') 이후 기준 — 그 전 기록은 [철피 이력]"':'';
+    const camps=cur.filter(r=>END_EVT.includes(r.type)).length + ((!cur.length||END_EVT.includes(last.type))?0:1);
+    const maxCH=Math.max(0,...cur.map(r=>r._camp||0));
     const lastRepair=[...list].reverse().find(r=>r.type==='대수리(영구장)'||r.type==='철피신규');
     const done=END_EVT.includes(last.type);
     const scrap=tdScrapped(list);
@@ -10025,13 +10028,13 @@ function renderTundishSummary(){
     const curStat=lifeStatGet('dgrns_tdstat',no)||autoStat;
     const statSel=lifeStatSel('dgrns_tdstat',no,curStat,'renderTundishSummary()');
     /* 2026-10-09: 최근 사용일자·최근 사용CH — 마지막으로 실제 사용한(사용·해체·철피폐기) 기록의 일자와 수명 */
-    const lu=[...list].reverse().find(r=>(r.type==='사용'||END_EVT.includes(r.type))&&((r.daily||0)>0||r.type==='사용'));
+    const lu=[...cur].reverse().find(r=>(r.type==='사용'||END_EVT.includes(r.type))&&((r.daily||0)>0||r.type==='사용'));
     const luCH=lu?(lu.type==='사용'?(lu._camp||lu.daily||0):(lu.daily||lu._camp||0)):null;
     return `<tr><td><strong>${esc(no)}</strong></td><td>${tdKindSelCell(no,tdKindOfRec(no,last.kind))}</td><td>${statSel}</td>
-      <td>${camps}</td><td><span class="ch-num">${maxCH}</span></td><td><span class="ch-shell">${last._shell}</span></td>
+      <td${_st}>${camps}</td><td${_st}><span class="ch-num">${maxCH}</span></td><td><span class="ch-shell">${last._shell}</span></td>
       <td>${lastRepair?`<span class="tag t-big">${esc(lastRepair.date)}</span>`:'-'}</td>
       <td>${shellInDateCell('tundish',no,list)}</td>
-      <td>${lu?esc(lu.date):'-'}</td><td>${lu?`<span class="ch-cum">${luCH}</span>`:'-'}</td></tr>`;
+      <td${_st}>${lu?esc(lu.date):'-'}</td><td${_st}>${lu?`<span class="ch-cum">${luCH}</span>`:'-'}</td></tr>`;
   }).join('');
 }
 /* 2026-12-26: 철피 입고일 / 저판 수리일 — 요약표에서 직접 날짜 수정 (해당 종류의 최근 기록 날짜 변경, 없으면 안내) */
@@ -38235,7 +38238,14 @@ function hsCalMove(d){hsM+=d;if(hsM<0){hsM=11;hsY--;}if(hsM>11){hsM=0;hsY++;}hsR
 function hsPick(ds){hsFrom=(ds===todayStr())?'':ds;hsRender();}
 function hsToday(){const d=new Date();hsY=d.getFullYear();hsM=d.getMonth();hsFrom='';hsRender();}
 function hsGoDay(ds){try{nav('schedule');const t=new Date(ds+'T00:00:00');calY=t.getFullYear();calM=t.getMonth();selectDay(ds);}catch(e){}}
-function hsCu(c){const u=String(c.cu||'').trim();if(/동국/.test(u))return '동국제강';if(/^포스코$|^POSCO$/i.test(u))return '포스코';return '기타';}
+/* 2026-12-30 (8684): 홈화면 업무 보드 묶음 — 동국제강 / 포스코 / 시중(현대제철·포스코퓨처엠 등 그 밖의 업체) / 현장·안전관리 / 기타(내부 업무 등).
+   안전·현장 업무는 거래처와 상관없이 '현장·안전관리'로 따로 묶는다 */
+function hsCu(c){const u=String(c.cu||'').trim();let ln={};try{ln=tbLane(c.ln)||{};}catch(e){}
+  if(ln.k==='safe'||ln.k==='field'||c.eq==='안전'||c.eq==='현장'||/^(현장|안전)/.test(u))return '현장·안전관리';
+  if(/동국/.test(u))return '동국제강';if(/^포스코$|^POSCO$/i.test(u))return '포스코';
+  if(u)return '시중';
+  if(ln.k==='posco')return '포스코';if(ln.g==='동국제강')return '동국제강';if(ln.k==='mkt')return '시중';
+  return '기타';}
 function hsDue(c){const due=String(c.due||'');if(!due)return '<span class="hs-mut">-</span>';const t=todayStr();
   if(/^\d{4}-\d{2}$/.test(due)){const late=due<t.slice(0,7);return '<span class="'+(late?'hs-tag r':'hs-mut')+'" title="기한 '+due+'">'+due.slice(2,4)+'/'+due.slice(5,7)+(late?' 지연':'')+'</span>';}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(due))return '<span class="hs-mut">'+esc(due)+'</span>';
@@ -38256,6 +38266,8 @@ function hsUpd(c){const t=todayStr();try{const lg=(c.lg||[]).filter(l=>l&&!l.s&&
   if(l){const d=String(l.d||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)){const n=tbDays(t,d);if(n>=0&&n<7)return {k:'upd',n:n};}}
   if(c.cr){const d=hsYmd(new Date(c.cr));const n=tbDays(t,d);if(n>=0&&n<7)return {k:'new',n:n};}}catch(e){}return {k:'',n:0};}
 function hsEqC(eq){eq=String(eq||'');if(/턴디/.test(eq))return ['#ccfbf1','#0f766e'];if(/래들/.test(eq))return ['#ffedd5','#c2410c'];if(/전기로/.test(eq))return ['#fee2e2','#b91c1c'];if(/안전/.test(eq))return ['#fef3c7','#b45309'];if(/가열로|연주|RH|KR/i.test(eq))return ['#e0e7ff','#4338ca'];return ['#e2e8f0','#475569'];}
+function hsDoneTg(v){window.__hsDone=(v===0)?0:(window.__hsDone?0:1);window.__hsDoneAll=0;hsRender();}
+function hsDnDay(c){const d=String(c.dn||c.up||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return '<span class="hs-mut">-</span>';return '<span class="hs-mut" title="완료일 '+d+'">'+d.slice(2,4)+'/'+d.slice(5,7)+'/'+d.slice(8,10)+'</span>';}
 function hsRowClick(id){try{if(viewRo('workprog')){nav('workprog');return;}tbLoad();tbOpen(id);}catch(e){try{nav('workprog');}catch(_){}}}
 function hsAdd(){try{if(viewRo('workprog')){toast('열람 전용 화면입니다');return;}tbLoad();tbNew();}catch(e){try{nav('workprog');}catch(_){}}}
 function hsRender(){
@@ -38286,22 +38298,27 @@ function hsRender(){
     +cal+'<div class="hs-lg">'+lgd+'</div>'
     +'<div class="hs-sec"><span>'+(hsFrom?(fD.getMonth()+1)+'/'+fD.getDate()+'부터 7일':'오늘부터 7일')+' ('+(fD.getMonth()+1)+'/'+fD.getDate()+' ~ '+(tD.getMonth()+1)+'/'+tD.getDate()+')</span>'+(hsFrom||hsY!==+t.slice(0,4)||hsM!==+t.slice(5,7)-1?'<a onclick="hsToday()">오늘로</a>':'')+'</div>'+list+'</div>';
   /* ---------- ② 업무 보드 ---------- */
-  const act=hsCards().filter(c=>c.st!=='done').sort(tbSort);
+  /* 2026-12-30 (8684): [완료 n]을 누르면 완료한 업무를 같은 표로 본다(완료일 최근 순, 처음 30건) */
+  const _hsAll=hsCards(),act=_hsAll.filter(c=>c.st!=='done').sort(tbSort);
+  const _dnAll=_hsAll.filter(c=>c.st==='done').sort((a,b)=>{const x=String(a.dn||a.up||''),y=String(b.dn||b.up||'');return x<y?1:x>y?-1:0;});
+  const _dnOn=!!window.__hsDone,_dnCut=(!window.__hsDoneAll&&_dnAll.length>30)?_dnAll.slice(0,30):_dnAll,_src=_dnOn?_dnCut:act;
   const nW=act.filter(c=>c.st==='wait').length,nD=act.length-nW;
   let rows='',nU=0,nN=0;
-  const CUS={'동국제강':'c1','포스코':'c2','기타':'c3'};
-  ['동국제강','포스코','기타'].forEach(g=>{let cs=act.filter(c=>hsCu(c)===g);if(!cs.length)return;
-    const eqs=[];cs.forEach(c=>{const k=c.eq||'';if(eqs.indexOf(k)<0)eqs.push(k);});cs=cs.slice().sort((a,b)=>eqs.indexOf(a.eq||'')-eqs.indexOf(b.eq||''));   /* 급한 순서를 지키면서 같은 설비끼리 붙인다 */
-    cs.forEach((c,i)=>{const p=hsProg(c),st=tbStOf(c.st),cu=String(c.cu||'').trim(),u=hsUpd(c),ec=hsEqC(c.eq);
-      if(u.k==='upd')nU++;else if(u.k==='new')nN++;
+  act.forEach(c=>{const u=hsUpd(c);if(u.k==='upd')nU++;else if(u.k==='new')nN++;});
+  const CUS={'동국제강':'c1','포스코':'c2','시중':'c4','현장·안전관리':'c5','기타':'c3'};
+  ['동국제강','포스코','시중','현장·안전관리','기타'].forEach(g=>{let cs=_src.filter(c=>hsCu(c)===g);if(!cs.length)return;
+    if(g==='시중'&&!_dnOn){const cu0=[];cs.forEach(c=>{const k=String(c.cu||'').trim();if(cu0.indexOf(k)<0)cu0.push(k);});cs=cs.slice().sort((a,b)=>cu0.indexOf(String(a.cu||'').trim())-cu0.indexOf(String(b.cu||'').trim()));}   /* 시중은 업체끼리 붙여 놓는다 */
+    const eqs=[];if(!_dnOn)cs.forEach(c=>{const k=c.eq||'';if(eqs.indexOf(k)<0)eqs.push(k);});if(!_dnOn)cs=cs.slice().sort((a,b)=>eqs.indexOf(a.eq||'')-eqs.indexOf(b.eq||''));   /* 급한 순서를 지키면서 같은 설비끼리 붙인다 */
+    cs.forEach((c,i)=>{const p=hsProg(c),st=tbStOf(c.st),cu=String(c.cu||'').trim(),u=_dnOn?{k:'',n:0}:hsUpd(c),ec=hsEqC(c.eq);
       const ub=u.k?'<span class="hs-up '+u.k+'" title="'+(u.k==='upd'?'최근 7일 안에 진행 내용이 추가됨':'최근 7일 안에 새로 등록됨')+'">'+(u.k==='upd'?'업데이트':'신규')+' · '+(u.n===0?'오늘':u.n+'일 전')+'</span>':'';
-      const pre=(g==='기타'&&cu&&String(c.t||'').indexOf(cu)<0)?'<span class="cu2">'+esc(cu)+'</span>':'';
-      rows+='<tr class="'+(i===cs.length-1?'gl':'')+(u.k?' up':'')+'" onclick="hsRowClick(\''+c.id+'\')">'+(i===0?'<td class="cu '+CUS[g]+'" rowspan="'+cs.length+'" onclick="event.stopPropagation()">'+g+'<small>'+cs.length+'건</small></td>':'')
+      const pre=(g==='시중'&&cu)?'<span class="cu2 mk">'+esc(cu)+'</span>':((g==='기타'||g==='현장·안전관리')&&cu&&!/^(현장|안전)/.test(cu)&&String(c.t||'').indexOf(cu)<0)?'<span class="cu2">'+esc(cu)+'</span>':'';
+      rows+='<tr class="'+(i===cs.length-1?'gl':'')+(u.k?' up':'')+'" onclick="hsRowClick(\''+c.id+'\')">'+(i===0?'<td class="cu '+CUS[g]+'" rowspan="'+cs.length+'" onclick="event.stopPropagation()">'+g.replace('·안전관리','·안전<br>관리')+'<small>'+cs.length+'건</small></td>':'')
         +'<td class="eq"><span class="hs-eq" style="background:'+ec[0]+';color:'+ec[1]+'">'+esc(c.eq||'-')+'</span></td><td class="tk"><b>'+pre+esc(c.t||'')+ub+'</b>'+(p?'<div class="pg" title="'+esc((p.w?p.w+' · ':'')+p.full)+'"><i'+(u.k==='upd'?' class="u"':'')+'>'+p.d+'</i>'+esc(p.x)+'</div>':'<div class="pg no">진행 내용 미입력</div>')+'</td>'
-        +'<td class="du">'+hsDue(c)+'</td><td class="st"><span class="hs-tag '+(c.st==='wait'?'a':'b')+'">'+esc(st.n)+'</span></td></tr>';});});
+        +'<td class="du">'+(_dnOn?hsDnDay(c):hsDue(c))+'</td><td class="st"><span class="hs-tag '+(_dnOn?'d':c.st==='wait'?'a':'b')+'">'+esc(_dnOn?'완료':st.n)+'</span></td></tr>';});});
+  if(_dnOn&&_dnCut.length<_dnAll.length)rows+='<tr class="more" onclick="window.__hsDoneAll=1;hsRender()"><td colspan="5">완료 업무 '+(_dnAll.length-_dnCut.length)+'건 더 보기 ▾</td></tr>';
   const ro=(function(){try{return viewRo('workprog');}catch(e){return false;}})();
-  const brd='<div class="hs-c k2"><div class="hs-h"><span class="hs-chip" style="background:linear-gradient(135deg,#a78bfa,#6366f1);box-shadow:0 4px 10px rgba(99,102,241,.35)">'+hsSvg('board','#fff',19)+'</span><b>업무 보드</b><span class="hs-cnt a">접수 '+nW+'</span><span class="hs-cnt b">진행 '+nD+'</span><span class="hs-cnt g" title="최근 7일 안에 진행 내용이 추가된 업무">최근 7일 업데이트 '+nU+'건</span>'+(nN?'<span class="hs-cnt n">신규 '+nN+'건</span>':'')+(ro?'':'<a onclick="hsAdd()">＋ 업무 추가</a>')+'<a onclick="nav(\'workprog\')">보드 열기 ›</a></div>'
-    +(rows?'<table class="hs-tb nostk"><thead><tr><th style="width:86px;text-align:center">거래처</th><th style="width:60px">설비</th><th>업무 · 진행 상태</th><th style="width:74px">기한</th><th style="width:54px">상태</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="hs-empty">진행 중인 업무가 없습니다.</div>')+'</div>';
+  const brd='<div class="hs-c k2"><div class="hs-h"><span class="hs-chip" style="background:linear-gradient(135deg,#a78bfa,#6366f1);box-shadow:0 4px 10px rgba(99,102,241,.35)">'+hsSvg('board','#fff',19)+'</span><b>업무 보드</b><span class="hs-cnt a ck'+(_dnOn?' off':'')+'" onclick="hsDoneTg(0)" title="접수·진행 업무 보기">접수 '+nW+'</span><span class="hs-cnt b ck'+(_dnOn?' off':'')+'" onclick="hsDoneTg(0)" title="접수·진행 업무 보기">진행 '+nD+'</span><span class="hs-cnt d ck'+(_dnOn?' on':'')+'" onclick="hsDoneTg()" title="완료한 업무 보기">완료 '+_dnAll.length+'</span><span class="hs-cnt g" title="최근 7일 안에 진행 내용이 추가된 업무">최근 7일 업데이트 '+nU+'건</span>'+(nN?'<span class="hs-cnt n">신규 '+nN+'건</span>':'')+(ro?'':'<a onclick="hsAdd()">＋ 업무 추가</a>')+'<a onclick="nav(\'workprog\')">보드 열기 ›</a></div>'
+    +(rows?'<table class="hs-tb nostk"><thead><tr><th style="width:86px;text-align:center">거래처</th><th style="width:60px">설비</th><th>업무 · 진행 상태</th><th style="width:74px">'+(_dnOn?'완료일':'기한')+'</th><th style="width:54px">상태</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="hs-empty">'+(_dnOn?'완료한 업무가 없습니다.':'진행 중인 업무가 없습니다.')+'</div>')+'</div>';
   /* ---------- ③ 업무 화면으로 이동 ---------- */
   const _gt=c=>HOME_TINT[c]||{c1:c,c2:c,sh:'rgba(15,23,42,.2)'};
   const grp=(window.__homeGrp||[]).map(g=>'<button type="button" class="hs-gb" onclick="hsShow(\'hub\',\''+g[0]+'\')"><span class="ib" style="background:linear-gradient(135deg,'+_gt(g[2]).c1+','+_gt(g[2]).c2+')">'+hsSvg(g[0],'#fff',19)+'</span><b>'+esc(g[1])+'</b><small>'+esc(g[3].join(' · '))+'</small></button>').join('');
