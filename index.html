@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.29-8676">
+<meta name="app-build" content="2026.12.29-8677">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1014,6 +1014,7 @@
   .hm-th{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;background-repeat:no-repeat}
   .hm-th svg{width:clamp(26px,30cqw,56px);height:clamp(26px,30cqw,56px)}
   .hm-th.hm-gi{background:linear-gradient(160deg,#f8fafd,#e8edf6)}
+  .hm-th.hm-dg{background-size:88% 88%,cover;background-position:center,center;background-repeat:no-repeat,no-repeat;background-blend-mode:multiply,normal}
   .hm-th.hm-gi svg{width:clamp(34px,46cqw,80px);height:clamp(34px,46cqw,80px);filter:drop-shadow(0 3px 5px rgba(18,48,127,.16))}
   .hm-lb{flex:none;display:flex;align-items:center;justify-content:center;min-height:calc(2.4em + 10px);padding:4px 4px 5px;border-top:1px solid #e8ecf2;font-size:clamp(12.5px,10cqw,17px);font-weight:700;color:#1e293b;line-height:1.2;word-break:keep-all;text-align:center;width:100%;background:#fff}
   .sum-band-label{font-size:20px;font-weight:800;color:#334155;margin:12px 2px 10px}
@@ -1232,6 +1233,40 @@
   .qi-tb th{background:var(--head);font-weight:700;white-space:nowrap}
   .qi-tb td.n{text-align:right;font-variant-numeric:tabular-nums}
   #quoteItems tr.qsub td{font-size:12px;background:var(--line2);padding:3px 8px 7px;border-top:none}
+  .qf-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+  .qf-bar .btn.primary{font-size:13.5px;padding:8px 16px}
+  .qf-doc{background:#fff;border:1px solid #c5cddb;border-radius:8px;box-shadow:0 2px 12px rgba(15,23,42,.07);padding:22px 26px 16px;color:#111}
+  .qf-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid #1f497d;padding-bottom:8px}
+  .qf-h{font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .qf-h{flex:1;min-width:0}.qf-h input{flex:1;min-width:0;font-size:19px;font-weight:800;border:1px solid transparent;border-radius:6px;padding:4px 8px;background:transparent;font-family:inherit;color:#111}.qf-h input:hover,.qf-h input:focus{border-color:#d7dde6;background:#fffdf2;outline:none}.qf-h input::placeholder{color:#111;opacity:1}
+  .qf-d{display:flex;align-items:center;gap:6px;white-space:nowrap}.qf-d label{font-size:11.5px;color:var(--muted);font-weight:700;margin-left:6px}.qf-d input{border:1px solid #d7dde6;border-radius:6px;padding:4px 8px;font-family:inherit;font-size:13px;background:#fffdf2}
+  .qf-sec{font-size:13.5px;font-weight:700;margin:14px 0 4px;display:flex;align-items:center;gap:8px}
+  .qf-hint{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .qf-rt{position:relative}
+  .qf-rt .q-rte{min-height:58px;border-color:#d7dde6;background:#fffdf2}
+  .qf-rt .qrte-bar{display:none;position:absolute;right:0;top:-30px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 4px;box-shadow:0 3px 10px rgba(15,23,42,.12);z-index:3;gap:3px;flex-wrap:nowrap}
+  .qf-rt:focus-within .qrte-bar{display:flex}
+  .qf-rt .qrte-bar span{display:none}
+  .qf-fc{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px dashed #f59e0b;border-radius:7px;padding:4px 10px;margin-top:5px}
+  #quoteItems.qf-tb{border-collapse:collapse;min-width:1180px}
+  #quoteItems.qf-tb thead th{background:#1f497d;color:#fff;border:1px solid #16365f;padding:5px 4px;font-size:12.5px;position:static}
+  #quoteItems.qf-tb tbody td{border-left:1px solid #d5dbe5;border-right:1px solid #d5dbe5}
+  #quoteItems.qf-tb tbody tr.qmain td,#quoteItems.qf-tb tbody tr.qalt td{border-top:1px solid #9aa5b5}
+  #quoteItems.qf-tb tbody tr:nth-child(n){background:#fff}
+  #quoteItems.qf-tb input{background:#fffdf2;border-color:#d7dde6}
+  #quoteItems.qf-tb td.calc{background:#f7f9fc;text-align:right!important;font-variant-numeric:tabular-nums}
+  #quoteItems.qf-tb td.qf-pr input{font-weight:800;color:#c0392b}
+  #quoteItems.qf-tb tr.qf-tot td{background:#eef2f6;font-weight:800;border:1px solid #9aa5b5}
+  .qf-vf{white-space:nowrap;margin-right:10px;color:#334155;font-weight:700}
+  .qf-vf input{width:100px!important;display:inline-block;margin:0 6px 0 2px}
+  .qf-vat{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:8px;color:#334155}
+  .qf-vat input,.qf-vat select{border:1px solid #d7dde6;border-radius:6px;padding:3px 6px;font-family:inherit;font-size:12.5px;background:#fffdf2}
+  .qf-cust{margin-top:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 14px;font-size:13px}
+  .qf-cg{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:6px}
+  .qf-cg .field{flex:1 1 130px;min-width:110px}
+  .qf-cg .field input,.qf-cg .field select{width:100%}
+  .qf-ck{font-size:12.5px;display:flex;align-items:center;gap:6px;white-space:nowrap;padding-bottom:6px}
+  .qf-opt{margin-top:8px}.qf-opt summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:700}
   #quoteItems tr.qsub .btn.sm{padding:1px 8px;font-size:11.5px;margin:0 2px}
   #quoteItems tr.qalt td{background:var(--bg)}
   #quoteItems tr.qmain td{border-bottom:none}
@@ -4512,66 +4547,59 @@ service cloud.firestore {
   <section id="v-quote" class="hidden">
     <div class="subtabs" id="quoteSubtabs"><button class="subtab active" data-sp="make" onclick="qTab('make')">📝 견적 검토</button><button class="subtab" onclick="nav('saleshist')" title="업체별·제품별 견적 검토 이력 조회">🗂️ 견적 검토 이력</button></div>
     <div id="q_makePanel">
-    <div class="formbar">
-      <h3>견적 기본정보 <span style="font-weight:500;color:var(--muted);font-size:11.5px">(견적검토서·견적서 양식은 업로드된 엑셀 양식 그대로 출력)</span></h3>
-      <div class="frow">
-        <div class="field"><label>고객사</label><input id="q_customer" placeholder="포스코퓨처엠" style="width:150px"></div>
-        <div class="field"><label>견적명(견적서)</label><input id="q_title" placeholder="Magnesia Grain" style="width:160px"></div>
-        <div class="field"><label>검토서 제목(선택)</label><input id="q_rvtitle" placeholder="비우면 고객사+품목 자동" style="width:170px"></div>
-        <div class="field"><label>문서번호</label><input id="q_docno" placeholder="P.No 1  Qu.No 1" style="width:130px"></div>
-        <div class="field w-date"><label>견적일자</label><input type="date" id="q_date"></div>
-        <div class="field"><label>납품기일</label><input id="q_delivery" value="별도 협의" style="width:110px"></div>
-        <div class="field"><label>인도조건</label><input id="q_incoterm" value="도착도" style="width:90px"></div>
-        <div class="field"><label>유효기간</label><input id="q_valid" value="1개월" style="width:80px"></div>
-        <div class="field"><label>지불조건</label><input id="q_payment" value="정기결제" style="width:90px"></div>
-        <div class="field"><label>첨부서류</label><input id="q_attach" style="width:100px"></div>
-      </div>
-      <div class="frow" style="margin-top:10px;align-items:center;flex-wrap:wrap">
-        <div class="field w-ch"><label>판관비율(%)</label><input type="number" id="q_margin" value="8" onchange="renderQuoteItems()"></div>
-        <div class="field"><label>제조원가 포함 범위</label><select id="q_scope" onchange="qScopeSet(this.value)"><option value="vf">직접변동비 + 직접고정비</option><option value="v">직접변동비까지만</option></select></div>
-        <input type="checkbox" id="q_incfixed" checked style="display:none">
-        <div class="field"><label>원가 자동입력 단위</label><select id="q_round" onchange="qReround()"><option value="r">원 단위 반올림 (454.8→455)</option><option value="c">원 단위 올림</option><option value="n">소수 2자리 그대로</option></select></div>
-        <div class="field"><label>견적검토서 원가시트 첨부</label><select id="q_sheets"><option value="cmp">현재 + 직전 원가 시트</option><option value="cur">현재 원가 시트만</option><option value="none">첨부 안 함</option></select></div>
-        <label style="font-size:12.5px;display:flex;align-items:center;gap:6px;margin-top:14px"><input type="checkbox" id="q_seal" checked> 견적서에 직인 포함</label>
-        <span style="font-size:11.5px;color:var(--accent);margin-top:14px">※ 제조원가=직접변동비(+직접고정비) · 판매원가=제조원가×(1+판관비율) · 이익률=견적가/판매원가−1</span>
-      </div>
-    </div>
-    <div class="formbar" style="background:#f6f8fa;border-color:var(--line)">
-      <h3 style="color:#3a4552">견적검토 내용 <span style="font-weight:500;color:var(--muted);font-size:11.5px">(내부결재용 견적검토서에 표시 · 줄바꿈으로 항목 구분 · 글자를 드래그해 굵게/글자색 서식 지정 가능)</span>
-        <button class="btn sm" style="margin-left:10px" onclick="qAutoText()">✍ 개요·원가산출 기준 자동 작성</button></h3>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <div class="field" style="flex:1;min-width:280px"><label>▪ 개요</label>
-          <div id="q_overview" class="q-rte" contenteditable="true" data-ph="예)&#10;포스코퓨처엠(포스코 광양) PNR 공장 MAGRAM-85 견적 제출 요청 접수&#10;27년 3월 납품 예정&#10;1) 26년 4월 포항/광양 (106톤) 최신 판매가 : 558/kg"></div></div>
-        <div class="field" style="flex:1;min-width:280px"><label>▪ 원가산출 기준</label>
-          <div id="q_costbasis" class="q-rte" contenteditable="true" data-ph="예)&#10;1) 25년 대비 26년 원재료 상승분 반영 (52원/kg)&#10;2) 직접고정비 제외"></div></div>
-      </div>
-      <div id="q_fcbox" style="margin-top:8px"></div>
-    </div>
-    <div class="toolrow">
-      <button class="btn" onclick="addQuoteItem()">＋ 품목 추가</button>
-      <button class="btn" onclick="document.getElementById('fcFile').click()" title="공장에서 받은 제조원가 서식(PDF·사진·엑셀)을 자동으로 읽어 견적 품목·제조원가에 등록합니다">🏭 공장 제조원가 추가</button><input type="file" id="fcFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx" multiple style="display:none" onchange="fcLoad(this)">
-      <button class="btn primary" onclick="openReviewDoc()">📋 견적검토서 (내부결재)</button>
-      <button class="btn" onclick="downloadReviewExcel()">📥 견적검토 엑셀</button>
-      <button class="btn primary" onclick="openQuoteDoc()">📄 견적서 (제출용)</button>
-      <button class="btn" onclick="downloadQuoteExcel()">📥 견적서 엑셀</button>
-      <button class="btn" onclick="qSendSales()">📤 영업 견적서 제출로 보내기</button>
-      <button class="btn" onclick="saveQuote()" title="임시저장 — 나중에 [불러오기]로 이어서 작업할 수 있고, 새 품목은 견적 품목·제조원가에 자동 등록됩니다">💾 저장 (임시저장)</button>
-      <button class="btn" onclick="newQuote()">새 견적</button>
-      <button class="btn" onclick="nav('qitems')">🧮 견적 품목·제조원가 관리</button>
+    <!-- 2026-12-29 (8677): 견적 검토 화면을 내부결재 양식(견적검토서) 모양 그대로 — 양식 칸에 바로 입력, 출력은 [내부결재 양식] · [고객사 제출용 PDF] 2가지 -->
+    <div class="qf-bar">
+      <button class="btn" onclick="document.getElementById('fcFile').click()" title="공장에서 받은 제조원가 서식(PDF·사진·엑셀)을 읽어 품목·제조원가를 등록하고, 검토 내용을 원가산출 기준에 자동으로 넣습니다">🏭 공장 제조원가 추가</button><input type="file" id="fcFile" accept=".pdf,.png,.jpg,.jpeg,.xlsx" multiple style="display:none" onchange="fcLoad(this)">
+      <button class="btn primary" onclick="openReviewDoc()" title="아래 양식 그대로 내부결재용 견적검토서를 엽니다 — 인쇄 또는 PDF 저장">📋 내부결재 양식</button>
+      <button class="btn primary" onclick="openQuoteDoc()" title="☑ 체크한 품목으로 고객사 제출용 견적서를 엽니다 — [인쇄 / PDF]에서 PDF로 저장">📄 고객사 제출용 PDF</button>
       <span class="spacer"></span><span id="q_id" style="font-size:11px;color:var(--muted)"></span>
+      <button class="btn" onclick="saveQuote()" title="임시저장 — 나중에 [불러오기]로 이어서 작업할 수 있고, 새 품목은 견적 품목·제조원가에 자동 등록됩니다">💾 저장</button>
+      <button class="btn" onclick="newQuote()">새 견적</button>
+      <span class="ddw"><button class="btn" onclick="ddT(this,event)">⚙ 기타 ▾</button><div class="ddm" style="right:0;left:auto">
+        <button class="ddi" onclick="downloadReviewExcel()">📥 견적검토 엑셀<small>내부결재 양식을 엑셀로 저장</small></button>
+        <button class="ddi" onclick="downloadQuoteExcel()">📥 견적서 엑셀<small>고객사 제출용 견적서를 엑셀로 저장</small></button>
+        <button class="ddi" onclick="qSendSales()">📤 영업 견적서 제출로 보내기<small>제출·수주 상태 관리 메뉴에 초안 등록</small></button>
+        <button class="ddi" onclick="nav('qitems')">🧮 견적 품목·제조원가 관리<small>품목별 제조원가 보관소</small></button></div></span>
     </div>
-    <div class="cards" id="quoteCards"></div>
-    <datalist id="qiPickDL"></datalist>
-    <div class="tablewrap"><table id="quoteItems">
-      <thead><tr>
-        <th title="견적서(제출용)에 포함할 안을 체크 — 1안/Nego 중 제출할 행만 체크">견적서</th><th style="min-width:130px">품목</th><th>규격</th><th>단위</th><th>수량</th>
-        <th>직접변동비</th><th>직접고정비</th><th>제조원가</th><th>판매원가</th>
-        <th>견적가</th><th>견적금액</th><th>영업이익</th><th>이익률</th><th>비고</th><th></th>
-      </tr></thead>
-      <tbody id="quoteBody"></tbody>
-      <tfoot id="quoteFoot"></tfoot>
-    </table></div>
-    <div style="font-size:11.5px;color:var(--muted);margin:4px 2px">품목을 고르면 <b>최신 제조원가가 자동 입력</b>됩니다. 같은 품목의 다른 안(Nego)은 [＋안]으로 행을 추가하고, 견적서에 넣을 안만 왼쪽 ☑ 체크하세요(합계도 체크된 행 기준).</div>
+    <div class="qf-doc">
+      <div class="qf-top"><div class="qf-h">■ <input id="q_rvtitle" placeholder="견적검토의 건" title="비워 두면 '고객사 + 품목 + 견적검토의 건'으로 자동 표시됩니다. 다른 제목을 쓰려면 직접 입력"></div>
+        <div class="qf-d"><label>고객사</label><input id="q_customer" placeholder="포스코퓨처엠" style="width:150px" oninput="try{recalcTotals()}catch(e){}"><label>견적일자</label><input type="date" id="q_date"></div></div>
+      <div class="qf-sec">▪ 개요 <button class="btn sm" onclick="qAutoText()" title="품목·직전 견적·제조원가 변동으로 개요와 원가산출 기준을 자동으로 채웁니다">✍ 자동 작성</button></div>
+      <div class="qf-rt"><div id="q_overview" class="q-rte" contenteditable="true" data-ph="예) 포스코퓨처엠(포스코 광양) PNR 공장 MAGRAM-85 견적 제출 요청 접수&#10;1) 26년 4월 포항/광양 (106톤) 최신 판매가 : 558/kg"></div></div>
+      <div class="qf-sec">▪ 원가산출 기준 <span class="qf-hint">공장 제조원가 서식으로 등록한 품목은 검토 내용이 자동으로 들어옵니다</span></div>
+      <div class="qf-rt"><div id="q_costbasis" class="q-rte" contenteditable="true" data-ph="예) 1) 25년 대비 26년 원재료 상승분 반영 (52원/kg)&#10;2) 직접고정비 제외"></div></div>
+      <div id="q_fcbox"></div>
+      <datalist id="qiPickDL"></datalist>
+      <div class="tablewrap" style="margin-top:12px"><table id="quoteItems" class="qf-tb">
+        <thead><tr>
+          <th rowspan="2" title="고객사 제출용 견적서에 넣을 안만 체크 (1안/Nego 중 제출할 행)">제출</th><th rowspan="2" style="min-width:150px">품목</th><th rowspan="2">규격</th><th rowspan="2">단위</th><th rowspan="2">수량</th>
+          <th colspan="2">제조원가</th><th colspan="2">판매원가</th><th colspan="2">견적가</th><th rowspan="2">영업이익</th><th rowspan="2">이익률</th><th rowspan="2">비고</th><th rowspan="2"></th></tr>
+          <tr><th>원가</th><th>금액</th><th>단가</th><th>금액</th><th>단가</th><th>금액</th></tr></thead>
+        <tbody id="quoteBody"></tbody>
+        <tfoot id="quoteFoot"></tfoot>
+      </table></div>
+      <div class="qf-vat"><button class="btn sm" onclick="addQuoteItem()">＋ 품목 추가</button><span class="spacer"></span>VAT 별도 · 판관비 <input type="number" id="q_margin" value="8" onchange="renderQuoteItems()" style="width:54px">% · 제조원가
+        <select id="q_scope" onchange="qScopeSet(this.value)"><option value="vf">직접변동비 + 직접고정비</option><option value="v">직접변동비까지만</option></select>
+        <input type="checkbox" id="q_incfixed" checked style="display:none"></div>
+    </div>
+    <div class="qf-cust">
+      <b>고객사 제출용 견적서 항목</b>
+      <div class="qf-cg">
+        <div class="field"><label>견적명</label><input id="q_title" placeholder="Magnesia Grain"></div>
+        <div class="field"><label>문서번호</label><input id="q_docno" placeholder="P.No 1  Qu.No 1"></div>
+        <div class="field"><label>납품기일</label><input id="q_delivery" value="별도 협의"></div>
+        <div class="field"><label>인도조건</label><input id="q_incoterm" value="도착도"></div>
+        <div class="field"><label>유효기간</label><input id="q_valid" value="1개월"></div>
+        <div class="field"><label>지불조건</label><input id="q_payment" value="정기결제"></div>
+        <div class="field"><label>첨부서류</label><input id="q_attach"></div>
+        <label class="qf-ck"><input type="checkbox" id="q_seal" checked> 직인 포함</label>
+      </div>
+      <details class="qf-opt"><summary>⚙ 출력 설정</summary><div class="qf-cg">
+        <div class="field"><label>원가 자동입력 단위</label><select id="q_round" onchange="qReround()"><option value="r">원 단위 반올림 (454.8→455)</option><option value="c">원 단위 올림</option><option value="n">소수 2자리 그대로</option></select></div>
+        <div class="field"><label>내부결재 양식 원가시트 첨부</label><select id="q_sheets"><option value="cmp">현재 + 직전 원가 시트</option><option value="cur">현재 원가 시트만</option><option value="none">첨부 안 함</option></select></div>
+      </div></details>
+    </div>
+    <div class="cards" id="quoteCards" style="display:none"></div>
     <div class="subhead">저장된 견적 <span class="hint">불러오기·복사·삭제</span></div>
     <div class="tablewrap"><table class="mini">
       <thead><tr><th>일자</th><th>고객사</th><th>견적명</th><th>제출 품목수</th><th>견적금액</th><th>총 영업이익</th><th>상태</th><th style="width:170px">관리</th></tr></thead>
@@ -10526,13 +10554,13 @@ function renderQuoteItems(){
     <td style="text-align:center"><input type="checkbox" ${r.sub?'checked':''} onchange="qSub(${i},this.checked)" title="견적서에 포함(제출 안)" style="width:auto"></td>
     <td>${alt?'<span style="color:var(--muted);padding-left:10px">└ 〃</span>':`<input list="qiPickDL" value="${esc(it.name)}" onchange="qiPick(${i},this.value)" placeholder="품목 선택·입력" style="min-width:130px">`}</td>
     <td>${alt?'':inp('spec',70)}</td><td>${alt?'':inp('unit',48)}</td>
-    <td>${inp('qty',80,1)}</td><td>${inp('var',80,1)}</td><td>${inp('fix',80,1)}</td>
-    <td class="calc" id="c_mfg_${i}"></td><td class="calc" id="c_sale_${i}"></td>
-    <td>${inp('price',80,1)}</td>
+    <td>${inp('qty',80,1)}</td>
+    <td class="calc" id="c_mfg_${i}"></td><td class="calc" id="c_mfga_${i}"></td><td class="calc" id="c_sale_${i}"></td><td class="calc" id="c_salea_${i}"></td>
+    <td class="qf-pr">${inp('price',104,1)}</td>
     <td class="calc" id="c_amt_${i}"></td><td class="calc" id="c_pf_${i}"></td><td class="calc" id="c_rt_${i}"></td>
     <td><input value="${esc(it.note)}" oninput="quoteItems[${i}].note=this.value" placeholder="${alt?'Nego':'1안'}" style="width:78px"></td>
     <td style="white-space:nowrap"><button class="btn sm" onclick="qAddAlt(${i})" title="같은 품목의 다른 안(Nego) 행 추가">＋안</button> <button class="btn sm danger" onclick="removeQuoteItem(${i})">×</button></td></tr>`;
-    const sub=alt?'':`<tr class="qsub"><td></td><td colspan="14" id="qsub_${i}">${qSubHtml(i,r)}</td></tr>`;
+    const sub=alt?'':`<tr class="qsub"><td></td><td colspan="14"><span class="qf-vf" title="제조원가 = 직접변동비 + 직접고정비 (품목을 고르면 등록된 최신 값이 자동 입력)">직접변동비 ${inp('var',100,1)} 직접고정비 ${inp('fix',100,1)}</span> <span id="qsub_${i}">${qSubHtml(i,r)}</span></td></tr>`;
     return main+sub;}).join('')
     ||`<tr><td colspan="15"><div class="empty">품목이 없습니다. [＋ 품목 추가]를 누르세요.</div></td></tr>`;
   recalcAll();try{fcReviewRender();}catch(e){}
@@ -10541,16 +10569,19 @@ function recalcRow(i,res){res=res||qRes();const it=res[i];if(!it)return;const c=
   const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   const hp=qiN(it.price)>0;
   set(`c_mfg_${i}`,qdf(c.mfg));set(`c_sale_${i}`,qdf(c.sale));set(`c_amt_${i}`,hp?fmt(c.quoteAmt):'-');
+  {const hq=qiN(it.qty)>0;set(`c_mfga_${i}`,hq?fmt(c.mfgAmt):'-');set(`c_salea_${i}`,hq?fmt(c.saleAmt):'-');}
   const pf=document.getElementById(`c_pf_${i}`);if(pf){pf.textContent=hp?fmt(c.profit):'-';pf.className='calc '+(hp?(c.profit<0?'profit-neg':'profit-pos'):'');}
   set(`c_rt_${i}`,hp?(c.rate*100).toFixed(1)+'%':'-');
 }
 const qdf=v=>((document.getElementById('q_round')||{}).value==='n')?fmt(v,2):fmt(v,0);
 function recalcTotals(res){
-  res=res||qRes();let amt=0,pf=0,sale=0,n=0,all=0;
-  res.forEach(it=>{if(!it.alt&&!qBlank(it))all++;if(!it.sub||qBlank(it))return;const c=calcItem(it);amt+=c.quoteAmt;pf+=c.profit;sale+=c.saleAmt;n++;});
+  res=res||qRes();let amt=0,pf=0,sale=0,n=0,all=0,mfgT=0;
+  res.forEach(it=>{if(!it.alt&&!qBlank(it))all++;if(!it.sub||qBlank(it))return;const c=calcItem(it);amt+=c.quoteAmt;pf+=c.profit;sale+=c.saleAmt;mfgT+=c.mfgAmt;n++;});
+  try{const tt=document.getElementById('q_rvtitle');if(tt){const x=qCtx(),nm=[...new Set(res.filter(r=>!r.alt&&r.name).map(r=>r.name))].join(', ');tt.placeholder=((x.custRaw?x.custRaw+' ':'')+(nm||x.title||'')+' 견적검토의 건').trim();}}catch(e){}
   const rate=sale?pf/sale*100:0;
   document.getElementById('quoteFoot').innerHTML=quoteItems.length?
-    `<tr style="background:#eef2f6;font-weight:800"><td colspan="10" style="text-align:right">합계 <span style="font-weight:500;color:var(--muted)">(견적서 제출 ☑ ${n}행 기준)</span></td>
+    `<tr class="qf-tot"><td colspan="5" style="text-align:right">합계 <span style="font-weight:500;color:var(--muted)">(제출 ☑ ${n}행 기준)</span></td>
+     <td></td><td class="calc">${fmt(mfgT)}</td><td></td><td class="calc">${fmt(sale)}</td><td></td>
      <td class="calc">${fmt(amt)}</td><td class="calc ${pf<0?'profit-neg':'profit-pos'}">${fmt(pf)}</td><td class="calc">${rate.toFixed(1)}%</td><td colspan="2"></td></tr>`:'';
   document.getElementById('quoteCards').innerHTML=
     card('품목 수',all,'건')+card('견적금액(제출 기준)',fmt(amt),'원')+card('총 영업이익',fmt(pf),'원')+card('평균 이익률',rate.toFixed(1),'%');
@@ -11132,7 +11163,7 @@ function renderHomeCards(){
   const _tint=c=>HOME_TINT[c]||{bg:c+'12',bd:c+'40',fg:c,c1:c,c2:c,sh:c+'40'};
   const _icoTile=(it,c,on)=>{const k=HOME_IK[it.view]||HOME_IK[it.lb]||'',img=HOME_IMG[HOME_IMK[it.view]||''],gi=HOME_GI[HOME_GK[it.view]||HOME_GK[it.lb]||''];
     /* 8672: 타일 = 위쪽 그림(설비는 회사 홈페이지 사진, 그 밖은 채움형 아이콘) + 아래 이름 */
-    const th=img?`<span class="hm-th" style="background-image:url(${img})${/^(eaf|ladle|tundish)$/.test(HOME_IMK[it.view])?';background-size:contain;background-color:#fff':''}"></span>`
+    const th=img?(/^(eaf|ladle|tundish)$/.test(HOME_IMK[it.view])?`<span class="hm-th hm-dg" style="background-image:url(${img}),linear-gradient(160deg,#f4f8fe,#dfe8f7)"></span>`:`<span class="hm-th" style="background-image:url(${img})"></span>`)   /* 2026-12-29 (8677): 설비 그림 타일에 옅은 바탕 */
       :gi?`<span class="hm-th hm-gi"><svg viewBox="0 0 48 48" aria-hidden="true">${gi}</svg></span>`
       :(k?`<span class="hm-th" style="background:#12307f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HS_IC[k]||''}</svg></span>`:`<span class="hm-th" style="background:#eef2f7"><span style="font-size:clamp(24px,24cqw,48px);line-height:1">${it.ic||''}</span></span>`);
     return `<button type="button" class="hm-tile" onclick="${on}" title="${esc(it.lb)}">${th}<span class="hm-lb">${esc(it.lb)}</span></button>`;};
@@ -41438,10 +41469,7 @@ function fcReviewRender(){
     while(keep.length&&!qMkPlain(keep[keep.length-1]).trim())keep.pop();
     if(cur.some(isA)||(on&&L.length)){const nv=(on?keep.concat(L):keep).join('\n');if(nv!==cur.join('\n'))ta.value=nv;}}
   if(!L.length){box.innerHTML='';return;}
-  box.innerHTML=`<div style="border:1px dashed #f59e0b;background:#fffbeb;border-radius:9px;padding:8px 12px;font-size:12.5px;line-height:1.7"><b style="color:#b45309">🏭 공장 제조원가 검토 사항</b>
-    <span style="color:var(--muted)">— 선택한 원가 범위(<b>${incf?'직접변동비 + 직접고정비':'직접변동비까지만'}</b>)에 맞춰 아래 문장이 위 [원가산출 기준]에 자동 반영됩니다. 범위는 위의 [제조원가 포함 범위]에서 고르세요.</span>
-    <label style="margin-left:8px;cursor:pointer"><input type="checkbox" style="width:auto" ${on?'checked':''} onchange="fcAutoSet(this.checked)"> 자동 반영</label>
-    ${L.map(t=>`<div style="color:#475569">· ${esc(t)}</div>`).join('')}</div>`;
+  box.innerHTML=`<div class="qf-fc">🏭 공장 제조원가 검토 내용 ${L.length}줄 — 원가 범위(<b>${incf?'직접변동비 + 직접고정비':'직접변동비까지만'}</b>)에 맞춰 위 [원가산출 기준]에 <label style="cursor:pointer"><input type="checkbox" style="width:auto" ${on?'checked':''} onchange="fcAutoSet(this.checked)"> 자동 반영</label></div>`;
 }
 /* ---- 견적 저장 = 임시저장 + 품목·제조원가 자동 이전 ---- */
 let currentQuoteSt='임시저장';
