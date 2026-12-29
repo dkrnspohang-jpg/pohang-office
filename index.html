@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.29-8679">
+<meta name="app-build" content="2026.12.29-8680">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1014,6 +1014,22 @@
   .hm-th{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;background-repeat:no-repeat}
   .hm-th svg{width:clamp(26px,30cqw,56px);height:clamp(26px,30cqw,56px)}
   .hm-th.hm-gi{background:linear-gradient(160deg,#f8fafd,#e8edf6)}
+  .hc-card{position:relative;height:100%;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.06);padding:clamp(18px,1.8vw,28px);display:flex;flex-direction:column;cursor:pointer;overflow:hidden;transition:box-shadow .18s,transform .18s,border-color .18s}
+  .hc-card::before{content:'';position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(37,99,235,.16),rgba(37,99,235,0) 68%);pointer-events:none}
+  .hc-card:hover{box-shadow:0 10px 28px rgba(15,23,42,.12);transform:translateY(-2px);border-color:#bfd0ee}
+  .hc-top{display:flex;align-items:center;gap:10px}
+  .hc-ic{width:40px;height:40px;border-radius:12px;background:#12307f;display:flex;align-items:center;justify-content:center;flex:none}
+  .hc-dt{font-size:13px;font-weight:700;color:#64748b}
+  .hc-ttl{margin-top:clamp(12px,2vh,22px);font-size:clamp(26px,2.2vw,36px);font-weight:900;letter-spacing:-.5px;color:#0f172a;line-height:1.1}
+  .hc-sub{margin-top:5px;font-size:13.5px;color:#64748b}
+  .hc-sts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:14px}
+  .hc-st{background:#f6f8fc;border:1px solid #e6ebf3;border-radius:12px;padding:10px 12px;min-width:0}
+  .hc-st b{display:block;font-size:clamp(20px,1.7vw,28px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+  .hc-st span{display:block;margin-top:3px;font-size:11.5px;color:#64748b;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hc-go{margin-top:12px;display:flex;align-items:center;justify-content:space-between;background:#0f172a;color:#fff;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:800}
+  .hc-go i{font-style:normal;font-size:17px;transition:transform .18s}.hc-card:hover .hc-go i{transform:translateX(4px)}
+  @media(max-height:860px){.hc-card{padding:14px 16px}.hc-sub{display:none}.hc-ic{width:34px;height:34px;border-radius:10px}.hc-ttl{margin-top:8px;font-size:24px}.hc-sts{padding-top:8px;gap:6px}.hc-st{padding:6px 10px;border-radius:10px}.hc-st b{font-size:19px}.hc-st span{margin-top:1px;font-size:11px}.hc-go{margin-top:8px;padding:8px 14px;font-size:13.5px}}
+  @media(max-height:680px){.hc-top .hc-dt{display:none}.hc-ttl{font-size:21px;margin-top:6px}.hc-st b{font-size:17px}.hc-go{padding:6px 12px}}
   .hm-th.hm-dg{background-size:88% 88%,cover;background-position:center,center;background-repeat:no-repeat,no-repeat;background-blend-mode:multiply,normal}
   .hm-th.hm-gi svg{width:clamp(34px,46cqw,80px);height:clamp(34px,46cqw,80px);filter:drop-shadow(0 3px 5px rgba(18,48,127,.16))}
   .hm-lb{flex:none;display:flex;align-items:center;justify-content:center;min-height:calc(2.4em + 10px);padding:4px 4px 5px;border-top:1px solid #e8ecf2;font-size:clamp(12.5px,10cqw,17px);font-weight:700;color:#1e293b;line-height:1.2;word-break:keep-all;text-align:center;width:100%;background:#fff}
@@ -11307,15 +11323,23 @@ function renderHomeCards(){
   // 1층 요약 밴드 셀 2~4
   /* 2026-12-29 (8678): 홈화면(일정·업무 보드 요약)이 있는 사람은 일정표·업무보드 칸 대신 매출 현황을 맨 앞에, 2층은 기준 정보·내부 업무·안전 + 큰 [홈화면] 바로가기 */
   const _hsU=!_ic&&(function(){try{return typeof hsOn==='function'&&hsOn();}catch(e){return false;}})();
-  const _homeCard=!_hsU?'':`<div data-hg="home" onclick="hsShow('sum')" title="홈화면(일정 · 업무 보드 요약)으로 이동" style="border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(18,48,127,.22);height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(18px,2.4vw,34px);cursor:pointer;color:#fff;background:linear-gradient(150deg,#12307f 0%,#1d4ed8 58%,#38bdf8 100%)">
-      <div style="font-size:14px;font-weight:700;opacity:.9">일정 · 업무 보드 요약</div>
-      <div style="font-size:clamp(26px,2.6vw,40px);font-weight:900;line-height:1.15;display:flex;align-items:center;gap:12px">🏠 홈화면<span style="font-size:.7em;opacity:.9">›</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${_navOk('schedule')?`<button type="button" onclick="event.stopPropagation();nav('schedule')" style="border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">📅 일정표</button>`:''}${_navOk('tboard')?`<button type="button" onclick="event.stopPropagation();nav('tboard')" style="border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">🗂 업무보드</button>`:''}</div></div>`;
+  /* 2026-12-29 (8680): 홈화면 바로가기 — 다른 칸과 같은 흰 카드, 오늘 일정·업무 건수를 보여 주는 요약형(진한 파랑 그라데이션 제거). 일정표·업무보드 버튼은 뺌 */
+  const _homeCard=!_hsU?'':(function(){
+    let nEv=0,nW=0,nD=0,nU=0;const td=todayStr();
+    try{(scheduleData||[]).forEach(s=>{if(schDays(s).indexOf(td)>=0)nEv++;});}catch(e){}
+    try{hsCards().filter(c=>c&&c.st!=='done').forEach(c=>{if(c.st==='wait')nW++;else nD++;try{if(hsUpd(c).k==='upd')nU++;}catch(e){}});}catch(e){}
+    const D=new Date(td+'T00:00:00'),dw=['일','월','화','수','목','금','토'][D.getDay()];
+    const st=(n,l,c)=>`<div class="hc-st"><b style="color:${c}">${n}</b><span>${l}</span></div>`;
+    return `<div data-hg="home" class="hc-card" onclick="hsShow('sum')" title="홈화면(일정 · 업무 보드 요약)으로 이동">
+      <div class="hc-top"><span class="hc-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg></span><span class="hc-dt">${D.getMonth()+1}월 ${D.getDate()}일 ${dw}요일</span></div>
+      <div class="hc-ttl">홈화면</div><div class="hc-sub">오늘 일정과 업무 보드를 한 화면에서</div>
+      <div class="hc-sts">${st(nEv,'오늘 일정','#2563eb')}${st(nW+nD,'진행 업무','#0f172a')}${st(nU,'최근 7일 업데이트','#16a34a')}</div>
+      <div class="hc-go"><span>홈화면 열기</span><i>→</i></div></div>`;})();
   const _c1=_ic?[_grpCard('hrI')].filter(Boolean):(_hsU?[_salesCard,_grpCard('sales'),_grpCard('eq'),_grpCard('hr')]:[_grpCard('sales'),_grpCard('eq'),_grpCard('hr')]).filter(Boolean);
   if(sbox)sbox.innerHTML=_c1.join('');
   if(_hsU){try{const dc=dmbox&&dmbox.closest('.dash-card');if(dc)dc.style.display='none';}catch(e){}}
   // 2층 = (요약 대상자) 기준 정보 / 내부 업무 / 안전 / 홈화면 바로가기 · (그 밖) 매출현황 / 내부업무 / 안전 / 기준정보
-  const _c2=_ic?[]:(_hsU?[_refCard,_intCard,_grpCard('safe'),_homeCard]:[_salesCard,_intCard,_grpCard('safe'),_refCard]).filter(Boolean);
+  const _c2=_ic?[]:(_hsU?[_homeCard,_intCard,_grpCard('safe'),_refCard]:[_salesCard,_intCard,_grpCard('safe'),_refCard]).filter(Boolean);
   /* 2026-12-28 (8666): 업무 요약 오른쪽 '업무 화면으로 이동' 칸에 보여 줄 묶음 — 이 사람 권한으로 실제 타일이 있는 묶음만 */
   try{const _nm=a=>a.filter(it=>!(it.own&&!_ow)&&!(it.view&&!_navOk(it.view))&&!(it.gate&&!_navOk(it.gate))).map(it=>it.lb);
     window.__homeGrp=_ic?[]:[['sales','영업·매출','#1d4ed8',_nm(_grp('sales').it)],['eq','설비·수명','#c2410c',_nm(_grp('eq').it)],['hr','근태 행정','#0f766e',_nm(_grp('hr').it)],['int','내부 업무','#4f46e5',_nm(_intItems)],['safe','안전','#b45309',_nm(_grp('safe').it)],['ref','기준 정보','#7c3aed',_nm(_qItems)]].filter(g=>g[3].length);}catch(e){window.__homeGrp=[];}
