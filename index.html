@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.29-8673">
+<meta name="app-build" content="2026.12.29-8674">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16415,6 +16415,53 @@ function invTotRtSet(ym,k,pct){
   if(!Object.keys(o).length)delete invTotRtD[ym];
   saveInvTotRt();flashSave();renderInvTot();try{renderInvMonth();}catch(e){}
 }
+/* 2026-12-29 (8674): 전체원단위 — 양식에 줄이 없는 품목('추가 품목')을 사용자가 직접 배치.
+   dgrns_invtotxrow = {자재코드:{pt:넣을 PART(''=추가 품목 그대로), af:바로 위 줄 키(''=PART 맨 아래), nm:품명, sp:규격, un:단위}} — 모든 달 공통(양식 설정), 팀 공유 */
+function invTotXrow(){try{return JSON.parse(localStorage.getItem('dgrns_invtotxrow')||'{}')||{};}catch(e){return {};}}
+function invTotXrowSave(o){try{localStorage.setItem('dgrns_invtotxrow',JSON.stringify(o));}catch(e){}}
+function invTotPtLab(g,pt){return (pt==='부속'&&g==='EAF')?"Acce'":pt;}
+function invTotXrowPts(g){const a=[];INV_TOT_ROWS.forEach(x=>{if(x.eq===g&&!a.includes(x.pt))a.push(x.pt);});return a;}
+function invTotXrowPlaced(cd,g){const cf=invTotXrow()[cd];return !!(cf&&cf.pt&&invTotXrowPts(g).includes(cf.pt));}
+function invTotXrowAfOpts(g,pt,cur){
+  let o='<option value="">PART 맨 아래</option>';
+  INV_TOT_ROWS.filter(x=>x.eq===g&&x.pt===pt).forEach(x=>{o+=`<option value="${esc(x.k)}"${cur===x.k?' selected':''}>${esc(x.nm+(x.sp?' · '+x.sp:''))} 아래</option>`;});
+  return o;
+}
+function invTotXrowOpen(cd){
+  if(typeof viewRo==='function'&&viewRo('inv')){toast('열람 전용 화면입니다');return;}
+  const m=(typeof invM!=='undefined'&&invM.get)?invM.get(cd):null;if(!m||!INV_TOT_XLC[m.g]){toast('품목을 찾지 못했습니다');return;}
+  const g=m.g,K=INV_TOT_XLC[g],cf=invTotXrow()[cd]||{},pts=invTotXrowPts(g),pt=(cf.pt&&pts.includes(cf.pt))?cf.pt:'';
+  let ov=document.getElementById('invtXrowOv');
+  if(!ov){ov=document.createElement('div');ov.id='invtXrowOv';ov.style.cssText='position:fixed;inset:0;background:rgba(15,22,30,.5);z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px;overflow:auto';
+    ov.addEventListener('mousedown',e=>{if(e.target===ov)invTotXrowClose();});document.body.appendChild(ov);}
+  const lb='font-size:12px;font-weight:800;color:#334155;text-align:left;padding:7px 8px 7px 0;white-space:nowrap',ip='width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;font-size:13px;text-align:left';
+  ov.innerHTML=`<div style="background:#fff;border-radius:12px;box-shadow:0 14px 50px rgba(0,0,0,.3);width:480px;max-width:96vw;padding:18px 20px">
+    <div style="font-size:15px;font-weight:900;margin-bottom:2px">줄 설정 — ${esc(m.n)}</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:12px">자재코드 ${esc(cd)} · 설비 ${K.lab}(${K.sub}) · 모든 달에 같은 위치로 표시됩니다</div>
+    <div style="display:grid;grid-template-columns:auto 1fr;align-items:center">
+      <div style="${lb}">넣을 PART</div><select id="ixr_pt" style="${ip}" onchange="document.getElementById('ixr_af').innerHTML=invTotXrowAfOpts('${g}',this.value,'');document.getElementById('ixr_afw').style.display=this.value?'':'none';document.getElementById('ixr_afl').style.display=this.value?'':'none'">
+        <option value="">추가 품목 (설비 맨 아래)</option>${pts.map(t=>`<option value="${esc(t)}"${pt===t?' selected':''}>${esc(invTotPtLab(g,t))}</option>`).join('')}</select>
+      <div id="ixr_afl" style="${lb}${pt?'':';display:none'}">줄 위치</div><div id="ixr_afw" style="${pt?'':'display:none'}"><select id="ixr_af" style="${ip}">${invTotXrowAfOpts(g,pt,cf.af||'')}</select></div>
+      <div style="${lb}">품명</div><input id="ixr_nm" style="${ip}" value="${esc(cf.nm||m.n||'')}">
+      <div style="${lb}">규격</div><input id="ixr_sp" style="${ip}" value="${esc(cf.sp||'')}" placeholder="비우면 자재코드(${esc(cd)}) 표시">
+      <div style="${lb}">단위</div><input id="ixr_un" style="${ip};width:110px" value="${esc(cf.un||m.u||'KG')}">
+    </div>
+    <div style="font-size:11.5px;color:#64748b;margin:8px 0 14px;line-height:1.5">품명을 바로 위 줄과 똑같이 적으면 품명 칸이 합쳐집니다(예: 품명 'Spray재' + 규격만 다르게). 금액·사용량은 그대로이고 소계만 넣은 PART로 옮겨집니다. 설비를 바꾸려면 재고 품목의 설비를 바꾸세요.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" onclick="invTotXrowReset('${cd}')" style="margin-right:auto">원래대로</button>
+      <button class="btn" onclick="invTotXrowClose()">닫기</button>
+      <button class="btn primary" onclick="invTotXrowApply('${cd}')">저장</button></div></div>`;
+  ov.style.display='flex';
+}
+function invTotXrowClose(){const ov=document.getElementById('invtXrowOv');if(ov)ov.style.display='none';}
+function invTotXrowApply(cd){
+  const v=id=>((document.getElementById(id)||{}).value||'').trim();
+  const o=invTotXrow(),pt=v('ixr_pt');
+  o[cd]={pt:pt,af:pt?v('ixr_af'):'',nm:v('ixr_nm'),sp:v('ixr_sp'),un:v('ixr_un')};
+  invTotXrowSave(o);invTotXrowClose();try{flashSave();}catch(e){}try{renderInvTot();}catch(e){}
+  toast(pt?'줄을 옮겼습니다':'줄 내용을 저장했습니다');
+}
+function invTotXrowReset(cd){const o=invTotXrow();delete o[cd];invTotXrowSave(o);invTotXrowClose();try{flashSave();}catch(e){}try{renderInvTot();}catch(e){}toast("원래대로(추가 품목) 되돌렸습니다");}
 /* 엑셀 L13(EBT충진재) 수식 오류 처리: 'xl'(기본)=엑셀 수식 그대로 · 'fix'=올리빈 사용량×단가로 보정 */
 function invTotL13Mode(){try{return localStorage.getItem('dgrns_invtot_l13')||'fix';}catch(e){return 'fix';}}
 function invTotL13Set(fix){
@@ -16596,7 +16643,7 @@ function invConfChecks(ym){
     const rtm=INV_TOT_RT.filter(t=>invTotRtSrc(ym,t.k).src!=='set'&&ym!==INV_TOT_FROM);
     if(rtm.length)warn.push(`설비 분할 비율 ${rtm.length}항목이 이번 달 입력 없이 이전 값으로 적용됩니다: `+rtm.map(t=>t.nm+' '+t.a+' '+Math.round(invTotRt(ym,t.k)*1000)/10+'%').join(', ')+' — 맞는지 확인하세요');
     const c=invTotCalc(ym),p=invTotCalc(pv);
-    if(c.extra.length)warn.push(`전체원단위에 연결되지 않은 품목 사용 ${c.extra.length}건(설비 합계에 별도 가산): `+c.extra.slice(0,4).map(e=>e.n).join(', '));
+    {const xf=c.extra.filter(e=>!invTotXrowPlaced(e.c,e.g));if(xf.length)warn.push(`전체원단위 양식에 줄이 없는 품목 ${xf.length}건('추가 품목' 줄로 표시 · [줄 설정]으로 PART 지정 가능): `+xf.slice(0,4).map(e=>e.n).join(', '));}
     ['EAF','LF','CC'].forEach(g=>{if(p.prod&&p.eq[g].a>0){const ch=(c.eq[g].a-p.eq[g].a)/p.eq[g].a*100;if(Math.abs(ch)>=20)warn.push(`${g==='EAF'?'전기로':g==='LF'?'래들':'턴디쉬'} 원단위가 전월 대비 ${ch>=0?'+':''}${ch.toFixed(0)}% (${iN(p.eq[g].a)} → ${iN(c.eq[g].a)}원/톤) — 입력 오류 여부 확인`);}});
     info.push(`설비별 원단위(원/톤): 전기로 ${iN(c.eq.EAF.a)} · 래들 ${iN(c.eq.LF.a)} · 턴디쉬 ${iN(c.eq.CC.a)} · <b>총 ${iN(c.tot.a)}</b> (전월 ${p.prod?iN(p.tot.a):'-'})`);
   }
@@ -19431,7 +19478,7 @@ function renderInvTot(){
   const st=[];
   st.push(PI.src==='actual'?`<span style="color:#15803d">● 실적 생산량 ${iN(PI.v)}TON</span>`:PI.src==='theory'?`<span style="color:#c2410c">● 이론 생산량 ${iN(PI.v)}TON(실적 미입력)</span>`:'<span style="color:#94a3b8">생산량 없음</span>');
   st.push(lock?'<span style="color:#15803d">🔒 확정됨</span>':'<span style="color:#b45309">✏ 미확정</span>');
-  if(c.extra.length)st.push(`<span style="color:#c2410c" title="품목마스터·재고 품목과는 연결되어 있지만, 전체원단위 양식에 고정 줄이 없는 품목입니다. 표의 각 설비 맨 아래 '추가 품목'에 줄로 나오고 설비 합계에 포함됩니다">양식에 줄이 없는 품목 ${c.extra.length}건 — 설비 맨 아래 '추가 품목'에 표시: ${c.extra.map(e=>esc(e.n)).join(', ')}</span>`);
+  {const xf=c.extra.filter(e=>!invTotXrowPlaced(e.c,e.g));if(xf.length)st.push(`<span style="color:#c2410c" title="품목마스터·재고 품목과는 연결되어 있지만, 전체원단위 양식에 고정 줄이 없는 품목입니다. 표의 '추가 품목' 줄에 있는 [줄 설정]을 누르면 넣을 PART·품명·규격을 직접 정할 수 있습니다">양식에 줄이 없는 품목 ${xf.length}건 — '추가 품목' 줄의 [✏ 줄 설정]에서 넣을 PART·품명·규격 지정: ${xf.map(e=>esc(e.n)).join(', ')}</span>`);}
   const pinBar=pin?`<div style="font-size:12.5px;margin:6px 0;padding:7px 10px;border-radius:7px;background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46">📌 <b>엑셀 '2609월 원단위' 확정값(고정)</b> — 당월(${ym})${invTotPinned(pv)?'·전월('+pv+')':''} 칸은 엑셀 파일 값 그대로입니다(재고·단가 입력과 무관). <a href="#" onclick="invTotPinSet(false);return false" style="color:#047857;font-weight:700">프로그램 계산값으로 보기</a></div>`
     :(INV_XL_PIN[ym])?`<div style="font-size:12px;margin:6px 0;color:#92400e">⚠ 프로그램 계산값으로 표시 중입니다(9월·8월은 엑셀 값과 다를 수 있음). <a href="#" onclick="invTotPinSet(true);return false" style="font-weight:700">엑셀 확정값(고정)으로 보기</a></div>`:'';
   document.getElementById('invtNote').innerHTML=`<div style="font-size:12px;margin:4px 2px">${st.join(' · ')}</div>${pinBar}<div style="font-size:11.5px;margin:4px 2px;color:#475569">계산 기준: <b>프로그램</b> — 품목 마스터 단가 × 월별 사용량(입고·월말재고 기준). 월별·전체·내부 공유용 합계가 같은 값입니다.</div>${invStartBox(ym)}${note}${(typeof invXl10Panel==='function'?invXl10Panel(ym):'')}`;
@@ -19495,14 +19542,38 @@ function invTotXlHtml(ym,edit,xls){
     const pts=[];rowsByEq[g].forEach(x=>{if(!pts.includes(x.pt))pts.push(x.pt);});
     /* 2026-12-29 (8673): 표 양식에 고정 줄이 없는 품목(나중에 등록한 재고 품목) — 설비 맨 아래 '추가 품목'에 자동으로 줄을 만들고 설비 합계에 넣는다(위 카드의 설비별 원단위와 같은 값이 되게) */
     const exC=(c.extra||[]).filter(e=>e.g===g),exP=(p.extra||[]).filter(e=>e.g===g),exCodes=[];exC.concat(exP).forEach(e=>{if(exCodes.indexOf(e.c)<0)exCodes.push(e.c);});
-    const nRows=rowsByEq[g].length+pts.length+(exCodes.length?exCodes.length+1:0); // 품목행+소계행(+추가 품목·소계) (합계행 제외)
+    /* 2026-12-29 (8674): [줄 설정]으로 PART를 정한 품목은 그 PART 안에 줄로 넣고 소계에 포함, 정하지 않은 품목만 맨 아래 '추가 품목' */
+    const XR=invTotXrow(),xro=(!xls&&!(typeof viewRo==='function'&&viewRo('inv')));
+    const exCf={};exCodes.forEach(cd=>{const cf=XR[cd];exCf[cd]=cf||null;});
+    const exIn=cd=>{const cf=exCf[cd];return (cf&&cf.pt&&pts.includes(cf.pt))?cf.pt:'';};
+    const exFree=exCodes.filter(cd=>!exIn(cd));
+    const exVal=cd=>{const ce=exC.find(e=>e.c===cd),pe=exP.find(e=>e.c===cd),mm=(typeof invM!=='undefined'&&invM.get)?invM.get(cd):null,cf=exCf[cd]||{};
+      const u=ce?ce.u:0,ab=ce?ce.ab:0,pu=pe?pe.u:0,pab=pe?pe.ab:0;
+      return {ex:true,k:'x:'+cd,cd:cd,ce:!!ce,pe:!!pe,nm:cf.nm||(ce||pe).n,sp:cf.sp||'',un:cf.un||(mm&&mm.u)||'',u:u,pu:pu,q:hasC?u/c.prod:0,a:hasC?ab/c.prod:0,pq:hasP?pu/p.prod:0,pa:hasP?pab/p.prod:0,prc:u?ab/u:(pu?pab/pu:0)};};
+    const exTds=(v,spanN,topB,free)=>{
+      const btn=!xro?'':(free?` <a href="#" onclick="invTotXrowOpen('${v.cd}');return false" title="이 줄을 넣을 PART·품명·규격·단위를 직접 정합니다" style="display:inline-block;margin-left:4px;padding:0 7px;border:1px solid #c2570c;border-radius:10px;color:#c2570c;font-weight:800;font-size:10.5px;text-decoration:none;background:#fff">✏ 줄 설정</a>`
+        :` <a href="#" onclick="invTotXrowOpen('${v.cd}');return false" title="직접 넣은 줄 — 위치·품명·규격 수정 (자재코드 ${v.cd})" style="margin-left:3px;color:#2563eb;text-decoration:none;font-size:11px">✏</a>`);
+      const xc=(val,f,on,exs)=>`<td class="n" style="${bd}${topB}${YL}${exs||''}">${on?nz(val,f):'–'}</td>`;
+      return (spanN?`<td rowspan="${spanN}" style="${bd}${topB}font-weight:700;vertical-align:middle;white-space:nowrap">${esc(v.nm)}</td>`:'')
+        +`<td style="${bd}${topB}font-size:11px" title="자재코드 ${esc(v.cd)}">${esc(v.sp||v.cd)}${btn}</td><td class="n" style="${bd}${topB}">${nz(v.prc,0)}</td><td style="${bd}${topB}text-align:center">${esc(v.un)}</td>`
+        +xc(v.pu,0,v.pe)+xc(v.pq,3,v.pe&&hasP)+xc(v.pa,2,v.pe&&hasP)+xc(v.u,0,v.ce)+xc(v.q,3,v.ce&&hasC)+xc(v.a,2,v.ce&&hasC,'font-weight:800;')
+        +`<td class="n" style="${bd}${topB}">${dz(v.u-v.pu,0)}</td><td class="n" style="${bd}${topB}">${hasC&&hasP?dz(v.q-v.pq,3):'–'}</td><td class="n" style="${bd}${topB}font-weight:700">${hasC&&hasP?dz(v.a-v.pa,2):'–'}</td></tr>`;};
+    const nRows=rowsByEq[g].length+pts.length+exCodes.length+(exFree.length?1:0); // 품목행+소계행(+직접 넣은 줄 + 추가 품목·소계) (합계행 제외)
     let firstOfEq=true;
     pts.forEach(pt=>{
       const items=rowsByEq[g].filter(x=>x.pt===pt);
+      exCodes.filter(cd=>exIn(cd)===pt).forEach(cd=>{const v=exVal(cd),af=(exCf[cd]||{}).af;let at=items.length;
+        if(af){const j=items.findIndex(y=>y.k===af);if(j>=0){at=j+1;while(at<items.length&&items[at].ex)at++;}}
+        items.splice(at,0,v);});
       let su=0,spu=0,sq=0,spq=0,sa=0,spa=0;
+      const lead=(i,topB)=>((firstOfEq&&i===0)?`<td rowspan="${nRows}" style="${bd}${topB}background:${K.bg};color:${K.dk};text-align:center;font-weight:900;font-size:14px;width:62px;white-space:nowrap">${K.lab}<br><span style="font-size:11.5px;font-weight:700">${K.sub}</span></td>`:'')
+        +(i===0?`<td rowspan="${items.length}" style="${bd}${topB}background:${K.bg};text-align:center;font-weight:800;white-space:nowrap">${esc(invTotPtLab(g,pt))}</td>`:'');
       // 품명 병합 범위
       const span=items.map((x,i)=>{if(i>0&&items[i-1].nm===x.nm)return 0;let n=1;while(i+n<items.length&&items[i+n].nm===x.nm)n++;return n;});
       items.forEach((x,i)=>{
+        if(x.ex){const tB=(firstOfEq&&i===0)?'border-top:2px solid #334155;':'';
+          su+=x.u;sq+=x.q;sa+=x.a;spu+=x.pu;spq+=x.pq;spa+=x.pa;
+          h+='<tr>'+lead(i,tB)+exTds(x,span[i],tB,false);return;}
         const r=cm[x.k],pr=pmap[x.k];
         su+=r.u;sq+=hasC?r.q:0;sa+=hasC?r.a:0;
         if(pr){spu+=pr.u;spq+=hasP?pr.q:0;spa+=hasP?pr.a:0;}
@@ -19513,8 +19584,7 @@ function invTotXlHtml(ym,edit,xls){
         const bug=(!xls&&r.bug&&invTotL13Mode()==='xl')?` <span style="font-size:10px;color:#b45309" title="엑셀 L13 수식(앙카허스 사용량×올리빈 단가) 그대로 적용 중">엑셀식</span>`:'';
         const topB=(firstOfEq&&i===0)?'border-top:2px solid #334155;':'';
         let tr='<tr>';
-        if(firstOfEq&&i===0)tr+=`<td rowspan="${nRows}" style="${bd}${topB}background:${K.bg};color:${K.dk};text-align:center;font-weight:900;font-size:14px;width:62px;white-space:nowrap">${K.lab}<br><span style="font-size:11.5px;font-weight:700">${K.sub}</span></td>`;   /* 2026-12-29 (8673): 설비 이름 세로쓰기 → 가로쓰기 */
-        if(i===0)tr+=`<td rowspan="${items.length}" style="${bd}${topB}background:${K.bg};text-align:center;font-weight:800;white-space:nowrap">${pt==='부속'&&g==='EAF'?"Acce'":esc(pt)}</td>`;
+        tr+=lead(i,topB);   /* 2026-12-29 (8673): 설비 이름 세로쓰기 → 가로쓰기 */
         if(span[i])tr+=`<td rowspan="${span[i]}" style="${bd}${topB}font-weight:700;vertical-align:middle;white-space:nowrap">${esc(x.nm)}</td>`;
         tr+=`<td style="${bd}${topB}font-size:11px">${esc(x.sp)}${tag}${bug}</td><td class="n" style="${bd}${topB}">${nz(r.p,0)}</td><td style="${bd}${topB}text-align:center">${esc(x.un)}</td>`;
         const cell=(v,f,bg,on)=>`<td class="n" style="${bd}${topB}${bg}">${on?nz(v,f):'–'}</td>`;
@@ -19524,22 +19594,17 @@ function invTotXlHtml(ym,edit,xls){
         h+=tr;
       });
       const sb=`${bd}background:#f1f5f9;font-weight:800;`;
-      h+=`<tr><td colspan="5" style="${sb}text-align:center">${pt==='부속'&&g==='EAF'?"Acce'":esc(pt)} 소계</td>
+      h+=`<tr><td colspan="5" style="${sb}text-align:center">${esc(invTotPtLab(g,pt))} 소계</td>
         <td class="n" style="${sb}">${nz(spu,0)}</td><td class="n" style="${sb}">${hasP?nz(spq,3):'–'}</td><td class="n" style="${sb}">${hasP?nz(spa,2):'–'}</td>
         <td class="n" style="${sb}">${nz(su,0)}</td><td class="n" style="${sb}">${hasC?nz(sq,3):'–'}</td><td class="n" style="${sb}">${hasC?nz(sa,2):'–'}</td>
         <td class="n" style="${sb}">${dz(su-spu,0)}</td><td class="n" style="${sb}">${hasC&&hasP?dz(sq-spq,3):'–'}</td><td class="n" style="${sb}">${hasC&&hasP?dz(sa-spa,2):'–'}</td></tr>`;
       equ+=su;epu+=spu;eqq+=sq;epq+=spq;ecsa+=sa;epsa+=spa;
       firstOfEq=false;
     });
-    if(exCodes.length){let xu=0,xpu=0,xq=0,xpq=0,xa=0,xpa=0;
-      const xc=(v,f,on,ex)=>`<td class="n" style="${bd}${YL}${ex||''}">${on?nz(v,f):'–'}</td>`;
-      exCodes.forEach((cd,i)=>{const ce=exC.find(e=>e.c===cd),pe=exP.find(e=>e.c===cd),nm=(ce||pe).n,mm=(typeof invM!=='undefined'&&invM.get)?invM.get(cd):null;
-        const u=ce?ce.u:0,ab=ce?ce.ab:0,pu=pe?pe.u:0,pab=pe?pe.ab:0,q=hasC?u/c.prod:0,a=hasC?ab/c.prod:0,pq=hasP?pu/p.prod:0,pa=hasP?pab/p.prod:0,prc=u?ab/u:(pu?pab/pu:0);
-        xu+=u;xpu+=pu;xq+=q;xpq+=pq;xa+=a;xpa+=pa;
-        h+='<tr>'+(i===0?`<td rowspan="${exCodes.length}" style="${bd}background:${K.bg};text-align:center;font-weight:800;white-space:nowrap" title="전체원단위 양식에 고정 줄이 없는 품목입니다. 재고 품목으로 등록되어 사용량이 생기면 여기에 자동으로 줄이 만들어지고 설비 합계에 들어갑니다">추가 품목</td>`:'')
-          +`<td style="${bd}font-weight:700;vertical-align:middle;white-space:nowrap">${esc(nm)}</td><td style="${bd}font-size:11px">${esc(cd)}</td><td class="n" style="${bd}">${nz(prc,0)}</td><td style="${bd}text-align:center">${esc((mm&&mm.u)||'')}</td>`
-          +xc(pu,0,!!pe)+xc(pq,3,!!pe&&hasP)+xc(pa,2,!!pe&&hasP)+xc(u,0,!!ce)+xc(q,3,!!ce&&hasC)+xc(a,2,!!ce&&hasC,'font-weight:800;')
-          +`<td class="n" style="${bd}">${dz(u-pu,0)}</td><td class="n" style="${bd}">${hasC&&hasP?dz(q-pq,3):'–'}</td><td class="n" style="${bd}font-weight:700">${hasC&&hasP?dz(a-pa,2):'–'}</td></tr>`;});
+    if(exFree.length){let xu=0,xpu=0,xq=0,xpq=0,xa=0,xpa=0;
+      exFree.forEach((cd,i)=>{const v=exVal(cd);
+        xu+=v.u;xpu+=v.pu;xq+=v.q;xpq+=v.pq;xa+=v.a;xpa+=v.pa;
+        h+='<tr>'+(i===0?`<td rowspan="${exFree.length}" style="${bd}background:${K.bg};text-align:center;font-weight:800;white-space:nowrap" title="전체원단위 양식에 고정 줄이 없는 품목입니다. [줄 설정]으로 넣을 PART·품명·규격을 직접 정할 수 있습니다">추가 품목</td>`:'')+exTds(v,1,'',true);});
       const sb2=`${bd}background:#f1f5f9;font-weight:800;`;
       h+=`<tr><td colspan="5" style="${sb2}text-align:center">추가 품목 소계</td><td class="n" style="${sb2}">${nz(xpu,0)}</td><td class="n" style="${sb2}">${hasP?nz(xpq,3):'–'}</td><td class="n" style="${sb2}">${hasP?nz(xpa,2):'–'}</td>
         <td class="n" style="${sb2}">${nz(xu,0)}</td><td class="n" style="${sb2}">${hasC?nz(xq,3):'–'}</td><td class="n" style="${sb2}">${hasC?nz(xa,2):'–'}</td>
