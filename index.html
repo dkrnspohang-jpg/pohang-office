@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.30-8688">
+<meta name="app-build" content="2026.12.30-8689">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -746,6 +746,8 @@
   table.stk input.stk-i.ov{background:#ffedd5}
   .iinp{width:74px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:12px;font-family:inherit;box-sizing:border-box}
   .iinp:focus{border-color:var(--accent);outline:none}
+  /* 2026-12-30 (8689): 해당일 입고 칸 — 위아래 화살표 없는 글자 입력칸(스크롤로 값이 바뀌지 않음), 숫자가 들어가면 굵은 빨간색 */
+  .iinp.dayin.has{color:#dc2626!important;font-weight:900!important;font-size:14px;border-color:#fca5a5;background:#fff5f5}
   .inp-yel{background:#ffeb3b !important;border-color:#f9a825 !important}
   .inp-yel-soft{background:#fff9c4 !important}
   .fcard{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
@@ -20522,7 +20524,7 @@ function renderInflowCore(){
         <div><select style="width:84px;font-size:11px;border:1px solid #cbd5e1;border-radius:4px;padding:1px;${inf.forced?'background:#fef08a':''}" title="매출 구분${inf.forced?' (직접 지정함 · 자동 구분: '+inf.autoCat+(inf.autoEx?'/미포함':'/포함')+')':' (자동 구분)'}" onchange="setInvSalesCat('${m.c}',this.value)">${INV_SALES_CATS.map(c=>`<option${c===inf.cat?' selected':''}>${c}</option>`).join('')}</select></div></td>
       <td style="text-align:left!important" title="자재코드·품명은 [원단위 품명] 탭에서만 수정합니다"><div style="font-size:10.5px;font-weight:700;font-family:monospace;line-height:1.3;${m.c?'color:#64748b':'color:#b45309;background:#fef08a;display:inline-block;padding:0 4px;border-radius:3px'}">${m.c?esc(m.c):'코드 없음 — 원단위 품명 탭에서 입력'}</div><div style="font-weight:600;font-size:12.5px;white-space:normal;overflow-wrap:anywhere;line-height:1.25" title="${esc(it.n)}">${esc(it.n)}${__nmCnt[((it.n)||'').replace(/\s+/g,'').toLowerCase()]>1?` <span title="같은 품명이 품목마스터에 2개 이상 있습니다 — 입고가 다른 코드에 들어갔을 수 있으니 [기간별 조회]에서 자재코드로 구분해 확인·삭제하세요" style="font-size:9.5px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:7px;padding:0 5px;white-space:nowrap">⚠중복</span>`:''}</div></td><td style="text-align:center" title="단위는 [원단위 품명] 탭에서 수정">${esc(it.u)}</td>
       <td class="n" style="white-space:nowrap"><input type="text" inputmode="decimal" class="iinp" data-ik="${m.c}|p" style="width:96px;font-size:13.5px;font-weight:700;${fp?'background:#fef08a':''}" value="${(Math.round(pr*100)/100).toLocaleString('en-US',{maximumFractionDigits:2})}" title="단가 수정 (${ym} 이 달만 적용) · 출처: ${invPriceSrc(m.c,ym)}" onchange="setInvForcePrice('${m.c}','${ym}',this.value)">${fp?` <button class="btn sm" style="padding:0 5px" title="강제수정 해제 → 원래 단가로 복원" onclick="setInvForcePrice('${m.c}','${ym}','')">↺</button>`:''}<div style="font-size:9.5px;color:${fp?'#a16207':'#94a3b8'}">${invPriceSrc(m.c,ym)}</div></td>
-      <td class="n"><input type="number" class="iinp" data-ik="${m.c}|d" value="${dq||''}" placeholder="0" onchange="setInflow('${m.c}','${d}',this.value)"></td>
+      <td class="n"><input type="text" inputmode="decimal" autocomplete="off" class="iinp dayin${dq?' has':''}" data-ik="${m.c}|d" value="${dq||''}" placeholder="0" oninput="this.classList.toggle('has',!!this.value.trim())" onchange="setInflow('${m.c}','${d}',this.value)"></td>
       <td class="n">${dq?iN(dq*pr):'-'}</td>
       <td class="n"><input type="text" inputmode="numeric" class="iinp" data-ik="${m.c}|m" style="width:96px;font-size:13.5px;font-weight:700;color:#1d4ed8${sec==='out'?';background:#fffbeb;border-color:#f59e0b':''}" value="${mq?mq.toLocaleString():''}" placeholder="${sec==='out'?'월말 입력':'0'}" title="${sec==='out'?ym+' 월말 일괄 입력 — 타사 입고를 중량·수량 확인 후 한 번에 입력하면 '+ymLast(ym)+' 입고로 기록됩니다(다시 고치면 차액만 반영)':ym+' 한 달 입고 합계 — 직접 고치면 차액이 날짜별 기록에 반영됩니다(늘리면 선택한 입고일자, 줄이면 늦은 날짜부터 차감)'}" onchange="setInflowMonth('${m.c}','${ym}',this.value)"></td>
       <td class="n" style="font-weight:700;color:#1d4ed8">${mq?iN(mq*pr):'-'}</td>
@@ -34722,7 +34724,7 @@ function piSheetRender(){
       <td><b>${esc(e.item)}</b> ${esc(e.spec||'')}${e.custom?' <span class="tag" style="font-size:10px">추가</span>':''}${e.uw?`<div style="font-size:10px;color:var(--muted)">단중 ${e.uw}kg</div>`:''}</td>
       <td>${un_}</td>
       <td class="n" style="white-space:nowrap">${isP?`<span style="font-weight:700" title="품목마스터 › 포스코 단가 ${e.mi!=null?'· '+esc(e.sl)+' 시점':'· ⚠ 품목마스터에 없음(사업계획 값)'}">${N(e.pr)}</span> <button class="btn sm" style="padding:0 5px" title="단가는 [내화물 품목마스터 › 포스코]에서만 수정합니다" onclick="poscoGotoMaster('${esc(e.item)}')">📝</button>`:`<input type="number" class="iinp" style="width:92px;${e.fp?'background:#fef08a;font-weight:700':''}" value="${Math.round(e.pr*100)/100}" title="단가 수정 (${ym} 이 달만 적용) · 출처: ${esc(e.src||'')}" onchange="piSetPrice(${i},'${ym}',this.value)">${e.fp?` <button class="btn sm" style="padding:0 5px" title="원래 단가로 복원" onclick="piSetPrice(${i},'${ym}','')">↺</button>`:''}`}</td>
-      <td class="n"><input type="number" class="iinp" value="${e.dq||''}" placeholder="0" onchange="piSetDay(${i},this.value)"></td>
+      <td class="n"><input type="text" inputmode="decimal" autocomplete="off" class="iinp dayin${e.dq?' has':''}" value="${e.dq||''}" placeholder="0" oninput="this.classList.toggle('has',!!this.value.trim())" onchange="piSetDay(${i},this.value)"></td>
       <td class="n">${e.dq?N(da):'-'}</td>
       <td class="n" style="font-weight:700;color:#1d4ed8">${e.mq?N(e.mq):'-'}</td>
       <td class="n" style="font-weight:700;color:#1d4ed8">${e.mq?N(e.ma):'-'}</td>
