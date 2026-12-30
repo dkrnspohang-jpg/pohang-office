@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.30-8689">
+<meta name="app-build" content="2026.12.30-8690">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3126,6 +3126,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
   <!-- ===== 4조 3교대 근무표 (2026-09-30 신규) ===== -->
   <section id="v-msds" class="hidden"><div id="docBox_msds"></div></section>
   <section id="v-pmsds" class="hidden"><div id="pmBox"></div></section>
+  <section id="v-pidbmap" class="hidden"><div id="pmapBox"></div></section>
   <section id="v-safeedu" class="hidden"><div id="safeeduBox"></div></section>
   <section id="v-edudoc" class="hidden"><div id="docBox_edudoc"></div></section>
   <section id="v-poscodoc" class="hidden">
@@ -11379,7 +11380,7 @@ function renderHomeCards(){
       {ic:'📏',lb:'내화물 원단위',view:'inv'},
       {ic:'📑',lb:'견적 검토·작성',view:'quote'},
       {ic:'🏭',lb:'포스코',view:'poscoidb'},
-      {ic:'📝',lb:'포스코 옵시디언',act:"obsAllRun(event.ctrlKey||event.metaKey,event.shiftKey)",gate:'poscoidb',tt:'포스코 전 품목을 옵시디언 노트로 저장 (보관함 폴더는 처음 한 번만 선택 · Shift+클릭: 폴더 다시 선택 · Ctrl+클릭: zip 내려받기)'}
+      {ic:'🗺️',lb:'포스코 설비별 품목',view:'pidbmap',tt:'제철소 · 설비 · 사용부위별로 묶어 보는 포스코 품목'}
     ]},   /* 2026-12-29 (8679): 포스코 MSDS 서류 → 안전 칸, 옵시디언(포스코) 상단 버튼 → 이 칸 타일 */
     {key:'eq',ic:'🔥',lb:'설비·수명',c:'#c2410c',it:[
       {ic:'⚡',lb:'전기로',view:'eaf'},
@@ -12640,6 +12641,7 @@ const VIEWS={home:['홈화면','일정·스케줄 관리 (향후 팀원별 연�
   approve:['결재함','내 결재 대기 문서 · 승인/반려 처리 (사인 자동 날인)'],
   emp:['직원 관리','현장·관리직 직원 등록 · 근무형태(상주/교대 4조3교대) · 개인 사인 등록'],
   shift4:['4조 3교대 근무표','SN반 A~D반 교대 근무표 자동계산 (2026년 근무일정표 기준)'],
+  pidbmap:['포스코 설비별 품목','제철소 · 설비 · 사용부위별로 묶어 보는 포스코 품목 — 품목을 누르면 그 품목이 쓰이는 설비 전체'],
   pmsds:['포스코 MSDS 관련 서류','계약 품목별 MSDS · 경고표지 · 작업공정별 관리요령 3종 + 분기별 시험성적서 — 판(개정)·포스코 제출 이력 관리'],
   msds:['동국제강 MSDS','물질안전보건자료(MSDS) 모음 · 링크는 팀 공유로 함께 보이고, 올린 파일은 이 PC에 보관됩니다'],
   poscodoc:['포스코 자료','포스코 자료 정리 색인 · 납품단가 연동제 · 배분율 조정 이력 · 입찰·계약·정산 자료 파일(링크는 팀 공유, 파일은 이 PC에 보관)'],
@@ -12673,6 +12675,7 @@ let quoteInit=false, curView='home';
 // 2026-09-29: 'poscobase'(포스코 품목단가)는 더 이상 독립된 사이드바 화면이 아니라 'prodm'(내화물 품목마스터)
 // 화면 안의 탭으로 통합됨 — ALL_VIEWS/네비게이션 대상에서 제외하고, prodmTab()이 그 표시를 담당함.
 const ALL_VIEWS=['poscoidb','pidbbid','pmsds','pidbspec','pidbdw','pidbqa','poscoin','home','schedule','board','ladle','daylog','tundish','eaf','monthly','quote','qitems','posco','inv','perf','news','fieldwork','workprog','tboard','salesfw','salesq','saleshist','poscoinfo','poscoprep','prodm','bom','sync','attend','approve','emp','shift4','mperf','planperf','handover','report','stocksd','stockvs','stockall','poscononsup','safetygear','safeedu','bizplan','salesperf','nextfc','dtkrpt','poscodoc','mypay','msds','edudoc','permadm'];
+try{if(ALL_VIEWS.indexOf('pidbmap')<0)ALL_VIEWS.splice(1,0,'pidbmap');}catch(e){}   /* 2026-12-30 (8690): 포스코 설비별 품목 — 권한은 poscoidb와 같음(viewAllowed에서 처리) */
 /* ============ 상단 작업 탭(여러 화면 동시에 열어두고 전환) ============
    2026-09-28: "폴더(화면)를 바꾸면 처음부터 다시 시작해야 해서 불편하다"는 의견 반영 —
    최근/현재 열어본 화면들을 상단에 탭으로 남겨두고 클릭 한번에 다시 전환할 수 있게 하고,
@@ -13018,7 +13021,7 @@ function nav(v){
   openViewTab(v);renderViewTabs();navMark();
   // 2026-09-26: 표 너비가 기본 컨텐츠 폭(1180px)보다 넓어 열이 가로 스크롤 없이는 잘려 보이는 화면들
   // (품목마스터의 등록/사용/물량 등)을 wide 컨텐츠(1560px)로 전환해 한 화면에 다 보이게 함.
-  document.querySelector('.content').classList.toggle('wide',['pmsds','dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','schedule','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','stockall','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
+  document.querySelector('.content').classList.toggle('wide',['pidbmap','pmsds','dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','schedule','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','stockall','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
   {const vs=x=>x==='schedule'?'home':x==='fieldwork'?'workprog':((typeof PIDB_VMAP!=='undefined'&&PIDB_VMAP[x])?'poscoidb':x);   // 포스코 정보목록 4개 메뉴는 같은 화면(v-poscoidb)의 탭 / 일정표(schedule)는 홈 화면(v-home) 안에서 달력 표시 / 외근업무(fieldwork)는 팀 업무 보드(v-workprog) 안의 탭
    ALL_VIEWS.forEach(x=>{const e=document.getElementById('v-'+vs(x));if(e)e.classList.toggle('hidden',vs(x)!==vs(v));});}
   sbQ('.side-item[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
@@ -13054,6 +13057,7 @@ function nav(v){
   if(v==='mypay')initMyPay();
   if(v==='msds'||v==='edudoc')initDocs(v);
   if(v==='pmsds')pmInit();
+  if(v==='pidbmap'){try{pmapRender();}catch(e){console.error(e);}}
   if(v==='safeedu'){try{initSafeEdu();}catch(e){}}
   if(v==='poscodoc')pdInit();
   if(v==='mperf')initMperf();
@@ -38224,6 +38228,7 @@ const HOME_GK={'일정표':'cal',tboard:'board',poscoin:'chart',inv:'gauge',quot
   safetygear:'shield',edudoc:'cap',msds:'flask',safeedu:'checklist',prodm:'tag',stockall:'boxes',
   sync:'cloud','전체 백업':'down','전체 불러오기':'up','엑셀 최신 반영':'sheet','되돌리기':'undo',permadm:'lock'};
 const HOME_GI={"cal": "<rect x=\"7\" y=\"11\" width=\"34\" height=\"30\" rx=\"7\" fill=\"#d3e2ff\"/><path d=\"M7 18a7 7 0 0 1 7-7h20a7 7 0 0 1 7 7v4H7z\" fill=\"url(#hg-blue)\"/><rect x=\"14\" y=\"6\" width=\"4.4\" height=\"9\" rx=\"2.2\" fill=\"#12307f\"/><rect x=\"29.6\" y=\"6\" width=\"4.4\" height=\"9\" rx=\"2.2\" fill=\"#12307f\"/><circle cx=\"16\" cy=\"29\" r=\"2.3\" fill=\"#1f55d6\"/><circle cx=\"24\" cy=\"29\" r=\"2.3\" fill=\"#1f55d6\"/><circle cx=\"32\" cy=\"29\" r=\"2.3\" fill=\"#1f55d6\"/><circle cx=\"16\" cy=\"36\" r=\"2.3\" fill=\"#1f55d6\"/><circle cx=\"24\" cy=\"36\" r=\"2.3\" fill=\"url(#hg-orange)\"/>", "board": "<rect x=\"5\" y=\"8\" width=\"38\" height=\"32\" rx=\"8\" fill=\"#cdd8f6\"/><rect x=\"10\" y=\"13\" width=\"8\" height=\"22\" rx=\"3\" fill=\"url(#hg-navy)\"/><rect x=\"20\" y=\"13\" width=\"8\" height=\"14\" rx=\"3\" fill=\"url(#hg-blue)\"/><rect x=\"30\" y=\"13\" width=\"8\" height=\"18\" rx=\"3\" fill=\"url(#hg-orange)\"/>", "chart": "<rect x=\"6\" y=\"27\" width=\"7.5\" height=\"14\" rx=\"3\" fill=\"#d3e2ff\"/><rect x=\"16\" y=\"22\" width=\"7.5\" height=\"19\" rx=\"3\" fill=\"#9cc0ff\"/><rect x=\"26\" y=\"17\" width=\"7.5\" height=\"24\" rx=\"3\" fill=\"url(#hg-blue)\"/><rect x=\"36\" y=\"12\" width=\"7.5\" height=\"29\" rx=\"3\" fill=\"url(#hg-navy)\"/><path d=\"M7 20l9-6 8 3 12-10\" fill=\"none\" stroke=\"url(#hg-orange)\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M30.5 6.5h6.5v6.5\" fill=\"none\" stroke=\"url(#hg-orange)\" stroke-width=\"3.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "gauge": "<path d=\"M8 32A16 16 0 0 1 40 32\" fill=\"none\" stroke=\"#c5f2ec\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M8 32A16 16 0 0 1 32 18.1\" fill=\"none\" stroke=\"url(#hg-teal)\" stroke-width=\"8\" stroke-linecap=\"round\"/><line x1=\"24\" y1=\"32\" x2=\"34\" y2=\"20\" stroke=\"url(#hg-orange)\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"32\" r=\"4.6\" fill=\"#12307f\"/><rect x=\"13\" y=\"39\" width=\"22\" height=\"3.4\" rx=\"1.7\" fill=\"#dfe5ee\"/>", "quote": "<rect x=\"8\" y=\"5\" width=\"26\" height=\"36\" rx=\"6\" fill=\"#cdd8f6\"/><rect x=\"13\" y=\"12\" width=\"13\" height=\"3.4\" rx=\"1.7\" fill=\"url(#hg-navy)\"/><rect x=\"13\" y=\"19\" width=\"16\" height=\"3\" rx=\"1.5\" fill=\"#12307f\" opacity=\".35\"/><rect x=\"13\" y=\"25\" width=\"16\" height=\"3\" rx=\"1.5\" fill=\"#12307f\" opacity=\".35\"/><rect x=\"13\" y=\"31\" width=\"9\" height=\"3\" rx=\"1.5\" fill=\"#12307f\" opacity=\".35\"/><circle cx=\"33\" cy=\"32\" r=\"10.5\" fill=\"url(#hg-orange)\" stroke=\"#fff\" stroke-width=\"2.2\"/><text x=\"33\" y=\"36.6\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#fff\">₩</text>", "factory": "<circle cx=\"37\" cy=\"8\" r=\"3.6\" fill=\"#dfe5ee\"/><circle cx=\"42\" cy=\"4.5\" r=\"2.4\" fill=\"#dfe5ee\"/><rect x=\"34\" y=\"13\" width=\"6\" height=\"27\" rx=\"2\" fill=\"url(#hg-slate)\"/><path d=\"M5 40V25l8-6v6l8-6v21z\" fill=\"url(#hg-navy)\"/><path d=\"M23 40l2-26h8l2 26z\" fill=\"url(#hg-blue)\"/><rect x=\"24\" y=\"9\" width=\"10\" height=\"6\" rx=\"2.2\" fill=\"#12307f\"/><rect x=\"26.4\" y=\"28\" width=\"5.2\" height=\"12\" rx=\"2\" fill=\"url(#hg-orange)\"/><rect x=\"3\" y=\"39.5\" width=\"42\" height=\"3.6\" rx=\"1.8\" fill=\"#566279\"/>", "hazdoc": "<rect x=\"8\" y=\"5\" width=\"26\" height=\"36\" rx=\"6\" fill=\"#c5f2ec\"/><rect x=\"13\" y=\"12\" width=\"13\" height=\"3.4\" rx=\"1.7\" fill=\"url(#hg-teal)\"/><rect x=\"13\" y=\"19\" width=\"16\" height=\"3\" rx=\"1.5\" fill=\"#0d8f86\" opacity=\".35\"/><rect x=\"13\" y=\"25\" width=\"16\" height=\"3\" rx=\"1.5\" fill=\"#0d8f86\" opacity=\".35\"/><rect x=\"13\" y=\"31\" width=\"9\" height=\"3\" rx=\"1.5\" fill=\"#0d8f86\" opacity=\".35\"/><path d=\"M33 19.5l10.5 11.5L33 42.5 22.5 31z\" fill=\"url(#hg-orange)\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><rect x=\"31.7\" y=\"25\" width=\"2.6\" height=\"8\" rx=\"1.3\" fill=\"#fff\"/><circle cx=\"33\" cy=\"36.4\" r=\"1.6\" fill=\"#fff\"/>", "sun": "<circle cx=\"24\" cy=\"24\" r=\"9.5\" fill=\"url(#hg-amber)\"/><g stroke=\"#ee9a14\" stroke-width=\"3.6\" stroke-linecap=\"round\"><path d=\"M24 5v4M24 39v4M5 24h4M39 24h4M10.6 10.6l2.8 2.8M34.6 34.6l2.8 2.8M10.6 37.4l2.8-2.8M34.6 13.4l2.8-2.8\"/></g>", "approve": "<rect x=\"8\" y=\"5\" width=\"26\" height=\"36\" rx=\"6\" fill=\"#cdd8f6\"/><rect x=\"13\" y=\"12\" width=\"13\" height=\"3.4\" rx=\"1.7\" fill=\"url(#hg-navy)\"/><rect x=\"13\" y=\"19\" width=\"16\" height=\"3\" rx=\"1.5\" fill=\"#12307f\" opacity=\".35\"/><rect x=\"13\" y=\"25\" width=\"16\" height=\"3\" rx=\"1.5\" fill=\"#12307f\" opacity=\".35\"/><rect x=\"13\" y=\"31\" width=\"9\" height=\"3\" rx=\"1.5\" fill=\"#12307f\" opacity=\".35\"/><circle cx=\"33\" cy=\"31.5\" r=\"10.5\" fill=\"url(#hg-green)\" stroke=\"#fff\" stroke-width=\"2.2\"/><path d=\"M28.3 31.6l3.4 3.4 6-6.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "calcheck": "<rect x=\"7\" y=\"11\" width=\"34\" height=\"30\" rx=\"7\" fill=\"#c5f2ec\"/><path d=\"M7 18a7 7 0 0 1 7-7h20a7 7 0 0 1 7 7v4H7z\" fill=\"url(#hg-teal)\"/><rect x=\"14\" y=\"6\" width=\"4.4\" height=\"9\" rx=\"2.2\" fill=\"#12307f\"/><rect x=\"29.6\" y=\"6\" width=\"4.4\" height=\"9\" rx=\"2.2\" fill=\"#12307f\"/><path d=\"M16.5 31.5l5 5 10-10.5\" fill=\"none\" stroke=\"#0d8f86\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "clock": "<circle cx=\"24\" cy=\"24\" r=\"18.5\" fill=\"url(#hg-violet)\"/><circle cx=\"24\" cy=\"24\" r=\"13.2\" fill=\"#fff\" opacity=\".94\"/><path d=\"M24 15.5V24\" stroke=\"#12307f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M24 24l6.2 3.8\" stroke=\"url(#hg-orange)\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"24\" r=\"2.2\" fill=\"#12307f\"/>", "users": "<circle cx=\"32.5\" cy=\"16\" r=\"6.2\" fill=\"#d3e2ff\"/><path d=\"M22 40c0-7.2 4.6-11.5 10.5-11.5S43 32.8 43 40z\" fill=\"#d3e2ff\"/><circle cx=\"18\" cy=\"17\" r=\"7.6\" fill=\"url(#hg-blue)\"/><path d=\"M4.5 41c0-8.4 5.9-13.4 13.5-13.4S31.5 32.6 31.5 41z\" fill=\"url(#hg-blue)\"/>", "shift": "<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"none\" stroke=\"url(#hg-teal)\" stroke-width=\"8\" stroke-dasharray=\"19.56 4\" transform=\"rotate(-84 24 24)\"/><circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"none\" stroke=\"url(#hg-orange)\" stroke-width=\"8\" stroke-dasharray=\"19.56 74.69\" transform=\"rotate(-84 24 24)\"/><text x=\"24\" y=\"29\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#12307f\">4</text>", "wallet": "<rect x=\"10\" y=\"8\" width=\"26\" height=\"12\" rx=\"4\" fill=\"#c9f3da\"/><rect x=\"5\" y=\"13\" width=\"38\" height=\"27\" rx=\"7.5\" fill=\"url(#hg-green)\"/><rect x=\"28\" y=\"22\" width=\"15\" height=\"10\" rx=\"5\" fill=\"#fff\" opacity=\".95\"/><circle cx=\"33.4\" cy=\"27\" r=\"2.5\" fill=\"url(#hg-orange)\"/>", "report": "<rect x=\"8\" y=\"5\" width=\"32\" height=\"38\" rx=\"7\" fill=\"#cdd8f6\"/><rect x=\"14\" y=\"11\" width=\"13\" height=\"3.4\" rx=\"1.7\" fill=\"url(#hg-navy)\"/><rect x=\"14\" y=\"28\" width=\"5\" height=\"9\" rx=\"2\" fill=\"url(#hg-blue)\"/><rect x=\"21.5\" y=\"23\" width=\"5\" height=\"14\" rx=\"2\" fill=\"url(#hg-navy)\"/><rect x=\"29\" y=\"18\" width=\"5\" height=\"19\" rx=\"2\" fill=\"url(#hg-orange)\"/>", "trend": "<rect x=\"5\" y=\"7\" width=\"38\" height=\"34\" rx=\"8\" fill=\"#ffdcc2\"/><path d=\"M11 31l7.5-7.5 6 4.5 11-12.5\" fill=\"none\" stroke=\"url(#hg-orange)\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"35.5\" cy=\"15.5\" r=\"3.6\" fill=\"#12307f\" stroke=\"#fff\" stroke-width=\"1.6\"/>", "forecast": "<rect x=\"5\" y=\"9\" width=\"38\" height=\"32\" rx=\"8\" fill=\"#dedaff\"/><path d=\"M10 33l7-6 6 3\" fill=\"none\" stroke=\"url(#hg-violet)\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M23 30l6-7 6-5\" fill=\"none\" stroke=\"#5b47d6\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-dasharray=\"0.1 6.4\"/><path d=\"M38 3l2.3 5.7L46 11l-5.7 2.3L38 19l-2.3-5.7L30 11l5.7-2.3z\" fill=\"url(#hg-orange)\"/>", "bars": "<rect x=\"8\" y=\"24\" width=\"8.5\" height=\"16\" rx=\"3\" fill=\"#c5f2ec\"/><rect x=\"19.7\" y=\"12\" width=\"8.5\" height=\"28\" rx=\"3\" fill=\"url(#hg-teal)\"/><rect x=\"31.5\" y=\"18\" width=\"8.5\" height=\"22\" rx=\"3\" fill=\"url(#hg-orange)\"/><rect x=\"5\" y=\"40\" width=\"38\" height=\"3.4\" rx=\"1.7\" fill=\"#566279\"/>", "target": "<circle cx=\"23\" cy=\"25\" r=\"18\" fill=\"#ffd6d0\"/><circle cx=\"23\" cy=\"25\" r=\"11.5\" fill=\"#fff\"/><circle cx=\"23\" cy=\"25\" r=\"6\" fill=\"url(#hg-red)\"/><path d=\"M23 25L38 10\" stroke=\"#12307f\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><path d=\"M36 6.5l1 4.5 4.5 1 3-3.2-3.6-.8-.8-3.6z\" fill=\"#12307f\"/>", "folder": "<path d=\"M5 14a4.5 4.5 0 0 1 4.5-4.5H19l4.2 4.5h15.3A4.5 4.5 0 0 1 43 18.5V22H5z\" fill=\"#ee9a14\"/><rect x=\"5\" y=\"17.5\" width=\"38\" height=\"23\" rx=\"6\" fill=\"url(#hg-amber)\"/><rect x=\"11\" y=\"31\" width=\"13\" height=\"3.4\" rx=\"1.7\" fill=\"#fff\" opacity=\".9\"/>", "shield": "<path d=\"M24 4.5l15.5 5.6v11.2c0 10.2-6.6 17-15.5 21.2-8.900-4.200-15.500-11-15.500-21.200V10.100z\" fill=\"url(#hg-green)\"/><path d=\"M24 4.500l15.500 5.600v11.200c0 10.200-6.600 17-15.500 21.200z\" fill=\"#fff\" opacity=\".16\"/><path d=\"M16.500 23.500l5.300 5.300 9.700-10.600\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cap": "<path d=\"M11 23v9.5c3.6 4.400 22.400 4.400 26 0V23l-13 6.500z\" fill=\"#cdd8f6\"/><path d=\"M24 8l21.500 10.500L24 29 2.500 18.500z\" fill=\"url(#hg-navy)\"/><path d=\"M41.500 20.500v11\" stroke=\"url(#hg-orange)\" stroke-width=\"2.800\" stroke-linecap=\"round\"/><circle cx=\"41.500\" cy=\"34\" r=\"2.700\" fill=\"url(#hg-orange)\"/>", "flask": "<path d=\"M18.500 5h11v3.400h-1.700v9.400l9.800 17.400a4.200 4.200 0 0 1-3.700 6.300H14.100a4.200 4.200 0 0 1-3.700-6.300l9.800-17.400V8.400h-1.700z\" fill=\"#c5f2ec\"/><path d=\"M15.200 29h17.600l4.200 7.500a2.800 2.800 0 0 1-2.400 4.200H13.400a2.800 2.800 0 0 1-2.400-4.200z\" fill=\"url(#hg-teal)\"/><circle cx=\"21\" cy=\"35\" r=\"1.900\" fill=\"#fff\" opacity=\".9\"/><circle cx=\"27.500\" cy=\"32.500\" r=\"1.300\" fill=\"#fff\" opacity=\".9\"/><circle cx=\"26\" cy=\"22\" r=\"1.600\" fill=\"url(#hg-orange)\"/>", "checklist": "<rect x=\"8\" y=\"8\" width=\"32\" height=\"35\" rx=\"7\" fill=\"#ffdcc2\"/><rect x=\"17\" y=\"4\" width=\"14\" height=\"8\" rx=\"4\" fill=\"url(#hg-orange)\"/><path d=\"M14 21.500l2.800 2.800 4.700-5.300\" fill=\"none\" stroke=\"#12307f\" stroke-width=\"2.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"25\" y=\"19.800\" width=\"10\" height=\"3.200\" rx=\"1.600\" fill=\"#e4621b\" opacity=\".55\"/><path d=\"M14 32l2.800 2.800 4.700-5.300\" fill=\"none\" stroke=\"#12307f\" stroke-width=\"2.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"25\" y=\"30.300\" width=\"10\" height=\"3.200\" rx=\"1.600\" fill=\"#e4621b\" opacity=\".55\"/>", "tag": "<path d=\"M5.500 10A4.500 4.500 0 0 1 10 5.500h12.200a4.500 4.500 0 0 1 3.200 1.300l15.800 15.800a4.500 4.500 0 0 1 0 6.400L29 41.200a4.500 4.500 0 0 1-6.400 0L6.800 25.400a4.500 4.500 0 0 1-1.300-3.200z\" fill=\"url(#hg-orange)\"/><circle cx=\"14.500\" cy=\"14.500\" r=\"3.600\" fill=\"#fff\"/><text x=\"26.500\" y=\"31.500\" text-anchor=\"middle\" font-size=\"12.500\" font-weight=\"800\" fill=\"#fff\">₩</text>", "boxes": "<rect x=\"21\" y=\"6\" width=\"21\" height=\"17\" rx=\"4\" fill=\"#ffeec4\"/><rect x=\"29.500\" y=\"6\" width=\"4\" height=\"7\" rx=\"1\" fill=\"#ee9a14\" opacity=\".55\"/><rect x=\"5\" y=\"21\" width=\"22\" height=\"20\" rx=\"4.500\" fill=\"url(#hg-amber)\"/><rect x=\"14\" y=\"21\" width=\"4.400\" height=\"8\" rx=\"1\" fill=\"#fff\" opacity=\".8\"/><rect x=\"29\" y=\"26\" width=\"15\" height=\"15\" rx=\"4\" fill=\"url(#hg-navy)\"/><rect x=\"34.500\" y=\"26\" width=\"4\" height=\"6\" rx=\"1\" fill=\"#fff\" opacity=\".75\"/>", "cloud": "<path d=\"M14 37a9.500 9.500 0 0 1-1.300-18.900A12.500 12.500 0 0 1 36.800 17 10 10 0 0 1 35 37z\" fill=\"url(#hg-blue)\"/><path d=\"M19 27.500l4-4 4 4M23 23.500v9\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M31 30l-3 3-3-3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.800\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".85\"/>", "down": "<rect x=\"6\" y=\"30\" width=\"36\" height=\"12\" rx=\"6\" fill=\"#c9f3da\"/><rect x=\"20.800\" y=\"5\" width=\"6.400\" height=\"19\" rx=\"3.200\" fill=\"url(#hg-green)\"/><path d=\"M13.500 20.500h21L24 33z\" fill=\"url(#hg-green)\" stroke=\"#1c9856\" stroke-width=\"1\" stroke-linejoin=\"round\"/>", "up": "<rect x=\"6\" y=\"30\" width=\"36\" height=\"12\" rx=\"6\" fill=\"#d3e2ff\"/><rect x=\"20.800\" y=\"14\" width=\"6.400\" height=\"19\" rx=\"3.200\" fill=\"url(#hg-blue)\"/><path d=\"M13.500 17.500h21L24 5z\" fill=\"url(#hg-blue)\" stroke=\"#1f55d6\" stroke-width=\"1\" stroke-linejoin=\"round\"/>", "sheet": "<rect x=\"7\" y=\"6\" width=\"34\" height=\"36\" rx=\"7\" fill=\"url(#hg-green)\"/><rect x=\"12.500\" y=\"12\" width=\"10\" height=\"6.500\" rx=\"2\" fill=\"#fff\" opacity=\".95\"/><rect x=\"25.500\" y=\"12\" width=\"10\" height=\"6.500\" rx=\"2\" fill=\"#fff\" opacity=\".95\"/><rect x=\"12.500\" y=\"21\" width=\"10\" height=\"6.500\" rx=\"2\" fill=\"#fff\" opacity=\".95\"/><rect x=\"25.500\" y=\"21\" width=\"10\" height=\"6.500\" rx=\"2\" fill=\"#fff\" opacity=\".95\"/><rect x=\"12.500\" y=\"30\" width=\"10\" height=\"6.500\" rx=\"2\" fill=\"#fff\" opacity=\".95\"/><rect x=\"25.500\" y=\"30\" width=\"10\" height=\"6.500\" rx=\"2\" fill=\"url(#hg-orange)\"/>", "undo": "<path d=\"M17 8l-9.500 9.500L17 27\" fill=\"none\" stroke=\"url(#hg-slate)\" stroke-width=\"5.500\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9 17.500h19.500a11 11 0 0 1 0 22H21\" fill=\"none\" stroke=\"url(#hg-slate)\" stroke-width=\"5.500\" stroke-linecap=\"round\"/>", "lock": "<path d=\"M15 22v-6.500a9 9 0 0 1 18 0V22\" fill=\"none\" stroke=\"#566279\" stroke-width=\"5.200\" stroke-linecap=\"round\"/><rect x=\"8\" y=\"20\" width=\"32\" height=\"23\" rx=\"7\" fill=\"url(#hg-navy)\"/><circle cx=\"24\" cy=\"29.500\" r=\"3.300\" fill=\"#fff\"/><rect x=\"22.400\" y=\"30\" width=\"3.200\" height=\"7\" rx=\"1.600\" fill=\"#fff\"/>", "monitor": "<rect x=\"4\" y=\"7\" width=\"40\" height=\"27\" rx=\"6\" fill=\"url(#hg-navy)\"/><rect x=\"8\" y=\"11\" width=\"32\" height=\"19\" rx=\"3\" fill=\"#fff\" opacity=\".95\"/><circle cx=\"13.500\" cy=\"16.500\" r=\"2.300\" fill=\"#1c9856\"/><rect x=\"18.500\" y=\"15\" width=\"17\" height=\"3\" rx=\"1.500\" fill=\"#dfe5ee\"/><circle cx=\"13.500\" cy=\"24\" r=\"2.300\" fill=\"url(#hg-orange)\"/><rect x=\"18.500\" y=\"22.500\" width=\"12\" height=\"3\" rx=\"1.500\" fill=\"#dfe5ee\"/><rect x=\"20\" y=\"34\" width=\"8\" height=\"5\" fill=\"#566279\"/><rect x=\"13\" y=\"38.500\" width=\"22\" height=\"4\" rx=\"2\" fill=\"#566279\"/>"};
+try{HOME_GK.pidbmap='tree';HOME_GI.tree='<rect x="17" y="5" width="14" height="11" rx="3.5" fill="url(#hg-navy)"/><path d="M24 16v7M10.5 30v-4a3 3 0 0 1 3-3h21a3 3 0 0 1 3 3v4M24 23v7" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/><rect x="4" y="30" width="13" height="12" rx="3.5" fill="url(#hg-blue)"/><rect x="17.5" y="30" width="13" height="12" rx="3.5" fill="url(#hg-teal)"/><rect x="31" y="30" width="13" height="12" rx="3.5" fill="url(#hg-orange)"/><rect x="20.5" y="9" width="7" height="2.6" rx="1.3" fill="#fff" opacity=".9"/>';}catch(e){}
 try{HOME_GK['포스코 옵시디언']='note';HOME_GI.note='<rect x="9" y="6" width="27" height="35" rx="5.5" fill="url(#hg-violet)"/><rect x="14.5" y="13" width="16" height="3" rx="1.5" fill="#fff" opacity=".92"/><rect x="14.5" y="19.5" width="11" height="3" rx="1.5" fill="#fff" opacity=".62"/><circle cx="33" cy="33" r="10" fill="url(#hg-orange)"/><path d="M29.5 31.5L36.5 30L33.5 37Z" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><circle cx="29.5" cy="31.5" r="2" fill="#fff"/><circle cx="36.5" cy="30" r="2" fill="#fff"/><circle cx="33.5" cy="37" r="2" fill="#fff"/>';}catch(e){}
 function hmDefs(){if(document.getElementById('hmDefs'))return;const d=document.createElement('div');d.id='hmDefs';d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.innerHTML='<svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="hg-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6aa5ff"/><stop offset="1" stop-color="#1f55d6"/></linearGradient><linearGradient id="hg-navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a6bd0"/><stop offset="1" stop-color="#12307f"/></linearGradient><linearGradient id="hg-orange" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffab66"/><stop offset="1" stop-color="#e4621b"/></linearGradient><linearGradient id="hg-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#45d3c3"/><stop offset="1" stop-color="#0d8f86"/></linearGradient><linearGradient id="hg-slate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3afc4"/><stop offset="1" stop-color="#566279"/></linearGradient><linearGradient id="hg-amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76e"/><stop offset="1" stop-color="#ee9a14"/></linearGradient><linearGradient id="hg-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#62d893"/><stop offset="1" stop-color="#1c9856"/></linearGradient><linearGradient id="hg-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8f80"/><stop offset="1" stop-color="#d63b2c"/></linearGradient><linearGradient id="hg-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a79bff"/><stop offset="1" stop-color="#5b47d6"/></linearGradient></defs></svg>';document.body.appendChild(d);}
 const HOME_IMK={eaf:'eaf',ladle:'ladle',tundish:'tundish',daylog:'hot',mperf:'dceaf',bom:'lining'};
@@ -47998,6 +48003,131 @@ function pmAddItem(){
 }
 function pmGo(name){try{pidbClose();}catch(e){}nav('pmsds');setTimeout(()=>{pmUi.q='';pmUi.f='';const P=pmLoad();if(!pmContract()[name]&&!(P.it[name]&&(P.it[name].add||(P.it[name].docs||[]).length)))pmUi.scope='all';pmRender();pmDetailName(name);},60);}
 
+/* ===== 2026-12-30 (8690): 포스코 설비별 품목 =====
+   옵시디언(PC마다 설치·폴더 지정 필요) 대신 프로그램 안에서 모두가 보는 화면.
+   포스코 품목(Q코드)의 사용처(제철소 / 설비 / 사용부위)를 묶어 왼쪽 = 제철소·설비, 오른쪽 = 사용부위별 품목으로 보여 준다.
+   품목을 누르면 그 품목이 쓰이는 설비 전체가 나오고, 설비를 누르면 그 설비로 넘어간다(연결 따라가기).
+   자료는 포스코 품목 화면과 같은 것(pidbUsesOf) — 사용처를 고치면 이 화면도 같이 바뀐다. 권한은 '포스코 품목' 화면과 같다. */
+let pmapUi={site:'',ek:'',q:'',pk:''};
+const PMAP_SITES=['포항제철소','광양제철소','공통','미정'];
+const PMAP_TC={'정형':['#dbeafe','#1d4ed8'],'부정형':['#dcfce7','#166534'],'기능성':['#ede9fe','#6d28d9'],'':['#eef2f6','#475569']};
+function pmapSite(s){s=String(s||'');return /포항/.test(s)?'포항제철소':/광양/.test(s)?'광양제철소':/공통/.test(s)?'공통':'미정';}
+function pmapData(){
+  const E={},PU={},noUse={};let nq=0;
+  Object.keys(PIDB.I||{}).forEach(q=>{const row=PIDB.I[q],p=pidbP(row[0]);if(!p)return;nq++;
+    let us=[];try{us=pidbUsesOf(q);}catch(e){}
+    us=us.filter(u=>u.site||u.detail||u.part);
+    if(!us.length){(noUse[p.k]=noUse[p.k]||{p,qs:[]}).qs.push(q);return;}
+    us.forEach(u=>{const site=pmapSite(u.site),det=(u.detail||'').trim()||'설비 미정',part=(u.part||'').trim()||'부위 미정',ek=site+'|'+det;
+      const e=E[ek]=E[ek]||{ek,site,det,parts:{},ps:{},qs:{}};
+      const pt=e.parts[part]=e.parts[part]||{};const x=pt[p.k]=pt[p.k]||{p,qs:[]};if(x.qs.indexOf(q)<0)x.qs.push(q);
+      e.ps[p.k]=1;e.qs[q]=1;(PU[p.k]=PU[p.k]||{})[ek]=1;});});
+  const list=Object.keys(E).map(k=>E[k]).sort((a,b)=>(PMAP_SITES.indexOf(a.site)-PMAP_SITES.indexOf(b.site))||(Object.keys(b.ps).length-Object.keys(a.ps).length)||a.det.localeCompare(b.det));
+  const none=(PIDB.P||[]).filter(p=>!PU[p.k]).map(p=>noUse[p.k]||{p,qs:[]}).sort((a,b)=>a.p.n.localeCompare(b.p.n));   /* 사용처가 하나도 없는 품목(Q코드 없는 품목 포함) */
+  return {E,list,PU,none,nq};
+}
+function pmapCss(){
+  if(document.getElementById('pmapCss'))return;const s=document.createElement('style');s.id='pmapCss';
+  s.textContent=`#pmapBox{font-size:13px}
+#pmapBox .pmap-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+#pmapBox .pmap-st{border:1px solid #cfd9ee;background:#fff;border-radius:10px;padding:8px 14px;font-size:13.5px;font-weight:800;color:#475569;cursor:pointer;font-family:inherit}
+#pmapBox .pmap-st small{font-size:11.5px;font-weight:600;color:#94a3b8;margin-left:5px}
+#pmapBox .pmap-st.on{background:#0b3b8c;border-color:#0b3b8c;color:#fff}#pmapBox .pmap-st.on small{color:#c7d6f5}
+#pmapBox .pmap-q{border:1px solid #cfd9ee;border-radius:10px;padding:8px 12px;font-size:13.5px;min-width:280px;font-family:inherit}
+#pmapBox .pmap-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+#pmapBox .pmap-l{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:8px;max-height:calc(100vh - 230px);overflow:auto;position:sticky;top:4px}
+#pmapBox .pmap-sh{font-size:11.5px;font-weight:800;color:#0b3b8c;padding:9px 8px 4px;display:flex;align-items:center;gap:6px}
+#pmapBox .pmap-sh i{flex:1;height:1px;background:#e2e8f0}
+#pmapBox .pmap-e{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;border-radius:9px;padding:8px 10px;text-align:left;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;color:#1e293b}
+#pmapBox .pmap-e:hover{background:#eef3fc}
+#pmapBox .pmap-e.on{background:#0b3b8c;color:#fff}
+#pmapBox .pmap-e span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pmapBox .pmap-e small{font-size:11px;font-weight:700;color:#64748b;white-space:nowrap}#pmapBox .pmap-e.on small{color:#c7d6f5}
+#pmapBox .pmap-e .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#f26522}
+#pmapBox .pmap-r{min-width:0}
+#pmapBox .pmap-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:10px}
+#pmapBox .pmap-hd b.t{font-size:19px;font-weight:900;color:#0b3b8c}
+#pmapBox .pmap-site{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800;background:#eef2f6;color:#475569}
+#pmapBox .pmap-site.s0{background:#dbeafe;color:#1d4ed8}#pmapBox .pmap-site.s1{background:#ffe4d3;color:#c2410c}#pmapBox .pmap-site.s2{background:#dcfce7;color:#166534}
+#pmapBox .pmap-k{font-size:12.5px;color:#64748b}#pmapBox .pmap-k b{color:#0f172a;font-size:15px}
+#pmapBox .pmap-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+#pmapBox .pmap-c{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+#pmapBox .pmap-c h4{margin:0 0 8px;font-size:13.5px;font-weight:800;color:#0f172a;display:flex;align-items:center;gap:6px}
+#pmapBox .pmap-c h4::before{content:'';width:4px;height:14px;border-radius:2px;background:#f26522}
+#pmapBox .pmap-c h4 small{margin-left:auto;font-size:11px;font-weight:700;color:#94a3b8}
+#pmapBox .pmap-p{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:8px;padding:4px 9px;margin:0 5px 5px 0;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+#pmapBox .pmap-p small{font-size:10.5px;font-weight:700;opacity:.75}
+#pmapBox .pmap-p:hover{border-color:#0b3b8c}
+#pmapBox .pmap-p.on{outline:2px solid #f26522;outline-offset:1px}
+#pmapBox .pmap-sel{background:#fff8f2;border:1px solid #fdc9a8;border-radius:14px;padding:12px 16px;margin-bottom:10px}
+#pmapBox .pmap-sel .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#pmapBox .pmap-sel .h b{font-size:17px;font-weight:900;color:#0f172a}
+#pmapBox .pmap-u{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfd9ee;background:#fff;border-radius:9px;padding:5px 10px;margin:0 6px 6px 0;font-size:12.5px;font-weight:700;color:#0b3b8c;cursor:pointer;font-family:inherit}
+#pmapBox .pmap-u.on{background:#0b3b8c;border-color:#0b3b8c;color:#fff}
+#pmapBox .pmap-u small{font-weight:600;color:#64748b}#pmapBox .pmap-u.on small{color:#c7d6f5}
+#pmapBox .pmap-lg{display:flex;gap:10px;align-items:center;font-size:11.5px;color:#64748b;margin-left:auto}
+#pmapBox .pmap-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#pmapBox .pmap-none{background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 12px;margin-top:10px}
+@media(max-width:1100px){#pmapBox .pmap-wrap{grid-template-columns:1fr}#pmapBox .pmap-l{position:static;max-height:260px}}`;
+  document.head.appendChild(s);
+}
+function pmapPick(ek){pmapUi.ek=ek;pmapRender();try{const c=document.querySelector('.content');if(c)c.scrollTop=0;}catch(e){}}
+function pmapProd(pk){pmapUi.pk=(pmapUi.pk===pk?'':pk);pmapRender();}
+function pmapSetQ(v){pmapUi.q=v;pmapRender();const e=document.getElementById('pmapQ');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length);}catch(x){}}}
+function pmapRender(){
+  const box=document.getElementById('pmapBox');if(!box)return;pmapCss();
+  const D=pmapData(),qk=pidbNk(pmapUi.q||''),qU=String(pmapUi.q||'').trim().toUpperCase();
+  const qHit=(e,part,x)=>{if(!qk&&!qU)return true;
+    if(pidbNk(part).indexOf(qk)>=0&&qk)return true;if(qk&&pidbNk(e.det).indexOf(qk)>=0)return true;
+    if(qk&&(pidbNk(x.p.n).indexOf(qk)>=0||x.p.k.indexOf(qk)>=0))return true;
+    return x.qs.some(q=>q.toUpperCase().indexOf(qU)>=0||(qk&&pidbNk((PIDB.I[q]||[])[1]||'').indexOf(qk)>=0));};
+  /* 검색·품목 선택에 맞는 설비만 */
+  const vis=D.list.filter(e=>{
+    if(pmapUi.site&&e.site!==pmapUi.site)return false;
+    if(!qk&&!qU)return true;
+    return Object.keys(e.parts).some(pt=>Object.keys(e.parts[pt]).some(k=>qHit(e,pt,e.parts[pt][k])));});
+  if(!vis.some(e=>e.ek===pmapUi.ek))pmapUi.ek=vis.length?vis[0].ek:'';
+  const cur=D.E[pmapUi.ek]||null,selP=pmapUi.pk?pidbP(pmapUi.pk):null,selU=selP?(D.PU[selP.k]||{}):{};
+  const sc=s=>'s'+PMAP_SITES.indexOf(s);
+  const cntS=s=>{const l=D.list.filter(e=>!s||e.site===s);const ps={};l.forEach(e=>Object.keys(e.ps).forEach(k=>ps[k]=1));return [l.length,Object.keys(ps).length];};
+  const stBtn=(s,lab)=>{const c=cntS(s);return `<button type="button" class="pmap-st ${pmapUi.site===s?'on':''}" onclick="pmapUi.site='${s}';pmapRender()">${lab}<small>설비 ${c[0]} · 품목 ${c[1]}</small></button>`;};
+  /* 왼쪽: 제철소 · 설비 */
+  let left='',ls='';
+  vis.forEach(e=>{if(e.site!==ls){ls=e.site;left+=`<div class="pmap-sh">${esc(e.site)}<i></i></div>`;}
+    left+=`<button type="button" class="pmap-e ${e.ek===pmapUi.ek?'on':''}" onclick="pmapPick('${esc(e.ek)}')" title="${esc(e.site+' · '+e.det)}">${selU[e.ek]?'<i class="dot" title="고른 품목이 쓰이는 설비"></i>':''}<span>${esc(e.det)}</span><small>품목 ${Object.keys(e.ps).length} · Q ${Object.keys(e.qs).length}</small></button>`;});
+  if(!left)left='<div class="empty" style="padding:18px 8px">조건에 맞는 설비가 없습니다.</div>';
+  /* 오른쪽 위: 고른 품목 → 쓰이는 설비 전체 */
+  let sel='';
+  if(selP){const ty=(function(){try{return pidbTypeOf(selP)||'';}catch(e){return '';}})(),tc=PMAP_TC[ty]||PMAP_TC[''];
+    const us=Object.keys(selU).map(k=>D.E[k]).filter(Boolean).sort((a,b)=>(PMAP_SITES.indexOf(a.site)-PMAP_SITES.indexOf(b.site))||a.det.localeCompare(b.det));
+    sel=`<div class="pmap-sel"><div class="h"><span class="pmap-p" style="background:${tc[0]};color:${tc[1]};margin:0;cursor:default">${esc(ty||'형태 미지정')}</span><b>${esc(selP.n)}</b><span class="pmap-k">Q코드 <b>${(selP.qs||[]).length}</b>개 · 쓰이는 설비 <b>${us.length}</b>곳</span><span style="flex:1"></span>
+        <button class="btn sm" onclick="pidbGo('${esc(selP.k)}','poscoidb')" title="포스코 품목 화면에서 Q코드·규격·사용처를 보고 고칩니다">품목 화면에서 보기</button><button class="btn sm" onclick="pidbGo('${esc(selP.k)}','pidbspec')">스펙</button><button class="btn sm" onclick="pidbGo('${esc(selP.k)}','pidbdw')">도면</button><button class="btn sm" onclick="pmapUi.pk='';pmapRender()">선택 해제</button></div>
+      <div>${us.map(e=>{const pts=Object.keys(e.parts).filter(pt=>e.parts[pt][selP.k]);return `<button type="button" class="pmap-u ${e.ek===pmapUi.ek?'on':''}" onclick="pmapUi.site='';pmapUi.q='';pmapPick('${esc(e.ek)}')">${esc((e.site==='미정'?'':e.site.replace('제철소','')+' ')+e.det)}<small>${esc(pts.join(', '))}</small></button>`;}).join('')||'<span class="pmap-k">사용처가 입력되지 않은 품목입니다.</span>'}</div></div>`;}
+  /* 오른쪽: 사용부위별 품목 */
+  let right='';
+  if(cur){
+    const parts=Object.keys(cur.parts).map(pt=>({pt,xs:Object.keys(cur.parts[pt]).map(k=>cur.parts[pt][k]).filter(x=>qHit(cur,pt,x)).sort((a,b)=>a.p.n.localeCompare(b.p.n))})).filter(o=>o.xs.length)
+      .sort((a,b)=>((a.pt==='부위 미정')-(b.pt==='부위 미정'))||(b.xs.length-a.xs.length)||a.pt.localeCompare(b.pt));
+    const cards=parts.map(o=>`<div class="pmap-c"><h4>${esc(o.pt)}<small>품목 ${o.xs.length}</small></h4>${o.xs.map(x=>{const ty=(function(){try{return pidbTypeOf(x.p)||'';}catch(e){return '';}})(),tc=PMAP_TC[ty]||PMAP_TC[''];
+        const spn=[...new Set(x.qs.map(q=>(PIDB.I[q]||[])[1]).filter(Boolean))];
+        return `<button type="button" class="pmap-p ${pmapUi.pk===x.p.k?'on':''}" style="background:${tc[0]};color:${tc[1]}" onclick="pmapProd('${esc(x.p.k)}')" title="${esc((ty||'형태 미지정')+' · Q코드 '+x.qs.length+'개'+(spn.length?' · 규격 '+spn.slice(0,8).join(', ')+(spn.length>8?' 외 '+(spn.length-8):''):''))}">${esc(x.p.n)}<small>Q ${x.qs.length}</small></button>`;}).join('')}</div>`).join('');
+    right=`<div class="pmap-hd"><span class="pmap-site ${sc(cur.site)}">${esc(cur.site)}</span><b class="t">${esc(cur.det)}</b>
+        <span class="pmap-k">사용부위 <b>${Object.keys(cur.parts).length}</b> · 품목 <b>${Object.keys(cur.ps).length}</b>종 · Q코드 <b>${Object.keys(cur.qs).length}</b>개</span>
+        <span class="pmap-lg"><span><i style="background:#dbeafe"></i>정형</span><span><i style="background:#dcfce7"></i>부정형</span><span><i style="background:#ede9fe"></i>기능성</span><span><i style="background:#eef2f6"></i>미지정</span></span></div>
+      <div class="pmap-cards">${cards||'<div class="empty">검색에 맞는 품목이 없습니다.</div>'}</div>`;
+  }else right='<div class="empty" style="padding:30px">왼쪽에서 설비를 고르십시오.</div>';
+  const noneH=(!qk&&!qU&&D.none.length)?`<details class="pmap-none"><summary style="cursor:pointer;font-weight:800;color:#b45309">사용처가 입력되지 않은 품목 ${D.none.length}종 <span class="pmap-k" style="font-weight:400">— [포스코] 화면에서 사용처를 넣으면 이 화면에 나타납니다</span></summary>
+      <div style="margin-top:8px">${D.none.map(x=>`<button type="button" class="pmap-p" style="background:#eef2f6;color:#475569" onclick="pidbGo('${esc(x.p.k)}','poscoidb')" title="포스코 품목 화면에서 사용처 입력">${esc(x.p.n)}<small>Q ${x.qs.length}</small></button>`).join('')}</div></details>`:'';
+  const tot=cntS('');
+  box.innerHTML=`<div class="pmap-top">${stBtn('','전체')}${PMAP_SITES.filter(s=>cntS(s)[0]).map(s=>stBtn(s,s)).join('')}
+      <input class="pmap-q" id="pmapQ" placeholder="품목 · Q코드 · 규격 · 사용부위 검색" value="${esc(pmapUi.q||'')}" oninput="pmapSetQ(this.value)">
+      ${pmapUi.q?`<button class="btn sm" onclick="pmapSetQ('')">검색 지우기</button>`:''}
+      <span style="flex:1"></span><span class="pmap-k">설비 <b>${tot[0]}</b>곳 · 사용처가 있는 품목 <b>${tot[1]}</b>종 / 전체 ${PIDB.P.length}종</span>
+      <a href="#" class="pmap-k" onclick="obsAllRun(event.ctrlKey||event.metaKey,event.shiftKey);return false" title="같은 내용을 옵시디언 노트 파일로 이 PC 폴더에 저장합니다(개인용)">옵시디언 노트로 내보내기</a></div>
+    ${!PIDB.P.length?'<div class="empty" style="padding:30px">포스코 품목 자료가 아직 이 PC에 없습니다. 팀 저장소에 연결되면 자동으로 받아 옵니다.</div>':`<div class="pmap-wrap"><div class="pmap-l">${left}</div><div class="pmap-r">${sel}${right}${noneH}</div></div>`}
+    <div class="pmap-k" style="margin-top:10px">※ 품목을 누르면 그 품목이 쓰이는 설비가 위에 모두 나오고, 왼쪽 목록에 주황 점이 찍힙니다. 설비를 누르면 그 설비로 넘어갑니다. 사용처(제철소·설비·부위)는 [포스코] 화면에서 고치며, 고치면 이 화면에 바로 반영됩니다.</div>`;
+}
+
 /* ===== 2026-12-28 (8663): 포스코 도면 내용 대조 =====
    04_포스코품목 폴더의 도면 PDF 290개(고유 205건)를 파일 이름이 아니라 표제란·부품표 내용으로 읽어 정리한 자료(기준자료 biz.PIDB_DW — GitHub 금지).
    도면별 : 도면번호·구번호 · 제철소/공장/설비(사용처) · 도면 제목 · 부품(품명·재질·단중·체적) · Q코드 대조 · 파일 이름 대조 */
@@ -48604,7 +48734,7 @@ function isApproverMe(){try{if(appRole()==='pohang')return false;const me=meEmp(
 function subHas(a,v){return !a||a.indexOf(v)>=0||a.some(x=>String(x).indexOf(v+':')===0);}
 /* 2026-12-28: 홈 화면은 로그인한 모든 사람(포항·인천, 관리직·현장)에게 열린다 — 홈 안의 업무 타일만 각자 권한대로 보인다.
    (권한 관리에서 예전에 저장한 표에 '홈'이 빠져 있던 SN반, 근태만 쓰는 인천 직원이 로그인·🏠 홈에서 '권한 없음'으로 막히던 문제) */
-function viewAllowed(v){if(v==='schedule')v='home';if(appRole()==='viewer')return subHas(vwViews(),v);if(v==='home'&&appRole()!=='pohang')return true;if(v==='permadm')return permAccess();if(v==='sync'&&!dataAllowed())return false;if(v==='approve'&&isApproverMe())return true;const pr=personRule();if(pr&&pr.full)return true;if(pr&&pr.views)return pr.views.indexOf(v)>=0;const a=roleViewsOf(appRole());return subHas(a,v);}
+function viewAllowed(v){if(v==='schedule')v='home';if(v==='pidbmap')v='poscoidb';   /* 설비별 품목 = 포스코 품목과 같은 권한 */if(appRole()==='viewer')return subHas(vwViews(),v);if(v==='home'&&appRole()!=='pohang')return true;if(v==='permadm')return permAccess();if(v==='sync'&&!dataAllowed())return false;if(v==='approve'&&isApproverMe())return true;const pr=personRule();if(pr&&pr.full)return true;if(pr&&pr.views)return pr.views.indexOf(v)>=0;const a=roleViewsOf(appRole());return subHas(a,v);}
 /* 2026-10-22 (rpt120): 동국R&S 열람 로그인의 첫 화면 — 우리 팀 일정표·홈 카드는 보여 주지 않고, 사이드바 메뉴만 쓰도록 안내 문구만 둔다 */
 function vwLanding(){
   curView='__landing';
