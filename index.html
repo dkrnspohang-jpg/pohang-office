@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.30-8685">
+<meta name="app-build" content="2026.12.30-8686">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -993,6 +993,22 @@
   html:not([data-theme="dark"]) body:not(.mv) .viewtabs .vtab-x{font-size:13px;padding:4px 6px;border-radius:7px}
   html:not([data-theme="dark"]) body:not(.mv) .viewtabs .vtab.active .vtab-x{color:#dbe6fb;opacity:.9}
   html:not([data-theme="dark"]) body:not(.mv) .viewtabs .vtab.active .vtab-x:hover{background:rgba(255,255,255,.2);color:#fff}
+  /* 2026-12-30 (8686): 맨 윗줄 [⚙ 설정] 묶음 — 모바일 화면에서는 묶지 않고 예전처럼 펼쳐 둔다 */
+  .tb-set{position:relative;flex:0 0 auto}
+  .tb-setp{display:none;position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:330px;background:#fff;border:1px solid #cfd9ee;border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.2);padding:8px 14px}
+  .tb-set.open .tb-setp{display:block}
+  .tb-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eef2f7}.tb-row:last-child{border-bottom:0}
+  .tb-row>label{flex:0 0 96px;font-size:12.5px;font-weight:800;color:#64748b;white-space:nowrap}
+  .tb-row.one:has(> [style*="display:none"]),.tb-row.one:has(> [style*="display: none"]){display:none}
+  .tb-row .skinsel{flex:1 1 auto;min-width:0}
+  .tb-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#94a3b8;margin-right:7px;vertical-align:1px}.tb-dot.on{background:#16a34a}.tb-dot.off{background:#dc2626}
+  html:not([data-theme="dark"]) body:not(.mv) .topbar .btn#tbSetBtn.warn{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+  .tb-set.open #tbSetBtn{box-shadow:0 0 0 3px rgba(11,59,140,.18)}
+  body.mv .tb-set,body.mv .tb-setp,body.mv .tb-row{display:contents}body.mv #tbSetBtn,body.mv .tb-row>label{display:none}
+  @media print{.tb-setp{display:none!important}}
+  /* 홈화면 첫 카드의 날짜·요일 크게 */
+  .hc-card.ph .hc-top .hc-dt{font-size:clamp(19px,1.5vw,28px);font-weight:900;color:#fff;letter-spacing:-.3px;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+  @media(max-height:860px){.hc-card.ph .hc-top .hc-dt{font-size:17px}}
   .hs-home{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;margin-right:20px;padding:10px 16px;border:0;border-radius:12px;background:#fff;color:#0b3b8c;font-size:15px;font-weight:900;font-family:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.18)}
   .hs-home:hover{background:#fff1e8}
   .hs-hero .hs-home span{display:inline;margin:0;font-size:15px;font-weight:900;color:#0b3b8c;opacity:1}
@@ -2304,17 +2320,22 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <div class="sub" id="viewSub">신축~해체 수명 · 일일/누적 · 대수리·영구장 누적</div>
     </div>
     <div class="savechip"><span class="dot" id="saveDot"></span><span id="saveTxt">자동 저장됨</span><button class="btn sm primary" id="saveAllBtn" type="button" onclick="saveCurrentView()" title="현재 화면의 수정 내용을 저장하고 저장 여부를 확인합니다 (Ctrl+S)">💾 저장</button></div>
-    <select id="skinSel" class="skinsel" onchange="setSkin(this.value)" title="화면 스킨 변경">
+    <!-- 2026-12-30 (8686): 오른쪽 위 항목(스킨·팀 공유·사용자·업무 파트·로그인 변경·모바일·인쇄)을 [⚙ 설정] 하나로 묶음 -->
+    <div class="tb-set" id="tbSet">
+      <button class="btn" type="button" id="tbSetBtn" onclick="tbSetToggle(event)" title="화면 스킨 · 팀 공유 · 사용자 · 로그인 변경 · 모바일 · 인쇄"><span id="tbSetDot" class="tb-dot"></span><span id="tbSetTxt">⚙ 설정</span> ▾</button>
+      <div class="tb-setp" id="tbSetPanel">
+        <div class="tb-row one"><label>화면 스킨</label><select id="skinSel" class="skinsel" onchange="setSkin(this.value)" title="화면 스킨 변경">
       <option value="basic">🗂 기본 (그룹웨어)</option>
       <option value="navy">🏢 네이비 (사무용)</option>
       <option value="contrast">🔆 고대비 (현장·표 추천)</option>
-    </select>
-    <span id="syncChip" class="rolechip" onclick="nav('sync')" title="팀 공유(실시간) 연결 상태">⚪ 팀 공유</span>
-    <span id="meChip" class="rolechip" onclick="openMeDlg()" title="이 PC 사용자(신청·결재자) 지정">🙍 미지정</span>
-    <span id="roleChip" class="rolechip" onclick="openRoleDlg()" title="업무 파트(모드) 변경">👤 포항사업소</span>
-    <span id="hdUser" style="display:none;align-items:center;gap:6px"><span class="lgwho" style="font-size:12.5px;font-weight:800;color:#1e293b;white-space:nowrap"></span><button class="btn sm" type="button" onclick="loginSwitch()" title="로그아웃하고 다른 사람(포항·인천)으로 로그인합니다" style="font-weight:800;border-color:#93c5fd;color:#1d4ed8;background:#eff6ff">🔁 로그인 변경</button></span>
-    <button class="btn" id="toMobileBtn" onclick="mvSet('mobile')" title="모바일 간편 화면으로 전환">📱 모바일</button>
-    <button class="btn" onclick="window.print()">인쇄</button>
+    </select></div>
+        <div class="tb-row one"><label>팀 공유</label><span id="syncChip" class="rolechip" onclick="nav('sync')" title="팀 공유(실시간) 연결 상태">⚪ 팀 공유</span></div>
+        <div class="tb-row one"><label>이 PC 사용자</label><span id="meChip" class="rolechip" onclick="openMeDlg()" title="이 PC 사용자(신청·결재자) 지정">🙍 미지정</span></div>
+        <div class="tb-row one"><label>업무 파트</label><span id="roleChip" class="rolechip" onclick="openRoleDlg()" title="업무 파트(모드) 변경">👤 포항사업소</span></div>
+        <div class="tb-row one"><label>로그인</label><span id="hdUser" style="display:none;align-items:center;gap:6px"><span class="lgwho" style="font-size:12.5px;font-weight:800;color:#1e293b;white-space:nowrap"></span><button class="btn sm" type="button" onclick="loginSwitch()" title="로그아웃하고 다른 사람(포항·인천)으로 로그인합니다" style="font-weight:800;border-color:#93c5fd;color:#1d4ed8;background:#eff6ff">🔁 로그인 변경</button></span></div>
+        <div class="tb-row"><label>화면</label><button class="btn" id="toMobileBtn" onclick="mvSet('mobile')" title="모바일 간편 화면으로 전환">📱 모바일</button><button class="btn" onclick="tbSetClose();window.print()">인쇄</button></div>
+      </div>
+    </div>
   </div>
   <div class="viewtabs" id="viewTabs"></div>
   </div>
@@ -43295,7 +43316,13 @@ function syncChip(){
     c.style.cssText='background:#dcfce7;color:#15803d;border-color:#bbf7d0;font-weight:800';}
   else{c.textContent='🔴 팀 미연결 (이 PC에만 저장)';
     c.style.cssText='background:#fee2e2;color:#b91c1c;border-color:#fecaca;font-weight:800';}
+  try{const d=document.getElementById('tbSetDot'),b=document.getElementById('tbSetBtn'),t=document.getElementById('tbSetTxt');if(d)d.className='tb-dot '+(fbOn?'on':'off');if(b){b.classList.toggle('warn',!fbOn);b.title=(fbOn?'팀 연결됨 · '+fbRoom:'팀 미연결 — 이 PC에만 저장됩니다')+' · 눌러서 설정 열기';}if(t)t.textContent=fbOn?'⚙ 설정':'⚙ 설정 · 팀 미연결';}catch(e){}
 }
+/* 2026-12-30 (8686): 맨 윗줄 [⚙ 설정] 묶음 열기·닫기 — 바깥을 누르거나 Esc로 닫힘 */
+function tbSetToggle(ev){try{if(ev)ev.stopPropagation();}catch(e){}const w=document.getElementById('tbSet');if(!w)return;w.classList.toggle('open');}
+function tbSetClose(){const w=document.getElementById('tbSet');if(w)w.classList.remove('open');}
+try{document.addEventListener('click',function(e){const w=document.getElementById('tbSet');if(!w||!w.classList.contains('open'))return;if(w.contains(e.target)){const t=e.target;if(t.closest&&t.closest('.rolechip,.btn')&&!t.closest('#tbSetBtn'))setTimeout(tbSetClose,0);return;}tbSetClose();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')tbSetClose();});}catch(e){}
 function syncState(txt,ok){ syncChip();const el=document.getElementById('syncState');if(el)el.innerHTML=`<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${ok?'#15803d':'#c2410c'};margin-right:6px"></span>${esc(txt)}`;
   const b=document.getElementById('syncConnBtn');if(b)b.textContent=fbOn?'✅ 자동연결됨':'자동연결 재시도';}
 function loadScriptOnce(src){return new Promise((res,rej)=>{if([...document.scripts].some(s=>s.src===src))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('스크립트 로드 실패: '+src));document.head.appendChild(s);});}
