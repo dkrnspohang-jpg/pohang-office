@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.30-8690">
+<meta name="app-build" content="2026.12.30-8691">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1230,6 +1230,8 @@
   /* 2026-10-04: 모식도 입력 확인 필요 칸(노랑) — 미입력(규격과 같거나 0) / 이전 기록에서 가져온 값 그대로 */
   .dnum.dmiss{background:#fde047;border-color:#ca8a04}
   .dnum.dmiss.car{background:#fef9c3;border-color:#eab308}
+  /* 2026-12-30 (8691): 기준잔존 이하(잔존 부족) 숫자 = 굵은 빨강 */
+  .dnum.dlow{color:#dc2626!important;font-weight:900!important}.dnum.dlow:not(.dmiss){background:#fff5f5;border-color:#fca5a5}
   .dmiss-bar{font-size:11.5px;line-height:1.6;margin:0 0 6px;padding:5px 8px;border-radius:6px;background:#fefce8;border:1px solid #fde047;color:#713f12}
   .dmiss-bar.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
   .dmiss-sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #ca8a04;background:#fde047;vertical-align:-2px}
@@ -2325,7 +2327,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <h2 id="viewTitle">래들 수명관리</h2>
       <div class="sub" id="viewSub">신축~해체 수명 · 일일/누적 · 대수리·영구장 누적</div>
     </div>
-    <div class="savechip"><span class="dot" id="saveDot"></span><span id="saveTxt">자동 저장됨</span><button class="btn sm primary" id="saveAllBtn" type="button" onclick="saveCurrentView()" title="현재 화면의 수정 내용을 저장하고 저장 여부를 확인합니다 (Ctrl+S)">💾 저장</button></div>
+    <div class="savechip"><span class="dot" id="saveDot"></span><span id="saveTxt">자동 저장됨</span></div>
     <!-- 2026-12-30 (8686): 오른쪽 위 항목(스킨·팀 공유·사용자·업무 파트·로그인 변경·모바일·인쇄)을 [⚙ 설정] 하나로 묶음 -->
     <div class="tb-set" id="tbSet">
       <button class="btn" type="button" id="tbSetBtn" onclick="tbSetToggle(event)" title="화면 스킨 · 팀 공유 · 사용자 · 로그인 변경 · 모바일 · 인쇄"><span id="tbSetDot" class="tb-dot"></span><span id="tbSetTxt">⚙ 설정</span> ▾</button>
@@ -2677,7 +2679,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       </select>
       <button class="btn primary" onclick="lxOpen()" title="품목마스터 기준으로 원단위·판매계획·사업계획 연동 / 누락 / 단가를 한 페이지에서 확인하고 연결합니다">🔗 연동 센터</button>
       <button class="btn danger" id="pm_fixid" style="display:none" onclick="pmFixDupIds()" title="같은 내부 ID를 쓰는 품목이 있습니다 — 나중에 만들어진 행에 새 ID를 부여해 분리합니다(데이터 삭제 없음)">🛠 중복 ID 분리</button>
-      <button class="btn primary" id="pm_save" onclick="saveProdMaster()" style="display:none">💾 저장</button>
+      <button class="btn primary" id="pm_save" onclick="saveProdMaster()" title="품목마스터 수정 내용을 저장합니다 (Ctrl+S)">💾 저장</button>
       <span class="ddw"><button class="btn primary" title="새 품목을 등록합니다" onclick="ddT(this,event)">＋ 신규품목 등록 ▾</button><div class="ddm"><button class="ddi" onclick="addProd()">＋ 제품 한 줄 추가<small>마스터에만 빈 행을 추가합니다</small></button><button class="ddi" onclick="ncOpen()">⚡ 신규 품목(원스텝)<small>품명·자재코드·규격·단중·단가를 한 번 입력 → 원단위+마스터+연동+자재코드 동시 생성</small></button></div></span><span class="ddw" style="display:none"><button class="btn primary" title="점검·연결·누락 조회를 모았습니다" onclick="ddT(this,event)">📋 점검·연결 ▾</button><div class="ddm"><div class="ddh">기준 점검 (자재코드 기준)</div><button class="ddi" onclick="lxOpen()">🔗 연동 센터 (마스터 기준 · 한 페이지)<small>원단위·판매계획·사업계획 연동 / 누락 / 단가 확인 + 1차 자동 매칭 + 직접 연결</small></button><button class="ddi" onclick="psOpen('sync')">🔗 사업계획 ↔ 마스터 연결 센터<small>연결된 계획 품명·규격을 마스터와 동일하게 표시 · 미연결 계획 품목/마스터 전체 연결</small></button><button class="ddi" onclick="ccAuditXls()">📋 자재코드 3자 대조 (엑셀)<small>마스터·원단위·사업계획 누락 확인 + 마스터 미입력 품명 목록</small></button><button class="ddi" onclick="ccMisOpen()">🛠 원단위 자재코드 맞추기<small>원단위 코드가 마스터와 다른 품목을 한 번에 마스터 코드로 변경</small></button><button class="ddi" onclick="scOpen('0')">📋 내화물 기준 점검<small>마스터 → 원단위 → 물량표 → 사업계획 연결·단가를 한 화면에서 점검</small></button><button class="ddi" onclick="scOpen('7')">🔗 자재코드 체인(동국제강)<small>코드별로 계획·마스터·원단위가 모두 있는지 확인·연결</small></button><button class="ddi" onclick="scOpen('6')">💲 Q코드 단가 변경<small>같은 자재코드의 모든 규격 단가를 한 번에 변경</small></button><div class="ddh">누락·빈칸 채우기</div><button class="ddi" onclick="mmOpen()">🔎 마스터 누락품목 조회<small>사업계획·물량표·원단위에는 있는데 마스터에 없는 품목 조회·추가</small></button><button class="ddi" onclick="invImportMissingToMaster()">⬇ 원단위 누락품목 일괄 가져오기<small>원단위에만 있는 품목을 단가와 함께 마스터로 한 번에 가져와 연동</small></button><button class="ddi" onclick="bulkFillQcodeFromInv()">🔄 자재코드 일괄채우기<small>제품명은 있고 자재코드가 빈 품목을 원단위 코드로 채움</small></button><div class="ddh">분류</div><button class="ddi" onclick="supOpen()">🏷 납품업체 구분<small>동국R&amp;S 납품 / 타사 납품(업체별)을 품명 단위로 지정</small></button></div></span><span class="ddw"><button class="btn" onclick="document.getElementById('priceFile').click()" title="단가 엑셀(.xlsx)·CSV를 읽어 자재코드로 자동 매칭해 일괄 반영합니다">📥 엑셀파일 등록</button><div class="ddm" style="display:none"><button class="ddi" onclick="exportPriceCSV()">📤 단가양식 내보내기<small>단가 수정용 CSV 양식(엑셀에서 편집)</small></button><button class="ddi" onclick="document.getElementById('priceFile').click()">📥 엑셀로 단가 일괄 변경 (Q코드 자동 매칭)<small>동국제강 단가조정 세부내역 엑셀(.xlsx: 자재코드=Q코드 열 기준) 또는 단가양식 CSV를 읽어 품목마스터에 일괄 반영 · 선택한 분기 시점에 저장</small></button><button class="ddi" onclick="dkxHist()">📜 단가 변경 이력<small>엑셀·계약서로 일괄 변경한 단가의 변경 전·후 내역 · 되돌리기</small></button><button class="ddi" onclick="downloadProd()">📥 전체 엑셀<small>품목마스터 전체를 엑셀로 내려받기</small></button></div></span><span class="ddw"><button class="btn danger" id="pm_delMenu" title="삭제·정리·새로고침" onclick="ddT(this,event)">🗑 정리 ▾</button><div class="ddm"><button class="ddi dng" id="pm_bulkdel" disabled style="opacity:.5" onclick="bulkDelProd()">🗑 선택 삭제 (0)<small>체크한 제품을 한 번에 삭제(재조회 불가)</small></button><button class="ddi dng" onclick="delUnusedProd()">🗑 미사용 정리<small>미사용(사용여부 0) 제품을 한 번에 삭제</small></button><button class="ddi" onclick="pmMergeOpen()">🔁 중복 품목 정리<small>같은 품목이 두 번 등록된 것만 골라 물량표를 옮기고 껍데기 삭제 · ID 분리</small></button><hr><button class="ddi" onclick="renderProdMaster()">🔄 새로고침<small>이름순 재정렬·다시 조회</small></button></div></span>
       <input type="file" id="priceFile" accept=".csv,.xlsx,text/csv" style="display:none" onchange="importPriceAny(this)">
       <span class="spacer"></span>
@@ -2753,7 +2755,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
     </div>
     <div class="toolrow" style="margin-top:6px">
       <button class="btn primary" onclick="addBomRow()">＋ 행</button>
-      <button class="btn primary" id="l_bomSave" onclick="saveBom()" style="display:none">💾 저장</button>
+      <button class="btn primary" id="l_bomSave" onclick="saveBom()" title="수정 내용을 저장합니다 (Ctrl+S)">💾 저장</button>
       <button class="btn" onclick="downloadLadleBom()">📥 엑셀</button>
       <span style="font-size:12px;color:var(--muted)">단가시점</span>
       <select class="selbox" id="bomPeriod" onchange="setPricePeriod(this.value)"></select>
@@ -2798,7 +2800,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <span class="spacer"></span>
       <button class="btn primary" onclick="addStockRow('신동내화')">＋ 품목 추가</button>
       <button class="btn primary" onclick="sdPickMaster()" title="내화물 기본정보(품목마스터)에 있는 품목 중 아직 신동 재고표에 없는 품목을 골라 한 번에 추가합니다">＋ 마스터에서 추가</button>
-      <button class="btn primary" style="display:none" onclick="saveStockAll('신동내화')" title="칸마다 입력 즉시 자동 저장되지만, 저장 완료를 눈으로 확인하고 싶을 때 누르세요">💾 저장</button>
+      <button class="btn primary" onclick="saveStockAll('신동내화')" title="칸마다 입력 즉시 자동 저장되지만, 저장 완료를 눈으로 확인하고 싶을 때 누르세요">💾 저장</button>
       <button class="btn" onclick="document.getElementById('usFile').click()" title="실제 출고 확정수량(매출확정 엑셀, 여러 개 선택 가능)으로 월 평균 사용량을 계산해 확정합니다. 기간(분기·6개월·연간·2년·직접)을 고를 수 있습니다">📊 월사용량 반영</button>
       <input type="file" id="usFile" accept=".xlsx" multiple style="display:none" onchange="usLoad(this)">
       <button class="btn" onclick="document.getElementById('stkXlsFile').click()" title="신동내화 정기 발주 검토 엑셀(전체 영업소 통합본)을 넣으면 우리 품목만 자동으로 찾아 현재고·기발주·예상사용량을 갱신합니다">📥 신동 엑셀 반영</button>
@@ -2841,7 +2843,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
       <span class="spacer"></span>
       <button class="btn primary" onclick="addStockRow('베수비우스')">＋ 품목 추가</button>
       <button class="btn" onclick="document.getElementById('usFile').click()" title="실제 출고 확정수량(매출확정 엑셀)으로 월 평균 사용량을 계산해 확정합니다. 기간(분기·6개월·연간·2년·직접)을 고를 수 있습니다">📊 월사용량 반영</button>
-      <button class="btn primary" style="display:none" onclick="saveStockAll('베수비우스')" title="칸마다 입력 즉시 자동 저장되지만, 저장 완료를 눈으로 확인하고 싶을 때 누르세요">💾 저장</button>
+      <button class="btn primary" onclick="saveStockAll('베수비우스')" title="칸마다 입력 즉시 자동 저장되지만, 저장 완료를 눈으로 확인하고 싶을 때 누르세요">💾 저장</button>
       <label class="vs-ctl" title="발주량 검토(검토A·검토B)의 목표 재고 개월수 — 월 사용량 × 이 개월수를 목표 재고로 봅니다">목표재고 <input type="number" id="vs_months" class="selbox" style="width:58px" min="1" max="12" step="0.5" onchange="vsSetMonths(this.value)">개월</label>
       <label class="vs-ctl" title="양식 머리글(창고재고 기준일)과 엑셀에 표시되는 날짜">재고 기준일 <input type="date" id="vs_asof" class="selbox" onchange="vsSetAsOf(this.value)"></label>
       <span class="ddw"><button class="btn primary" title="검토한 권장 발주량을 발주량(확정)에 반영" onclick="ddT(this,event)">✅ 권장안 적용 ▾</button><div class="ddm"><button class="ddi" onclick="vsApplyAll('A')">검토A 일괄 적용<small>목표재고식: 월 사용량×목표개월수 − (제강內+창고+기발주), 제작단위로 올림 · 권장량이 있는 품목만</small></button><button class="ddi" onclick="vsApplyAll('B')">검토B 일괄 적용<small>정기발주식: 재고+기발주가 목표재고 미만이면 월 사용량 1개월분(제작단위 올림)</small></button></div></span>
@@ -3183,7 +3185,7 @@ window.addEventListener('unhandledrejection',function(e){show('Promise: '+((e.re
         <button class="ddi" onclick="dlResetTops()">↺ 상단 자동집계로<small>직접 고친 상단값을 일일 기록 자동 집계값으로 되돌림</small></button>
         <button class="ddi" onclick="dlResetMonth()">↺ 이 달 엑셀 원본으로 되돌리기<small>이 달 입력을 엑셀 원본 상태로 초기화</small></button>
       </div></span>
-      <button class="btn sm primary" style="display:none" onclick="dlSave(true)">💾 저장</button>
+      <button class="btn sm primary" onclick="dlSave(true)" title="칸마다 입력 즉시 저장되며, 저장을 눈으로 확인할 때 누릅니다">💾 저장</button>
     </div>
     <div class="dl-wrap"><table class="dl-tbl" id="dlTbl"></table></div>
     <h3 style="margin:18px 0 6px;font-size:14px">📊 이 달 마감 요약 <span style="font-weight:400;color:var(--muted);font-size:12px">(위 기록표에서 자동 집계 · 전월/전년 동월 비교 · 수명관리 교차점검)</span>
@@ -3951,7 +3953,7 @@ service cloud.firestore {
       <div class="toolrow">
         <input class="search" id="invm_search" placeholder="품명·코드·원가보고서 분류 검색" oninput="renderInvMaster()">
         <span class="ddw"><button class="btn" title="분류 보기·자동분류" onclick="ddT(this,event)">🏷 분류 ▾</button><div class="ddm"><button class="ddi" onclick="openInvCostCatFilterPicker()">🏷 분류로 모아보기<small>원가보고서 분류를 선택해 그 분류(설비) 품목만 모아 봄</small></button><button class="ddi" onclick="invAutoCatAll(true)">🏷 미지정 자동분류<small>분류가 비었거나 목록에 없는 품목을 품명으로 자동 지정(직접 지정값 유지)</small></button></div></span><span class="ddw"><button class="btn primary" title="품목 등록" onclick="ddT(this,event)">＋ 등록 ▾</button><div class="ddm"><button class="ddi" onclick="ncOpen()">⚡ 신규 품목(원스텝)<small>원단위 + 품목마스터 + 자재코드 연동을 한 번에 등록</small></button><button class="ddi" onclick="addInvItem()">＋ 원단위 품목만 추가<small>원단위에만 빈 품목 추가(마스터 연동 없음)</small></button></div></span><span class="ddw"><button class="btn primary" title="점검·연결" onclick="ddT(this,event)">📋 점검·연결 ▾</button><div class="ddm"><button class="ddi" onclick="lxOpen()">🔗 연동 센터 (마스터 기준 · 한 페이지)<small>원단위·판매계획·사업계획 연동 / 누락 / 단가 확인 + 1차 자동 매칭 + 직접 연결</small></button><button class="ddi" onclick="psOpen('sync')">🔗 사업계획 ↔ 마스터 연결 센터<small>연결된 계획 품명·규격을 마스터와 동일하게 표시 · 미연결 계획 품목/마스터 전체 연결</small></button><button class="ddi" onclick="ccAuditXls()">📋 자재코드 3자 대조 (엑셀)<small>마스터·원단위·사업계획 누락 확인 + 마스터 미입력 품명 목록</small></button><button class="ddi" onclick="ccMisOpen()">🛠 원단위 자재코드 맞추기<small>원단위 코드가 마스터와 다른 품목을 한 번에 마스터 코드로 변경</small></button><button class="ddi" onclick="scOpen('0')">📋 내화물 기준 점검<small>마스터 ↔ 원단위 ↔ 물량표 ↔ 사업계획 연결·단가 점검</small></button><button class="ddi" onclick="scOpen('7')">🔗 자재코드 체인(동국제강)<small>코드별 계획·마스터·원단위 존재 여부 확인·연결</small></button><button class="ddi" onclick="scOpen('6')">💲 Q코드 단가 변경<small>같은 자재코드의 모든 규격 단가를 한 번에 변경</small></button><button class="ddi" onclick="mmOpen()">🔎 마스터 누락품목 조회<small>원단위에는 있고 마스터에 없는 품목 조회·추가</small></button></div></span>
-        <button class="btn primary" style="display:none" onclick="saveInvMasterAll()">💾 저장</button>
+        <button class="btn primary" onclick="saveInvMasterAll()">💾 저장</button>
         <button class="btn" onclick="downloadInvMaster()">📥 엑셀</button>
         <span class="spacer"></span><span style="font-size:11.5px;color:var(--muted)">설비·품명·단가·단위는 입력 즉시 자동 저장됩니다 · 내화물 기본정보와 연동시 단가 자동 동기화</span>
       </div>
@@ -5258,6 +5260,7 @@ window.addEventListener('beforeunload',function(e){if(SaveMgr.anyDirty()){e.prev
 function saveViewHook(v){
   try{
     if(v==='daylog')dlSave();
+    else if(v==='ladle'&&(function(){try{const b=document.querySelector('#v-ladle button[onclick="saveDia()"]');return !!(b&&b.offsetParent);}catch(e){return false;}})()){saveDia();}   /* 래들 모식도 탭 — Ctrl+S로도 저장 */
     else if((v==='ladle'||v==='bom')&&typeof bomDirty!=='undefined'&&bomDirty)saveBom();
     else if(v==='prodm'&&typeof prodDirty!=='undefined'&&prodDirty)saveProdMaster();
     else if(v==='stocksd')saveStockAll('신동내화');
@@ -5296,7 +5299,9 @@ document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.ke
 /* 2026-10-09: 모든 화면 공통 💾 저장 버튼(우하단) — 기존 saveCurrentView 재사용 */
 (function(){
   function mk(){
-    if(document.getElementById('saveFab'))return;
+    /* 2026-12-30 (8691): 맨 윗줄·오른쪽 아래 공통 [저장] 버튼 삭제 — 화면마다 있는 저장 버튼으로만 저장한다(공통 버튼은 모식도 등 일부 화면에서 저장이 되지 않았음) */
+    try{const o=document.getElementById('saveFab');if(o)o.remove();}catch(e){}
+    return;
     const b=document.createElement('button');b.id='saveFab';b.type='button';b.className='btn primary';
     b.textContent='💾 저장';b.title='현재 화면의 수정 내용을 저장하고 확인합니다 (Ctrl+S)';
     b.style.cssText='position:fixed;right:18px;bottom:18px;z-index:210;padding:10px 18px;font-size:14px;font-weight:800;border-radius:999px;box-shadow:0 6px 18px rgba(15,23,42,.28)';
@@ -8688,7 +8693,7 @@ function diaDelSeg(i){if(!diaCur||diaCur.segs.length<=1)return;diaCur.segs.splic
 /* 잔존율 → 색 */
 function remColor(pct){return pct>=60?'#16a34a':pct>=45?'#84cc16':pct>=32?'#eab308':pct>=20?'#f97316':'#dc2626';}
 function eroColor(rate){return rate>1.5?'#c81e1e':rate>1.0?'#b45309':'#15803d';}
-/* 안전관리 기준 잔존(mm) : S/L 50 · M/L 70 — 이하이면 경고 */
+/* 안전관리 기준 잔존(mm) : S/L 50 · M/L 70 — 이하이면 경고(2026-12-30: 판정을 '미만'에서 '이하'로 맞춤) */
 const LIMIT_DEF={sl:50,ml:70};
 function diaLimit(n){return n>=SL_COURSE_MIN?(+((diaCur&&diaCur.lim)||LIMIT_DEF).sl||LIMIT_DEF.sl)
                                             :(+((diaCur&&diaCur.lim)||LIMIT_DEF).ml||LIMIT_DEF.ml);}
@@ -8709,7 +8714,7 @@ function diaSVG(){
     const y=TOP+i*H, sp=+c.spec||210, lim=diaLimit(c.n), sl=c.n>=SL_COURSE_MIN;
     const v1=+c.r1||0, v2=+c.r2||0;
     const w1=T*Math.max(0,Math.min(1,v1/sp)), w2=T*Math.max(0,Math.min(1,v2/sp));
-    const lw=T*Math.min(1,lim/sp), b1=v1<lim, b2=v2<lim;
+    const lw=T*Math.min(1,lim/sp), b1=v1<=lim, b2=v2<=lim;
     const zc=sl?'#dc2626':'#1d4ed8';  // S/L(슬래그라인)=빨강 · M/L(메탈라인)=파랑
     g+=`<rect x="${XL}" y="${y}" width="${T}" height="${H-2}" fill="#fff" stroke="#cbd5e1" stroke-width=".6"/>`;
     g+=`<rect x="${XL}" y="${y}" width="${w1}" height="${H-2}" fill="${zc}" opacity=".85"/>`;
@@ -8719,8 +8724,8 @@ function diaSVG(){
     g+=`<line x1="${XR-lw}" y1="${y}" x2="${XR-lw}" y2="${y+H-2}" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="2.5 2"/>`;
     g+=`<text x="${XL-15}" y="${y+14}" font-size="11.5" text-anchor="end" fill="${zc}" font-weight="800">${c.n}</text>`;
     g+=`<text x="${XR+15}" y="${y+14}" font-size="10" fill="#94a3b8">${sp}</text>`;
-    g+=`<text x="${XL+T+5}" y="${y+14}" font-size="11.5" fill="${b1?'#dc2626':'#334155'}" font-weight="${b1?'800':'600'}">${v1}${b1?'⚠':''}</text>`;
-    g+=`<text x="${XR-T-5}" y="${y+14}" font-size="11.5" text-anchor="end" fill="${b2?'#dc2626':'#334155'}" font-weight="${b2?'800':'600'}">${b2?'⚠':''}${v2}</text>`;
+    g+=`<text x="${XL+T+5}" y="${y+14}" font-size="11.5" fill="${b1?'#dc2626':'#334155'}" font-weight="${b1?'900':'600'}">${v1}${b1?'⚠':''}</text>`;
+    g+=`<text x="${XR-T-5}" y="${y+14}" font-size="11.5" text-anchor="end" fill="${b2?'#dc2626':'#334155'}" font-weight="${b2?'900':'600'}">${b2?'⚠':''}${v2}</text>`;
   });
   const yS=TOP+slN*H-2;
   g+=`<line x1="${XL-26}" y1="${yS}" x2="${XR+26}" y2="${yS}" stroke="#c2410c" stroke-width="1.1" stroke-dasharray="5 3"/>`;
@@ -8760,7 +8765,7 @@ function diaCrossCanvasDataURL(){
     const y=TOP+i*H, sp=+c.spec||210, lim=diaLimit(c.n), sl=c.n>=SL_COURSE_MIN;
     const v1=+c.r1||0, v2=+c.r2||0;
     const w1=T*Math.max(0,Math.min(1,v1/sp)), w2=T*Math.max(0,Math.min(1,v2/sp));
-    const lw=T*Math.min(1,lim/sp), b1=v1<lim, b2=v2<lim;
+    const lw=T*Math.min(1,lim/sp), b1=v1<=lim, b2=v2<=lim;
     const zc=sl?'#dc2626':'#1d4ed8';
     ctx.strokeStyle='#cbd5e1';ctx.lineWidth=.6;
     ctx.fillStyle='#fff';ctx.fillRect(XL,y,T,H-2);ctx.strokeRect(XL,y,T,H-2);
@@ -8965,9 +8970,9 @@ function renderLadleDia(){
   const MS=diaMissOf(diaCur);
   const mkey=(tbl,row,col)=>tbl==='pp'?((col==='p1'||col==='p2')?'s'+row+col:null)
     :tbl==='course'?(row>=diaCur.courses.length?(col==='rem'?'b':null):((col==='r1'||col==='r2')?'c'+diaCur.courses[row].n+col:null)):null;
-  const ni=(v,on,tbl,row,col)=>{const k=tbl!=null?mkey(tbl,row,col):null;
+  const ni=(v,on,tbl,row,col,low)=>{const k=tbl!=null?mkey(tbl,row,col):null;
     const un=!!(k&&MS.un.has(k)), car=!!(k&&MS.car.has(k));
-    return `<input type="number" value="${v}" class="dnum${un?' dmiss':(car?' dmiss car':'')}"${tbl!=null?` data-tbl="${tbl}" data-row="${row}" data-col="${col}"`:''}${k?` data-miss="${k}"`:''}${(un||car)?` title="${un?'미입력 — 측정한 잔존값을 입력하세요':'이전 기록에서 가져온 값 그대로입니다 — 바뀌었으면 수정, 같은 값이 맞으면 Enter'}"`:''} onchange="${on};${k?`(diaCur._conf=diaCur._conf||{})['${k}']=1;`:''}renderLadleDia()" onkeydown="diaNumKey(event,this)">`;};
+    return `<input type="number" value="${v}" class="dnum${un?' dmiss':(car?' dmiss car':'')}${low&&!un?' dlow':''}"${tbl!=null?` data-tbl="${tbl}" data-row="${row}" data-col="${col}"`:''}${k?` data-miss="${k}"`:''}${(un||car)?` title="${un?'미입력 — 측정한 잔존값을 입력하세요':'이전 기록에서 가져온 값 그대로입니다 — 바뀌었으면 수정, 같은 값이 맞으면 Enter'}"`:''} onchange="${on};${k?`(diaCur._conf=diaCur._conf||{})['${k}']=1;`:''}renderLadleDia()" onkeydown="diaNumKey(event,this)">`;};
   const rr=(spec,rem,n)=>{const wear=Math.max(0,(+spec||0)-(+rem||0));const d=(n!=null)?diaCourseCH(diaCur,n,dv):dv;return {wear,rate:wear/d,d};};
   const warn=[];
   const tdRec=ladleData.find(r=>r.no===diaCur.no&&r.date===diaCur.date&&DIA_EVT.includes(r.type));
@@ -9038,16 +9043,16 @@ function renderLadleDia(){
     <table class="dtbl"><colgroup><col style="width:11%"><col style="width:17%"><col style="width:16%"><col style="width:13%"><col style="width:16%"><col style="width:13%"><col style="width:14%"></colgroup><thead><tr><th>단</th><th>규격</th><th style="background:#eff6ff">#1</th><th style="background:#eff6ff">율</th><th style="background:#f5f3ff">#2</th><th style="background:#f5f3ff">율</th><th>최소</th></tr></thead><tbody>`;
   diaCur.courses.forEach((c,i)=>{
     const a=rr(c.spec,c.r1,c.n), b=rr(c.spec,c.r2,c.n), mn=Math.min(+c.r1||0,+c.r2||0);
-    const sl=c.n>=SL_COURSE_MIN, lim=diaLimit(c.n), bad=mn<lim;
+    const sl=c.n>=SL_COURSE_MIN, lim=diaLimit(c.n), bad=mn<=lim;   /* 2026-12-30 (8691): 기준잔존 '이하'면 부족 — #1·#2 숫자도 굵은 빨강 */
     if(bad)warn.push(c.n+'단('+mn+')');
     col3+=`<tr style="background:${sl?'#fff7ed':'#f0f7ff'}">
       <td style="font-weight:700;color:${sl?'#dc2626':'#1d4ed8'}">${c.n}</td>
       <td>${ni(c.spec,`diaCur.courses[${i}].spec=+this.value;diaCur.specLock=true`,'course',i,'spec')}</td>
-      <td>${ni(c.r1,`diaCur.courses[${i}].r1=+this.value`,'course',i,'r1')}</td>
+      <td>${ni(c.r1,`diaCur.courses[${i}].r1=+this.value`,'course',i,'r1',(+c.r1||0)<=lim)}</td>
       <td title="÷${a.d}CH" style="color:${eroColor(a.rate)};font-weight:700;font-size:10px">${a.rate.toFixed(2)}</td>
-      <td>${ni(c.r2,`diaCur.courses[${i}].r2=+this.value`,'course',i,'r2')}</td>
+      <td>${ni(c.r2,`diaCur.courses[${i}].r2=+this.value`,'course',i,'r2',(+c.r2||0)<=lim)}</td>
       <td title="÷${b.d}CH" style="color:${eroColor(b.rate)};font-weight:700;font-size:10px">${b.rate.toFixed(2)}</td>
-      <td style="font-weight:800;color:${bad?'#dc2626':remColor(mn/(+c.spec||210)*100)}">${mn}${bad?'⚠':''}</td></tr>`;});
+      <td style="font-weight:${bad?900:800};color:${bad?'#dc2626':remColor(mn/(+c.spec||210)*100)}">${mn}${bad?'⚠':''}</td></tr>`;});
   const bb=rr(diaCur.bottom.spec,diaCur.bottom.rem);
   col3+=`<tr style="background:#f8fafc"><td style="font-weight:700">바닥</td>
       <td>${ni(diaCur.bottom.spec,'diaCur.bottom.spec=+this.value','course',diaCur.courses.length,'spec')}</td>
@@ -9059,7 +9064,7 @@ function renderLadleDia(){
       <div><b>동국알앤에스 · 포항사업소</b> 래들 ${esc(kindLab)}</div>
       <div class="dt-r">${esc(diaCur.no||'')} · ${esc(diaCur.ev)} · 총사용수명 <b>${ch}</b> CH · ${dateLab} ${esc(fmtYMD(diaCur.date||''))}</div>
     </div>`;
-  const warnBar=warn.length?`<div class="dia-warn">⚠ 기준잔존 미달 : ${esc(warn.join(', '))}</div>`:'';
+  const warnBar=warn.length?`<div class="dia-warn">⚠ 잔존 부족(기준잔존 이하) : ${esc(warn.join(', '))}</div>`:'';
 
   // 2026-10-01: 같은 캠페인의 이전 보수/해체 기록이 저장돼 있으면 안내 + 가져오기 UI 표시
   let carryBar='';
@@ -9186,11 +9191,11 @@ function diaPrintHtml(){
     <thead><tr><th>단</th><th>규격</th><th style="background:#eff6ff">#1</th><th style="background:#eff6ff">율</th><th style="background:#f5f3ff">#2</th><th style="background:#f5f3ff">율</th><th>최소</th></tr></thead><tbody>`;
   diaCur.courses.forEach(c=>{
     const a=rr(c.spec,c.r1,c.n), b=rr(c.spec,c.r2,c.n), mn=Math.min(+c.r1||0,+c.r2||0);
-    const sl=c.n>=SL_COURSE_MIN, lim=diaLimit(c.n), bad=mn<lim;
+    const sl=c.n>=SL_COURSE_MIN, lim=diaLimit(c.n), bad=mn<=lim, lo1=(+c.r1||0)<=lim, lo2=(+c.r2||0)<=lim, LOW='color:#dc2626;font-weight:900';
     if(bad)warn.push(c.n+'단('+mn+')');
     t3+=`<tr style="background:${sl?'#fff7ed':'#f0f7ff'}"><td style="font-weight:700;color:${sl?'#dc2626':'#1d4ed8'}">${c.n}</td>
-      <td>${+c.spec||0}</td><td>${+c.r1||0}</td><td style="color:${eroColor(a.rate)};font-weight:700;font-size:11px">${a.rate.toFixed(2)}</td>
-      <td>${+c.r2||0}</td><td style="color:${eroColor(b.rate)};font-weight:700;font-size:11px">${b.rate.toFixed(2)}</td>
+      <td>${+c.spec||0}</td><td style="${lo1?LOW:''}">${+c.r1||0}</td><td style="color:${eroColor(a.rate)};font-weight:700;font-size:11px">${a.rate.toFixed(2)}</td>
+      <td style="${lo2?LOW:''}">${+c.r2||0}</td><td style="color:${eroColor(b.rate)};font-weight:700;font-size:11px">${b.rate.toFixed(2)}</td>
       <td style="font-weight:800;color:${bad?'#dc2626':remColor(mn/(+c.spec||210)*100)}">${mn}${bad?'⚠':''}</td></tr>`;});
   const bb=rr(diaCur.bottom.spec,diaCur.bottom.rem);
   t3+=`<tr style="background:#f8fafc"><td style="font-weight:700">바닥</td><td>${+diaCur.bottom.spec||0}</td>
@@ -9203,7 +9208,7 @@ function diaPrintHtml(){
     <div class="p-lim"><div style="color:#c2410c"><span>S/L</span><span>${L.sl}</span></div><div style="color:#1d4ed8"><span>M/L</span><span>${L.ml}</span></div></div>`;
   const head=`<div class="p-title"><div><b>동국알앤에스 · 포항사업소</b> 래들 ${esc(kindLab)}</div>
     <div class="p-r">${esc(diaCur.no||'')} · ${esc(diaCur.ev)} · 총사용수명 <b>${ch}</b> CH · ${dateLab} ${esc(fmtYMD(diaCur.date||''))}</div></div>`;
-  const warnBar=warn.length?`<div class="p-warn">⚠ 기준잔존 미달 : ${esc(warn.join(', '))}</div>`:'';
+  const warnBar=warn.length?`<div class="p-warn">⚠ 잔존 부족(기준잔존 이하) : ${esc(warn.join(', '))}</div>`:'';
   const foot=`<div class="p-foot">점검자 ${esc(diaCur.insBy||'')} &nbsp;/&nbsp; 입회 ${esc(diaCur.insWith||'')} &nbsp;/&nbsp; 점검일 ${esc(fmtYMD(diaCur.insDate||diaCur.date||''))}</div>`;
   return `<div class="dps">${head}<div class="p-grid"><div>${t1}${t2}${t5}</div><div>${t3}</div><div>${t4}</div></div>${warnBar}${foot}</div>`;
 }
@@ -9307,7 +9312,7 @@ function diaXlsxBuild(photos){
   const isEnd=!tdRec||END_EVT.includes(tdRec.type);
   const kindLab=isEnd?'해체일지':((tdRec&&tdRec.type||'')+' 점검일지'), dateLab=isEnd?'해체':'점검';
   const LIM=diaLimits(), warn=[];
-  diaCur.courses.forEach(c=>{const mn=Math.min(+c.r1||0,+c.r2||0);if(mn<diaLimit(c.n))warn.push(c.n+'단('+mn+')');});
+  diaCur.courses.forEach(c=>{const mn=Math.min(+c.r1||0,+c.r2||0);if(mn<=diaLimit(c.n))warn.push(c.n+'단('+mn+')');});
   /* ---- 스타일 레지스트리 ---- */
   const fonts=['<font><sz val="10"/><name val="맑은 고딕"/></font>'], fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'];
   const borders=['<border><left/><right/><top/><bottom/><diagonal/></border>','<border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border>','<border><left/><right/><top/><bottom style="thin"><color rgb="FF334155"/></bottom><diagonal/></border>','<border><left/><right/><top style="thin"><color rgb="FF94A3B8"/></top><bottom/><diagonal/></border>'];
@@ -9381,16 +9386,16 @@ function diaXlsxBuild(photos){
   let rr=5;
   diaCur.courses.forEach(c=>{
     const dc=diaCourseCH(diaCur,c.n,dv), e1=Math.max(0,(+c.spec||0)-(+c.r1||0))/dc, e2=Math.max(0,(+c.spec||0)-(+c.r2||0))/dc, mn=Math.min(+c.r1||0,+c.r2||0);
-    const sl=c.n>=SL_COURSE_MIN, bad=mn<diaLimit(c.n), bg=sl?'#fff7ed':'#f0f7ff';
+    const sl=c.n>=SL_COURSE_MIN, _lm=diaLimit(c.n), bad=mn<=_lm, lo1=(+c.r1||0)<=_lm, lo2=(+c.r2||0)<=_lm, bg=sl?'#fff7ed':'#f0f7ff';
     put(rr,7,c.n,F11({bd:1,b:1,fill:bg,color:sl?'#dc2626':'#1d4ed8'}));put(rr,8,+c.spec||0,F11({bd:1,fill:bg}));
-    put(rr,9,+c.r1||0,F11({bd:1,fill:bg}));put(rr,10,+e1.toFixed(2),F11({bd:1,fill:bg,b:1,color:eroColor(e1),fmt:'0.00'}));
-    put(rr,11,+c.r2||0,F11({bd:1,fill:bg}));put(rr,12,+e2.toFixed(2),F11({bd:1,fill:bg,b:1,color:eroColor(e2),fmt:'0.00'}));
+    put(rr,9,+c.r1||0,F11(lo1?{bd:1,fill:bg,b:1,color:'#dc2626'}:{bd:1,fill:bg}));put(rr,10,+e1.toFixed(2),F11({bd:1,fill:bg,b:1,color:eroColor(e1),fmt:'0.00'}));
+    put(rr,11,+c.r2||0,F11(lo2?{bd:1,fill:bg,b:1,color:'#dc2626'}:{bd:1,fill:bg}));put(rr,12,+e2.toFixed(2),F11({bd:1,fill:bg,b:1,color:eroColor(e2),fmt:'0.00'}));
     put(rr,13,mn+(bad?' ⚠':''),F11({bd:1,fill:bg,b:1,color:bad?'#dc2626':remColor(mn/(+c.spec||210)*100)}));rr++;});
   const bb=Math.max(0,(+diaCur.bottom.spec||0)-(+diaCur.bottom.rem||0))/dv;
   put(rr,7,'바닥',F11({bd:1,b:1,fill:'#f8fafc'}));put(rr,8,+diaCur.bottom.spec||0,F11({bd:1,fill:'#f8fafc'}));
   put(rr,9,+diaCur.bottom.rem||0,F11({bd:1,fill:'#f8fafc'}));mergeRange(rr,9,rr,10,F11({bd:1,fill:'#f8fafc'}));
   put(rr,11,bb.toFixed(2)+' mm/CH',F11({bd:1,b:1,fill:'#f8fafc',color:eroColor(bb)}));mergeRange(rr,11,rr,13,F11({bd:1,b:1,fill:'#f8fafc',color:eroColor(bb)}));
-  if(warn.length){put(rr+2,7,'⚠ 기준잔존 미달 : '+warn.join(', '),F11({b:1,color:'#b91c1c',fill:'#fef2f2',h:'left',bd:1}));mergeRange(rr+2,7,rr+2,13,F11({b:1,color:'#b91c1c',fill:'#fef2f2',h:'left',bd:1}));}
+  if(warn.length){put(rr+2,7,'⚠ 잔존 부족(기준잔존 이하) : '+warn.join(', '),F11({b:1,color:'#b91c1c',fill:'#fef2f2',h:'left',bd:1}));mergeRange(rr+2,7,rr+2,13,F11({b:1,color:'#b91c1c',fill:'#fef2f2',h:'left',bd:1}));}
   /* ④ 래들 단면 (P~V) : 그림 + 범례 + 안전 기준잔존 */
   put(3,15,'④ 래들 단면 ('+(isEnd?'해체':(tdRec&&tdRec.type||'점검'))+')',F11(SEC));mergeRange(3,15,3,21,F11(SEC));
   const lg=4+imgRows;
