@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.30-8692">
+<meta name="app-build" content="2026.12.30-8693">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -80,6 +80,12 @@
   .topbar .sub{font-size:12px;color:var(--muted)}
   .savechip{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:auto}
   .savechip.warn #saveTxt{color:#c2410c;font-weight:700}
+  /* 2026-12-30 (8693): 화면마다 저장 줄 */
+  .pg-save{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:6px 0 8px}
+  .pg-save-st{font-size:12px;color:#64748b}.pg-save-st.warn{color:#c2410c;font-weight:800}
+  .pg-save .pg-save-btn{padding:8px 18px;font-size:13.5px;font-weight:800;border-radius:10px;background:#0b3b8c;border-color:#0b3b8c;color:#fff}
+  .pg-save .pg-save-btn:hover{background:#0a3277}
+  @media print{.pg-save{display:none!important}}
   .savechip .btn{margin-left:4px;white-space:nowrap}
   @keyframes savePulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.0)}50%{box-shadow:0 0 0 6px rgba(234,88,12,.45)}}
   .save-pulse{animation:savePulse .8s ease-in-out 4;outline:2px solid #ea580c!important}
@@ -572,6 +578,41 @@
   table.xlp.crd>tbody>tr>td.vc{cursor:pointer;text-align:left;white-space:normal;min-width:120px}
   table.xlp.crd>tbody>tr.grp>td{background:#e8f0fe;text-align:left;font-weight:700;padding:5px 10px}
   table.xlp.crd>tbody>tr.grp.g2>td{background:#f1f5f9;color:#475569}
+  /* 2026-12-30 (8693): 27년 입찰 준비표 — 남색 머리줄, 넉넉한 줄, 업체 알약 */
+  table.xlp.p27n{font-size:13px;border-collapse:separate;border-spacing:0;width:100%!important;min-width:1280px!important}
+  table.xlp.p27n>thead>tr>th{background:#0b3b8c;color:#fff;font-weight:800;font-size:12.5px;padding:10px 8px;border:0;border-right:1px solid rgba(255,255,255,.16);height:auto;line-height:1.3}
+  table.xlp.p27n>thead>tr>th .s{display:block;color:#c7d6f5;font-weight:600;font-size:11px}
+  table.xlp.p27n>thead>tr>th.hl{background:#f26522}table.xlp.p27n>thead>tr>th.hl .s{color:#ffe3d0}
+  table.xlp.p27n>tbody>tr>td{padding:8px 8px;border:0;border-bottom:1px solid #e6ebf3;background:#fff}
+  table.xlp.p27n>tbody>tr.dk>td{background:#f6f9ff}
+  table.xlp.p27n>tbody>tr:hover>td{background:#eef3fc}
+  table.xlp.p27n>tbody>tr.grp>td{background:#e4ecfb;color:#0b3b8c;font-weight:900;font-size:13.5px;text-align:left!important;padding:9px 14px;border-bottom:0}
+  table.xlp.p27n>tbody>tr.grp.g2>td{background:#eef2f6;color:#475569}
+  table.xlp.p27n>tbody>tr.grp .s{font-weight:600;font-size:11.5px;color:#64748b}
+  table.xlp.p27n>tbody>tr>td.nm{text-align:left!important;padding-left:12px}table.xlp.p27n>tbody>tr>td.nm b{font-size:14px;color:#0f172a}
+  table.xlp.p27n>tbody>tr>td.vd{text-align:left!important;white-space:normal;cursor:pointer;min-width:230px}
+  table.xlp.p27n>tbody>tr>td.hl{background:#fff4ec!important}
+  table.xlp.p27n>tbody>tr>td.n{text-align:right!important;font-variant-numeric:tabular-nums}
+  table.xlp.p27n>tbody>tr>td.n .p27-s{text-align:right}
+  table.xlp.p27n>thead>tr>th:nth-child(2),table.xlp.p27n>thead>tr>th:nth-child(4){text-align:left!important;padding-left:12px}
+  table.xlp.p27n .pidb-rk{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:900}
+  table.xlp.p27n .pidb-rk.r1{background:#dcfce7;color:#166534}table.xlp.p27n .pidb-rk.r2{background:#dbeafe;color:#1d4ed8}table.xlp.p27n .pidb-rk.r3{background:#e0f2fe;color:#075985}
+  table.xlp.p27n .pidb-rk.rp{background:#f1f5f9;color:#475569}table.xlp.p27n .pidb-rk.rn{background:#fee2e2;color:#b91c1c}
+  table.xlp.p27n>tbody>tr.xf>td{background:#0b3b8c;color:#fff;border:0;padding:10px 8px}table.xlp.p27n>tbody>tr.xf>td .s{color:#c7d6f5}
+  table.xlp.p27n .dnum{font-size:13px;font-weight:700;padding:5px 7px;border-radius:7px;border:1px solid #cfd9ee}
+  table.xlp.p27n td.hl .dnum{border-color:#f26522;font-weight:900;color:#c2410c;background:#fff}
+  table.xlp.p27n>tbody>tr.lkr>td{background:#fbfcfe;text-align:left}
+  .p27-v{display:inline-flex;align-items:center;gap:5px;border:1px solid #dbe3ef;background:#fff;border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0;font-size:12px;font-weight:700;color:#334155;white-space:nowrap}
+  .p27-v i{width:8px;height:8px;border-radius:50%;background:var(--c)}.p27-v b{color:var(--c);font-weight:900}
+  .p27-v.dk{background:#0b3b8c;border-color:#0b3b8c;color:#fff}.p27-v.dk b{color:#ffb38a}.p27-v.dk i{background:#fff}
+  .p27-al{display:inline-block;font-size:11px;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:6px;padding:2px 7px;margin-left:2px}
+  .p27-s{font-size:10.5px;color:#94a3b8;margin-top:3px;font-weight:600}.p27-s.ok{color:#15803d}.p27-s.wn{color:#b45309}
+  .p27-q{font-size:14px;color:#0f172a}
+  .xlp-top.p27-top .tt{font-size:16px;font-weight:900;color:#0b3b8c}
+  .p27-seg{display:inline-flex;border:1px solid #cfd9ee;border-radius:10px;overflow:hidden;background:#fff}
+  .p27-seg button{border:0;background:#fff;padding:7px 14px;font-size:13px;font-weight:800;color:#475569;cursor:pointer;font-family:inherit;border-right:1px solid #e2e8f0}
+  .p27-seg button:last-child{border-right:0}.p27-seg button small{margin-left:6px;font-size:11.5px;color:#94a3b8}
+  .p27-seg button.on{background:#0b3b8c;color:#fff}.p27-seg button.on small{color:#ffb38a}
   .xlp-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid #cbd5e1;position:sticky;left:0;background:#fff}
   .xlp-top .tt{font-size:15px;font-weight:800}
   .xlp-top .lg{font-size:11.5px;color:#475569;display:inline-flex;gap:4px;align-items:center}
@@ -4168,8 +4209,8 @@ service cloud.firestore {
       <button class="btn" data-t="dw" onclick="pidbRegOpen()">📐 도면 PDF 저장·연동</button>
       <button class="btn" onclick="pidbXls()" title="3단 전체 항목을 한 시트로 내려받습니다">📥 엑셀(전체)</button>
       <button class="btn" onclick="pidbXlsPinned()" title="표의 체크 칸(☐)으로 고른 품목만 엑셀로 내려받습니다 (10~20개 지정 후 클릭)">📥 엑셀(선택)</button>
-      <button class="btn" onclick="obsExportRun()" title="스펙 화면의 포스코 전 품목(사용처·코멘트 포함)을 옵시디언 노트로 보관함 폴더에 저장합니다. 폴더를 지우지 않고 누적 저장하며 품목 노트의 「내 메모」는 보존됩니다">📝 옵시디언 내보내기</button>
-      <button class="btn" onclick="obsExportRun('zip')" title="폴더 선택 없이 zip 파일로 내려받습니다(압축을 풀어 보관함에 덮어 넣기)">📦 옵시디언 zip</button>
+      <button class="btn" data-t="item spec qa dw" onclick="obsExportRun()" title="스펙 화면의 포스코 전 품목(사용처·코멘트 포함)을 옵시디언 노트로 보관함 폴더에 저장합니다. 폴더를 지우지 않고 누적 저장하며 품목 노트의 「내 메모」는 보존됩니다">📝 옵시디언 내보내기</button>
+      <button class="btn" data-t="item spec qa dw" onclick="obsExportRun('zip')" title="폴더 선택 없이 zip 파일로 내려받습니다(압축을 풀어 보관함에 덮어 넣기)">📦 옵시디언 zip</button>
       <span id="obsExpMsg" style="font-size:12px;color:#555;align-self:center"></span>
     </div>
     <div id="pidb_comp" data-t="bid" style="display:none"></div>
@@ -5287,7 +5328,7 @@ function saveCurrentView(){
       if(SaveMgr.isDirty(v)){
         // 아직 저장되지 않은 입력 → 이 화면의 등록/저장 버튼을 찾아 강조
         const sec=document.getElementById('v-'+v);let tgt=null;
-        if(sec)tgt=[...sec.querySelectorAll('button')].find(b=>b.offsetParent&&/등록|저장|상신|확정|반영/.test(b.textContent)&&!/삭제|엑셀|CSV|파일/.test(b.textContent));
+        if(sec)tgt=[...sec.querySelectorAll('button')].find(b=>b.offsetParent&&!b.classList.contains('pg-save-btn')&&/등록|저장|상신|확정|반영/.test(b.textContent)&&!/삭제|엑셀|CSV|파일/.test(b.textContent));
         if(tgt){tgt.scrollIntoView({block:'center',behavior:'smooth'});tgt.classList.add('save-pulse');setTimeout(()=>tgt.classList.remove('save-pulse'),3500);
           toast('⚠ 아직 저장되지 않은 입력이 있습니다 → 깜빡이는 ['+tgt.textContent.trim().replace(/\s+/g,' ')+'] 버튼을 눌러 주세요');}
         else toast('⚠ 아직 저장되지 않은 입력이 있습니다. 이 화면의 등록·저장 버튼을 눌러 주세요');
@@ -5298,6 +5339,27 @@ function saveCurrentView(){
   },120);
 }
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){e.preventDefault();saveCurrentView();}});
+/* 2026-12-30 (8693): 화면마다 [💾 저장] — 화면 내용 맨 위 오른쪽에 한 줄. 그 화면(지금 보이는 탭)에 자체 [💾 저장]이 있으면 이 줄은 숨긴다(한 화면에 저장 버튼 하나).
+   누르면 입력 중인 칸을 확정하고 그 화면의 저장을 실행한 뒤 저장 시각을 알려 준다. 홈화면(타일)·모바일 화면·읽기 전용 화면에는 두지 않는다. */
+function pgSaveEnsure(){
+  try{
+    if(typeof curView==='undefined'||!curView)return;
+    const sec=(typeof vsRoot==='function')?vsRoot(curView):document.getElementById('v-'+curView);if(!sec)return;
+    let row=sec.querySelector(':scope > .pg-save');
+    const off=curView==='home'||document.body.classList.contains('mv')||!!window.__roView||(typeof vwOn==='function'&&vwOn());
+    if(off){if(row)row.style.display='none';return;}
+    if(!row){row=document.createElement('div');row.className='pg-save';
+      row.innerHTML='<span class="pg-save-st"></span><button type="button" class="btn primary pg-save-btn" onclick="saveCurrentView()" title="이 화면의 수정 내용을 저장하고 확인합니다 (Ctrl+S)">💾 저장</button>';
+      sec.insertBefore(row,sec.firstChild);}
+    const own=[...sec.querySelectorAll('button')].some(b=>!b.classList.contains('pg-save-btn')&&b.offsetParent&&/^\s*💾\s*저장/.test(b.textContent||''));
+    row.style.display=own?'none':'';
+    const st=row.querySelector('.pg-save-st'),t=document.getElementById('saveTxt');
+    if(st&&t){st.textContent=t.textContent;st.classList.toggle('warn',/저장 안 된/.test(t.textContent));}
+  }catch(e){}
+}
+try{document.addEventListener('click',function(){setTimeout(pgSaveEnsure,160);},true);
+  const _pp=SaveMgr.paint;SaveMgr.paint=function(){const r=_pp.apply(this,arguments);try{pgSaveEnsure();}catch(e){}return r;};
+  setInterval(pgSaveEnsure,4000);}catch(e){}
 /* 2026-10-09: 모든 화면 공통 💾 저장 버튼(우하단) — 기존 saveCurrentView 재사용 */
 (function(){
   function mk(){
@@ -13024,6 +13086,7 @@ function nav(v){
   {curView=v;}   /* 2026-12-23: 전체화면 유지 — 다른 화면으로 이동해도 전체화면 종료하지 않음 */
   try{window.__roView=viewRo(v);}catch(e){window.__roView=false;}
   openViewTab(v);renderViewTabs();navMark();
+  try{setTimeout(pgSaveEnsure,60);setTimeout(pgSaveEnsure,900);}catch(e){}
   // 2026-09-26: 표 너비가 기본 컨텐츠 폭(1180px)보다 넓어 열이 가로 스크롤 없이는 잘려 보이는 화면들
   // (품목마스터의 등록/사용/물량 등)을 wide 컨텐츠(1560px)로 전환해 한 화면에 다 보이게 함.
   document.querySelector('.content').classList.toggle('wide',['pidbmap','pmsds','dtkrpt','eafrpt','salesfw','salesq','saleshist','quote','qitems','board','home','schedule','ladle','daylog','tundish','eaf','mperf','planperf','handover','vac','prodm','attend','emp','shift4','posco','poscoinfo','poscoprep','poscoidb','pidbbid','pidbspec','pidbdw','pidbqa','stocksd','stockvs','stockall','poscononsup','bom','safetygear','bizplan','salesperf','nextfc','workprog','tboard','poscoset','permadm'].includes(v));
@@ -24226,7 +24289,7 @@ function pidbChipsUi(){
   PIDB.P.forEach(p=>pidbGroups(p,L).forEach(x=>cnt[x]++));
   const cur=pidbUI.grp||'';
   box.style.display='';
-  box.innerHTML='<span class="lb">구분</span>'+[['','전체'],['B','범용B 내화물'],['S','SET 내화물'],['A','범용A'],['K','핵심']].map(([k,l])=>`<button class="pidb-chip${cur===k?' on':''}" onclick="pidbGrpChip('${k}')">${l}<small>${cnt[k]}종</small></button>`).join('')
+  box.innerHTML='<span class="lb">구분</span>'+[['','전체'],['B','범용B 내화물'],['S','SET 내화물']].map(([k,l])=>`<button class="pidb-chip${cur===k?' on':''}" onclick="pidbGrpChip('${k}')">${l}<small>${cnt[k]}종</small></button>`).join('')
     +(cur==='S'?(()=>{const m=pidbSetEqList(),ks=Object.keys(m).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));if(!ks.length)return '';
       if(pidbSetEq&&!m[pidbSetEq])pidbSetEq='';
       return '<div style="flex-basis:100%;height:0"></div><span class="lb">설비별 SET</span>'+[['','전체 설비']].concat(ks.map(k=>[k,k])).map(([k,l])=>`<button class="pidb-chip${pidbSetEq===k?' on':''}" data-e="${esc(k)}" onclick="pidbSetEqChip(this.dataset.e)">${esc(l)}<small>${k?m[k].q.size+'종':''}</small></button>`).join('');})():'')
@@ -30857,41 +30920,68 @@ function p27SubRow(r,c,nc){
 }
 function p27QClear(item){const p=pidbP(pidbNk(item));if(!p)return;if(!confirm('"'+item+'"의 Q코드별 27년 물량을 모두 비울까요?'))return;
   (p.qs||[]).forEach(q=>{if(pidbOv.q27&&pidbOv.q27[q]){delete pidbOv.q27[q].qty;if(!Object.keys(pidbOv.q27[q]).length)delete pidbOv.q27[q];}});pidbOvSave();pidbKeepRender();}
+/* 2026-12-30 (8693): 27년 입찰 준비표 다시 만듦 — 검토할 때 볼 것만: 기존 업체·배분(26년) · 26년 동국 결과 · 기존단가 · 27년 물량 · 당사 입찰가 · 금액.
+   출처 칸 2개는 값 아래 작은 글씨로 합쳤고, 동국 입찰가능 품목을 위에 모았다. [전체 · 동국 입찰가능 · 입찰가 미입력] 골라 보기. */
+function p27VendTxt(r){return ((r&&r.winners)||[]).filter(x=>x.pct>0).map(x=>(x.v==='동국'?'동국R&S':x.v)+' '+Math.round(x.pct*100)+'%').join(' / ');}
+function p27VendCell(r){
+  const ws=((r&&r.winners)||[]).filter(x=>x.pct>0);
+  if(!ws.length){const vm=r.vmap||{},rk=Object.keys(vm).filter(v=>vm[v]&&vm[v]!=='O').sort((a,b)=>(parseInt(vm[a])||9)-(parseInt(vm[b])||9));
+    if(!rk.length)return '<span class="p27-s">낙찰 업체 미입력</span>';
+    return rk.map(v=>{const c=v==='동국'?'#1d4ed8':pvendColorFor(v);return `<span class="p27-v${v==='동국'?' dk':''}" style="--c:${c}"><i></i>${esc(v==='동국'?'동국R&S':v)}<b>${esc(vm[v])}</b></span>`;}).join('');}
+  return ws.map(x=>{const c=x.v==='동국'?'#1d4ed8':pvendColorFor(x.v);return `<span class="p27-v${x.v==='동국'?' dk':''}" style="--c:${c}"><i></i>${esc(x.v==='동국'?'동국R&S':x.v)}<b>${Math.round(x.pct*100)}%</b></span>`;}).join('');
+}
+function p27FSet(v){window.__p27F=v||'';pidbKeepRender();}
 function pidbBidPage27(mode){
   const xls=mode==='xls';
-  const rows=pidbBidRowsB(true),L=pidbLive(),ed=pidbCanEdit();
+  let rows=pidbBidRowsB(true);const L=pidbLive(),ed=pidbCanEdit();
   const dl=document.getElementById('pvDL');if(dl&&!dl.children.length)dl.innerHTML=PVEND.filter(v=>v!=='동국').concat(['조선/퓨처엠']).map(v=>`<option value="${esc(v)}">`).join('');
-  const NC=(xls?0:1)+13;
+  const isCan=r=>!!((r.vmap||{})['동국']);
+  const F=xls?'':(window.__p27F||''),nAll=rows.length,nCan=rows.filter(isCan).length,nNoBid=rows.filter(r=>!(p27Calc(r).bid>0)).length;
+  if(F==='can')rows=rows.filter(isCan);else if(F==='nobid')rows=rows.filter(r=>!(p27Calc(r).bid>0));
+  const NC=(xls?0:1)+12;
   let sQ=0,sB=0,sI=0;
+  const pc=v=>v==null?'':`<span style="color:${v>0?'#c81e1e':v<0?'#1d4ed8':'#15803d'};font-weight:800">${v>0?'+':''}${(v*100).toFixed(1)}%</span>`;
+  const pcT=v=>v==null?'':(v>0?'+':'')+(v*100).toFixed(1)+'%';
   const rowH=r=>{
-    const c=p27Calc(r),ek=esc(r.item),k=pidbNk(r.item),open=!xls&&!!pidbBidOpen[pidbBKey(r)];
+    const c=p27Calc(r),ek=esc(r.item),k=pidbNk(r.item),open=!xls&&!!pidbBidOpen[pidbBKey(r)],can=isCan(r);
     const amtB=c.qty*c.base,amtI=c.bid>0?c.qty*c.bid:0;sQ+=c.qty;sB+=amtB;sI+=amtI;
     const chBid=(c.bid>0&&c.base>0)?(c.bid-c.base)/c.base:null,chWin=(c.win>0&&c.base>0)?(c.win-c.base)/c.base:null;
-    const pc=v=>v==null?'':`<span style="color:${v>0?'#c81e1e':v<0?'#1d4ed8':'#15803d'};font-weight:700">${v>0?'+':''}${(v*100).toFixed(1)}%</span>`;
-    const qTxt=c.qsrc==='q'?`<span class="tag" style="background:#dcfce7;color:#166534;font-size:10px" title="Q코드별 물량의 합계">Q합계</span>`:c.qsrc==='m'?`<span class="tag" style="background:#fef3c7;color:#92400e;font-size:10px" title="품목 전체 물량 직접 입력">직접</span>`:`<span class="tag" style="background:#f1f5f9;color:#64748b;font-size:10px" title="아직 27년 물량이 없어 26년 물량을 참고로 표시">26년 참고</span>`;
-    let h=`<tr>`;
-    if(!xls)h+=`<td class="ck"><input type="checkbox" ${pidbPin[k]?'checked':''} onclick="pidbPinSet('${esc(k)}',this.checked)"></td>`;
-    h+=xls?`<td class="l">${esc(r.item)}</td>`:`<td class="l nm" title="눌러서 Q코드별 27년 물량 입력"><span class="bo-nm" data-k="${esc(pidbBKey(r))}" onclick="pidbBidTog(this.dataset.k)"><span class="car">${open?'▼':'▶'}</span> <b>${ek}</b></span> <a href="#" class="pidb-ed" title="내화물 기준정보 · 포스코 품목단가에서 보기" onclick="poscoGotoMaster('${ek}');return false">↗</a></td>`;
-    h+=xls?`<td>${esc(poscoSite(r.item))}</td>`:`<td>${poscoSiteSel(r.item)}</td>`;
-    h+=`<td class="n">${xls?pidbPN(c.base):p27Inp(c.base,64,`p27BSet.bind(null,'${ek}','base')`,'',c.baseAuto)}</td>`;
-    h+=`<td class="n" style="color:#64748b;font-size:11px">${esc(c.baseSrc)}</td>`;
-    h+=`<td class="n">${xls?pidbPN(c.qty):(c.qsrc==='q'?`<b title="Q코드별 물량의 합계 — Q코드에서 수정">${pidbPN(c.qty)}</b>`:p27Inp(c.qty,88,`p27BSet.bind(null,'${ek}','qty')`,'kg',c.qsrc==='26'))}</td>`;
-    h+=`<td>${qTxt}<div style="font-size:10.5px;color:var(--muted)">Q ${c.nIn}/${c.nQ}</div></td>`;
-    h+=`<td class="n ywl">${xls?pidbPN(c.bid):p27Inp(c.bid,64,`p27BSet.bind(null,'${ek}','bid')`,'입찰가')}</td><td class="n">${pc(chBid)}</td>`;
-    h+=`<td class="n">${xls?pidbPN(c.win):p27Inp(c.win,64,`p27BSet.bind(null,'${ek}','win')`,'결과')}</td><td class="n">${pc(chWin)}</td>`;
+    const qSrc=c.qsrc==='q'?'Q코드 합계':c.qsrc==='m'?'직접 입력':'26년 참고';
+    const rk=(PIDB_RK[r.dkRank]||[r.dkRank||'-'])[0];
+    if(xls)return `<tr><td class="l">${esc(r.item)}</td><td>${esc(poscoSite(r.item))}</td><td class="l">${esc(p27VendTxt(r))}</td><td>${esc(poscoField(r,'alloc')||'')}</td><td>${esc(rk)}</td><td class="n">${c.ko>0?pidbPN(c.ko):''}</td>
+      <td class="n">${pidbPN(c.base)}</td><td>${esc(c.baseSrc)}</td><td class="n">${pidbPN(c.qty)}</td><td>${esc(qSrc)}</td><td class="n">${c.bid>0?pidbPN(c.bid):''}</td><td>${pcT(chBid)}</td>
+      <td class="n">${amtB>0?pN(amtB):''}</td><td class="n">${amtI>0?pN(amtI):''}</td><td class="n">${c.win>0?pidbPN(c.win):''}</td><td>${pcT(chWin)}</td></tr>`;
+    let h=`<tr class="${can?'dk':''}">`;
+    h+=`<td class="ck"><input type="checkbox" ${pidbPin[k]?'checked':''} onclick="pidbPinSet('${esc(k)}',this.checked)"></td>`;
+    h+=`<td class="l nm" title="눌러서 Q코드별 27년 물량 입력"><span class="bo-nm" data-k="${esc(pidbBKey(r))}" onclick="pidbBidTog(this.dataset.k)"><span class="car">${open?'▼':'▶'}</span> <b>${ek}</b></span> <a href="#" class="pidb-ed" title="내화물 기준정보 · 포스코 품목단가에서 보기" onclick="poscoGotoMaster('${ek}');return false">↗</a><div class="p27-s">Q코드 ${c.nQ}개${c.nIn?' · 물량 입력 '+c.nIn:''}</div></td>`;
+    h+=`<td>${poscoSiteSel(r.item)}</td>`;
+    h+=`<td class="l vd" onclick="editPoscoBid('${ek}')" title="26년 낙찰 업체와 배분 비율 — 눌러서 수정">${p27VendCell(r)}${poscoField(r,'alloc')?`<span class="p27-al">${esc(poscoField(r,'alloc'))}</span>`:''}</td>`;
+    h+=`<td>${pidbRankChip(r)}${c.ko>0?`<div class="p27-s">제출 ${pidbPN(c.ko)}</div>`:''}</td>`;
+    h+=`<td class="n">${p27Inp(c.base,70,`p27BSet.bind(null,'${ek}','base')`,'',c.baseAuto)}<div class="p27-s">${esc(c.baseSrc)}</div></td>`;
+    h+=`<td class="n">${c.qsrc==='q'?`<b class="p27-q" title="Q코드별 물량의 합계 — 품명을 눌러 Q코드에서 수정">${pidbPN(c.qty)}</b>`:p27Inp(c.qty,96,`p27BSet.bind(null,'${ek}','qty')`,'kg',c.qsrc==='26')}<div class="p27-s${c.qsrc==='q'?' ok':c.qsrc==='m'?' wn':''}">${qSrc}</div></td>`;
+    h+=`<td class="n hl">${p27Inp(c.bid,74,`p27BSet.bind(null,'${ek}','bid')`,'입찰가')}</td><td class="n">${pc(chBid)}</td>`;
     h+=`<td class="n">${amtB>0?pN(amtB):''}</td><td class="n"><b>${amtI>0?pN(amtI):''}</b></td>`;
+    h+=`<td class="n">${p27Inp(c.win,70,`p27BSet.bind(null,'${ek}','win')`,'결과')}</td><td class="n">${pc(chWin)}</td>`;
     h+='</tr>';
     if(open)h+=p27SubRow(r,c,NC);
     return h;
   };
-  const b=rows.map(rowH).join('')||`<tr><td colspan="${NC}"><div class="empty">조건에 맞는 입찰 품목이 없습니다.</div></td></tr>`;
-  const base=(xls?0:1)+4;
-  const ft=rows.length?`<tr class="xf"><td colspan="${base}" style="text-align:center;font-weight:800">합계 <span class="s">(${rows.length}건)</span></td><td class="n" style="font-weight:800">${pN(sQ)}</td><td></td><td colspan="4"></td><td class="n" style="font-weight:800">${pN(sB)}</td><td class="n" style="font-weight:800">${pN(sI)}</td></tr>`:'';
+  let b='';
+  if(xls)b=rows.map(rowH).join('');
+  else{const g1=rows.filter(isCan),g2=rows.filter(r=>!isCan(r));
+    if(g1.length)b+=`<tr class="grp"><td colspan="${NC}">동국R&amp;S 입찰가능 품목 <b>${g1.length}건</b></td></tr>`+g1.map(rowH).join('');
+    if(g2.length)b+=`<tr class="grp g2"><td colspan="${NC}">기타 품목 <b>${g2.length}건</b> <span class="s">(26년 동국 입찰 대상 아님)</span></td></tr>`+g2.map(rowH).join('');}
+  if(!rows.length)b=`<tr><td colspan="${NC}"><div class="empty">조건에 맞는 입찰 품목이 없습니다.</div></td></tr>`;
+  const ft=rows.length?(xls?`<tr class="xf"><td colspan="8" style="text-align:center;font-weight:800">합계 (${rows.length}건)</td><td class="n" style="font-weight:800">${pN(sQ)}</td><td></td><td></td><td></td><td class="n" style="font-weight:800">${pN(sB)}</td><td class="n" style="font-weight:800">${pN(sI)}</td><td></td><td></td></tr>`
+    :`<tr class="xf"><td colspan="6" style="text-align:center;font-weight:900">합계 <span class="s">(${rows.length}건)</span></td><td class="n" style="font-weight:900">${pN(sQ)}</td><td></td><td></td><td class="n" style="font-weight:900">${pN(sB)}</td><td class="n" style="font-weight:900">${pN(sI)}</td><td></td><td></td></tr>`):'';
   pidbVisK=rows.map(r=>pidbNk(r.item));
   const nq=rows.reduce((a,r)=>{const p=pidbP(pidbNk(r.item));return a+(p?p.qs.length:0);},0);
-  const top=`<div class="xlp-top"><span class="tt">▣ 포스코 27년 범용B 입찰 준비</span><span class="lg">기존단가 = 26년 낙찰가(자동·수정 가능) · 27년 물량 = Q코드별 물량 합계(없으면 26년 참고) · 품명을 눌러 Q코드별 물량 입력</span></div>`;
-  const tbl=`<table class="xlp bid p27"><thead><tr>${xls?'':'<th class="gy ck"><input type="checkbox" id="pidb_chkall" onclick="pidbPinAll(this.checked)"></th>'}<th class="gy">품명 <span class="s">(눌러서 Q코드별 물량)</span></th><th class="gy">제철소</th><th class="gy ywl">기존단가<br><span class="s">26년 낙찰가 · 원/kg</span></th><th class="gy">기존단가<br>출처</th><th class="gy">27년 물량(kg)</th><th class="gy">물량 출처</th><th class="gy ywl">당사 입찰가<br><span class="s">27년 · 원/kg</span></th><th class="gy">입찰가<br>변동율</th><th class="gy">27년 낙찰가<br><span class="s">결과 입력</span></th><th class="gy">낙찰<br>변동율</th><th class="gy">금액(원)<br><span class="s">기존단가 기준</span></th><th class="gy">금액(원)<br><span class="s">입찰가 기준</span></th></tr></thead><tbody>${b}${ft}</tbody></table>`;
-  return {html:xls?tbl:top+tbl,np:rows.length,nq,txt:`27년 준비 ${rows.length}건 · 물량 ${(sQ/1000).toLocaleString(undefined,{maximumFractionDigits:0})}톤 · 기존단가 기준 ${(sB/1e8).toFixed(1)}억`};
+  const sg=(k,t,n)=>`<button type="button" class="${F===k?'on':''}" onclick="p27FSet('${k}')">${t}<small>${n}</small></button>`;
+  const top=`<div class="xlp-top p27-top"><span class="tt">27년 범용B 입찰 준비</span><span class="p27-seg">${sg('','전체',nAll)}${sg('can','동국 입찰가능',nCan)}${sg('nobid','입찰가 미입력',nNoBid)}</span>
+    <span class="lg">기존단가 = 26년 낙찰가(수정 가능) · 27년 물량 = Q코드별 합계(없으면 26년 참고) · 품명을 누르면 Q코드별 물량 입력</span></div>`;
+  const tbl=xls?`<table class="xlp bid p27"><thead><tr><th class="gy">품명</th><th class="gy">제철소</th><th class="gy">기존 업체 · 배분(26년)</th><th class="gy">배분 비율</th><th class="gy">26년 동국 결과</th><th class="gy">26년 당사 제출가</th><th class="gy">기존단가(원/kg)</th><th class="gy">기존단가 출처</th><th class="gy">27년 물량(kg)</th><th class="gy">물량 출처</th><th class="gy">당사 입찰가(원/kg)</th><th class="gy">입찰가 변동율</th><th class="gy">금액(기존단가 기준)</th><th class="gy">금액(입찰가 기준)</th><th class="gy">27년 낙찰가</th><th class="gy">낙찰 변동율</th></tr></thead><tbody>${b}${ft}</tbody></table>`
+    :`<table class="xlp bid p27 p27n"><thead><tr><th class="ck"><input type="checkbox" id="pidb_chkall" onclick="pidbPinAll(this.checked)"></th><th>품명 <span class="s">눌러서 Q코드별 물량</span></th><th>제철소</th><th>기존 업체 · 배분 <span class="s">26년 낙찰</span></th><th>26년<br>동국 결과</th><th>기존단가 <span class="s">원/kg</span></th><th>27년 물량 <span class="s">kg</span></th><th class="hl">당사 입찰가 <span class="s">원/kg</span></th><th>변동</th><th>금액 <span class="s">기존단가 기준</span></th><th>금액 <span class="s">입찰가 기준</span></th><th>27년 낙찰가 <span class="s">결과</span></th><th>변동</th></tr></thead><tbody>${b}${ft}</tbody></table>`;
+  return {html:xls?tbl:top+tbl,np:rows.length,nq,txt:`27년 준비 ${rows.length}건 · 물량 ${(sQ/1000).toLocaleString(undefined,{maximumFractionDigits:0})}톤 · 기존단가 기준 ${(sB/1e8).toFixed(1)}억${sI>0?' · 입찰가 기준 '+(sI/1e8).toFixed(1)+'억':''}`};
 }
 /* ---------- Q코드별 물량 붙여넣기 ---------- */
 function p27PasteOpen(){
@@ -30935,9 +31025,9 @@ function p27Reset(){
 }
 function p27Xls(){
   const rows=pidbBidRowsB(true),th=t=>`<th>${t}</th>`,td=v=>`<td>${esc(v==null?'':v)}</td>`;
-  let h='<table border="1"><thead><tr>'+['품명','제철소','Q코드','규격','단중(kg)','Q코드 제철소','기존단가(원/kg)','기존단가 출처','27년 물량(kg)','물량 출처','당사 입찰가(원/kg)','27년 낙찰가(원/kg)','금액(기존단가 기준)','금액(입찰가 기준)'].map(th).join('')+'</tr></thead><tbody>';
+  let h='<table border="1"><thead><tr>'+['품명','제철소','기존 업체(26년 낙찰)','배분 비율','26년 동국 결과','Q코드','규격','단중(kg)','Q코드 제철소','기존단가(원/kg)','기존단가 출처','27년 물량(kg)','물량 출처','당사 입찰가(원/kg)','27년 낙찰가(원/kg)','금액(기존단가 기준)','금액(입찰가 기준)'].map(th).join('')+'</tr></thead><tbody>';
   rows.forEach(r=>{const c=p27Calc(r);
-    const pre=td(r.item)+td(poscoSite(r.item));
+    const pre=td(r.item)+td(poscoSite(r.item))+td(p27VendTxt(r))+td(poscoField(r,'alloc')||'')+td((PIDB_RK[r.dkRank]||[r.dkRank||''])[0]);
     if(!c.qs.length){h+='<tr>'+pre+td('')+td('')+td('')+td('')+td(c.base)+td(c.baseSrc)+td(c.qty)+td(c.qsrc==='q'?'Q합계':c.qsrc==='m'?'직접':'26년 참고')+td(c.bid||'')+td(c.win||'')+td(c.qty*c.base)+td(c.bid>0?c.qty*c.bid:'')+'</tr>';return;}
     c.qs.forEach(q=>{const it=PIDB.I[q],o=p27Q(q),qy=+o.qty||0;
       h+='<tr>'+pre+td(q)+td(it[1]||'')+td(it[2]!=null?it[2]:'')+td(o.site||poscoSite(r.item))+td(c.base)+td(c.baseSrc)+td(qy>0?qy:'')+td(qy>0?'Q코드':'')+td(c.bid||'')+td(c.win||'')+td(qy>0?Math.round(qy*c.base):'')+td(qy>0&&c.bid>0?Math.round(qy*c.bid):'')+'</tr>';});
