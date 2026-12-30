@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="app-build" content="2026.12.30-8693">
+<meta name="app-build" content="2026.12.30-8694">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
@@ -81,8 +81,57 @@
   .savechip{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:auto}
   .savechip.warn #saveTxt{color:#c2410c;font-weight:700}
   /* 2026-12-30 (8693): 화면마다 저장 줄 */
-  .pg-save{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:6px 0 8px}
-  .pg-save-st{font-size:12px;color:#64748b}.pg-save-st.warn{color:#c2410c;font-weight:800}
+  .pg-save{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:4px 0 8px}
+  .pg-save.fl{float:right;margin:2px 0 4px 14px}
+  .pg-save-nm{flex:1;min-width:0;font-size:12.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pg-save-st{font-size:12px;color:#64748b}
+  /* ===== 2026-12-30 (8694): 포스코 품목·입찰 화면 전체 디자인 — 남색 머리줄 · 흰 줄 · 큰 품명 · 카드·칩·막대 통일 ===== */
+  #v-poscoidb .pidb-tab.on{background:#0b3b8c;border-color:#0b3b8c;border-radius:10px;font-weight:900;font-size:15px;padding:9px 20px}
+  #v-poscoidb .pidb-tdesc{font-size:12.5px;color:#64748b}
+  #v-poscoidb #pidb_cards{gap:12px;margin-bottom:12px}
+  #v-poscoidb #pidb_cards .card{border:1px solid #dbe3ef;border-radius:14px;padding:13px 18px;box-shadow:inset 4px 0 0 #0b3b8c,0 1px 3px rgba(15,23,42,.05)}
+  #v-poscoidb #pidb_cards .card:nth-child(2){box-shadow:inset 4px 0 0 #f26522,0 1px 3px rgba(15,23,42,.05)}
+  #v-poscoidb #pidb_cards .card .l{font-size:12.5px;font-weight:800;color:#64748b}
+  #v-poscoidb #pidb_cards .card .v{font-size:26px;font-weight:900;color:#0b3b8c;line-height:1.25;letter-spacing:-.5px}
+  #v-poscoidb #pidb_cards .card .v small{font-size:12.5px;font-weight:700;color:#475569;letter-spacing:0}
+  #v-poscoidb .pidb-gchips{gap:8px;margin:0 0 10px}
+  #v-poscoidb .pidb-chip{border-color:#cfd9ee;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:800}
+  #v-poscoidb .pidb-chip.on{background:#0b3b8c;border-color:#0b3b8c;color:#fff}#v-poscoidb .pidb-chip.on small{color:#ffb38a}
+  #v-poscoidb .pidb-bar{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:10px 12px;margin:8px 0 10px}
+  #v-poscoidb .pidb-bar .seg{border-color:#cfd9ee;border-radius:10px}
+  #v-poscoidb .pidb-bar .seg button{padding:7px 14px;font-size:13px;font-weight:700;font-family:inherit}
+  #v-poscoidb .pidb-bar .seg.big button{padding:10px 20px;font-size:15px;font-weight:900}
+  #v-poscoidb .pidb-bar .seg button.on{background:#0b3b8c;color:#fff}
+  #v-poscoidb .pidb-bar .seg.big button.on small{color:#ffb38a;opacity:1}
+  #v-poscoidb .pidb-wrap{border:1px solid #dbe3ef;border-radius:14px}
+  #v-poscoidb .xlp-top{padding:11px 14px;border-bottom:1px solid #e6ebf3}
+  #v-poscoidb .xlp-top .tt{font-size:16px;font-weight:900;color:#0b3b8c}
+  /* 품목·전체 표 */
+  #v-poscoidb table.pidb{font-size:12.5px}
+  #v-poscoidb table.pidb th{background:#0b3b8c;color:#fff;border-right:1px solid rgba(255,255,255,.14);border-bottom:1px solid #0b3b8c;font-size:12px;font-weight:800}
+  #v-poscoidb table.pidb th .s{color:#c7d6f5}
+  #v-poscoidb table.pidb th.grp{background:#1e4fa8}#v-poscoidb table.pidb th.g2{background:#0f766e}#v-poscoidb table.pidb th.g3{background:#f26522}#v-poscoidb table.pidb th.g4{background:#a16207}
+  #v-poscoidb table.pidb td{border-right:1px solid #eef2f7;border-bottom:1px solid #e6ebf3;padding:6px 8px}
+  #v-poscoidb table.pidb tr.pr td{background:#fff;border-bottom:1px solid #e6ebf3;padding:8px 8px}
+  #v-poscoidb table.pidb tr.pr:hover td{background:#eef3fc}
+  #v-poscoidb table.pidb tr.pr.open td{background:#e4ecfb;border-top:2px solid #0b3b8c}
+  #v-poscoidb table.pidb tr.pr td b{font-size:14px;color:#0f172a}
+  #v-poscoidb table.pidb tr.qr td{background:#fbfcfe}
+  /* 입찰 시트(엑셀형 · 현황표 · SET) — 27년 준비표는 자기 모양 유지 */
+  #v-poscoidb table.xlp:not(.p27n){font-size:12.5px}
+  #v-poscoidb table.xlp:not(.p27n)>thead>tr>th,#v-poscoidb table.xlp:not(.p27n)>tbody>tr>td{border-color:#d5ddea}
+  #v-poscoidb table.xlp:not(.p27n)>thead th.gy{background:#0b3b8c;color:#fff;border-color:#2a55a5}
+  #v-poscoidb table.xlp:not(.p27n)>thead th.gy .s,#v-poscoidb table.xlp:not(.p27n)>thead th.gy .u{color:#c7d6f5}
+  #v-poscoidb table.xlp:not(.p27n)>thead th.dk{background:#f26522;color:#fff;border-color:#f26522}
+  #v-poscoidb table.xlp:not(.p27n)>thead th.ywl{background:#fde68a;color:#7c2d12}
+  #v-poscoidb table.xlp:not(.p27n)>thead th.bl{background:#0b3b8c;border-color:#2a55a5}
+  #v-poscoidb table.xlp:not(.p27n)>tbody>tr>td{padding:5px 8px}
+  #v-poscoidb table.xlp:not(.p27n)>tbody>tr:hover>td:not([style*="background"]):not(.ywl){background:#eef3fc}
+  #v-poscoidb table.xlp:not(.p27n)>tbody>tr>td.nm b{font-size:13.5px;color:#0f172a}
+  #v-poscoidb table.xlp.crd>tbody>tr.grp>td{background:#e4ecfb;color:#0b3b8c;font-weight:900;font-size:13px;padding:8px 12px}
+  #v-poscoidb table.xlp.crd>tbody>tr.grp.g2>td{background:#eef2f6;color:#475569}
+  #v-poscoidb table.xlp:not(.p27n)>tbody>tr.xf>td{background:#0b3b8c!important;color:#fff!important;border-color:#2a55a5}
+  #v-poscoidb table.xlp:not(.p27n)>tbody>tr.xf.xy>td{background:#1e4fa8!important}.pg-save-st.warn{color:#c2410c;font-weight:800}
   .pg-save .pg-save-btn{padding:8px 18px;font-size:13.5px;font-weight:800;border-radius:10px;background:#0b3b8c;border-color:#0b3b8c;color:#fff}
   .pg-save .pg-save-btn:hover{background:#0a3277}
   @media print{.pg-save{display:none!important}}
@@ -5349,8 +5398,13 @@ function pgSaveEnsure(){
     const off=curView==='home'||document.body.classList.contains('mv')||!!window.__roView||(typeof vwOn==='function'&&vwOn());
     if(off){if(row)row.style.display='none';return;}
     if(!row){row=document.createElement('div');row.className='pg-save';
-      row.innerHTML='<span class="pg-save-st"></span><button type="button" class="btn primary pg-save-btn" onclick="saveCurrentView()" title="이 화면의 수정 내용을 저장하고 확인합니다 (Ctrl+S)">💾 저장</button>';
+      row.innerHTML='<span class="pg-save-nm"></span><span class="pg-save-st"></span><button type="button" class="btn primary pg-save-btn" onclick="saveCurrentView()" title="이 화면의 수정 내용을 저장하고 확인합니다 (Ctrl+S)">💾 저장</button>';
       sec.insertBefore(row,sec.firstChild);}
+    /* 2026-12-30 (8694): 바로 아래 줄이 탭·도구 줄(가로 배치)이면 그 줄 오른쪽에 붙여 빈 띠를 없앤다 */
+    try{let nx=row.nextElementSibling;while(nx&&nx.offsetParent===null)nx=nx.nextElementSibling;
+      const fl=!!nx&&/flex/.test(getComputedStyle(nx).display)&&nx.offsetHeight>=30&&nx.offsetHeight<=96;
+      row.classList.toggle('fl',fl);
+      const nm=row.querySelector('.pg-save-nm');if(nm)nm.textContent=fl?'':((VIEWS[curView]||[])[1]||'');}catch(e){}
     const own=[...sec.querySelectorAll('button')].some(b=>!b.classList.contains('pg-save-btn')&&b.offsetParent&&/^\s*💾\s*저장/.test(b.textContent||''));
     row.style.display=own?'none':'';
     const st=row.querySelector('.pg-save-st'),t=document.getElementById('saveTxt');
